@@ -1,0 +1,72 @@
+{
+  "a8_site_id": "",
+  "programs": [
+    {
+      "id": "nurse-haken",
+      "name": "看護師派遣（ブランク・准看OK）",
+      "a8_program_id": "",
+      "a8_link": "",
+      "category": "看護師派遣",
+      "target": ["准看護師", "ブランク看護師", "ワーママ"],
+      "reward_type": "無料登録",
+      "reward_amount": "",
+      "articles": [7]
+    },
+    {
+      "id": "kaigo-haken",
+      "name": "介護派遣（日勤のみ求人）",
+      "a8_program_id": "",
+      "a8_link": "",
+      "category": "介護派遣",
+      "target": ["介護士", "50代", "ダブルケア"],
+      "reward_type": "無料登録",
+      "reward_amount": "",
+      "articles": [8]
+    },
+    {
+      "id": "kaigo-agent",
+      "name": "介護特化エージェント（非公開求人）",
+      "a8_program_id": "",
+      "a8_link": "",
+      "category": "介護転職エージェント",
+      "target": ["介護福祉士", "年収アップ", "キャリアアップ"],
+      "reward_type": "無料登録",
+      "reward_amount": "",
+      "articles": [9]
+    },
+    {
+      "id": "pt-ot-st-agent",
+      "name": "PT/OT/ST特化エージェント",
+      "a8_program_id": "",
+      "a8_link": "",
+      "category": "リハビリ転職",
+      "target": ["理学療法士", "作業療法士", "言語聴覚士"],
+      "reward_type": "無料登録",
+      "reward_amount": "",
+      "articles": [10]
+    },
+    {
+      "id": "nurse-houmon",
+      "name": "看護師転職サイト（訪問看護求人）",
+      "a8_program_id": "",
+      "a8_link": "",
+      "category": "看護師転職",
+      "target": ["看護師", "夜勤なし", "訪問看護"],
+      "reward_type": "無料登録",
+      "reward_amount": "",
+      "articles": [11]
+    },
+    {
+      "id": "biyou-nurse",
+      "name": "美容看護師特化の転職サイト",
+      "a8_program_id": "",
+      "a8_link": "",
+      "category": "美容看護師転職",
+      "target": ["美容看護師", "20代", "美容クリニック"],
+      "reward_type": "無料登録",
+      "reward_amount": "",
+      "articles": [12]
+    }
+  ],
+  "note": "A8.netにログイン後、各プログラムのIDとアフィリエイトリンクをここに記入してください。scripts/inject-a8-links.js で記事に自動反映されます。"
+}

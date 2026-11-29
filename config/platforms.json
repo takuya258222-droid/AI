@@ -1,0 +1,47 @@
+{
+  "note": {
+    "username": "",
+    "base_url": "https://note.com",
+    "article_url_pattern": "https://note.com/{username}/n/{note_id}",
+    "posting_schedule": {
+      "frequency": "weekly",
+      "days": ["monday", "thursday"],
+      "time": "07:00"
+    },
+    "settings": {
+      "monetization": true,
+      "pr_disclosure": true,
+      "pr_text": "本記事にはアフィリエイト広告（PR）を含みます。"
+    }
+  },
+  "threads": {
+    "username": "",
+    "posting_schedule": {
+      "frequency": "daily",
+      "times": ["07:30", "12:00", "19:00"],
+      "note": "朝＝共感系、昼＝知識系、夜＝体験記導線"
+    },
+    "content_types": {
+      "hook": "note記事の冒頭フックをThreads用に短縮（150字以内）",
+      "tips": "転職ノウハウを1投稿で完結（200字以内）",
+      "data": "給与データや数字で引きつける（150字以内）",
+      "funnel": "note記事への誘導（プロフリンク案内）"
+    },
+    "hashtags_max": 5,
+    "cta_style": "プロフのリンクから詳しく読めます"
+  },
+  "a8": {
+    "config_file": "config/a8-programs.json",
+    "tracking": {
+      "utm_source": "note",
+      "utm_medium": "article",
+      "utm_campaign": "tenshoku-taiken"
+    }
+  },
+  "funnel": {
+    "flow": "Threads投稿 → noteプロフ → note記事 → A8アフィリエイトリンク → 成果",
+    "threads_role": "認知・集客（毎日3投稿で露出を増やす）",
+    "note_role": "教育・信頼構築（体験記で共感→CTA）",
+    "a8_role": "収益化（無料登録の成果報酬）"
+  }
+}
