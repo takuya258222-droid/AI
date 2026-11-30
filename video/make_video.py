@@ -23,7 +23,9 @@ def font(size):
 # ojt = OpenJTalk(簡易音声), vv = VOICEVOX(話者ID)
 VOICE = {"R": ("ojt", dict(half_tone=5, speed=1.3)), "M": ("ojt", dict(half_tone=0, speed=1.3)),
          "Z": ("vv", 3), "T": ("vv", 2)}
-VV_SPEED = 1.3
+VV_SPEED = 1.5
+BPM = 174
+STAMPS = ["えっ！？", "マジ！？", "うそ…！"]
 VV_DIR = os.path.join(HERE, ".voicevox")
 SPK_COLOR = {"R": (255, 90, 90), "M": (255, 210, 60), "Z": (150, 230, 100), "T": (255, 140, 190)}
 CAST = ["R", "M"]
@@ -98,7 +100,8 @@ def se_pop():
 def bgm(total):
     n = int(SR * total)
     out = np.zeros(n, np.float32)
-    beat = 60 / 140
+    beat = 60 / BPM
+    arp = [440, 523, 659, 523, 392, 494, 587, 494, 349, 440, 523, 440, 392, 494, 587, 784]
     bass = [110, 110, 131, 98]
     i = 0
     while i * beat < total:
@@ -107,6 +110,11 @@ def bgm(total):
         out[o:o + len(k)] += k[: n - o]
         b = tone(bass[(i // 4) % 4], beat * 0.9, 6, 0.18, "square")
         out[o:o + len(b)] += b[: n - o]
+        for j in (0, 1):
+            a_o = o + int(j * beat / 2 * SR)
+            an = tone(arp[(i * 2 + j) % len(arp)], beat * 0.4, 14, 0.07, "square")
+            if a_o < n:
+                out[a_o:a_o + len(an)] += an[: n - a_o]
         h_o = o + int(beat / 2 * SR)
         if h_o < n:
             hh = (np.random.uniform(-1, 1, int(SR * 0.04)) * env(int(SR * 0.04), 90) * 0.12).astype(np.float32)
@@ -125,7 +133,7 @@ def build(script):
     def say(spk, text, read=None, **kw):
         nonlocal t
         a = tts(read or text.replace("『", "").replace("』", ""), spk)
-        d = len(a) / SR + 0.12
+        d = len(a) / SR + 0.03
         ev.append(dict(t=t, d=d, spk=spk, text=text, audio=a, **kw))
         t += d
 
@@ -148,7 +156,8 @@ def build(script):
                 if first or turn:
                     sfx.append((t, se_don()))
                 say(l["spk"], l["text"], l.get("read"), head="", q=None, advice=dict(st, turn=turn), bg=sc.get("bg", 3),
-                    flash=(RED if first else WHITE if turn else None), shake=first or turn)
+                    flash=(RED if first else WHITE if turn else None), shake=first or turn,
+                    stamp=l.get("stamp", "メモれ！" if turn else None))
         elif sc["type"] == "score":
             total = sum(v for _, v in sc["items"])
             st = dict(items=sc["items"], shown=0, total=None, rank=sc["rank"], label=sc["label"], sum=total,
@@ -158,9 +167,9 @@ def build(script):
             say(intro["spk"], intro["text"], intro.get("read"), head="", q=None, score=dict(st), bg=sc.get("bg", 2))
             for i in range(len(sc["items"])):
                 sfx.append((t, tone(500 + i * 120, 0.25, 12, 0.4, "square")))
-                ev.append(dict(t=t, d=0.5, spk=None, text="", audio=None, head="", q=None,
+                ev.append(dict(t=t, d=0.3, spk=None, text="", audio=None, head="", q=None,
                                score=dict(st, shown=i + 1), bg=sc.get("bg", 2)))
-                t += 0.5
+                t += 0.3
             st.update(shown=len(sc["items"]), total=total)
             for i, l in enumerate(sc["lines"]):
                 first = i == 0
@@ -171,7 +180,8 @@ def build(script):
                     sfx.append((t, se_don()))
                     sfx.append((t + 0.05, se_correct()))
                 say(l["spk"], l["text"], l.get("read"), head="", q=None, score=dict(st, first=first, ffirst=fut),
-                    bg=sc.get("bg", 2), flash=(RED if first else WHITE if fut else None), shake=first or fut)
+                    bg=sc.get("bg", 2), flash=(RED if first else WHITE if fut else None), shake=first or fut,
+                    stamp=l.get("stamp", "出た…！" if first else None))
         else:
             qn += 1
             q = dict(n=qn, total=nq, opts=sc["opts"], ans=sc["ans"], reveal=False, count=None)
@@ -179,9 +189,9 @@ def build(script):
             say(CAST[0], sc["q"], sc.get("q_read"), head=sc["q"], q=dict(q), bg=qn)
             for c in (3, 2, 1):
                 sfx.append((t, se_tick()))
-                ev.append(dict(t=t, d=0.5, spk=None, text="", audio=None, head=sc["q"],
+                ev.append(dict(t=t, d=0.34, spk=None, text="", audio=None, head=sc["q"],
                                q=dict(q, count=c), bg=qn, pop=True))
-                t += 0.5
+                t += 0.34
             q["reveal"] = True
             for i, l in enumerate(sc["lines"]):
                 first = i == 0
@@ -189,7 +199,8 @@ def build(script):
                     sfx.append((t, se_don()))
                     sfx.append((t + 0.05, se_correct()))
                 say(l["spk"], l["text"], l.get("read"), head=sc["q"], q=dict(q), bg=qn,
-                    flash=WHITE if first else None, shake=first)
+                    flash=WHITE if first else None, shake=first, confetti=first,
+                    stamp=l.get("stamp", STAMPS[qn % len(STAMPS)] if first else None))
     return ev, sfx, t + 0.4
 
 
@@ -227,19 +238,61 @@ def layout(text, size, maxw):
         lines.append((cur, cw))
     return lines
 
-def text_layer(text, size, maxw, color=WHITE, emph=YELLOW, stroke=10):
+def text_layer(text, size, maxw, color=WHITE, emph=YELLOW, stroke=10, nvis=None):
     lines = layout(text, size, maxw)
     lh = int(size * 1.25)
     im = Image.new("RGBA", (maxw + stroke * 4, lh * len(lines) + stroke * 4), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     f = font(size)
+    n = 0
     for i, (chars, lw) in enumerate(lines):
         x = (im.width - lw) / 2
         for ch, e, w in chars:
-            d.text((x, stroke + i * lh), ch, font=f, fill=emph if e else color,
-                   stroke_width=stroke, stroke_fill=BLACK)
+            if nvis is None or n < nvis:
+                d.text((x, stroke + i * lh), ch, font=f, fill=emph if e else color,
+                       stroke_width=stroke, stroke_fill=BLACK)
             x += w
+            n += 1
     return im
+
+def fit_size(text, maxw, maxh, sizes):
+    for s in sizes:
+        lines = layout(text, s, maxw)
+        ok_lines = "\n" not in text or len(lines) == text.count("\n") + 1
+        if int(s * 1.25) * len(lines) + 32 <= maxh and ok_lines:
+            return s
+    return sizes[-1]
+
+def speed_lines(seed):
+    rnd = random.Random(seed)
+    im = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    cx, cy, far = W / 2, 760, 2600
+    for _ in range(80):
+        a, wd, r0 = rnd.uniform(0, 2 * math.pi), rnd.uniform(0.008, 0.03), rnd.uniform(430, 760)
+        d.polygon([(cx + r0 * math.cos(a), cy + r0 * math.sin(a)),
+                   (cx + far * math.cos(a - wd), cy + far * math.sin(a - wd)),
+                   (cx + far * math.cos(a + wd), cy + far * math.sin(a + wd))], fill=(255, 255, 255, 120))
+    return im
+
+def stamp_layer(text):
+    im = text_layer(text, 104, 620, color=YELLOW, stroke=14)
+    x0, y0, x1, y1 = im.getbbox()
+    im = im.crop((max(0, x0 - 34), 0, min(im.width, x1 + 34), im.height))
+    bg = Image.new("RGBA", im.size, (0, 0, 0, 0))
+    ImageDraw.Draw(bg).rounded_rectangle([0, 6, im.width - 1, im.height - 6], 36, fill=(220, 20, 40, 255), outline=WHITE, width=8)
+    bg.alpha_composite(im)
+    return bg.rotate(10, expand=True, resample=Image.BICUBIC)
+
+def zoomed(im, s, cx=W / 2, cy=H * 0.42):
+    if s <= 1.002:
+        return im
+    w, h = W / s, H / s
+    x0 = min(max(cx - w / 2, 0), W - w)
+    y0 = min(max(cy - h / 2, 0), H - h)
+    return im.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + w, y0 + h))
+
+CONFETTI = [(255, 80, 80), (255, 220, 60), (90, 220, 255), (120, 255, 140), (255, 140, 220), (255, 255, 255)]
 
 def fit_layer(text, maxw, maxh, sizes, **kw):
     for s in sizes:
@@ -258,8 +311,8 @@ def background(idx):
         top, bot = BG_COLORS[idx]
         g = np.linspace(0, 1, H)[:, None, None]
         arr = np.array(top)[None, None, :] * (1 - g) + np.array(bot)[None, None, :] * g
-        arr = np.repeat(arr, W, axis=1)
-        yy, xx = np.mgrid[0:H, 0:W]
+        arr = np.repeat(arr, W + 120, axis=1)
+        yy, xx = np.mgrid[0:H, 0:W + 120]
         stripe = (((xx + yy) // 60) % 2) * 14
         _bg[idx] = Image.fromarray((arr + stripe[:, :, None]).clip(0, 255).astype(np.uint8), "RGB")
     return _bg[idx]
@@ -281,41 +334,58 @@ def cached(key, fn):
 
 def render(e, t, total, title):
     k = int((t - e["t"]) * FPS)
-    im = background(e.get("bg", 0)).copy()
+    off = int(t * 170) % 120
+    im = background(e.get("bg", 0)).crop((off, 0, off + W, H))
+    q = e.get("q")
+    if (e.get("shake") and k < 16) or (q and q["count"]):
+        sv = (int(t * FPS) // 2) % 3
+        sl = cached(("sl", sv), lambda: speed_lines(sv))
+        im.paste(sl, (0, 0), sl)
     d = ImageDraw.Draw(im)
+    wob = 1 + 0.018 * math.sin(t * 8)
     # 上部バー + 進行バー
     d.rectangle([0, 0, W, 120], fill=(0, 0, 0))
     d.text((W / 2, 60), title, font=font(54), fill=YELLOW, anchor="mm")
     d.rectangle([0, 120, W, 138], fill=(60, 60, 60))
-    d.rectangle([0, 120, int(W * t / total), 138], fill=RED)
+    px = int(W * t / total)
+    d.rectangle([0, 120, px, 138], fill=RED)
+    d.ellipse([px - 16, 113, px + 16, 145], fill=YELLOW, outline=WHITE, width=4)
     if CREDIT:
         d.text((W - 20, 160), CREDIT, font=font(26), fill=(190, 190, 200), anchor="rm")
 
-    q = e.get("q")
     head_pop = ease_pop(k) if (q is None or (not q["reveal"] and q["count"] is None)) else 1.0
     if q:
         badge = f"Q{q['n']} / {q['total']}"
         d.rounded_rectangle([W / 2 - 170, 170, W / 2 + 170, 260], 45, fill=RED, outline=WHITE, width=6)
         d.text((W / 2, 215), badge, font=font(60), fill=WHITE, anchor="mm")
-        head = cached(("h", e["head"]), lambda: fit_layer(e["head"], 980, 300, (96, 84, 72)))
-        paste_scaled(im, head, W / 2, 430, head_pop)
+        head = cached(("h", e["head"]), lambda: fit_layer(e["head"], 940, 300, (96, 84, 72)))
+        paste_scaled(im, head, W / 2, 430, head_pop * wob)
+        asking = not q["reveal"] and q["count"] is None
         for i, opt in enumerate(q["opts"]):
             y = 620 + i * 160
             is_ans = i == q["ans"]
+            dx = 0
+            if asking:
+                p = min(1.0, max(0.0, (k - i * 3) / 6))
+                dx = int((1 - p) ** 2 * W * (1 if i % 2 == 0 else -1))
+            elif q["count"]:
+                dx = int(math.sin(t * 26 + i * 2) * 7)
+            elif e.get("shake") and not is_ans and k < 9:
+                dx = int(random.uniform(-16, 16))
             if q["reveal"]:
                 fill = (20, 170, 70) if is_ans else (45, 45, 55)
                 tc = WHITE if is_ans else (120, 120, 130)
             else:
                 fill, tc = (245, 245, 255), (20, 20, 40)
-            grow = 14 if (q["reveal"] and is_ans and k < 6) else 0
-            d.rounded_rectangle([70 - grow, y - grow, W - 70 + grow, y + 130 + grow], 30, fill=fill,
+            grow = int(6 + 9 * abs(math.sin(t * 9))) if (q["reveal"] and is_ans) else 0
+            d.rounded_rectangle([70 - grow + dx, y - grow, W - 70 + grow + dx, y + 130 + grow], 30, fill=fill,
                                 outline=YELLOW if (q["reveal"] and is_ans) else BLACK, width=8)
-            d.text((120, y + 65), "ABC"[i], font=font(80), fill=RED if not q["reveal"] else tc, anchor="lm")
-            d.text((230, y + 65), opt, font=font(64), fill=tc, anchor="lm")
+            d.text((120 + dx, y + 65), "ABC"[i], font=font(80), fill=RED if not q["reveal"] else tc, anchor="lm")
+            d.text((230 + dx, y + 65), opt, font=font(64), fill=tc, anchor="lm")
             if q["reveal"] and is_ans:
-                d.text((W - 150, y + 65), "正解", font=font(56), fill=YELLOW, anchor="mm")
+                d.text((W - 150 + dx, y + 65), "正解", font=font(56), fill=YELLOW, anchor="mm")
         if q["count"]:
-            s = ease_pop(k)
+            s = ease_pop(k) * (1.25 - 0.25 * min(1.0, k / 8))
             num = cached(("c", q["count"]), lambda: text_layer(str(q["count"]), 300, 400, color=YELLOW, stroke=16))
             paste_scaled(im, num, W / 2, 1230, s)
     elif e.get("score"):
@@ -384,20 +454,23 @@ def render(e, t, total, title):
                 lay = cached(("adv", row), lambda: fit_layer(row, 900, 112, (50, 44, 40), stroke=6))
                 paste_scaled(im, lay, W / 2, y + 160 + i * 118, 1.0)
     else:
-        head = cached(("H", e["head"]), lambda: fit_layer(e["head"], 980, 800, (150, 130, 110, 96, 84)))
-        paste_scaled(im, head, W / 2, 620, head_pop)
+        head = cached(("H", e["head"]), lambda: fit_layer(e["head"], 900, 800, (150, 130, 110, 96, 84)))
+        paste_scaled(im, head, W / 2, 620, head_pop * wob)
 
     # セリフ帯
     if e["spk"]:
-        cap = cached(("s", e["text"]), lambda: fit_layer(e["text"], 960, 220, (64, 56, 48), stroke=8))
+        csz = cached(("ssz", e["text"]), lambda: fit_size(e["text"], 960, 220, (64, 56, 48)))
+        nch = sum(len(sg) for sg, _ in seg_text(e["text"]))
+        nvis = min(nch, (int(nch * (t - e["t"]) / (e["d"] * 0.55)) // 2 + 1) * 2)
+        cap = cached(("s", e["text"], nvis), lambda: text_layer(e["text"], csz, 960, stroke=8, nvis=nvis))
         d.rounded_rectangle([40, 1100, W - 40, 1340], 30, fill=(0, 0, 0), outline=SPK_COLOR[e["spk"]], width=8)
-        paste_scaled(im, cap, W / 2, 1220, min(1.0, ease_pop(k)))
+        paste_scaled(im, cap, W / 2, 1220, 1.0)
 
     # キャラ
     for kind, cx, phase in ((CAST[0], 275, 0.0), (CAST[1], 805, 1.3)):
         active = e["spk"] == kind
         lit = active or e["spk"] is None
-        mouth = int(abs(math.sin(t * 20)) * 2.99) if active else 0
+        mouth = int(abs(math.sin(t * 24)) * 2.99) if active else 0
         blink = ((t + phase) % 2.8) < 0.12
         if e.get("shake") and k < 25:
             expr = "smug" if active else "surprised"
@@ -405,13 +478,51 @@ def render(e, t, total, title):
             expr = "smug" if kind == CAST[1] else "normal"
         else:
             expr = "normal"
-        scale = 0.80 if active else 0.68
-        sp = cached(("sp", kind, mouth, expr, blink, lit, scale), lambda: (lambda b: b.resize(
-            (int(b.width * scale), int(b.height * scale)), Image.LANCZOS))(
-            chars.sprite(kind, mouth, expr, blink) if lit else chars.dimmed(chars.sprite(kind, mouth, expr, blink))))
-        bob = int(abs(math.sin(t * 9)) * 22) if active else 0
-        im.paste(sp, (cx - sp.width // 2, 1912 - sp.height - bob), sp)
+        scale = 0.82 if active else 0.68
+        tilt = int(round(2 * math.sin(t * 9 + phase))) * 2 if active else 0
+        sq = int(round(math.sin(t * 18))) if active else 0
+        def make(kind=kind, mouth=mouth, expr=expr, blink=blink, lit=lit, scale=scale, tilt=tilt, sq=sq):
+            b = chars.sprite(kind, mouth, expr, blink)
+            if not lit:
+                b = chars.dimmed(b)
+            b = b.resize((int(b.width * scale * (1 - sq * 0.03)), int(b.height * scale * (1 + sq * 0.04))), Image.LANCZOS)
+            return b.rotate(tilt, expand=True, resample=Image.BICUBIC) if tilt else b
+        sp = cached(("sp", kind, mouth, expr, blink, lit, scale, tilt, sq), make)
+        if active:
+            hop = int(math.sin(math.pi * k / 7) * 80) if k < 7 else int(abs(math.sin(t * 10)) * 20)
+        elif e.get("shake") and k < 10:
+            hop = int(math.sin(math.pi * k / 10) * 110)
+        else:
+            hop = int(math.sin(t * 3 + phase) * 6)
+        im.paste(sp, (cx - sp.width // 2, 1912 - sp.height - hop), sp)
 
+    if e.get("stamp") and k < 28 and e["spk"]:
+        st_im = cached(("stamp", e["stamp"]), lambda: stamp_layer(e["stamp"]))
+        lx = 275 if e["spk"] == CAST[1] else 805
+        hw = st_im.width * 0.56 + 10
+        paste_scaled(im, st_im, min(max(lx, hw), W - hw), 1420, ease_pop(k) * (1 + 0.04 * math.sin(t * 30)))
+    if e.get("confetti") and k < 45:
+        rnd = random.Random(int(e["t"] * 1000))
+        tt = k / FPS
+        y0 = 620 + q["ans"] * 160 + 65
+        for _ in range(90):
+            ang, spd, sz = rnd.uniform(-math.pi, 0), rnd.uniform(400, 1700), rnd.randint(14, 30)
+            col, x0 = rnd.choice(CONFETTI), rnd.uniform(200, W - 200)
+            x = x0 + math.cos(ang) * spd * tt
+            y = y0 + math.sin(ang) * spd * tt + 2200 * tt * tt
+            if rnd.random() < 0.5:
+                d.rectangle([x, y, x + sz, y + sz * 0.6], fill=col)
+            else:
+                d.ellipse([x, y, x + sz * 0.8, y + sz * 0.8], fill=col)
+
+    beat = 60 / BPM
+    punch = [0.06, 0.04, 0.025, 0.012, 0.005][k] if k < 5 else 0.0
+    if e.get("shake"):
+        punch *= 2.2
+    pulse = 0.012 * max(0.0, 1 - (t % beat) / beat * 3)
+    im = zoomed(im, 1 + punch + pulse)
+    if q and q["count"] and k < 3:
+        im = Image.blend(im, Image.new("RGB", im.size, WHITE), 0.3 * (1 - k / 3))
     if e.get("shake") and k < 8:
         amp = 26 * (1 - k / 8)
         im = im.transform(im.size, Image.AFFINE, (1, 0, random.uniform(-amp, amp), 0, 1, random.uniform(-amp, amp)))
