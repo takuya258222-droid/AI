@@ -23,7 +23,7 @@ def font(size):
 # ojt = OpenJTalk(簡易音声), vv = VOICEVOX(話者ID)
 VOICE = {"R": ("ojt", dict(half_tone=5, speed=1.3)), "M": ("ojt", dict(half_tone=0, speed=1.3)),
          "Z": ("vv", 3), "T": ("vv", 2)}
-VV_SPEED = 1.25
+VV_SPEED = 1.3
 VV_DIR = os.path.join(HERE, ".voicevox")
 SPK_COLOR = {"R": (255, 90, 90), "M": (255, 210, 60), "Z": (150, 230, 100), "T": (255, 140, 190)}
 CAST = ["R", "M"]
@@ -139,7 +139,8 @@ def build(script):
                     flash=RED if first else None, shake=first, bg=sc.get("bg", 0))
         elif sc["type"] == "score":
             total = sum(v for _, v in sc["items"])
-            st = dict(items=sc["items"], shown=0, total=None, rank=sc["rank"], label=sc["label"], sum=total)
+            st = dict(items=sc["items"], shown=0, total=None, rank=sc["rank"], label=sc["label"], sum=total,
+                      max=sc.get("max", 20), judge=sc.get("judge", ""), future=None)
             sfx.append((t, se_pop()))
             intro = sc["intro"]
             say(intro["spk"], intro["text"], intro.get("read"), head="", q=None, score=dict(st), bg=sc.get("bg", 2))
@@ -151,11 +152,14 @@ def build(script):
             st.update(shown=len(sc["items"]), total=total)
             for i, l in enumerate(sc["lines"]):
                 first = i == 0
-                if first:
+                fut = l.get("show") == "future"
+                if fut:
+                    st["future"] = sc["future"]
+                if first or fut:
                     sfx.append((t, se_don()))
                     sfx.append((t + 0.05, se_correct()))
-                say(l["spk"], l["text"], l.get("read"), head="", q=None, score=dict(st, first=first), bg=sc.get("bg", 2),
-                    flash=RED if first else None, shake=first)
+                say(l["spk"], l["text"], l.get("read"), head="", q=None, score=dict(st, first=first, ffirst=fut),
+                    bg=sc.get("bg", 2), flash=(RED if first else WHITE if fut else None), shake=first or fut)
         else:
             qn += 1
             q = dict(n=qn, total=nq, opts=sc["opts"], ans=sc["ans"], reveal=False, count=None)
@@ -163,9 +167,9 @@ def build(script):
             say(CAST[0], sc["q"], sc.get("q_read"), head=sc["q"], q=dict(q), bg=qn)
             for c in (3, 2, 1):
                 sfx.append((t, se_tick()))
-                ev.append(dict(t=t, d=0.6, spk=None, text="", audio=None, head=sc["q"],
+                ev.append(dict(t=t, d=0.5, spk=None, text="", audio=None, head=sc["q"],
                                q=dict(q, count=c), bg=qn, pop=True))
-                t += 0.6
+                t += 0.5
             q["reveal"] = True
             for i, l in enumerate(sc["lines"]):
                 first = i == 0
@@ -304,27 +308,40 @@ def render(e, t, total, title):
             paste_scaled(im, num, W / 2, 1230, s)
     elif e.get("score"):
         st = e["score"]
-        ttl = cached(("st", st["label"]), lambda: text_layer(st["label"], 92, 980, color=YELLOW, stroke=12))
-        paste_scaled(im, ttl, W / 2, 235, 1.0)
+        ttl = cached(("st", st["label"]), lambda: text_layer(st["label"], 88, 980, color=YELLOW, stroke=12))
+        paste_scaled(im, ttl, W / 2, 228, 1.0)
+        if st["judge"]:
+            d.rounded_rectangle([110, 290, W - 110, 344], 27, fill=WHITE)
+            d.text((W / 2, 317), st["judge"], font=font(34), fill=(160, 0, 20), anchor="mm")
+        n = len(st["items"])
         for i, (name, val) in enumerate(st["items"]):
-            y = 330 + i * 106
-            d.rounded_rectangle([50, y, W - 50, y + 90], 22, fill=(0, 0, 0), outline=(90, 90, 110), width=4)
-            d.text((80, y + 45), name, font=font(46), fill=WHITE, anchor="lm")
-            d.rounded_rectangle([470, y + 24, 880, y + 66], 21, fill=(60, 60, 75))
+            y = 362 + i * 102
+            d.rounded_rectangle([50, y, W - 50, y + 88], 22, fill=(0, 0, 0), outline=(90, 90, 110), width=4)
+            d.text((80, y + 44), name, font=font(46), fill=WHITE, anchor="lm")
+            d.rounded_rectangle([470, y + 23, 880, y + 65], 21, fill=(60, 60, 75))
             if i < st["shown"]:
                 grow = min(1.0, (k + 1) / 10) if (i == st["shown"] - 1 and st["total"] is None) else 1.0
-                frac = val / 20 * grow
-                col = (255, int(230 - 190 * val / 20), 40)
-                d.rounded_rectangle([470, y + 24, 470 + max(42, int(410 * frac)), y + 66], 21, fill=col)
-                d.text((W - 80, y + 45), str(int(round(val * grow))), font=font(58), fill=col, anchor="rm")
+                frac = val / st["max"] * grow
+                col = (255, int(230 - 190 * val / st["max"]), 40)
+                d.rounded_rectangle([470, y + 23, 470 + max(42, int(410 * frac)), y + 65], 21, fill=col)
+                d.text((W - 80, y + 44), str(int(round(val * grow))), font=font(58), fill=col, anchor="rm")
+        y0 = 362 + n * 102 + 6
         if st["total"] is not None:
             shown = int(st["total"] * min(1.0, (k + 1) / 14)) if st.get("first") else st["total"]
-            d.rounded_rectangle([50, 872, W - 50, 1082], 30, fill=(120, 0, 10), outline=YELLOW, width=8)
-            d.text((90, 977), "合計", font=font(60), fill=WHITE, anchor="lm")
-            d.text((250, 972), f"{shown}", font=font(170), fill=YELLOW, anchor="lm", stroke_width=10, stroke_fill=BLACK)
-            d.text((250 + font(170).getlength(str(st["total"])) + 16, 1010), "点", font=font(70), fill=WHITE, anchor="lm")
+            d.rounded_rectangle([50, y0, W - 50, y0 + 170], 30, fill=(120, 0, 10), outline=YELLOW, width=8)
+            d.text((84, y0 + 85), "地獄指数", font=font(50), fill=WHITE, anchor="lm")
+            d.text((330, y0 + 80), f"{shown}", font=font(150), fill=YELLOW, anchor="lm", stroke_width=10, stroke_fill=BLACK)
+            d.text((330 + font(150).getlength(str(st["total"])) + 14, y0 + 112), "点", font=font(60), fill=WHITE, anchor="lm")
             if not st.get("first") or k >= 14:
-                d.text((W - 90, 977), st["rank"], font=font(84), fill=WHITE, anchor="rm", stroke_width=8, stroke_fill=BLACK)
+                d.text((W - 84, y0 + 85), st["rank"], font=font(72), fill=WHITE, anchor="rm", stroke_width=8, stroke_fill=BLACK)
+        if st["future"] is not None:
+            y1 = y0 + 184
+            d.rounded_rectangle([50, y1, W - 50, y1 + 120], 30, fill=(0, 40, 110), outline=(120, 200, 255), width=8)
+            d.text((84, y1 + 60), "将来性", font=font(54), fill=WHITE, anchor="lm")
+            lit = st["future"] if not st.get("ffirst") else min(st["future"], k // 4 + 1)
+            for j in range(5):
+                pts = chars.star(420 + j * 118, y1 + 60, 50)
+                d.polygon(pts, fill=YELLOW if j < lit else (70, 80, 110), outline=BLACK)
     else:
         head = cached(("H", e["head"]), lambda: fit_layer(e["head"], 980, 800, (150, 130, 110, 96, 84)))
         paste_scaled(im, head, W / 2, 620, head_pop)
