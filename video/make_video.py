@@ -4,6 +4,7 @@ usage: python3 make_video.py script.json out.mp4
 import json, math, os, random, subprocess, sys, urllib.request, wave
 import numpy as np
 import pyopenjtalk
+import chars
 from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS, SR = 1080, 1920, 30, 48000
@@ -199,33 +200,6 @@ def background(idx):
         _bg[idx] = Image.fromarray((arr + stripe[:, :, None]).clip(0, 255).astype(np.uint8), "RGB")
     return _bg[idx]
 
-def draw_char(d, cx, cy, r, kind, mouth, active, surprised):
-    rx, ry = r, int(r * 0.82)
-    skin = (255, 232, 200) if active else (150, 136, 118)
-    if kind == "R":
-        c = (220, 30, 40) if active else (120, 20, 25)
-        d.polygon([(cx, cy - ry - 10), (cx - 170, cy - ry - 110), (cx - 150, cy - ry + 40)], fill=c, outline=BLACK, width=6)
-        d.polygon([(cx, cy - ry - 10), (cx + 170, cy - ry - 110), (cx + 150, cy - ry + 40)], fill=c, outline=BLACK, width=6)
-    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=skin, outline=BLACK, width=8)
-    if kind == "R":
-        d.ellipse([cx - 38, cy - ry - 48, cx + 38, cy - ry + 28], fill=c, outline=BLACK, width=6)
-    else:
-        hat = (40, 40, 50) if active else (25, 25, 30)
-        band = (255, 215, 0) if active else (140, 120, 0)
-        d.polygon([(cx - 150, cy - ry + 30), (cx + 20, cy - ry - 170), (cx + 150, cy - ry + 30)], fill=hat, outline=BLACK, width=6)
-        d.rectangle([cx - 135, cy - ry - 20, cx + 135, cy - ry + 30], fill=band, outline=BLACK, width=5)
-        d.ellipse([cx - 240, cy - ry + 5, cx + 240, cy - ry + 75], fill=hat, outline=BLACK, width=6)
-    ew, eh = (30, 46) if surprised else (26, 36)
-    for sx in (-1, 1):
-        ex = cx + sx * int(r * 0.38)
-        d.ellipse([ex - ew, cy - 30 - eh, ex + ew, cy - 30 + eh], fill=WHITE if surprised else BLACK, outline=BLACK, width=6)
-        if surprised:
-            d.ellipse([ex - 10, cy - 40, ex + 10, cy - 20], fill=BLACK)
-        if active:
-            d.ellipse([ex + sx * 55 - 30, cy + 35, ex + sx * 55 + 30, cy + 65], fill=(255, 170, 170))
-    mh = int(8 + mouth * 50)
-    d.ellipse([cx - 45, cy + 60 - mh // 2, cx + 45, cy + 60 + mh // 2 + 14], fill=(180, 30, 40), outline=BLACK, width=6)
-
 def ease_pop(k):
     """出現アニメの拡大率 (kはイベント開始からのフレーム数)。"""
     return [0.5, 0.85, 1.12, 1.05, 1.0][k] if k < 5 else 1.0
@@ -289,12 +263,23 @@ def render(e, t, total, title):
         paste_scaled(im, cap, W / 2, 1220, min(1.0, ease_pop(k)))
 
     # キャラ
-    for kind, cx in (("R", 280), ("M", 800)):
+    for kind, cx, phase in (("R", 275, 0.0), ("M", 805, 1.3)):
         active = e["spk"] == kind
-        mouth = abs(math.sin(t * 22)) if active else 0.0
-        bob = int(math.sin(t * 9) * 14) if active else 0
-        surprised = bool(e.get("shake")) and not active and k < 20
-        draw_char(d, cx, 1735 - bob - (25 if active else 0), 215 if active else 185, kind, mouth, active or e["spk"] is None, surprised)
+        lit = active or e["spk"] is None
+        mouth = int(abs(math.sin(t * 20)) * 2.99) if active else 0
+        blink = ((t + phase) % 2.8) < 0.12
+        if e.get("shake") and k < 25:
+            expr = "smug" if active else "surprised"
+        elif active and q and q["reveal"]:
+            expr = "smug" if kind == "M" else "normal"
+        else:
+            expr = "normal"
+        scale = 0.80 if active else 0.68
+        sp = cached(("sp", kind, mouth, expr, blink, lit, scale), lambda: (lambda b: b.resize(
+            (int(b.width * scale), int(b.height * scale)), Image.LANCZOS))(
+            chars.sprite(kind, mouth, expr, blink) if lit else chars.dimmed(chars.sprite(kind, mouth, expr, blink))))
+        bob = int(abs(math.sin(t * 9)) * 22) if active else 0
+        im.paste(sp, (cx - sp.width // 2, 1912 - sp.height - bob), sp)
 
     if e.get("shake") and k < 8:
         amp = 26 * (1 - k / 8)
