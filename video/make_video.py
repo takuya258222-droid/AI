@@ -1,0 +1,346 @@
+"""Q&A形式の縦型ショート動画(1080x1920)を台本JSONから生成する。
+usage: python3 make_video.py script.json out.mp4
+"""
+import json, math, os, random, subprocess, sys, urllib.request, wave
+import numpy as np
+import pyopenjtalk
+from PIL import Image, ImageDraw, ImageFont
+
+W, H, FPS, SR = 1080, 1920, 30, 48000
+HERE = os.path.dirname(os.path.abspath(__file__))
+FONT_PATH = os.path.join(HERE, "MPLUSRounded1c-Black.ttf")
+FONT_URL = "https://raw.githubusercontent.com/google/fonts/main/ofl/mplusrounded1c/MPLUSRounded1c-Black.ttf"
+if not os.path.exists(FONT_PATH):
+    urllib.request.urlretrieve(FONT_URL, FONT_PATH)
+
+_fonts = {}
+def font(size):
+    if size not in _fonts:
+        _fonts[size] = ImageFont.truetype(FONT_PATH, size)
+    return _fonts[size]
+
+VOICE = {"R": dict(half_tone=5, speed=1.3), "M": dict(half_tone=0, speed=1.3)}
+SPK_COLOR = {"R": (255, 90, 90), "M": (255, 210, 60)}
+YELLOW, RED, WHITE, BLACK = (255, 230, 0), (255, 60, 60), (255, 255, 255), (0, 0, 0)
+
+
+# ---------- audio ----------
+def tts(text, spk):
+    x, sr = pyopenjtalk.tts(text, **VOICE[spk])
+    assert sr == SR
+    x = x.astype(np.float32) / 32768.0
+    return x / (np.abs(x).max() + 1e-6) * 0.85
+
+def env(n, decay):
+    return np.exp(-np.arange(n) / SR * decay)
+
+def tone(freq, dur, decay=8.0, vol=0.5, shape="sine"):
+    n = int(SR * dur)
+    t = np.arange(n) / SR
+    w = np.sin(2 * np.pi * freq * t)
+    if shape == "square":
+        w = np.sign(w) * 0.6
+    return (w * env(n, decay) * vol).astype(np.float32)
+
+def se_don():
+    n = int(SR * 0.5)
+    t = np.arange(n) / SR
+    sweep = np.sin(2 * np.pi * (140 * t - 150 * t * t).clip(0))
+    noise = np.random.uniform(-1, 1, n) * env(n, 40) * 0.5
+    return ((sweep * env(n, 7) + noise) * 0.9).astype(np.float32)
+
+def se_tick():
+    return tone(1200, 0.08, 40, 0.4, "square")
+
+def se_correct():
+    a = np.zeros(int(SR * 0.7), np.float32)
+    for i, f in enumerate([1047, 1319, 1568, 2093]):
+        s = tone(f, 0.4, 9, 0.35)
+        o = int(SR * 0.07 * i)
+        a[o:o + len(s)] += s[: len(a) - o]
+    return a
+
+def se_pop():
+    n = int(SR * 0.12)
+    t = np.arange(n) / SR
+    return (np.sin(2 * np.pi * (500 + 3000 * t) * t) * env(n, 25) * 0.35).astype(np.float32)
+
+def bgm(total):
+    n = int(SR * total)
+    out = np.zeros(n, np.float32)
+    beat = 60 / 140
+    bass = [110, 110, 131, 98]
+    i = 0
+    while i * beat < total:
+        o = int(i * beat * SR)
+        k = tone(60, 0.18, 22, 0.5)
+        out[o:o + len(k)] += k[: n - o]
+        b = tone(bass[(i // 4) % 4], beat * 0.9, 6, 0.18, "square")
+        out[o:o + len(b)] += b[: n - o]
+        h_o = o + int(beat / 2 * SR)
+        if h_o < n:
+            hh = (np.random.uniform(-1, 1, int(SR * 0.04)) * env(int(SR * 0.04), 90) * 0.12).astype(np.float32)
+            out[h_o:h_o + len(hh)] += hh[: n - h_o]
+        i += 1
+    return out * 0.35
+
+
+# ---------- timeline ----------
+def build(script):
+    """台本を時刻つきイベント列に展開する。"""
+    ev, sfx, t = [], [], 0.0
+    qn = 0
+    nq = sum(1 for s in script["scenes"] if s["type"] == "quiz")
+
+    def say(spk, text, read=None, **kw):
+        nonlocal t
+        a = tts(read or text.replace("『", "").replace("』", ""), spk)
+        d = len(a) / SR + 0.12
+        ev.append(dict(t=t, d=d, spk=spk, text=text, audio=a, **kw))
+        t += d
+
+    for sc in script["scenes"]:
+        if sc["type"] == "talk":
+            for i, l in enumerate(sc["lines"]):
+                first = i == 0
+                if first:
+                    sfx.append((t, se_don()))
+                say(l["spk"], l["text"], l.get("read"), head=sc["head"], q=None,
+                    flash=RED if first else None, shake=first, bg=sc.get("bg", 0))
+        else:
+            qn += 1
+            q = dict(n=qn, total=nq, opts=sc["opts"], ans=sc["ans"], reveal=False, count=None)
+            sfx.append((t, se_pop()))
+            say("R", sc["q"], sc.get("q_read"), head=sc["q"], q=dict(q), bg=qn)
+            for c in (3, 2, 1):
+                sfx.append((t, se_tick()))
+                ev.append(dict(t=t, d=0.6, spk=None, text="", audio=None, head=sc["q"],
+                               q=dict(q, count=c), bg=qn, pop=True))
+                t += 0.6
+            q["reveal"] = True
+            for i, l in enumerate(sc["lines"]):
+                first = i == 0
+                if first:
+                    sfx.append((t, se_don()))
+                    sfx.append((t + 0.05, se_correct()))
+                say(l["spk"], l["text"], l.get("read"), head=sc["q"], q=dict(q), bg=qn,
+                    flash=WHITE if first else None, shake=first)
+    return ev, sfx, t + 0.4
+
+
+# ---------- drawing ----------
+def seg_text(text):
+    """『』で囲まれた部分を強調セグメントに分ける。"""
+    segs, emph, buf = [], False, ""
+    for ch in text:
+        if ch in "『』":
+            if buf:
+                segs.append((buf, emph))
+            buf, emph = "", ch == "『"
+        else:
+            buf += ch
+    if buf:
+        segs.append((buf, emph))
+    return segs
+
+def layout(text, size, maxw):
+    f = font(size)
+    lines, cur, cw = [], [], 0
+    for s, e in seg_text(text):
+        for ch in s:
+            if ch == "\n":
+                lines.append((cur, cw))
+                cur, cw = [], 0
+                continue
+            w = f.getlength(ch)
+            if cw + w > maxw and cur and ch not in "、。！？」…":
+                lines.append((cur, cw))
+                cur, cw = [], 0
+            cur.append((ch, e, w))
+            cw += w
+    if cur:
+        lines.append((cur, cw))
+    return lines
+
+def text_layer(text, size, maxw, color=WHITE, emph=YELLOW, stroke=10):
+    lines = layout(text, size, maxw)
+    lh = int(size * 1.25)
+    im = Image.new("RGBA", (maxw + stroke * 4, lh * len(lines) + stroke * 4), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    f = font(size)
+    for i, (chars, lw) in enumerate(lines):
+        x = (im.width - lw) / 2
+        for ch, e, w in chars:
+            d.text((x, stroke + i * lh), ch, font=f, fill=emph if e else color,
+                   stroke_width=stroke, stroke_fill=BLACK)
+            x += w
+    return im
+
+def fit_layer(text, maxw, maxh, sizes, **kw):
+    for s in sizes:
+        im = text_layer(text, s, maxw, **kw)
+        ok_lines = "\n" not in text or len(layout(text, s, maxw)) == text.count("\n") + 1
+        if im.height <= maxh and ok_lines:
+            return im
+    return im
+
+BG_COLORS = [((70, 0, 10), (10, 0, 30)), ((0, 30, 90), (10, 0, 40)),
+             ((70, 0, 80), (10, 0, 30)), ((0, 70, 60), (0, 10, 40)), ((90, 40, 0), (30, 0, 10))]
+_bg = {}
+def background(idx):
+    idx %= len(BG_COLORS)
+    if idx not in _bg:
+        top, bot = BG_COLORS[idx]
+        g = np.linspace(0, 1, H)[:, None, None]
+        arr = np.array(top)[None, None, :] * (1 - g) + np.array(bot)[None, None, :] * g
+        arr = np.repeat(arr, W, axis=1)
+        yy, xx = np.mgrid[0:H, 0:W]
+        stripe = (((xx + yy) // 60) % 2) * 14
+        _bg[idx] = Image.fromarray((arr + stripe[:, :, None]).clip(0, 255).astype(np.uint8), "RGB")
+    return _bg[idx]
+
+def draw_char(d, cx, cy, r, kind, mouth, active, surprised):
+    rx, ry = r, int(r * 0.82)
+    skin = (255, 232, 200) if active else (150, 136, 118)
+    if kind == "R":
+        c = (220, 30, 40) if active else (120, 20, 25)
+        d.polygon([(cx, cy - ry - 10), (cx - 170, cy - ry - 110), (cx - 150, cy - ry + 40)], fill=c, outline=BLACK, width=6)
+        d.polygon([(cx, cy - ry - 10), (cx + 170, cy - ry - 110), (cx + 150, cy - ry + 40)], fill=c, outline=BLACK, width=6)
+    d.ellipse([cx - rx, cy - ry, cx + rx, cy + ry], fill=skin, outline=BLACK, width=8)
+    if kind == "R":
+        d.ellipse([cx - 38, cy - ry - 48, cx + 38, cy - ry + 28], fill=c, outline=BLACK, width=6)
+    else:
+        hat = (40, 40, 50) if active else (25, 25, 30)
+        band = (255, 215, 0) if active else (140, 120, 0)
+        d.polygon([(cx - 150, cy - ry + 30), (cx + 20, cy - ry - 170), (cx + 150, cy - ry + 30)], fill=hat, outline=BLACK, width=6)
+        d.rectangle([cx - 135, cy - ry - 20, cx + 135, cy - ry + 30], fill=band, outline=BLACK, width=5)
+        d.ellipse([cx - 240, cy - ry + 5, cx + 240, cy - ry + 75], fill=hat, outline=BLACK, width=6)
+    ew, eh = (30, 46) if surprised else (26, 36)
+    for sx in (-1, 1):
+        ex = cx + sx * int(r * 0.38)
+        d.ellipse([ex - ew, cy - 30 - eh, ex + ew, cy - 30 + eh], fill=WHITE if surprised else BLACK, outline=BLACK, width=6)
+        if surprised:
+            d.ellipse([ex - 10, cy - 40, ex + 10, cy - 20], fill=BLACK)
+        if active:
+            d.ellipse([ex + sx * 55 - 30, cy + 35, ex + sx * 55 + 30, cy + 65], fill=(255, 170, 170))
+    mh = int(8 + mouth * 50)
+    d.ellipse([cx - 45, cy + 60 - mh // 2, cx + 45, cy + 60 + mh // 2 + 14], fill=(180, 30, 40), outline=BLACK, width=6)
+
+def ease_pop(k):
+    """出現アニメの拡大率 (kはイベント開始からのフレーム数)。"""
+    return [0.5, 0.85, 1.12, 1.05, 1.0][k] if k < 5 else 1.0
+
+def paste_scaled(base, layer, cx, cy, s):
+    if s != 1.0:
+        layer = layer.resize((max(1, int(layer.width * s)), max(1, int(layer.height * s))), Image.BILINEAR)
+    base.paste(layer, (int(cx - layer.width / 2), int(cy - layer.height / 2)), layer)
+
+_cache = {}
+def cached(key, fn):
+    if key not in _cache:
+        _cache[key] = fn()
+    return _cache[key]
+
+def render(e, t, total, title):
+    k = int((t - e["t"]) * FPS)
+    im = background(e.get("bg", 0)).copy()
+    d = ImageDraw.Draw(im)
+    # 上部バー + 進行バー
+    d.rectangle([0, 0, W, 120], fill=(0, 0, 0))
+    d.text((W / 2, 60), title, font=font(54), fill=YELLOW, anchor="mm")
+    d.rectangle([0, 120, W, 138], fill=(60, 60, 60))
+    d.rectangle([0, 120, int(W * t / total), 138], fill=RED)
+
+    q = e.get("q")
+    head_pop = ease_pop(k) if (q is None or (not q["reveal"] and q["count"] is None)) else 1.0
+    if q:
+        badge = f"Q{q['n']} / {q['total']}"
+        d.rounded_rectangle([W / 2 - 170, 170, W / 2 + 170, 260], 45, fill=RED, outline=WHITE, width=6)
+        d.text((W / 2, 215), badge, font=font(60), fill=WHITE, anchor="mm")
+        head = cached(("h", e["head"]), lambda: fit_layer(e["head"], 980, 300, (96, 84, 72)))
+        paste_scaled(im, head, W / 2, 430, head_pop)
+        for i, opt in enumerate(q["opts"]):
+            y = 620 + i * 160
+            is_ans = i == q["ans"]
+            if q["reveal"]:
+                fill = (20, 170, 70) if is_ans else (45, 45, 55)
+                tc = WHITE if is_ans else (120, 120, 130)
+            else:
+                fill, tc = (245, 245, 255), (20, 20, 40)
+            grow = 14 if (q["reveal"] and is_ans and k < 6) else 0
+            d.rounded_rectangle([70 - grow, y - grow, W - 70 + grow, y + 130 + grow], 30, fill=fill,
+                                outline=YELLOW if (q["reveal"] and is_ans) else BLACK, width=8)
+            d.text((120, y + 65), "ABC"[i], font=font(80), fill=RED if not q["reveal"] else tc, anchor="lm")
+            d.text((230, y + 65), opt, font=font(64), fill=tc, anchor="lm")
+            if q["reveal"] and is_ans:
+                d.text((W - 150, y + 65), "正解", font=font(56), fill=YELLOW, anchor="mm")
+        if q["count"]:
+            s = ease_pop(k)
+            num = cached(("c", q["count"]), lambda: text_layer(str(q["count"]), 300, 400, color=YELLOW, stroke=16))
+            paste_scaled(im, num, W / 2, 1230, s)
+    else:
+        head = cached(("H", e["head"]), lambda: fit_layer(e["head"], 980, 800, (150, 130, 110, 96, 84)))
+        paste_scaled(im, head, W / 2, 620, head_pop)
+
+    # セリフ帯
+    if e["spk"]:
+        cap = cached(("s", e["text"]), lambda: fit_layer(e["text"], 960, 220, (64, 56, 48), stroke=8))
+        d.rounded_rectangle([40, 1100, W - 40, 1340], 30, fill=(0, 0, 0), outline=SPK_COLOR[e["spk"]], width=8)
+        paste_scaled(im, cap, W / 2, 1220, min(1.0, ease_pop(k)))
+
+    # キャラ
+    for kind, cx in (("R", 280), ("M", 800)):
+        active = e["spk"] == kind
+        mouth = abs(math.sin(t * 22)) if active else 0.0
+        bob = int(math.sin(t * 9) * 14) if active else 0
+        surprised = bool(e.get("shake")) and not active and k < 20
+        draw_char(d, cx, 1735 - bob - (25 if active else 0), 215 if active else 185, kind, mouth, active or e["spk"] is None, surprised)
+
+    if e.get("shake") and k < 8:
+        amp = 26 * (1 - k / 8)
+        im = im.transform(im.size, Image.AFFINE, (1, 0, random.uniform(-amp, amp), 0, 1, random.uniform(-amp, amp)))
+    if e.get("flash") and k < 6:
+        ov = Image.new("RGB", im.size, e["flash"])
+        im = Image.blend(im, ov, 0.7 * (1 - k / 6))
+    return im
+
+
+def main(script_path, out_path):
+    script = json.load(open(script_path, encoding="utf-8"))
+    random.seed(0)
+    np.random.seed(0)
+    ev, sfx, total = build(script)
+
+    audio = bgm(total)
+    for e in ev:
+        if e["audio"] is not None:
+            o = int(e["t"] * SR)
+            audio[o:o + len(e["audio"])] += e["audio"][: len(audio) - o]
+    for t0, s in sfx:
+        o = int(t0 * SR)
+        audio[o:o + len(s)] += s[: len(audio) - o] * 0.6
+    audio = np.clip(audio, -1, 1)
+    wav_path = out_path + ".wav"
+    with wave.open(wav_path, "wb") as w:
+        w.setnchannels(1); w.setsampwidth(2); w.setframerate(SR)
+        w.writeframes((audio * 32767).astype(np.int16).tobytes())
+
+    ff = subprocess.Popen(
+        ["ffmpeg", "-y", "-loglevel", "error", "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}",
+         "-r", str(FPS), "-i", "-", "-i", wav_path, "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+         "-pix_fmt", "yuv420p", "-c:a", "aac", "-b:a", "160k", "-shortest", "-movflags", "+faststart", out_path],
+        stdin=subprocess.PIPE)
+    idx = 0
+    for f in range(int(total * FPS)):
+        t = f / FPS
+        while idx + 1 < len(ev) and t >= ev[idx + 1]["t"]:
+            idx += 1
+        ff.stdin.write(render(ev[idx], t, total, script["title"]).tobytes())
+    ff.stdin.close()
+    ff.wait()
+    os.remove(wav_path)
+    print(f"{out_path}: {total:.1f}s, {len(ev)} events")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
