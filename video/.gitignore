@@ -1,3 +1,4 @@
 out/
 *.ttf
 __pycache__/
+.voicevox/

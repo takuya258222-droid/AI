@@ -9,7 +9,9 @@ BLACK = (30, 20, 30, 255)
 
 PAL = {
     "R": dict(hair=(92, 56, 44), hair_hi=(150, 98, 74), iris=(190, 60, 50), iris_lo=(240, 130, 90)),
-    "M": dict(hair=(250, 208, 84), hair_hi=(255, 240, 170), iris=(214, 150, 20), iris_lo=(255, 215, 90)),
+    "M": dict(hair=(250, 208, 84), hair_hi=(255, 240, 170), iris=(214, 150, 20), iris_lo=(255, 215, 90), brow=(170, 120, 30)),
+    "Z": dict(hair=(168, 214, 118), hair_hi=(226, 246, 180), iris=(226, 150, 40), iris_lo=(255, 214, 120), brow=(96, 146, 62)),
+    "T": dict(hair=(244, 146, 186), hair_hi=(255, 206, 226), iris=(150, 76, 176), iris_lo=(220, 150, 232), brow=(196, 96, 136)),
 }
 SKIN_TOP, SKIN_BOT = (255, 242, 224), (250, 212, 184)
 
@@ -68,9 +70,14 @@ def base(kind):
                 d.ellipse(sc([x - 38, 610, x + 38, 690]), fill=255)
             for i, (y, r) in enumerate([(540, 40), (592, 34), (638, 27)]):
                 d.ellipse(sc([56 - r + i * 4, y - 30, 56 + r + i * 4, y + 30]), fill=255)
-        else:
+        elif kind == "R":
             d.rounded_rectangle(sc([28, 440, 100, 660]), 30 * S, fill=255)
             d.rounded_rectangle(sc([500, 440, 572, 660]), 30 * S, fill=255)
+        elif kind == "T":
+            for sx in (-1, 1):
+                for i, (y, r) in enumerate([(455, 62), (530, 54), (596, 44), (648, 32), (686, 20)]):
+                    x = 300 + sx * (234 - i * 3)
+                    d.ellipse(sc([x - r, y - 44, x + r, y + 44]), fill=255)
     im.alpha_composite(blob(back, p["hair"]))
     d = ImageDraw.Draw(im)
     if kind == "R":
@@ -78,7 +85,23 @@ def base(kind):
             d.rounded_rectangle(sc([x0, 470, x0 + 88, 560]), 14 * S, fill=(225, 40, 55), outline=BLACK, width=5 * S)
             for y in (488, 532):
                 d.line(sc([(x0 + 6, y), (x0 + 82, y)]), fill=(255, 255, 255), width=7 * S)
-    else:
+    elif kind == "T":
+        for sx in (-1, 1):
+            for i, (y, r) in enumerate([(492, 58), (563, 49), (622, 38), (668, 26)]):
+                x = 300 + sx * (233 - i * 3)
+                d.arc(sc([x - r, y - 16, x + r, y + 16]), 0, 180, fill=p["hair_hi"], width=5 * S)
+    elif kind == "Z":
+        def pods(dd):
+            for sx in (-1, 1):
+                for i, (y, rx, ry) in enumerate([(430, 34, 40), (492, 44, 48), (566, 42, 46), (634, 34, 40)]):
+                    x = 300 + sx * (244 + i * 2)
+                    dd.ellipse(sc([x - rx, y - ry, x + rx, y + ry]), fill=255)
+        im.alpha_composite(blob(pods, (140, 196, 92)))
+        d = ImageDraw.Draw(im)
+        for sx in (-1, 1):
+            for y in (492, 566, 634):
+                d.ellipse(sc([300 + sx * 254 - 16, y - 26, 300 + sx * 254 + 4, y - 6]), fill=(214, 240, 170))
+    elif kind == "M":
         d.polygon(sc([(64, 668), (24, 650), (30, 700)]), fill=(225, 40, 55), outline=BLACK)
         d.polygon(sc([(64, 668), (104, 650), (98, 700)]), fill=(225, 40, 55), outline=BLACK)
         d.ellipse(sc([52, 656, 76, 680]), fill=(225, 40, 55), outline=BLACK, width=3 * S)
@@ -125,7 +148,7 @@ def base(kind):
         im.alpha_composite(blob(lambda dd: dd.ellipse(sc([256, 212, 344, 300]), fill=255), red))
         d = ImageDraw.Draw(im)
         d.ellipse(sc([274, 226, 300, 250]), fill=(255, 150, 150))
-    else:
+    elif kind == "M":
         hat, hat_hi = (52, 46, 74), (92, 84, 124)
         def cone(dd):
             dd.polygon(sc([(140, 320), (212, 150), (330, 40), (416, 26), (392, 96), (372, 150), (462, 320)]), fill=255)
@@ -142,6 +165,25 @@ def base(kind):
             dd.polygon(sc([(430, 286), (488, 246), (492, 322)]), fill=255)
             dd.ellipse(sc([414, 270, 448, 304]), fill=255)
         im.alpha_composite(blob(bow, (250, 250, 250), ow=5))
+    if kind == "Z":
+        def sprout(dd):
+            dd.polygon(sc([(300, 300), (226, 226), (206, 262), (236, 300)]), fill=255)
+            dd.polygon(sc([(300, 300), (374, 226), (394, 262), (364, 300)]), fill=255)
+            dd.ellipse(sc([204, 222, 262, 284]), fill=255)
+            dd.ellipse(sc([338, 222, 396, 284]), fill=255)
+        im.alpha_composite(blob(sprout, (120, 190, 84), ow=6))
+        d = ImageDraw.Draw(im)
+        d.line(sc([(292, 292), (236, 246)]), fill=(200, 236, 150), width=5 * S)
+        d.line(sc([(308, 292), (364, 246)]), fill=(200, 236, 150), width=5 * S)
+    elif kind == "T":
+        band = (64, 44, 84)
+        im.alpha_composite(blob(lambda dd: dd.arc(sc([96, 280, 504, 600]), 212, 328, fill=255, width=26 * S), band, ow=5))
+        def crown(dd):
+            for x in (252, 300, 348):
+                dd.polygon(sc([(x - 26, 300), (x, 240 if x == 300 else 256), (x + 26, 300)]), fill=255)
+        im.alpha_composite(blob(crown, (252, 208, 76), ow=5))
+        d = ImageDraw.Draw(im)
+        d.ellipse(sc([290, 268, 310, 288]), fill=(230, 60, 90), outline=BLACK, width=2 * S)
     return im
 
 
@@ -183,7 +225,7 @@ def sprite(kind, mouth=0, expr="normal", blink=False, _cache={}, _base={}):
         ex = CX + side * 88
         draw_eye(d, kind, ex, expr, blink, side)
         by = CY - 62
-        brow = PAL["R"]["hair"] if kind == "R" else (170, 120, 30)
+        brow = PAL[kind].get("brow", PAL[kind]["hair"])
         if expr == "surprised":
             d.arc(sc([ex - 36, by - 34, ex + 36, by + 6]), 200, 340, fill=brow, width=8 * S)
         elif expr == "smug":
@@ -221,7 +263,7 @@ if __name__ == "__main__":
     import sys
     variants = [(0, "normal", False), (2, "normal", False), (0, "normal", True), (1, "surprised", False), (0, "smug", False), (2, "smug", False)]
     sheet = Image.new("RGB", (DW * len(variants), DH * 2), (40, 40, 90))
-    for r, k in enumerate("RM"):
+    for r, k in enumerate(sys.argv[2] if len(sys.argv) > 2 else "RM"):
         for c, v in enumerate(variants):
             sp = sprite(k, *v)
             sheet.paste(sp, (c * DW, r * DH), sp)

@@ -1,7 +1,7 @@
 """Q&A形式の縦型ショート動画(1080x1920)を台本JSONから生成する。
 usage: python3 make_video.py script.json out.mp4
 """
-import json, math, os, random, subprocess, sys, urllib.request, wave
+import io, json, math, os, random, subprocess, sys, urllib.request, wave
 import numpy as np
 import pyopenjtalk
 import chars
@@ -20,15 +20,44 @@ def font(size):
         _fonts[size] = ImageFont.truetype(FONT_PATH, size)
     return _fonts[size]
 
-VOICE = {"R": dict(half_tone=5, speed=1.3), "M": dict(half_tone=0, speed=1.3)}
-SPK_COLOR = {"R": (255, 90, 90), "M": (255, 210, 60)}
+# ojt = OpenJTalk(簡易音声), vv = VOICEVOX(話者ID)
+VOICE = {"R": ("ojt", dict(half_tone=5, speed=1.3)), "M": ("ojt", dict(half_tone=0, speed=1.3)),
+         "Z": ("vv", 3), "T": ("vv", 2)}
+VV_SPEED = 1.25
+VV_DIR = os.path.join(HERE, ".voicevox")
+SPK_COLOR = {"R": (255, 90, 90), "M": (255, 210, 60), "Z": (150, 230, 100), "T": (255, 140, 190)}
+CAST = ["R", "M"]
+CREDIT = ""
 YELLOW, RED, WHITE, BLACK = (255, 230, 0), (255, 60, 60), (255, 255, 255), (0, 0, 0)
 
 
 # ---------- audio ----------
+_vv = None
+def vv_tts(text, sid):
+    global _vv
+    if _vv is None:
+        from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
+        ort = Onnxruntime.load_once(filename=os.path.join(VV_DIR, "libvoicevox_onnxruntime.so"))
+        dic = pyopenjtalk.OPEN_JTALK_DICT_DIR
+        _vv = Synthesizer(ort, OpenJtalk(dic.decode() if isinstance(dic, bytes) else dic))
+        with VoiceModelFile.open(os.path.join(VV_DIR, "0.vvm")) as m:
+            _vv.load_voice_model(m)
+    q = _vv.create_audio_query(text, sid)
+    q.speed_scale, q.pre_phoneme_length, q.post_phoneme_length = VV_SPEED, 0.03, 0.03
+    q.intonation_scale = 1.3
+    with wave.open(io.BytesIO(_vv.synthesis(q, sid))) as w:
+        sr = w.getframerate()
+        x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32)
+    n = int(len(x) * SR / sr)
+    return np.interp(np.arange(n) * sr / SR, np.arange(len(x)), x).astype(np.float32)
+
 def tts(text, spk):
-    x, sr = pyopenjtalk.tts(text, **VOICE[spk])
-    assert sr == SR
+    backend, arg = VOICE[spk]
+    if backend == "vv":
+        x = vv_tts(text, arg)
+    else:
+        x, sr = pyopenjtalk.tts(text, **arg)
+        assert sr == SR
     x = x.astype(np.float32) / 32768.0
     return x / (np.abs(x).max() + 1e-6) * 0.85
 
@@ -112,7 +141,7 @@ def build(script):
             qn += 1
             q = dict(n=qn, total=nq, opts=sc["opts"], ans=sc["ans"], reveal=False, count=None)
             sfx.append((t, se_pop()))
-            say("R", sc["q"], sc.get("q_read"), head=sc["q"], q=dict(q), bg=qn)
+            say(CAST[0], sc["q"], sc.get("q_read"), head=sc["q"], q=dict(q), bg=qn)
             for c in (3, 2, 1):
                 sfx.append((t, se_tick()))
                 ev.append(dict(t=t, d=0.6, spk=None, text="", audio=None, head=sc["q"],
@@ -224,6 +253,8 @@ def render(e, t, total, title):
     d.text((W / 2, 60), title, font=font(54), fill=YELLOW, anchor="mm")
     d.rectangle([0, 120, W, 138], fill=(60, 60, 60))
     d.rectangle([0, 120, int(W * t / total), 138], fill=RED)
+    if CREDIT:
+        d.text((W - 20, 160), CREDIT, font=font(26), fill=(190, 190, 200), anchor="rm")
 
     q = e.get("q")
     head_pop = ease_pop(k) if (q is None or (not q["reveal"] and q["count"] is None)) else 1.0
@@ -263,7 +294,7 @@ def render(e, t, total, title):
         paste_scaled(im, cap, W / 2, 1220, min(1.0, ease_pop(k)))
 
     # キャラ
-    for kind, cx, phase in (("R", 275, 0.0), ("M", 805, 1.3)):
+    for kind, cx, phase in ((CAST[0], 275, 0.0), (CAST[1], 805, 1.3)):
         active = e["spk"] == kind
         lit = active or e["spk"] is None
         mouth = int(abs(math.sin(t * 20)) * 2.99) if active else 0
@@ -271,7 +302,7 @@ def render(e, t, total, title):
         if e.get("shake") and k < 25:
             expr = "smug" if active else "surprised"
         elif active and q and q["reveal"]:
-            expr = "smug" if kind == "M" else "normal"
+            expr = "smug" if kind == CAST[1] else "normal"
         else:
             expr = "normal"
         scale = 0.80 if active else 0.68
@@ -292,6 +323,9 @@ def render(e, t, total, title):
 
 def main(script_path, out_path):
     script = json.load(open(script_path, encoding="utf-8"))
+    global CREDIT
+    CAST[:] = script.get("cast", CAST)
+    CREDIT = script.get("credit", "")
     random.seed(0)
     np.random.seed(0)
     ev, sfx, total = build(script)
