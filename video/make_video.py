@@ -137,6 +137,18 @@ def build(script):
                     sfx.append((t, se_don()))
                 say(l["spk"], l["text"], l.get("read"), head=sc["head"], q=None,
                     flash=RED if first else None, shake=first, bg=sc.get("bg", 0))
+        elif sc["type"] == "advice":
+            st = dict(label=sc["label"], judge=sc.get("judge", ""), bad=sc["bad"], good=sc["good"], show_good=False)
+            for i, l in enumerate(sc["lines"]):
+                first = i == 0
+                turn = l.get("show") == "good"
+                if turn:
+                    st["show_good"] = True
+                    sfx.append((t + 0.05, se_correct()))
+                if first or turn:
+                    sfx.append((t, se_don()))
+                say(l["spk"], l["text"], l.get("read"), head="", q=None, advice=dict(st, turn=turn), bg=sc.get("bg", 3),
+                    flash=(RED if first else WHITE if turn else None), shake=first or turn)
         elif sc["type"] == "score":
             total = sum(v for _, v in sc["items"])
             st = dict(items=sc["items"], shown=0, total=None, rank=sc["rank"], label=sc["label"], sum=total,
@@ -342,6 +354,35 @@ def render(e, t, total, title):
             for j in range(5):
                 pts = chars.star(420 + j * 118, y1 + 60, 50)
                 d.polygon(pts, fill=YELLOW if j < lit else (70, 80, 110), outline=BLACK)
+    elif e.get("advice"):
+        st = e["advice"]
+        ttl = cached(("st", st["label"]), lambda: text_layer(st["label"], 88, 980, color=YELLOW, stroke=12))
+        paste_scaled(im, ttl, W / 2, 228, 1.0)
+        if st["judge"]:
+            d.rounded_rectangle([110, 290, W - 110, 344], 27, fill=WHITE)
+            d.text((W / 2, 317), st["judge"], font=font(34), fill=(160, 0, 20), anchor="mm")
+        panels = [("ここがダメ", st["bad"], (110, 0, 14), (255, 90, 90), 366, True, False)]
+        if st["show_good"]:
+            panels.append(("こうすればいい", st["good"], (0, 84, 44), (90, 240, 140), 730, False, st.get("turn")))
+        for name, rows, fill, edge, y, bad, pop in panels:
+            if pop and k < 5:
+                continue_scale = ease_pop(k)
+            else:
+                continue_scale = 1.0
+            hgt = int(346 * min(1.0, continue_scale))
+            d.rounded_rectangle([50, y, W - 50, y + hgt], 30, fill=fill, outline=edge, width=8)
+            if hgt < 346:
+                continue
+            cx, cy = 110, y + 58
+            if bad:
+                d.line([(cx - 26, cy - 26), (cx + 26, cy + 26)], fill=edge, width=14)
+                d.line([(cx - 26, cy + 26), (cx + 26, cy - 26)], fill=edge, width=14)
+            else:
+                d.ellipse([cx - 30, cy - 30, cx + 30, cy + 30], outline=edge, width=12)
+            d.text((165, cy), name, font=font(60), fill=edge, anchor="lm")
+            for i, row in enumerate(rows):
+                lay = cached(("adv", row), lambda: fit_layer(row, 900, 112, (50, 44, 40), stroke=6))
+                paste_scaled(im, lay, W / 2, y + 160 + i * 118, 1.0)
     else:
         head = cached(("H", e["head"]), lambda: fit_layer(e["head"], 980, 800, (150, 130, 110, 96, 84)))
         paste_scaled(im, head, W / 2, 620, head_pop)
