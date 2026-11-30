@@ -137,6 +137,25 @@ def build(script):
                     sfx.append((t, se_don()))
                 say(l["spk"], l["text"], l.get("read"), head=sc["head"], q=None,
                     flash=RED if first else None, shake=first, bg=sc.get("bg", 0))
+        elif sc["type"] == "score":
+            total = sum(v for _, v in sc["items"])
+            st = dict(items=sc["items"], shown=0, total=None, rank=sc["rank"], label=sc["label"], sum=total)
+            sfx.append((t, se_pop()))
+            intro = sc["intro"]
+            say(intro["spk"], intro["text"], intro.get("read"), head="", q=None, score=dict(st), bg=sc.get("bg", 2))
+            for i in range(len(sc["items"])):
+                sfx.append((t, tone(500 + i * 120, 0.25, 12, 0.4, "square")))
+                ev.append(dict(t=t, d=0.5, spk=None, text="", audio=None, head="", q=None,
+                               score=dict(st, shown=i + 1), bg=sc.get("bg", 2)))
+                t += 0.5
+            st.update(shown=len(sc["items"]), total=total)
+            for i, l in enumerate(sc["lines"]):
+                first = i == 0
+                if first:
+                    sfx.append((t, se_don()))
+                    sfx.append((t + 0.05, se_correct()))
+                say(l["spk"], l["text"], l.get("read"), head="", q=None, score=dict(st, first=first), bg=sc.get("bg", 2),
+                    flash=RED if first else None, shake=first)
         else:
             qn += 1
             q = dict(n=qn, total=nq, opts=sc["opts"], ans=sc["ans"], reveal=False, count=None)
@@ -283,6 +302,29 @@ def render(e, t, total, title):
             s = ease_pop(k)
             num = cached(("c", q["count"]), lambda: text_layer(str(q["count"]), 300, 400, color=YELLOW, stroke=16))
             paste_scaled(im, num, W / 2, 1230, s)
+    elif e.get("score"):
+        st = e["score"]
+        ttl = cached(("st", st["label"]), lambda: text_layer(st["label"], 92, 980, color=YELLOW, stroke=12))
+        paste_scaled(im, ttl, W / 2, 235, 1.0)
+        for i, (name, val) in enumerate(st["items"]):
+            y = 330 + i * 106
+            d.rounded_rectangle([50, y, W - 50, y + 90], 22, fill=(0, 0, 0), outline=(90, 90, 110), width=4)
+            d.text((80, y + 45), name, font=font(46), fill=WHITE, anchor="lm")
+            d.rounded_rectangle([470, y + 24, 880, y + 66], 21, fill=(60, 60, 75))
+            if i < st["shown"]:
+                grow = min(1.0, (k + 1) / 10) if (i == st["shown"] - 1 and st["total"] is None) else 1.0
+                frac = val / 20 * grow
+                col = (255, int(230 - 190 * val / 20), 40)
+                d.rounded_rectangle([470, y + 24, 470 + max(42, int(410 * frac)), y + 66], 21, fill=col)
+                d.text((W - 80, y + 45), str(int(round(val * grow))), font=font(58), fill=col, anchor="rm")
+        if st["total"] is not None:
+            shown = int(st["total"] * min(1.0, (k + 1) / 14)) if st.get("first") else st["total"]
+            d.rounded_rectangle([50, 872, W - 50, 1082], 30, fill=(120, 0, 10), outline=YELLOW, width=8)
+            d.text((90, 977), "合計", font=font(60), fill=WHITE, anchor="lm")
+            d.text((250, 972), f"{shown}", font=font(170), fill=YELLOW, anchor="lm", stroke_width=10, stroke_fill=BLACK)
+            d.text((250 + font(170).getlength(str(st["total"])) + 16, 1010), "点", font=font(70), fill=WHITE, anchor="lm")
+            if not st.get("first") or k >= 14:
+                d.text((W - 90, 977), st["rank"], font=font(84), fill=WHITE, anchor="rm", stroke_width=8, stroke_fill=BLACK)
     else:
         head = cached(("H", e["head"]), lambda: fit_layer(e["head"], 980, 800, (150, 130, 110, 96, 84)))
         paste_scaled(im, head, W / 2, 620, head_pop)
