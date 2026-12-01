@@ -47,6 +47,9 @@ def build(script):
     ev, sfx, t = [], [], 0.0
     for si, seg in enumerate(script["segments"]):
         sfx.append((t, mv.se_don() * 0.7 if si == 0 else mv.se_pop()))
+        if seg["panel"]["type"] == "intro":
+            for i in range(4):
+                sfx.append((t + 0.05 + i * 0.16, mv.tone(990 if i % 2 == 0 else 740, 0.15, 6, 0.3, "square")))
         for li, l in enumerate(seg["lines"]):
             a = mv.tts(l.get("read") or l["text"].replace("『", "").replace("』", ""), l["spk"])
             d = len(a) / SR + 0.05
@@ -132,6 +135,21 @@ def panel_cards(im, d, p, shown, k, dx):
             lay = cached(("crow", row), lambda row=row: mv.fit_layer(row, 760, 70, (44, 40, 36), stroke=6))
             mv.paste_scaled(im, lay, 470 + ox, y + 98 + j * 52, 1.0)
 
+def stamp(text):
+    lay = mv.text_layer(text, 210, 860, color=YELLOW, stroke=16)
+    x0, _, x1, _ = lay.getbbox()
+    lay = lay.crop((max(0, x0 - 40), 0, min(lay.width, x1 + 40), lay.height))
+    bg = Image.new("RGBA", (lay.width + 40, lay.height + 30), (0, 0, 0, 0))
+    ImageDraw.Draw(bg).rounded_rectangle([0, 0, bg.width - 1, bg.height - 1], 40, fill=(220, 15, 40, 255), outline=WHITE, width=10)
+    bg.alpha_composite(lay, (20, 15))
+    return bg.rotate(-5, expand=True, resample=Image.BICUBIC)
+
+def panel_intro(im, d, p, t, still):
+    st = cached(("stamp", p["alarm"]), lambda: stamp(p["alarm"]))
+    j = 0 if still else math.sin(t * 40) * 6
+    s = 1.0 if still else 1 + 0.04 * abs(math.sin(t * 6))
+    mv.paste_scaled(im, st, 470 + j, 870, s)
+
 def panel_text(im, d, p, k, dx):
     d.rounded_rectangle([60 + dx, 670, 880 + dx, 1070], 28, fill=(230, 20, 45, 235), outline=YELLOW, width=8)
     lay = cached(("ptext", p["text"]), lambda: mv.fit_layer(p["text"], 760, 360, (84, 72, 64), stroke=10))
@@ -144,7 +162,12 @@ def render(e, t, total, script):
     im = background(t)
     d = ImageDraw.Draw(im, "RGBA")
     top_band(d, script, t)
-    badge(d, script["badge"])
+    if seg.get("target"):
+        tw = font(50).getlength(seg["target"]) + 70
+        d.rounded_rectangle([60, 300, 60 + tw, 375], 14, fill=YELLOW, outline=BLACK, width=5)
+        d.text((95, 338), seg["target"], font=font(50), fill=(15, 15, 25), anchor="lm")
+    else:
+        badge(d, script["badge"])
 
     head = cached(("nh", seg["head"]), lambda: mv.fit_layer(seg["head"], 900, 270, (100, 92, 84), stroke=10))
     first = e["seg"] == 0
@@ -153,6 +176,8 @@ def render(e, t, total, script):
     p, dx = seg["panel"], (0 if first else slide(ks))
     if p["type"] == "number":
         panel_number(im, d, p, 99 if first else ks, dx)
+    elif p["type"] == "intro":
+        panel_intro(im, d, p, t, first and ks == 0)
     elif p["type"] == "cards":
         shown = max(1, e["reveal"] or panel_shown[e["seg"]])
         panel_shown[e["seg"]] = shown
