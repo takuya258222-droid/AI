@@ -2,3 +2,4 @@ out/
 *.ttf
 __pycache__/
 .voicevox/
+assets/official/
