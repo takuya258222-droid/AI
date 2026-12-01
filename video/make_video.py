@@ -162,6 +162,17 @@ def build(script):
             total = sum(v for _, v in sc["items"])
             st = dict(items=sc["items"], shown=0, total=None, rank=sc["rank"], label=sc["label"], sum=total,
                       max=sc.get("max", 20), judge=sc.get("judge", ""), future=None)
+            if sc.get("fast"):
+                st.update(shown=len(sc["items"]), total=total, future=sc.get("future"), fast=True)
+                for i, l in enumerate(sc["lines"]):
+                    first = i == 0
+                    if first:
+                        sfx.append((t, se_don()))
+                        sfx.append((t + 0.05, se_correct()))
+                    say(l["spk"], l["text"], l.get("read"), head="", q=None, score=dict(st, first=first, ffirst=first),
+                        bg=sc.get("bg", 2), flash=None, shake=first,
+                        stamp=l.get("stamp", "出た…！" if first else None))
+                continue
             sfx.append((t, se_pop()))
             intro = sc["intro"]
             say(intro["spk"], intro["text"], intro.get("read"), head="", q=None, score=dict(st), bg=sc.get("bg", 2))
@@ -184,9 +195,13 @@ def build(script):
                     stamp=l.get("stamp", "出た…！" if first else None))
         else:
             qn += 1
-            q = dict(n=qn, total=nq, opts=sc["opts"], ans=sc["ans"], reveal=False, count=None)
+            q = dict(n=qn, total=nq, opts=sc["opts"], ans=sc["ans"], reveal=False, count=None, badge=sc.get("badge"))
             sfx.append((t, se_pop()))
-            say(CAST[0], sc["q"], sc.get("q_read"), head=sc["q"], q=dict(q), bg=qn)
+            if sc.get("hook"):
+                h = sc["hook"]
+                say(h["spk"], h["text"], h.get("read"), head=sc["q"], q=dict(q, static=True), bg=qn)
+            else:
+                say(CAST[0], sc["q"], sc.get("q_read"), head=sc["q"], q=dict(q), bg=qn)
             for c in (3, 2, 1):
                 sfx.append((t, se_tick()))
                 ev.append(dict(t=t, d=0.34, spk=None, text="", audio=None, head=sc["q"],
@@ -354,10 +369,13 @@ def render(e, t, total, title):
         d.text((W - 20, 160), CREDIT, font=font(26), fill=(190, 190, 200), anchor="rm")
 
     head_pop = ease_pop(k) if (q is None or (not q["reveal"] and q["count"] is None)) else 1.0
+    if q and q.get("static"):
+        head_pop = 1.0
     if q:
-        badge = f"Q{q['n']} / {q['total']}"
-        d.rounded_rectangle([W / 2 - 170, 170, W / 2 + 170, 260], 45, fill=RED, outline=WHITE, width=6)
-        d.text((W / 2, 215), badge, font=font(60), fill=WHITE, anchor="mm")
+        badge = q.get("badge") or f"Q{q['n']} / {q['total']}"
+        bw = font(52).getlength(badge) / 2 + 50
+        d.rounded_rectangle([W / 2 - bw, 170, W / 2 + bw, 260], 45, fill=RED, outline=WHITE, width=6)
+        d.text((W / 2, 215), badge, font=font(52), fill=WHITE, anchor="mm")
         head = cached(("h", e["head"]), lambda: fit_layer(e["head"], 940, 300, (96, 84, 72)))
         paste_scaled(im, head, W / 2, 430, head_pop * wob)
         asking = not q["reveal"] and q["count"] is None
@@ -365,7 +383,7 @@ def render(e, t, total, title):
             y = 620 + i * 160
             is_ans = i == q["ans"]
             dx = 0
-            if asking:
+            if asking and not q.get("static"):
                 p = min(1.0, max(0.0, (k - i * 3) / 6))
                 dx = int((1 - p) ** 2 * W * (1 if i % 2 == 0 else -1))
             elif q["count"]:
@@ -402,7 +420,10 @@ def render(e, t, total, title):
             d.text((80, y + 44), name, font=font(46), fill=WHITE, anchor="lm")
             d.rounded_rectangle([470, y + 23, 880, y + 65], 21, fill=(60, 60, 75))
             if i < st["shown"]:
-                grow = min(1.0, (k + 1) / 10) if (i == st["shown"] - 1 and st["total"] is None) else 1.0
+                if st.get("fast"):
+                    grow = min(1.0, (k + 1) / 12) if st.get("first") else 1.0
+                else:
+                    grow = min(1.0, (k + 1) / 10) if (i == st["shown"] - 1 and st["total"] is None) else 1.0
                 frac = val / st["max"] * grow
                 col = (255, int(230 - 190 * val / st["max"]), 40)
                 d.rounded_rectangle([470, y + 23, 470 + max(42, int(410 * frac)), y + 65], 21, fill=col)
