@@ -515,12 +515,8 @@ def render(e, t, total, title):
             else:
                 d.ellipse([x, y, x + sz * 0.8, y + sz * 0.8], fill=col)
 
-    beat = 60 / BPM
-    punch = [0.06, 0.04, 0.025, 0.012, 0.005][k] if k < 5 else 0.0
-    if e.get("shake"):
-        punch *= 2.2
-    pulse = 0.012 * max(0.0, 1 - (t % beat) / beat * 3)
-    im = zoomed(im, 1 + punch + pulse)
+    if e.get("shake") and k < 5:
+        im = zoomed(im, 1 + [0.13, 0.09, 0.055, 0.026, 0.01][k])
     if q and q["count"] and k < 3:
         im = Image.blend(im, Image.new("RGB", im.size, WHITE), 0.3 * (1 - k / 3))
     if e.get("shake") and k < 8:
