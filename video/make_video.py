@@ -483,6 +483,8 @@ def render(e, t, total, title):
         csz = cached(("ssz", e["text"]), lambda: fit_size(e["text"], 960, 220, (64, 56, 48)))
         nch = sum(len(sg) for sg, _ in seg_text(e["text"]))
         nvis = min(nch, (int(nch * (t - e["t"]) / (e["d"] * 0.55)) // 2 + 1) * 2)
+        if q and q.get("static"):
+            nvis = nch
         cap = cached(("s", e["text"], nvis), lambda: text_layer(e["text"], csz, 960, stroke=8, nvis=nvis))
         d.rounded_rectangle([40, 1100, W - 40, 1340], 30, fill=(0, 0, 0), outline=SPK_COLOR[e["spk"]], width=8)
         paste_scaled(im, cap, W / 2, 1220, 1.0)
@@ -492,7 +494,7 @@ def render(e, t, total, title):
         active = e["spk"] == kind
         lit = active or e["spk"] is None
         mouth = int(abs(math.sin(t * 24)) * 2.99) if active else 0
-        blink = ((t + phase) % 2.8) < 0.12
+        blink = ((t + phase + 1.1) % 2.8) < 0.12
         if e.get("shake") and k < 25:
             expr = "smug" if active else "surprised"
         elif active and q and q["reveal"]:
