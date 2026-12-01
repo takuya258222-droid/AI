@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#06c755">
+<title>おすすめ案件｜ファーストスタッフィング関西</title>
+<style>
+  :root {
+    --green: #06c755;
+    --green-dark: #04a344;
+    --green-deep: #027a31;
+    --green-soft: #e8faf0;
+    --ink: #1c2b22;
+    --sub: #5d7266;
+    --faint: #57705f;
+    --bg: #edf2ee;
+    --card: #ffffff;
+    --line: #dce6de;
+    --amber-bg: #fff3da;
+    --amber-tx: #9c5b00;
+    --blue-bg: #e4f0fd;
+    --blue-tx: #0b5cad;
+    --red: #d92c2c;
+    --red-bg: #fdeeee;
+    --radius: 16px;
+    --shadow: 0 2px 10px rgba(18, 58, 36, 0.08), 0 1px 3px rgba(18, 58, 36, 0.05);
+    --shadow-lg: 0 8px 24px rgba(18, 58, 36, 0.13);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Noto Sans JP", -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    line-height: 1.6;
+    font-size: 15px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button { font-family: inherit; cursor: pointer; }
+  .hidden { display: none !important; }
+
+  /* ===== ヘッダー（sticky：現在地が常に見える） ===== */
+  .app-header {
+    position: sticky; top: 0; z-index: 50;
+    background: linear-gradient(160deg, #049e47 0%, #038a39 100%);
+    color: #fff;
+    padding: calc(10px + env(safe-area-inset-top)) 16px 0;
+    box-shadow: 0 2px 12px rgba(3, 110, 50, 0.28);
+  }
+  .brand-row { display: flex; align-items: baseline; gap: 8px; }
+  .brand-row .brand {
+    font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
+    background: rgba(255,255,255,0.22);
+    padding: 2px 8px; border-radius: 999px;
+  }
+  .brand-row h1 { font-size: 20px; font-weight: 800; letter-spacing: 0.02em; }
+  .header-sub { font-size: 13px; opacity: 1; margin-top: 2px; }
+  .crumb {
+    display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+    margin-top: 10px;
+    background: rgba(0, 0, 0, 0.14);
+    margin-left: -16px; margin-right: -16px;
+    padding: 8px 16px calc(8px + 2px);
+    font-size: 13.5px; font-weight: 700;
+  }
+  .crumb .sep { opacity: 0.6; font-weight: 400; }
+  .crumb .cur { background: #fff; color: var(--green-deep); padding: 1px 9px; border-radius: 999px; }
+  .crumb .todo { opacity: 0.75; font-weight: 400; }
+
+  /* ===== ビュー遷移 ===== */
+  .view { display: none; max-width: 560px; margin: 0 auto; padding: 16px 14px 110px; }
+  .view.active { display: block; }
+  .view.anim-fwd { animation: slideFwd 0.30s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+  .view.anim-back { animation: slideBack 0.30s cubic-bezier(0.22, 0.9, 0.3, 1) both; }
+  .view.anim-fade { animation: fadeUp 0.30s ease both; }
+  @keyframes slideFwd { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes slideBack { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: translateX(0); } }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+  .data-note {
+    font-size: 12.5px; color: #8a6d1a; background: #fdf6dd;
+    border: 1px solid #eee0ac; border-radius: 10px;
+    padding: 8px 12px; margin-bottom: 12px; line-height: 1.6;
+  }
+
+  /* ===== ステップ見出し ===== */
+  .step-label {
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13.5px; font-weight: 800; color: var(--ink);
+    margin: 20px 2px 10px;
+  }
+  .step-label:first-of-type { margin-top: 2px; }
+  .step-label .num {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 22px; height: 22px; border-radius: 50%;
+    background: var(--green); color: #fff;
+    font-size: 12px; font-weight: 800; flex: none;
+  }
+  .step-label .done-mark { color: var(--green-deep); font-size: 12px; font-weight: 700; }
+
+  /* ===== 選択チップ ===== */
+  .btn-grid { display: flex; flex-wrap: wrap; gap: 10px; }
+  .chip {
+    flex: 1 1 42%;
+    min-height: 52px;
+    padding: 10px 8px;
+    background: var(--card);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    font-size: 16.5px; font-weight: 700;
+    text-align: center;
+    color: var(--ink);
+    box-shadow: var(--shadow);
+    transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  }
+  .chip .cnt { font-size: 12px; font-weight: 600; color: var(--faint); }
+  .chip:active { transform: scale(0.97); }
+  .chip.active { border-color: var(--green); background: var(--green-soft); color: var(--green-deep); }
+  .chip.active .cnt { color: var(--green-dark); }
+  .chip.small { flex: 1 1 42%; min-height: 52px; font-size: 15.5px; padding: 10px 8px; }
+
+  /* ===== 職種セグメント ===== */
+  .segment {
+    display: flex; gap: 4px;
+    background: #dfe9e1;
+    border-radius: 999px;
+    padding: 4px;
+    margin-bottom: 14px;
+  }
+  .segment button {
+    flex: 1; min-height: 46px;
+    border: none; background: transparent;
+    border-radius: 999px;
+    font-size: 16px; font-weight: 700; color: var(--sub);
+    transition: background 0.18s, color 0.18s, box-shadow 0.18s;
+  }
+  .segment button .cnt { font-size: 12px; font-weight: 600; opacity: 0.75; margin-left: 3px; }
+  .segment button.active {
+    background: var(--green); color: #fff;
+    box-shadow: 0 3px 10px rgba(4, 163, 68, 0.35);
+  }
+
+  /* ===== 案件カード ===== */
+  .cards { display: flex; flex-direction: column; gap: 12px; }
+  .cards-head {
+    font-size: 13px; font-weight: 700; color: var(--sub);
+    margin: 14px 2px 10px; letter-spacing: 0.02em;
+  }
+  .cards-head .cnt { color: var(--green-deep); }
+  .card {
+    background: var(--card);
+    border: 1px solid #e4ede6;
+    border-radius: var(--radius);
+    padding: 16px;
+    box-shadow: var(--shadow);
+    animation: fadeUp 0.35s ease both;
+  }
+  .card:nth-child(2) { animation-delay: 0.05s; }
+  .card:nth-child(3) { animation-delay: 0.10s; }
+  .card:nth-child(4) { animation-delay: 0.15s; }
+  .card .badges { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+  .badge {
+    font-size: 12.5px; font-weight: 700;
+    padding: 3px 10px; border-radius: 999px; line-height: 1.5;
+  }
+  .badge.area { background: var(--green-soft); color: var(--green-deep); }
+  .badge.job-care { background: var(--amber-bg); color: var(--amber-tx); }
+  .badge.job-nurse { background: var(--blue-bg); color: var(--blue-tx); }
+  .card .wage-row { display: flex; align-items: baseline; gap: 6px; }
+  .card .wage-label { font-size: 13px; font-weight: 700; color: var(--sub); }
+  .card .wage { font-size: 29px; font-weight: 800; letter-spacing: 0.01em; line-height: 1.2; }
+  .card .wage-unit { font-size: 14px; font-weight: 700; color: var(--sub); }
+  .card .hours { font-size: 14px; margin-top: 8px; display: flex; gap: 6px; align-items: flex-start; }
+  .card .hours .h-label { flex: none; font-size: 12px; font-weight: 700; color: var(--faint); padding-top: 2px; }
+  .card .hours .h-val {
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .card .hours .note { display: block; color: var(--green-deep); font-weight: 700; font-size: 12.5px; margin-top: 1px; }
+  .card .wage.wage-ask { font-size: 17px; }
+  .card .pr {
+    font-size: 13.5px; color: #41544a; margin-top: 10px; line-height: 1.65;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    overflow-wrap: anywhere;
+  }
+  .entry-btn {
+    display: block; width: 100%;
+    min-height: 50px; margin-top: 14px;
+    background: var(--green); color: #fff;
+    border: none; border-radius: 12px;
+    font-size: 15.5px; font-weight: 800;
+    box-shadow: 0 4px 12px rgba(4, 163, 68, 0.30);
+    transition: background 0.15s, transform 0.1s;
+  }
+  .entry-btn:active { background: var(--green-dark); transform: scale(0.98); }
+  .card.selected { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); background: #f2fbf5; }
+  .sel-btn {
+    display: block; width: 100%;
+    min-height: 44px; margin-top: 8px;
+    background: #fff; color: var(--green-deep);
+    border: 1.5px solid var(--green); border-radius: 12px;
+    font-size: 14px; font-weight: 700;
+  }
+  .sel-btn.on { background: var(--green); color: #fff; }
+  .multi-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+    background: #fff; border-top: 1.5px solid var(--line);
+    box-shadow: 0 -4px 16px rgba(0,0,0,0.10);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    display: flex; align-items: center; gap: 10px;
+  }
+  .multi-bar .mb-count { font-weight: 800; font-size: 14.5px; white-space: nowrap; }
+  .multi-bar .mb-apply {
+    flex: 1; min-height: 48px;
+    background: var(--green); color: #fff;
+    border: none; border-radius: 12px;
+    font-size: 15px; font-weight: 800;
+  }
+  .multi-bar .mb-clear { background: none; border: none; color: var(--sub); font-size: 13px; font-weight: 700; white-space: nowrap; }
+  body.has-multi-bar { padding-bottom: 84px; }
+
+  /* ===== 空状態 ===== */
+  .empty {
+    background: var(--card);
+    border: 1.5px dashed var(--line);
+    border-radius: var(--radius);
+    text-align: center; color: var(--sub); font-size: 14px;
+    padding: 28px 16px; line-height: 1.8;
+  }
+  .empty .empty-title { font-size: 15.5px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+  .empty .empty-btn {
+    display: inline-block; margin-top: 14px;
+    min-height: 46px; padding: 10px 22px;
+    background: var(--green-soft); color: var(--green-deep);
+    border: 1.5px solid var(--green); border-radius: 999px;
+    font-size: 14px; font-weight: 800;
+  }
+
+  /* ===== スケルトン ===== */
+  .skl {
+    border-radius: 12px;
+    background: linear-gradient(100deg, #e3ebe5 40%, #f2f6f3 50%, #e3ebe5 60%);
+    background-size: 200% 100%;
+    animation: shimmer 1.2s infinite linear;
+  }
+  @keyframes shimmer { from { background-position: 180% 0; } to { background-position: -20% 0; } }
+  .skl-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; }
+  .skl-chip { flex: 1 1 42%; height: 52px; }
+  .skl-card { height: 168px; margin-bottom: 12px; border-radius: var(--radius); }
+  .loading-msg { text-align: center; font-size: 12.5px; color: var(--faint); margin: 4px 0 14px; }
+
+  /* ===== 戻るボタン ===== */
+  .back-btn {
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 44px;
+    background: transparent; color: var(--green-deep);
+    border: none;
+    padding: 8px 10px 8px 2px; font-size: 14.5px; font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .back-btn:active { opacity: 0.6; }
+
+  /* ===== フォーム ===== */
+  .form-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+  .summary-box {
+    background: var(--green-soft); border: 1px solid #bfe8cf;
+    border-radius: var(--radius); padding: 14px 16px;
+    font-size: 14px; line-height: 1.7; margin-bottom: 20px;
+  }
+  .summary-box .s-area { font-weight: 800; font-size: 15px; }
+  .summary-box .s-wage { font-size: 21px; font-weight: 800; }
+  .summary-box .s-note { color: var(--green-deep); font-weight: 700; font-size: 12.5px; }
+  .field { margin-bottom: 18px; }
+  .field label {
+    display: block; font-size: 13.5px; font-weight: 700;
+    color: var(--ink); margin-bottom: 7px;
+  }
+  .field label .req {
+    color: #fff; background: var(--red); font-size: 10.5px; font-weight: 700;
+    padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px;
+  }
+  .field input, .field select {
+    width: 100%; min-height: 52px; padding: 12px 14px;
+    border: 1.5px solid var(--line); border-radius: 12px;
+    font-size: 16px; background: #fff; color: var(--ink);
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
+    appearance: none; -webkit-appearance: none;
+  }
+  .field select {
+    background-image: linear-gradient(45deg, transparent 50%, var(--sub) 50%), linear-gradient(135deg, var(--sub) 50%, transparent 50%);
+    background-position: calc(100% - 20px) 55%, calc(100% - 14px) 55%;
+    background-size: 6px 6px;
+    background-repeat: no-repeat;
+  }
+  .field input:focus, .field select:focus {
+    border-color: var(--green); outline: none;
+    box-shadow: 0 0 0 3px rgba(6, 199, 85, 0.18);
+  }
+  .field input.invalid { border-color: var(--red); background: var(--red-bg); }
+  .field-error { display: none; color: var(--red); font-size: 13px; font-weight: 600; margin-top: 6px; }
+  .field-error.show { display: block; }
+  .submit-btn {
+    display: block; width: 100%;
+    min-height: 56px; padding: 14px 0; margin-top: 8px;
+    background: var(--green); color: #fff;
+    border: none; border-radius: 14px;
+    font-size: 17px; font-weight: 800;
+    box-shadow: 0 5px 14px rgba(4, 163, 68, 0.32);
+    transition: opacity 0.2s, background 0.15s, transform 0.1s;
+  }
+  .submit-btn:active { background: var(--green-dark); transform: scale(0.99); }
+  .submit-btn.not-ready { opacity: 0.45; box-shadow: none; }
+  .submit-hint { text-align: center; font-size: 13px; color: var(--faint); margin-top: 8px; }
+  .submit-btn:disabled { opacity: 0.6; box-shadow: none; }
+  #submitError { text-align: center; margin-top: 10px; }
+
+  /* ===== 完了画面 ===== */
+  .done-icon {
+    width: 74px; height: 74px; margin: 14px auto 12px;
+    border-radius: 50%;
+    background: var(--green-soft);
+    display: flex; align-items: center; justify-content: center;
+    animation: popIn 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+  }
+  @keyframes popIn { from { transform: scale(0.5); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .done-icon svg { width: 40px; height: 40px; }
+  .done-title { font-size: 19px; font-weight: 800; text-align: center; margin-bottom: 6px; }
+  .done-msg { font-size: 14px; text-align: center; line-height: 1.8; color: var(--sub); margin-bottom: 22px; }
+
+  .header-note { font-size: 12px; opacity: 0.85; margin-top: 1px; }
+  .chip.disabled, .chip:disabled { opacity: 0.5; filter: grayscale(0.6); box-shadow: none; cursor: default; }
+  .chip.small.zero { border-style: dashed; background: #f4f7f4; }
+  .city-note { font-size: 12.5px; color: var(--sub); line-height: 1.6; margin: 0 2px 10px; }
+  .ward-wrap { flex: 0 0 auto; width: 100%; }
+  .ward-head { width: 100%; background: #eef6f0; }
+  .ward-grid { margin-top: 8px; padding-left: 16px; }
+  .ward-all { flex: 0 0 auto; width: 100%; min-height: 44px; font-size: 13.5px; }
+  /* 市区町村はSUUMO風の行リスト（チェックボックス付き）で見せる */
+  #cityGrid, #cityGrid .btn-grid { flex-direction: column; flex-wrap: nowrap; }
+  .city-row { flex: 0 0 auto; width: 100%; flex-direction: row; align-items: center; justify-content: flex-start; text-align: left; gap: 10px; padding: 10px 14px; }
+  .city-row .cbx { flex: 0 0 auto; width: 24px; height: 24px; border: 2px solid var(--line); border-radius: 7px; background: #fff; color: transparent; font-size: 14px; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+  .city-row.active .cbx { background: var(--green); border-color: var(--green); color: #fff; }
+  .city-row .cname { flex: 1 1 auto; }
+  .city-row .cnt { margin-left: auto; }
+  .city-view-btn { width: 100%; min-height: 52px; margin-top: 12px; border: none; border-radius: 14px; background: var(--green); color: #fff; font-size: 16px; font-weight: 800; box-shadow: var(--shadow); }
+  .zero-toggle { width: 100%; min-height: 44px; margin-top: 10px; background: transparent; border: 1.5px dashed var(--line); border-radius: 12px; font-size: 13.5px; font-weight: 700; color: var(--sub); }
+  .zero-group { margin-top: 10px; }
+  button:focus-visible, input:focus-visible, select:focus-visible { outline: 2px solid var(--green-deep); outline-offset: 2px; }
+  .pref-alt-note { font-size: 13px; color: var(--sub); line-height: 1.7; margin: 12px 2px 0; }
+  .step-guide { font-size: 13.5px; color: var(--sub); margin: -4px 2px 10px; }
+  .consult-badge { display: inline-block; background: var(--green-soft); color: var(--green-deep); margin-top: 8px; }
+  .cta-note { font-size: 12.5px; color: var(--sub); text-align: center; margin-top: 8px; line-height: 1.6; }
+  .entry-btn.fallback-btn { background: #fff; color: var(--green-deep); border: 1.5px solid var(--green); box-shadow: none; }
+  .data-note button { display: inline-block; margin-top: 6px; min-height: 44px; padding: 8px 16px; background: #fff; border: 1.5px solid #c9a227; border-radius: 999px; color: #8a6d1a; font-size: 13px; font-weight: 800; }
+  .empty .empty-note { font-size: 13px; margin-top: 12px; }
+  .empty .empty-btn { margin-left: 4px; margin-right: 4px; }
+  .form-intro { font-size: 13.5px; color: var(--sub); line-height: 1.8; margin-bottom: 20px; }
+  .field-desc { font-size: 12.5px; color: var(--sub); line-height: 1.6; margin: -2px 0 7px; }
+  .field-note { font-size: 12.5px; color: var(--faint); margin-top: 6px; }
+  .quick-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .qchip { min-height: 44px; padding: 8px 14px; background: #fff; border: 1.5px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+  .qchip.active { border-color: var(--green); background: var(--green-soft); color: var(--green-deep); }
+  .submit-note { text-align: center; font-size: 13px; color: var(--sub); line-height: 1.7; margin-top: 12px; }
+  .case-notes { margin-top: 14px; padding: 10px 12px 10px 26px; background: #f2f6f2; border: 1px solid #dde5dd; border-radius: 10px; font-size: 12px; line-height: 1.8; color: var(--faint); }
+  .privacy-note { text-align: center; font-size: 12px; color: var(--faint); line-height: 1.7; margin-top: 8px; }
+  .done-summary { background: var(--green-soft); border: 1px solid #bfe8cf; border-radius: var(--radius); padding: 14px 16px; font-size: 14px; line-height: 1.8; margin-bottom: 20px; }
+  .done-summary .ds-area { font-weight: 800; }
+  /* ===== フッター ===== */
+  footer {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(6px);
+    border-top: 1px solid var(--line);
+    padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+    text-align: center;
+    font-size: 13px; line-height: 1.65; color: var(--sub);
+    box-shadow: 0 -3px 14px rgba(18, 58, 36, 0.07);
+  }
+  footer strong { color: var(--green-deep); }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand-row">
+    <span class="brand">FS関西</span>
+    <h1>おすすめ案件</h1>
+  </div>
+  <p class="header-sub">エリアと職種を選ぶだけ。気になる案件は、見学前に電話で相談できます。相談は無料です。</p>
+  <p class="header-note">見学するかどうかは、話を聞いてから決めて大丈夫です。</p>
+  <div class="crumb" id="crumbBar"><span class="todo">エリアを選択中</span></div>
+</header>
+
+<!-- ===== 案件一覧ビュー ===== -->
+<main class="view active anim-fade" id="listView">
+  <p class="data-note hidden" id="dataNote">通信が混み合っているため、少し前の情報を表示しています。気になる案件があれば、LINEのトークで相談できます。担当者が最新の状況を確認してご案内します。<br><button type="button" id="reloadBtn">最新の情報に更新する</button></p>
+
+  <!-- 読み込み中スケルトン -->
+  <div id="skeleton">
+    <p class="loading-msg">案件を読み込んでいます。数秒お待ちください…</p>
+    <div class="skl-grid">
+      <div class="skl skl-chip"></div><div class="skl skl-chip"></div>
+      <div class="skl skl-chip"></div><div class="skl skl-chip"></div>
+    </div>
+    <div class="skl skl-card"></div>
+    <div class="skl skl-card"></div>
+  </div>
+
+  <div id="steps" class="hidden">
+    <div class="step-label"><span class="num">1</span>府県を選んでください<span class="done-mark hidden" id="prefDone">✓ 選択済み</span></div>
+    <div class="btn-grid" id="prefGrid"></div>
+    <p class="pref-alt-note">ご希望のエリアに案件がない場合は、LINEのトークで『案内希望』と送ってください。近くのエリアの案件をご案内します。</p>
+
+    <div id="cityBlock" class="hidden">
+      <div class="step-label"><span class="num">2</span>市区町村を選んでください（複数選べます）<span class="done-mark hidden" id="cityDone">✓ 選択済み</span></div>
+      <p class="step-guide">お住まいに近い市区町村を選んでください。大阪市・京都市・神戸市・堺市は、タップすると区ごとに選べます。</p>
+      <p class="city-note">募集中の市区町村を先に表示しています。点線の枠は現在は募集中ではない市区町村で、選ぶと相談できます。</p>
+      <div class="btn-grid" id="cityGrid"></div>
+      <button type="button" id="cityViewBtn" class="city-view-btn hidden"></button>
+    </div>
+
+    <div id="jobBlock" class="hidden">
+      <div class="step-label"><span class="num">3</span>職種を選んでください</div>
+      <div class="segment" role="tablist">
+        <button type="button" id="tabCare" role="tab" aria-selected="true">介護<span class="cnt" id="cntCare"></span></button>
+        <button type="button" id="tabNurse" role="tab" aria-selected="false">看護<span class="cnt" id="cntNurse"></span></button>
+      </div>
+      <div class="cards-head hidden" id="cardsHead"></div>
+      <div class="cards" id="cardList"></div>
+      <ul class="case-notes">
+        <li>掲載の時給は目安です。ご経験・資格・週の勤務回数・時期により前後します。</li>
+        <li>こちらは直近の案件の一部です。お申し込みの状況により、受付を終了している場合があります。</li>
+        <li>掲載以外の案件もご紹介できます。ご希望の条件は、エントリーの際にご相談ください。</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<div id="multiBar" class="multi-bar hidden">
+  <span class="mb-count" id="multiCount">0件選択中</span>
+  <button type="button" class="mb-apply" id="multiApplyBtn">まとめて申し込む</button>
+  <button type="button" class="mb-clear" id="multiClearBtn">選択をクリア</button>
+</div>
+
+<!-- ===== エントリーフォーム画面 ===== -->
+<div class="view" id="formView">
+  <button type="button" class="back-btn" id="formBackBtn">‹ 案件一覧に戻る（入力した内容はそのまま残ります）</button>
+  <div class="form-title" id="formTitle">この案件について相談する</div>
+  <div class="summary-box" id="entrySummary"></div>
+  <p class="form-intro">下の項目を入力して送信すると、担当者からお電話します。見学するかどうかは、お話を聞いてから決めて大丈夫です。分からない項目は空欄のままで構いません。施設名は、担当者からのお電話でご案内します。</p>
+
+  <div class="field">
+    <label for="fTourDate">見学希望日（任意）</label>
+    <div class="quick-chips" data-target="fTourDate"><button type="button" class="qchip" data-value="まずは電話で相談したい" aria-pressed="false">まずは電話で相談したい</button><button type="button" class="qchip" data-value="来週の平日" aria-pressed="false">来週の平日</button><button type="button" class="qchip" data-value="来週の土日" aria-pressed="false">来週の土日</button><button type="button" class="qchip" data-value="日程は相談したい" aria-pressed="false">日程は相談したい</button></div>
+    <input type="text" id="fTourDate" placeholder="例：12/10（水）午前、来週の平日ならいつでも" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="fStartDate">入職希望日（任意）</label>
+    <div class="quick-chips" data-target="fStartDate"><button type="button" class="qchip" data-value="すぐにでも" aria-pressed="false">すぐにでも</button><button type="button" class="qchip" data-value="今月中" aria-pressed="false">今月中</button><button type="button" class="qchip" data-value="来月から" aria-pressed="false">来月から</button><button type="button" class="qchip" data-value="まだ決まっていない・相談したい" aria-pressed="false">まだ決まっていない・相談したい</button></div>
+    <input type="text" id="fStartDate" placeholder="例：1月から、すぐにでも、来月以降" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="fDays">週の勤務回数（任意）</label>
+    <select id="fDays">
+      <option value="相談したい" selected>相談したい（まだ決まっていない）</option>
+      <option value="週1日">週1日</option>
+      <option value="週2日">週2日</option>
+      <option value="週3日">週3日</option>
+      <option value="週4日">週4日</option>
+      <option value="週5日">週5日</option>
+    </select>
+  </div>
+  <div class="field">
+    <label for="fHours">希望の勤務時間（任意）</label>
+    <div class="quick-chips" data-target="fHours"><button type="button" class="qchip" data-value="日勤のみ" aria-pressed="false">日勤のみ</button><button type="button" class="qchip" data-value="早番がいい" aria-pressed="false">早番がいい</button><button type="button" class="qchip" data-value="遅番がいい" aria-pressed="false">遅番がいい</button><button type="button" class="qchip" data-value="夜勤もできる" aria-pressed="false">夜勤もできる</button><button type="button" class="qchip" data-value="夜勤専従希望" aria-pressed="false">夜勤専従希望</button><button type="button" class="qchip" data-value="平日のみ" aria-pressed="false">平日のみ</button><button type="button" class="qchip" data-value="土日もできる" aria-pressed="false">土日もできる</button><button type="button" class="qchip" data-value="土日休みがいい" aria-pressed="false">土日休みがいい</button><button type="button" class="qchip" data-value="短時間勤務がいい" aria-pressed="false">短時間勤務がいい</button><button type="button" class="qchip" data-value="相談したい" aria-pressed="false">相談したい</button></div>
+    <input type="text" id="fHours" placeholder="例：日勤のみ、9:00から17:00まで" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="fContactTime">連絡希望時間帯（任意）</label>
+    <p class="field-desc">担当者からの電話に出やすい時間帯があれば教えてください。</p>
+    <div class="quick-chips" data-target="fContactTime"><button type="button" class="qchip" data-value="午前中（9〜12時）" aria-pressed="false">午前中（9〜12時）</button><button type="button" class="qchip" data-value="午後（12〜15時）" aria-pressed="false">午後（12〜15時）</button><button type="button" class="qchip" data-value="夕方（15〜18時）" aria-pressed="false">夕方（15〜18時）</button><button type="button" class="qchip" data-value="夜（18〜21時）" aria-pressed="false">夜（18〜21時）</button><button type="button" class="qchip" data-value="いつでもよい" aria-pressed="false">いつでもよい</button></div>
+    <input type="text" id="fContactTime" placeholder="例：夕方17時以降、平日の午前中" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="fName">お名前<span class="req">必須</span></label>
+    <input type="text" id="fName" placeholder="例：山田 花子" autocomplete="name">
+    <p class="field-error" id="errName" role="alert">お名前を入力してください。</p>
+  </div>
+  <div class="field">
+    <label for="fTel">電話番号<span class="req">必須</span></label>
+    <p class="field-desc">担当者からのご連絡にのみ使います。営業時間外や、しつこいお電話はしません。</p>
+    <input type="tel" id="fTel" placeholder="例：090-1234-5678" inputmode="tel" autocomplete="tel">
+    <p class="field-note">ハイフンはあってもなくても大丈夫です。</p>
+    <p class="field-error" id="errTel" role="alert">電話番号を入力してください。</p>
+  </div>
+  <div class="field">
+    <label for="fDob">生年月日（任意）</label>
+    <p class="field-desc">年齢に合わせた案件のご案内に使います。</p>
+    <input type="date" id="fDob" autocomplete="bday">
+    <p class="field-error" id="errDob" role="alert">生年月日が未来の日付になっています。ご確認ください。</p>
+  </div>
+  <p class="privacy-note">お預かりした個人情報は、担当者からのご連絡のためにのみ使います。第三者への提供や、目的外の利用はしません。求職者の方の費用は無料です（運営：ファーストスタッフィング関西）。</p>
+  <button type="button" class="submit-btn not-ready" id="submitBtn">この内容で相談を申し込む</button>
+  <p class="field-error" id="submitError" role="alert"></p>
+  <p class="submit-hint" id="submitHint">あと「お名前」と「電話番号」を入力すると、申し込めるようになります</p>
+  <p class="submit-note">送信したあと、担当者からお電話でご連絡します。この時点では見学や入職は決まりません。</p>
+</div>
+
+<!-- ===== 送信完了画面 ===== -->
+<div class="view" id="doneView">
+  <div class="done-icon">
+    <svg viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="11" fill="#06c755"/><path d="M7 12.5l3.2 3.2L17 9" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </div>
+  <div class="done-title">申し込みを受け付けました</div>
+  <p class="done-msg" id="doneMsg">申し込みを受け付けました。担当者が内容を確認し、お電話でご連絡します。ご連絡は平日9:00〜18:00の間にするようにいたします。お電話に出られなかった場合は、時間を改めてかけ直します。お急ぎの場合は、LINEのトークで『案内希望』と送ってください。</p>
+  <div class="done-summary hidden" id="doneSummary"></div>
+  <p class="submit-note hidden" id="doneRecordNote"></p>
+  <button type="button" class="submit-btn" id="doneBackBtn">他の案件も見る</button>
+</div>
+
+<footer id="pageFooter">
+  詳しく聞きたい方は、このトーク画面で<br>
+  <strong>『案内希望』</strong> と送ってください。担当者からご案内します。
+</footer>
+
+<script>
+// ============================================================
+// LINEおすすめ案件ページ（フォーム方式版）
+// 構成：
+// 1. 設定・定数
+// 2. フォールバックデータ
+// 3. 状態とDOM参照
+// 4. ビュー遷移
+// 5. 一覧レンダリング（府県→市区町村→職種→カード）
+// 6. エントリーフォーム（Googleフォームへ送信）
+// 7. データ読み込み（公開用シート gviz JSONP）
+//
+// ・データ読み込み（7章）：公開用スプレッドシートの「cases」タブを
+// gviz JSONP で読む。公開用シートには Apps Script（Publish.gs）が
+// 本番シートから生成した公開フィールドのみ
+// （id, pref, city, job, wage, hours, pr, order）が載る。
+// 本番シートの編集は変更トリガーで数秒で公開用シートへ反映される。
+// ・フォーム送信（6章）：専用Googleフォームの formResponse へ
+// entry パラメータで POST する（mode: no-cors、応答は読めない）。
+// 回答側のスクリプト（EntryNotify.gs）が本番シートへの記録と
+// 担当者への通知を行う。完了画面では通知完了を断言しない。
+// ・URLパラメータ ?pref= で府県を初期選択できる（3章・7章）。
+// ============================================================
+
+// ---------- 1. 設定・定数 ----------
+// 案件データ：公開用スプレッドシートの「cases」タブを gviz JSONP で読む。
+// デプロイ時に実際の公開用シートIDへ差し替えること（1kwFgVjm8R2NbFo2Dujjdn7SLPSx9KUD_Np8SDtqXtlo 部分）。
+const PUBLIC_SHEET_ID = "1kwFgVjm8R2NbFo2Dujjdn7SLPSx9KUD_Np8SDtqXtlo";
+const PUBLIC_SHEET_TAB = "cases";
+const GVIZ_URL = "https://docs.google.com/spreadsheets/d/" + PUBLIC_SHEET_ID
++ "/gviz/tq?tqx=out:json&sheet=" + encodeURIComponent(PUBLIC_SHEET_TAB);
+// エントリー送信先：専用Googleフォームの formResponse エンドポイント。
+// デプロイ時に実際のフォームIDへ差し替えること（REPLACE_FORM_ID 部分）。
+const FORM_URL = "https://docs.google.com/forms/d/e/1FAIpQLSdVwMALXLvYlH4Gkqhc8rWjMw0xHB2JR0ZRNNp6qxFVNYlEXQ/formResponse";
+// フォームの各設問の entry ID。デプロイ時に、フォーム編集画面の
+// 「事前入力したURLを取得」で得られる実際の entry.xxxxx に差し替えること。
+const FORM_ENTRY = {
+caseId: "entry.845914192",
+tourDate: "entry.340844549",
+startDate: "entry.1568103381",
+days: "entry.1289219583",
+hours: "entry.1518928869",
+name: "entry.1263549505",
+tel: "entry.26798490",
+dob: "entry.345603728",
+contactTime: "entry.1288673444",
+source: "entry.1837713752"
+};
+const PREF_ORDER = ["兵庫県", "大阪府", "奈良県", "京都府"]; // リッチメニューのボタン順
+const MAX_PER_GROUP = 5; // 1市区町村×1職種あたりの最大表示件数
+const LOAD_TIMEOUT_MS = 6000; // この時間内に応答が無ければフォールバック表示
+
+// ---------- 2. フォールバックデータ ----------
+// シート読み込みに失敗したときに表示する埋め込みデータ。
+// 施設名は管理用のため、ここにも含めない。掲載OFFの行は表示しない。
+const FALLBACK_CASES = [
+{ id: "fb1", pref: "京都府", city: "京都市右京区", job: "介護", wage: 1650, hours: "08:30–17:30", pr: "駅近のデイサービス。週3日からOKです", on: true, order: 1},
+{ id: "fb2", pref: "京都府", city: "京都市右京区", job: "介護", wage: 1750, hours: "09:00–18:00", pr: "小規模で落ち着いた職場。夜勤専従の相談も可", on: true, order: 2},
+{ id: "fb3", pref: "京都府", city: "京都市右京区", job: "看護", wage: 2300, hours: "09:00–18:00", pr: "オンコール少なめ。ブランク明けの方も歓迎", on: true, order: 1},
+{ id: "fb4", pref: "大阪府", city: "大阪市北区", job: "介護", wage: 1700, hours: "07:00–16:00", pr: "早番中心のシフト。駅から徒歩5分", on: true, order: 1},
+{ id: "fb5", pref: "大阪府", city: "大阪市北区", job: "介護", wage: 1550, hours: "10:00–19:00", pr: "未経験OK。研修が充実しています", on: true, order: 2},
+{ id: "fb6", pref: "大阪府", city: "大阪市北区", job: "看護", wage: 2200, hours: "08:30–17:30", pr: "掲載OFFのサンプル行（ページには表示されません）", on: false, order: 3},
+{ id: "fb7", pref: "奈良県", city: "奈良市", job: "看護", wage: 2400, hours: "08:30–17:30", pr: "日勤のみ。残業はほぼありません", on: true, order: 1},
+{ id: "fb8", pref: "兵庫県", city: "神戸市西区", job: "介護", wage: 1600, hours: "09:00–17:00", pr: "家庭的な雰囲気。車通勤OK", on: true, order: 1}
+];
+
+// ---------- 3. 状態とDOM参照 ----------
+let CASES = FALLBACK_CASES.slice();
+let dataReady = false;
+let isFallback = false; // フォールバックデータ表示中か（申込ボタンの扱いが変わる） // 読み込み完了（ライブ or フォールバック）したか
+let selPref = null;
+let selCities = []; // 選択中の市区町村（複数選択可）
+let openWardParents = {}; // 区の枝分かれを開いている政令市（複数同時に開ける）
+let selJob = "介護";
+let entryCase = null; // フォームで選択中の案件
+let entryCases = []; // フォームで申し込む案件の一覧（複数選択時は複数件）
+const selCaseMap = {}; // 複数選択中の案件（id -> 案件オブジェクト）
+const SEL_MAX = 10; // 一度に申し込める案件数の上限（サーバー側の上限と一致）
+let zeroCitiesOpen = false; // 市区町村リストで「募集中ではない市区町村」群を開いているか
+let lastEntryCaseId = null; // 直前にフォームを開いた案件ID（別案件では案件固有の入力を消す判定に使う）
+
+const $ = function (id) { return document.getElementById(id);};
+const listView = $("listView"), formView = $("formView"), doneView = $("doneView");
+const pageFooter = $("pageFooter"), crumbBar = $("crumbBar");
+const skeleton = $("skeleton"), steps = $("steps"), dataNote = $("dataNote");
+const prefGrid = $("prefGrid"), cityBlock = $("cityBlock"), cityGrid = $("cityGrid");
+const jobBlock = $("jobBlock"), cardList = $("cardList"), cardsHead = $("cardsHead");
+const tabCare = $("tabCare"), tabNurse = $("tabNurse");
+const cntCare = $("cntCare"), cntNurse = $("cntNurse");
+const prefDone = $("prefDone"), cityDone = $("cityDone");
+const cityViewBtn = $("cityViewBtn");
+cityViewBtn.addEventListener("click", function () { scrollToEl(jobBlock); });
+const doneMsg = $("doneMsg"), doneSummary = $("doneSummary");
+const FOOTER_HTML = pageFooter.innerHTML;
+const FOOTER_FORM_TEXT = "入力が難しい場合は、このトーク画面で『案内希望』と送ってください。担当者が電話でうかがいます。";
+
+// 表示対象は掲載ON かつ 職種が「介護」「看護」のものだけ（第2層の防御）。
+// 想定外の職種が混ざっても、タブに存在しない職種として描画しない。
+function visibleCases() { return CASES.filter(function (c) { return c.on && (c.job === "介護" || c.job === "看護") && String(c.city || "").trim() !== "" && PREF_ORDER.indexOf(c.pref) !== -1;});}
+// 時給の数値化。0・NaN・数値でない場合は 0 を返し、呼び出し側で「お問い合わせ」表示にする。
+function wageNumber(c) { const n = Number(c && c.wage); return isFinite(n) && n > 0 ? n : 0;}
+function shortPref(pref) { return pref.replace(/[府県]$/, "");}
+function scrollToEl(el) {
+if (!el) return;
+const y = el.getBoundingClientRect().top + window.scrollY - 128; // stickyヘッダー分を引く
+window.scrollTo({ top: y, behavior: "smooth"});
+}
+
+// ---------- 4. ビュー遷移 ----------
+function showView(view, dir) {
+[listView, formView, doneView].forEach(function (v) {
+v.classList.remove("active", "anim-fwd", "anim-back", "anim-fade");
+});
+view.classList.add("active");
+const anim = dir === "fwd"? "anim-fwd": (dir === "back"? "anim-back": "anim-fade");
+void view.offsetWidth; // アニメーション再発火のためのリフロー
+view.classList.add(anim);
+if (view === doneView) { pageFooter.style.display = "none"; }
+else if (view === formView) { pageFooter.style.display = ""; pageFooter.textContent = FOOTER_FORM_TEXT; }
+else { pageFooter.style.display = ""; pageFooter.innerHTML = FOOTER_HTML; }
+window.scrollTo(0, 0);
+}
+
+// 政令市の「区」判定：大阪市城東区 → { parent: "大阪市", ward: "城東区" }
+function wardOf(city) {
+const m = /^(.+市)(.+区)$/.exec(city);
+return m ? { parent: m[1], ward: m[2] } : null;
+}
+function isCitySelected(city) { return selCities.indexOf(city) !== -1; }
+function toggleCity(city) {
+const i = selCities.indexOf(city);
+if (i === -1) selCities.push(city); else selCities.splice(i, 1);
+}
+function selectedLabel() {
+if (selCities.length === 0) return "";
+if (selCities.length <= 2) return selCities.join("・");
+return selCities[0] + " ほか" + (selCities.length - 1) + "件";
+}
+function refreshJobBlock() {
+if (selCities.length > 0) {
+jobBlock.classList.remove("hidden");
+renderCards();
+} else {
+jobBlock.classList.add("hidden");
+}
+updateCrumb();
+}
+
+// ヘッダーの現在地表示（選択パス）を更新する
+function updateCrumb(extra) {
+crumbBar.innerHTML = "";
+function seg(text, isCur) {
+const s = document.createElement("span");
+s.textContent = text;
+s.className = isCur? "cur": "";
+crumbBar.appendChild(s);
+}
+function sep() {
+const s = document.createElement("span");
+s.textContent = "›"; s.className = "sep";
+crumbBar.appendChild(s);
+}
+function todo(text) {
+const s = document.createElement("span");
+s.textContent = text; s.className = "todo";
+crumbBar.appendChild(s);
+}
+if (!selPref) { todo("エリアを選択中"); return;}
+if (selCities.length === 0) { seg(shortPref(selPref), true); sep(); todo("市区町村を選択中"); return;}
+seg(shortPref(selPref), false); sep();
+seg(selectedLabel(), false); sep();
+seg(selJob, !extra);
+if (extra) { sep(); seg(extra, true); }
+}
+
+// ---------- 5. 一覧レンダリング ----------
+function renderPrefs() {
+prefGrid.innerHTML = "";
+PREF_ORDER.forEach(function (pref) {
+const cnt = visibleCases().filter(function (c) { return c.pref === pref;}).length;
+const btn = document.createElement("button");
+btn.type = "button";
+btn.className = "chip" + (pref === selPref? " active": "") + (cnt === 0? " disabled": "");
+btn.setAttribute("aria-pressed", pref === selPref? "true": "false");
+if (cnt === 0) btn.disabled = true;
+const name = document.createElement("span");
+name.textContent = shortPref(pref);
+const c = document.createElement("span");
+c.className = "cnt";
+c.textContent = cnt > 0? "案件 " + cnt + " 件": "現在は受付を停止中です";
+btn.appendChild(name); btn.appendChild(c);
+btn.addEventListener("click", function () {
+selPref = pref;
+selCities = [];
+openWardParents = {};
+zeroCitiesOpen = false;
+renderPrefs();
+renderCities();
+jobBlock.classList.add("hidden");
+updateCrumb();
+scrollToEl(cityBlock);
+});
+prefGrid.appendChild(btn);
+});
+prefDone.classList.toggle("hidden",!selPref);
+}
+
+const PREF_CITIES = {"京都府": ["京都市北区", "京都市上京区", "京都市左京区", "京都市中京区", "京都市東山区", "京都市下京区", "京都市南区", "京都市右京区", "京都市伏見区", "京都市山科区", "京都市西京区", "福知山市", "舞鶴市", "綾部市", "宇治市", "宮津市", "亀岡市", "城陽市", "向日市", "長岡京市", "八幡市", "京田辺市", "京丹後市", "南丹市", "木津川市", "大山崎町", "久御山町", "井手町", "宇治田原町", "笠置町", "和束町", "精華町", "南山城村", "京丹波町", "伊根町", "与謝野町"], "大阪府": ["大阪市北区", "大阪市都島区", "大阪市福島区", "大阪市此花区", "大阪市中央区", "大阪市西区", "大阪市港区", "大阪市大正区", "大阪市天王寺区", "大阪市浪速区", "大阪市西淀川区", "大阪市淀川区", "大阪市東淀川区", "大阪市東成区", "大阪市生野区", "大阪市旭区", "大阪市城東区", "大阪市鶴見区", "大阪市阿倍野区", "大阪市住之江区", "大阪市住吉区", "大阪市東住吉区", "大阪市西成区", "大阪市平野区", "堺市堺区", "堺市中区", "堺市東区", "堺市西区", "堺市南区", "堺市北区", "堺市美原区", "岸和田市", "豊中市", "池田市", "吹田市", "泉大津市", "高槻市", "貝塚市", "守口市", "枚方市", "茨木市", "八尾市", "泉佐野市", "富田林市", "寝屋川市", "河内長野市", "松原市", "大東市", "和泉市", "箕面市", "柏原市", "羽曳野市", "門真市", "摂津市", "高石市", "藤井寺市", "東大阪市", "泉南市", "四條畷市", "交野市", "大阪狭山市", "阪南市", "島本町", "豊能町", "能勢町", "忠岡町", "熊取町", "田尻町", "岬町", "太子町", "河南町", "千早赤阪村"], "兵庫県": ["神戸市東灘区", "神戸市灘区", "神戸市兵庫区", "神戸市長田区", "神戸市須磨区", "神戸市垂水区", "神戸市北区", "神戸市中央区", "神戸市西区", "姫路市", "尼崎市", "明石市", "西宮市", "洲本市", "芦屋市", "伊丹市", "相生市", "豊岡市", "加古川市", "たつの市", "赤穂市", "西脇市", "宝塚市", "三木市", "高砂市", "川西市", "小野市", "三田市", "加西市", "丹波篠山市", "養父市", "丹波市", "南あわじ市", "朝来市", "淡路市", "宍粟市", "加東市", "猪名川町", "多可町", "稲美町", "播磨町", "市川町", "福崎町", "神河町", "太子町", "上郡町", "佐用町", "香美町", "新温泉町"], "奈良県": ["奈良市", "大和高田市", "大和郡山市", "天理市", "橿原市", "桜井市", "五條市", "御所市", "生駒市", "香芝市", "葛城市", "宇陀市", "山添村", "平群町", "三郷町", "斑鳩町", "安堵町", "川西町", "三宅町", "田原本町", "曽爾村", "御杖村", "高取町", "明日香村", "上牧町", "王寺町", "広陵町", "河合町", "吉野町", "大淀町", "下市町", "黒滝村", "天川村", "野迫川村", "十津川村", "下北山村", "上北山村", "川上村", "東吉野村"]};
+
+function cityChip_(item, label) {
+const city = item.city;
+const btn = document.createElement("button");
+btn.type = "button";
+const selected = isCitySelected(city);
+btn.className = "chip small city-row" + (selected ? " active" : "") + (item.cnt === 0 ? " zero" : "");
+btn.setAttribute("aria-pressed", selected ? "true" : "false");
+const cbx = document.createElement("span");
+cbx.className = "cbx";
+cbx.textContent = "\u2713";
+btn.appendChild(cbx);
+const name = document.createElement("span");
+name.className = "cname";
+name.textContent = label || city;
+const c = document.createElement("span");
+c.className = "cnt";
+c.textContent = item.cnt + " 件";
+btn.appendChild(name); btn.appendChild(c);
+btn.addEventListener("click", function () {
+const wasEmpty = selCities.length === 0;
+toggleCity(city);
+renderCities();
+refreshJobBlock();
+if (wasEmpty && selCities.length > 0) scrollToEl(jobBlock);
+});
+return btn;
+}
+
+function wardParentChip_(parent, items) {
+const total = items.reduce(function (sum, it) { return sum + it.cnt; }, 0);
+const selCount = items.filter(function (it) { return isCitySelected(it.city); }).length;
+const wrap = document.createElement("div");
+wrap.className = "ward-wrap";
+const btn = document.createElement("button");
+btn.type = "button";
+const open = !!openWardParents[parent];
+btn.className = "chip small city-row ward-head" + (selCount > 0 ? " active" : "");
+btn.setAttribute("aria-expanded", open ? "true" : "false");
+const name = document.createElement("span");
+name.className = "cname";
+name.textContent = parent + (open ? " \u25be" : " \u203a");
+const c = document.createElement("span");
+c.className = "cnt";
+c.textContent = selCount > 0 ? selCount + "区を選択中" : total + " 件";
+btn.appendChild(name); btn.appendChild(c);
+btn.addEventListener("click", function () {
+if (open) delete openWardParents[parent]; else openWardParents[parent] = true;
+renderCities();
+});
+wrap.appendChild(btn);
+if (open) {
+const grid = document.createElement("div");
+grid.className = "btn-grid ward-grid";
+const activeItems = items.filter(function (it) { return it.cnt > 0; });
+const allSelected = activeItems.length > 0 && activeItems.every(function (it) { return isCitySelected(it.city); });
+const allBtn = document.createElement("button");
+allBtn.type = "button";
+allBtn.className = "chip small city-row ward-all" + (allSelected ? " active" : "");
+const allCbx = document.createElement("span");
+allCbx.className = "cbx";
+allCbx.textContent = "\u2713";
+allBtn.appendChild(allCbx);
+const allName = document.createElement("span");
+allName.className = "cname";
+allName.textContent = allSelected ? parent + "の区をすべて解除する" : parent + "の区をすべて選ぶ";
+allBtn.appendChild(allName);
+allBtn.addEventListener("click", function () {
+if (allSelected) {
+selCities = selCities.filter(function (x) { const w = wardOf(x); return !w || w.parent !== parent; });
+} else {
+activeItems.forEach(function (it) { if (!isCitySelected(it.city)) selCities.push(it.city); });
+}
+renderCities();
+refreshJobBlock();
+});
+grid.appendChild(allBtn);
+items.forEach(function (it) {
+const w = wardOf(it.city);
+grid.appendChild(cityChip_(it, w ? w.ward : it.city));
+});
+wrap.appendChild(grid);
+}
+return wrap;
+}
+
+function renderCities() {
+// その府県の全市区町村を出す（案件がある市区町村を先に、件数順。
+// 同数のときは五十音順にして探しやすくする）。
+// 政令市（大阪市・京都市・神戸市・堺市）は区をまとめ、タップで
+// 区ごとに選べる枝分かれ表示にする。市区町村は複数選択できる。
+// 0件の市区町村は数が多いため折りたたみ、開閉ボタンで出し分ける
+// （選択中の市区町村が0件の場合は自動で開く）。
+const master = PREF_CITIES[selPref] || [];
+const counts = {};
+visibleCases().forEach(function (c) {
+if (c.pref === selPref) counts[c.city] = (counts[c.city] || 0) + 1;
+});
+const cities = master.map(function (city, i) { return { city: city, cnt: counts[city] || 0, idx: i }; });
+function byCount(a, b) {
+const az = a.cnt > 0 ? 1 : 0, bz = b.cnt > 0 ? 1 : 0;
+if (bz !== az) return bz - az;
+if (b.cnt !== a.cnt) return b.cnt - a.cnt;
+return a.city.localeCompare(b.city, "ja");
+}
+const wardGroups = {};
+const singles = [];
+cities.forEach(function (item) {
+const w = wardOf(item.city);
+if (w) { (wardGroups[w.parent] = wardGroups[w.parent] || []).push(item); }
+else singles.push(item);
+});
+Object.keys(wardGroups).forEach(function (p) { wardGroups[p].sort(byCount); });
+const units = [];
+singles.forEach(function (item) { units.push({ type: "single", item: item, cnt: item.cnt, name: item.city }); });
+Object.keys(wardGroups).forEach(function (p) {
+const items = wardGroups[p];
+const total = items.reduce(function (sum, it) { return sum + it.cnt; }, 0);
+units.push({ type: "ward", parent: p, items: items, cnt: total, name: p });
+});
+units.sort(function (a, b) {
+const az = a.cnt > 0 ? 1 : 0, bz = b.cnt > 0 ? 1 : 0;
+if (bz !== az) return bz - az;
+if (b.cnt !== a.cnt) return b.cnt - a.cnt;
+return a.name.localeCompare(b.name, "ja");
+});
+cityGrid.innerHTML = "";
+function appendUnit(u, container) {
+if (u.type === "ward") container.appendChild(wardParentChip_(u.parent, u.items));
+else container.appendChild(cityChip_(u.item));
+}
+const actives = units.filter(function (u) { return u.cnt > 0; });
+const zeros = units.filter(function (u) { return u.cnt === 0; });
+actives.forEach(function (u) { appendUnit(u, cityGrid); });
+if (zeros.length > 0) {
+const selIsZero = selCities.some(function (city) { return (counts[city] || 0) === 0; });
+const showZeros = zeroCitiesOpen || selIsZero;
+const toggle = document.createElement("button");
+toggle.type = "button";
+toggle.className = "zero-toggle";
+toggle.setAttribute("aria-expanded", showZeros ? "true" : "false");
+toggle.textContent = showZeros ? "募集中ではない市区町村を閉じる" : "募集中ではない市区町村（" + zeros.length + "件）も見る";
+toggle.addEventListener("click", function () {
+zeroCitiesOpen = !zeroCitiesOpen;
+renderCities();
+});
+cityGrid.appendChild(toggle);
+const group = document.createElement("div");
+group.className = "btn-grid zero-group" + (showZeros ? "" : " hidden");
+zeros.forEach(function (u) { appendUnit(u, group); });
+cityGrid.appendChild(group);
+}
+cityDone.classList.toggle("hidden", selCities.length === 0);
+const selTotal = selCities.reduce(function (sum, city) { return sum + (counts[city] || 0); }, 0);
+cityViewBtn.textContent = selCities.length > 0 ? "選択した市区町村の案件を見る（" + selTotal + "件）" : "";
+cityViewBtn.classList.toggle("hidden", selCities.length === 0);
+cityBlock.classList.remove("hidden");
+}
+
+function groupList(job) {
+let out = [];
+selCities.forEach(function (city) {
+const part = visibleCases()
+.filter(function (c) { return c.pref === selPref && c.city === city && c.job === job; })
+.sort(function (a, b) { return a.order - b.order; })
+.slice(0, MAX_PER_GROUP);
+out = out.concat(part);
+});
+return out;
+}
+
+// 表示上限で切り捨てる前の総件数（見出しで「全○件中△件」と伝えるため）
+function groupTotal(job) {
+return visibleCases()
+.filter(function (c) { return c.pref === selPref && selCities.indexOf(c.city) !== -1 && c.job === job;})
+.length;
+}
+
+function renderCards() {
+tabCare.classList.toggle("active", selJob === "介護");
+tabNurse.classList.toggle("active", selJob === "看護");
+tabCare.setAttribute("aria-selected", selJob === "介護"? "true": "false");
+tabNurse.setAttribute("aria-selected", selJob === "看護"? "true": "false");
+const careCnt = groupList("介護").length;
+const nurseCnt = groupList("看護").length;
+cntCare.textContent = "（" + careCnt + "）";
+cntNurse.textContent = "（" + nurseCnt + "）";
+
+const list = selJob === "介護"? groupList("介護"): groupList("看護");
+cardList.innerHTML = "";
+
+if (list.length > 0) {
+cardsHead.textContent = "";
+const headText = document.createTextNode(selectedLabel() + "のおすすめ案件");
+const headCnt = document.createElement("span");
+headCnt.className = "cnt";
+const total = groupTotal(selJob);
+headCnt.textContent = total > list.length
+? "（全" + total + "件中 " + list.length + "件を表示）"
+: "（" + list.length + "件）";
+cardsHead.appendChild(headText);
+cardsHead.appendChild(headCnt);
+cardsHead.classList.remove("hidden");
+} else {
+cardsHead.classList.add("hidden");
+}
+
+if (list.length === 0) {
+const empty = document.createElement("div");
+empty.className = "empty";
+const title = document.createElement("div");
+title.className = "empty-title";
+title.textContent = "この条件の案件は、ただいま募集中ではありません";
+const msg = document.createElement("div");
+msg.textContent = selectedLabel() + "の" + selJob + "の案件は現在ご用意がありません。新しい案件が入ることもありますので、よければ担当者にご相談ください。近くの市区町村の案件もあわせてご案内します。";
+empty.appendChild(title);
+empty.appendChild(msg);
+const b2 = document.createElement("button");
+b2.type = "button";
+b2.className = "empty-btn";
+b2.textContent = "他の市区町村を選ぶ";
+b2.addEventListener("click", function () { scrollToEl(cityBlock);});
+empty.appendChild(b2);
+const otherJob = selJob === "介護"? "看護": "介護";
+const otherCnt = selJob === "介護"? nurseCnt: careCnt;
+if (otherCnt > 0) {
+const b = document.createElement("button");
+b.type = "button";
+b.className = "empty-btn";
+b.textContent = otherJob + "の案件を見る（" + otherCnt + "件）";
+b.addEventListener("click", function () { selJob = otherJob; renderCards(); updateCrumb();});
+empty.appendChild(b);
+}
+const noteLine = document.createElement("div");
+noteLine.className = "empty-note";
+noteLine.textContent = "LINEのトークで『案内希望』と送っていただければ、担当者がご案内します。";
+empty.appendChild(noteLine);
+cardList.appendChild(empty);
+return;
+}
+
+list.forEach(function (c) { cardList.appendChild(buildCard(c));});
+}
+
+function buildCard(c) {
+const div = document.createElement("div");
+div.className = "card";
+
+const badges = document.createElement("div");
+badges.className = "badges";
+const area = document.createElement("span");
+area.className = "badge area";
+area.textContent = c.pref + " " + c.city;
+const job = document.createElement("span");
+job.className = "badge " + (c.job === "看護"? "job-nurse": "job-care");
+job.textContent = c.job;
+badges.appendChild(area); badges.appendChild(job);
+if (c.type) {
+const typeB = document.createElement("span");
+typeB.className = "badge type-badge";
+typeB.textContent = c.type;
+badges.appendChild(typeB);
+}
+div.appendChild(badges);
+
+const wageRow = document.createElement("div");
+wageRow.className = "wage-row";
+const wl = document.createElement("span");
+wl.className = "wage-label"; wl.textContent = "時給（目安）";
+const w = document.createElement("span");
+w.className = "wage";
+const wn = wageNumber(c);
+const wu = document.createElement("span");
+wu.className = "wage-unit";
+if (wn > 0) {
+w.textContent = wn.toLocaleString();
+wu.textContent = "円〜";
+} else {
+// 時給が未設定・異常値のときは金額として壊れた表示（0円〜・NaN円）にしない
+w.textContent = "お問い合わせください";
+w.classList.add("wage-ask");
+wu.textContent = "";
+}
+wageRow.appendChild(wl); wageRow.appendChild(w); wageRow.appendChild(wu);
+div.appendChild(wageRow);
+
+const hours = document.createElement("div");
+hours.className = "hours";
+const hl = document.createElement("span");
+hl.className = "h-label"; hl.textContent = "勤務例";
+const hv = document.createElement("span");
+hv.className = "h-val";
+hv.textContent = c.hours;
+hours.appendChild(hl); hours.appendChild(hv);
+div.appendChild(hours);
+const note = document.createElement("span");
+note.className = "badge consult-badge"; note.textContent = "時間・曜日は相談できます";
+div.appendChild(note);
+
+const pr = document.createElement("p");
+pr.className = "pr";
+pr.textContent = c.pr;
+div.appendChild(pr);
+
+const btn = document.createElement("button");
+btn.type = "button";
+if (isFallback) {
+// フォールバック案件（fb*）はサンプルデータのため申込を受け付けず、フォームを開かずフッターの案内へ誘導する
+btn.className = "entry-btn fallback-btn";
+btn.textContent = "この案件はLINEで相談できます";
+btn.addEventListener("click", function () { pageFooter.scrollIntoView({ behavior: "smooth", block: "end" });});
+div.appendChild(btn);
+} else {
+btn.className = "entry-btn";
+btn.textContent = "この案件について相談する";
+btn.addEventListener("click", function () { openEntryForm([c]);});
+div.appendChild(btn);
+const ctaNote = document.createElement("p");
+ctaNote.className = "cta-note";
+ctaNote.textContent = "電話で詳しく聞くだけでも大丈夫です。見学は相談のあとに決められます。";
+div.appendChild(ctaNote);
+const selBtn = document.createElement("button");
+selBtn.type = "button";
+const selOn = !!selCaseMap[c.id];
+selBtn.className = "sel-btn" + (selOn ? " on" : "");
+selBtn.textContent = selOn ? "選択中（タップで解除）" : "この案件も一緒に申し込む";
+if (selOn) div.classList.add("selected");
+selBtn.addEventListener("click", function () {
+if (selCaseMap[c.id]) { delete selCaseMap[c.id]; }
+else {
+if (Object.keys(selCaseMap).length >= SEL_MAX) { flashMultiNote_("最大" + SEL_MAX + "件まで選べます"); return; }
+selCaseMap[c.id] = c;
+}
+const on = !!selCaseMap[c.id];
+div.classList.toggle("selected", on);
+selBtn.classList.toggle("on", on);
+selBtn.textContent = on ? "選択中（タップで解除）" : "この案件も一緒に申し込む";
+updateMultiBar_();
+});
+div.appendChild(selBtn);
+}
+
+return div;
+}
+
+tabCare.addEventListener("click", function () { selJob = "介護"; renderCards(); updateCrumb();});
+tabNurse.addEventListener("click", function () { selJob = "看護"; renderCards(); updateCrumb();});
+
+// ---------- 6. エントリーフォーム（Googleフォームへ送信） ----------
+// 送信ボタン押下で、専用Googleフォームの formResponse へ
+// entry パラメータで POST する（mode: no-cors、応答は読めない）。
+// 回答側スクリプト（EntryNotify.gs）が本番シートへ記録し、
+// 案件の担当者へ通知メールを送る。
+const entrySummary = $("entrySummary");
+const fTourDate = $("fTourDate"), fStartDate = $("fStartDate"), fDays = $("fDays"),
+fHours = $("fHours"), fName = $("fName"), fTel = $("fTel"), fDob = $("fDob"),
+fContactTime = $("fContactTime");
+const doneRecordNote = $("doneRecordNote");
+const errName = $("errName"), errTel = $("errTel");
+const errDob = $("errDob");
+errDob.classList.add("hidden");
+fDob.addEventListener("change", function () {
+const today = new Date();
+const iso = today.getFullYear() + "-" + String(today.getMonth() + 1).padStart(2, "0") + "-" + String(today.getDate()).padStart(2, "0");
+const bad = !!fDob.value && fDob.value > iso;
+errDob.classList.toggle("hidden", !bad);
+if (bad) fDob.value = "";
+});
+const submitBtn = $("submitBtn"), submitHint = $("submitHint"), submitError = $("submitError");
+let sending = false; // 送信中フラグ（二重送信防止）
+
+// 流入元の控え（リッチメニューの ?src= パラメータ）。計測用にそのまま送る。
+function entrySource_() {
+try { return new URLSearchParams(window.location.search).get("src") || "";}
+catch (e) { return "";}
+}
+
+// 申し込みの控えをこの端末にだけ残す（完了画面を閉じても証跡が残るように）。
+// 保存先は端末内のみで、サーバーには送らない。失敗しても本処理は止めない。
+function saveEntryRecord_(payload, c) {
+try {
+const key = "fsEntryRecords";
+const recs = JSON.parse(window.localStorage.getItem(key) || "[]");
+recs.push({
+caseId: payload.caseId,
+area: c.pref + " " + c.city,
+job: c.job,
+at: new Date().toISOString()
+});
+while (recs.length > 20) recs.shift();
+window.localStorage.setItem(key, JSON.stringify(recs));
+return recs[recs.length - 1];
+} catch (e) { return null;}
+}
+
+const multiBar = $("multiBar"), multiCount = $("multiCount");
+let multiNoteTimer = null;
+function updateMultiBar_() {
+const n = Object.keys(selCaseMap).length;
+multiBar.classList.toggle("hidden", n === 0);
+document.body.classList.toggle("has-multi-bar", n > 0);
+multiCount.textContent = n + "件選択中";
+}
+function flashMultiNote_(msg) {
+multiCount.textContent = msg;
+if (multiNoteTimer) clearTimeout(multiNoteTimer);
+multiNoteTimer = setTimeout(updateMultiBar_, 2000);
+}
+$("multiClearBtn").addEventListener("click", function () {
+Object.keys(selCaseMap).forEach(function (k) { delete selCaseMap[k]; });
+renderCards();
+updateMultiBar_();
+});
+$("multiApplyBtn").addEventListener("click", function () {
+const cs = Object.keys(selCaseMap).map(function (k) { return selCaseMap[k]; });
+if (cs.length) openEntryForm(cs);
+});
+
+function openEntryForm(cs) {
+if (!Array.isArray(cs)) cs = [cs];
+const csKey = cs.map(function (x) { return x.id; }).join(",");
+// 別の案件のフォームを開いたら、案件ごとに変わる任意項目だけを消す
+// （前案件の見学希望日などが残ったまま送信される事故を防ぐ）。
+// 名前・電話番号・生年月日は本人の情報なので保持する。
+if (lastEntryCaseId && lastEntryCaseId !== csKey) {
+fTourDate.value = "";
+fStartDate.value = "";
+fDays.value = "相談したい";
+fHours.value = "";
+if (fContactTime) fContactTime.value = "";
+document.querySelectorAll(".quick-chips .qchip.active").forEach(function (chip) {
+chip.classList.remove("active");
+chip.setAttribute("aria-pressed", "false");
+});
+}
+lastEntryCaseId = csKey;
+entryCases = cs;
+entryCase = cs[0];
+$("formTitle").textContent = cs.length > 1 ? "選択した" + cs.length + "件の案件について相談する" : "この案件について相談する";
+entrySummary.innerHTML = "";
+cs.forEach(function (c) {
+const area = document.createElement("div");
+area.className = "s-area";
+area.textContent = c.pref + " " + c.city + "｜" + c.job;
+const wage = document.createElement("div");
+const wl = document.createElement("span");
+wl.textContent = "時給（目安） ";
+const wv = document.createElement("span");
+wv.className = "s-wage";
+const wn2 = wageNumber(c);
+wv.textContent = wn2 > 0 ? wn2.toLocaleString() + "円〜" : "お問い合わせください";
+wage.appendChild(wl); wage.appendChild(wv);
+const hours = document.createElement("div");
+hours.textContent = "勤務時間例：" + c.hours;
+entrySummary.appendChild(area);
+entrySummary.appendChild(wage);
+entrySummary.appendChild(hours);
+});
+const note = document.createElement("div");
+note.className = "s-note";
+note.textContent = "※時間・曜日は相談可能です";
+entrySummary.appendChild(note);
+showSubmitError("");
+updateSubmitState();
+showView(formView, "fwd");
+updateCrumb("相談フォーム");
+}
+
+function setFieldError(input, errEl, msg) {
+if (msg) {
+errEl.textContent = msg;
+errEl.classList.add("show");
+input.classList.add("invalid");
+return false;
+}
+errEl.classList.remove("show");
+input.classList.remove("invalid");
+return true;
+}
+
+function validateName(showErr) {
+const ok = fName.value.trim().length > 0;
+if (showErr ||!ok) return setFieldError(fName, errName, ok? "": "お名前を入力してください。");
+return ok;
+}
+
+function validateTel(showErr) {
+const TEL_ERR = "電話番号を確認してください。090から始まる11桁の番号など、数字10〜11桁で入力してください。";
+// 全角数字は半角に変換して判定する
+const raw = fTel.value.trim().replace(/[０-９]/g, function (ch) { return String.fromCharCode(ch.charCodeAt(0) - 0xFEE0);});
+if (!raw) {
+if (showErr) return setFieldError(fTel, errTel, "電話番号を入力してください。");
+return setFieldError(fTel, errTel, "") && false;
+}
+// 数字・ハイフン・括弧・空白・全角数字以外の文字を含む場合はエラー
+if (/[^0-9\-()（）\s]/.test(raw)) {
+if (showErr) return setFieldError(fTel, errTel, TEL_ERR);
+return false;
+}
+const digits = raw.replace(/[^0-9]/g, "");
+if (!/^0\d{9,10}$/.test(digits)) {
+if (showErr) return setFieldError(fTel, errTel, TEL_ERR);
+return false;
+}
+return setFieldError(fTel, errTel, "");
+}
+
+function updateSubmitState() {
+const ready = fName.value.trim().length > 0 && fTel.value.trim().length > 0;
+submitBtn.classList.toggle("not-ready",!ready);
+submitHint.classList.toggle("hidden", ready);
+}
+
+[fName, fTel].forEach(function (el) {
+el.addEventListener("input", function () {
+updateSubmitState();
+if (el === fName && fName.value.trim()) setFieldError(fName, errName, "");
+if (el === fTel && fTel.value.trim()) setFieldError(fTel, errTel, "");
+});
+});
+fName.addEventListener("blur", function () { if (fName.value.trim()) setFieldError(fName, errName, "");});
+fTel.addEventListener("blur", function () { if (fTel.value.trim()) validateTel(true);});
+
+document.querySelectorAll(".quick-chips").forEach(function (group) {
+const target = $(group.getAttribute("data-target"));
+if (!target) return;
+group.querySelectorAll(".qchip").forEach(function (chip) {
+chip.addEventListener("click", function () {
+target.value = chip.getAttribute("data-value");
+group.querySelectorAll(".qchip").forEach(function (o) { o.classList.remove("active"); o.setAttribute("aria-pressed", "false");});
+chip.classList.add("active");
+chip.setAttribute("aria-pressed", "true");
+});
+});
+});
+$("formBackBtn").addEventListener("click", function () { showView(listView, "back"); updateCrumb();});
+$("doneBackBtn").addEventListener("click", function () { showView(listView, "back"); updateCrumb();});
+
+function setSending(on) {
+sending = on;
+submitBtn.disabled = on;
+submitBtn.textContent = on? "送信しています…そのままお待ちください": "この内容で相談を申し込む";
+if (on) submitBtn.classList.add("not-ready");
+else updateSubmitState();
+}
+
+function showSubmitError(msg) {
+submitError.textContent = msg || "";
+submitError.classList.toggle("show", !!msg);
+}
+
+submitBtn.addEventListener("click", function () {
+if (sending) return;
+const okName = validateName(true);
+const okTel = validateTel(true);
+if (!okName ||!okTel) {
+scrollToEl(!okName? fName: fTel);
+return;
+}
+if (!entryCases.length) return;
+showSubmitError("");
+setSending(true);
+// 未入力項目は空文字のまま送る（サーバー側で扱う）
+// 複数選択時は案件IDをカンマ区切りで1回だけ送る（サーバー側で案件ごとに記録する）
+const payload = {
+caseId: entryCases.map(function (c) { return c.id; }).join(","),
+tourDate: fTourDate.value.trim(),
+startDate: fStartDate.value.trim(),
+days: fDays.value,
+hours: fHours.value.trim(),
+name: fName.value.trim(),
+tel: fTel.value.trim(),
+dob: fDob.value,
+contactTime: fContactTime ? fContactTime.value.trim() : "",
+source: entrySource_()
+};
+// Googleフォームの formResponse へ entry パラメータで送る。
+// mode: "no-cors" のため応答は読めない。fetch が解決すれば、少なくとも
+// ネットワーク的には届いたとみなして完了画面へ進む。完了画面では
+// 通知完了を断言せず、「受け付けました」の文言に統一する。
+const SUBMIT_FAIL_MSG = "送信できませんでした。お手数ですが、もう一度「この内容で相談を申し込む」を押してください。何度も失敗する場合は、LINEのトークで『案内希望』と送っていただければ、担当者からご案内します。";
+const SUBMIT_TIMEOUT_MSG = "送信が時間切れになりました。すでに申し込みが届いている場合があります。重ねて申し込む前に、LINEのトークで『案内希望』と送ってください。担当者が申し込みの有無を確認します。";
+const DONE_ACCEPTED_MSG = "申し込みを受け付けました。担当者が内容を確認し、お電話でご連絡します。ご連絡は平日9:00〜18:00の間にするようにいたします。お電話に出られなかった場合は、時間を改めてかけ直します。お急ぎの場合は、LINEのトークで『案内希望』と送ってください。電話番号を間違えたかもしれない場合は、同じくLINEのトークで『案内希望』と送ってください。担当者が申し込みの有無を確認します。";
+const formBody = new URLSearchParams();
+formBody.append(FORM_ENTRY.caseId, payload.caseId);
+formBody.append(FORM_ENTRY.tourDate, payload.tourDate);
+formBody.append(FORM_ENTRY.startDate, payload.startDate);
+formBody.append(FORM_ENTRY.days, payload.days);
+formBody.append(FORM_ENTRY.hours, payload.hours);
+formBody.append(FORM_ENTRY.name, payload.name);
+formBody.append(FORM_ENTRY.tel, payload.tel);
+formBody.append(FORM_ENTRY.dob, payload.dob);
+formBody.append(FORM_ENTRY.contactTime, payload.contactTime);
+formBody.append(FORM_ENTRY.source, payload.source);
+// 15秒でタイムアウトさせる（タイムアウト時は届いている可能性もあるため、失敗文言にはLINEでの代替連絡を含めている）
+const ctrl = (typeof AbortController !== "undefined")? new AbortController(): null;
+const timer = ctrl? setTimeout(function () { ctrl.abort();}, 15000): null;
+const fetchOpts = {
+method: "POST",
+mode: "no-cors",
+body: formBody
+};
+if (ctrl) fetchOpts.signal = ctrl.signal;
+fetch(FORM_URL, fetchOpts)
+.then(function () {
+if (timer) clearTimeout(timer);
+setSending(false);
+doneMsg.textContent = DONE_ACCEPTED_MSG;
+// 申し込んだ案件の要約と電話番号を再掲する（誤入力に気づけるように）
+doneSummary.innerHTML = "";
+entryCases.forEach(function (c) {
+const dsLine = document.createElement("div");
+dsLine.className = "ds-area";
+const wn3 = wageNumber(c);
+dsLine.textContent = c.pref + " " + c.city + "｜" + c.job + "（時給 " + (wn3 > 0? wn3.toLocaleString() + "円〜": "お問い合わせください") + "）";
+doneSummary.appendChild(dsLine);
+});
+const dsTel = document.createElement("div");
+const telDigits = payload.tel.replace(/[^0-9]/g, "");
+const telDisp = telDigits.length === 11? telDigits.slice(0, 3) + "-" + telDigits.slice(3, 7) + "-" + telDigits.slice(7): payload.tel;
+dsTel.textContent = "ご連絡先：" + telDisp;
+doneSummary.appendChild(dsTel);
+doneSummary.classList.remove("hidden");
+// 端末内に控えを残し、完了画面にも受付の控えを表示する
+let rec = null;
+entryCases.forEach(function (c) { rec = saveEntryRecord_(payload, c) || rec; });
+if (rec && doneRecordNote) {
+const rd = new Date(rec.at);
+const rds = rd.getFullYear() + "/" + (rd.getMonth() + 1) + "/" + rd.getDate() + " " + String(rd.getHours()).padStart(2, "0") + ":" + String(rd.getMinutes()).padStart(2, "0");
+const recWhat = entryCases.length > 1 ? "選択した" + entryCases.length + "件の案件" : rec.area + " の案件";
+doneRecordNote.textContent = "【この端末の控え】" + rds + " に " + recWhat + "で申し込み済みです。この画面を閉じても、申し込みは担当者に届いています。";
+doneRecordNote.classList.remove("hidden");
+}
+// 申し込み済みの選択は解除する（一覧に戻ったときに選択済み表示が残らないように）
+Object.keys(selCaseMap).forEach(function (k) { delete selCaseMap[k]; });
+updateMultiBar_();
+renderCards();
+showView(doneView, "fwd");
+updateCrumb("送信完了");
+})
+.catch(function () {
+if (timer) clearTimeout(timer);
+setSending(false);
+showSubmitError(ctrl && ctrl.signal && ctrl.signal.aborted ? SUBMIT_TIMEOUT_MSG : SUBMIT_FAIL_MSG);
+});
+});
+
+// ---------- 7. データ読み込み（公開用シート gviz JSONP） ----------
+// 公開用スプレッドシートの「cases」タブ（ヘッダー：
+// id, pref, city, job, wage, hours, pr, order, type）を gviz JSONP で読む。
+// 公開用シートには掲載ONの案件だけが Publish.gs によって書き込まれるため、
+// ここでは全件 on:true 扱い。
+// 取得失敗・タイムアウト時は FALLBACK_CASES にフォールバックする。
+const PREF_PARAM_MAP = {
+kyoto: "京都府", osaka: "大阪府", hyogo: "兵庫県", nara: "奈良県",
+"京都府": "京都府", "大阪府": "大阪府", "兵庫県": "兵庫県", "奈良県": "奈良県"
+};
+
+function applyPrefParam() {
+let params = null;
+try { params = new URLSearchParams(window.location.search);} catch (e) { return;}
+const raw = params.get("pref");
+if (!raw) return;
+const pref = PREF_PARAM_MAP[raw] || PREF_PARAM_MAP[String(raw).toLowerCase()];
+if (!pref) return; // 不正な値は無視
+if (!visibleCases().some(function (c) { return c.pref === pref;})) return;
+selPref = pref;
+selCities = [];
+// ?job= が介護/看護なら初期選択に反映（不正値は無視）
+const jobParam = params.get("job");
+if (jobParam === "介護" || jobParam === "看護") selJob = jobParam;
+renderPrefs();
+renderCities();
+// ?city= が選択中府県内に実在する場合のみ初期選択に反映（不正値は無視）
+const cityParam = params.get("city");
+let cityApplied = false;
+if (cityParam && visibleCases().some(function (c) { return c.pref === selPref && c.city === cityParam;})) {
+selCities = [cityParam];
+const wp = wardOf(cityParam);
+if (wp) openWardParents[wp.parent] = true;
+cityApplied = true;
+renderCities();
+jobBlock.classList.remove("hidden");
+renderCards();
+}
+updateCrumb();
+scrollToEl(cityApplied? jobBlock: cityBlock);
+}
+
+function finishLoading(source) {
+if (dataReady) return;
+dataReady = true;
+skeleton.classList.add("hidden");
+steps.classList.remove("hidden");
+isFallback = (source === "fallback");
+if (source === "fallback") dataNote.classList.remove("hidden");
+renderPrefs();
+updateCrumb();
+applyPrefParam();
+}
+
+const reloadBtn = $("reloadBtn");
+if (reloadBtn) reloadBtn.addEventListener("click", function () { window.location.reload();});
+// ==== GVIZ_PARSER_BEGIN ====
+// gviz 応答オブジェクト（google.visualization.Query.setResponse に渡される
+// {table: {cols, rows}} 形式）を、ページ内部の案件配列
+// [{id, pref, city, job, wage, hours, pr, order, on:true}] へ変換する。
+// 列は cols の label（id, pref, ...）で対応付け、label が無い場合は
+// 位置（公開用シートの列順）で対応付ける。wage / order は数値化し、
+// order が空・数値でない場合は 99。pref が空の行は捨てる。
+// 応答がエラー・空の場合は例外を投げ、呼び出し側がフォールバックする。
+function gvizToCases_(resp) {
+if (!resp || resp.status === "error") throw new Error("gviz error");
+const table = resp.table;
+if (!table || !Array.isArray(table.rows)) throw new Error("gviz empty");
+const FIELDS = ["id", "pref", "city", "job", "wage", "hours", "pr", "order", "type"];
+const idx = {};
+FIELDS.forEach(function (f, i) { idx[f] = i;});
+(table.cols || []).forEach(function (col, j) {
+const label = String((col && col.label) || "").trim().toLowerCase();
+if (FIELDS.indexOf(label) !== -1) idx[label] = j;
+});
+function cell(row, field) {
+const c = row && row.c ? row.c[idx[field]] : null;
+if (!c) return "";
+if (c.v !== null && c.v !== undefined) return c.v;
+if (c.f !== null && c.f !== undefined) return c.f;
+return "";
+}
+// 数値化（表示文字列 "1,650" のようにカンマ付きで返る場合も落とさない）
+function numVal(v) {
+if (v === null || v === undefined || v === "") return NaN;
+return Number(String(v).replace(/,/g, ""));
+}
+const out = [];
+table.rows.forEach(function (row) {
+const pref = String(cell(row, "pref") || "");
+if (!pref) return;
+const orderNum = numVal(cell(row, "order"));
+const wageNum = numVal(cell(row, "wage"));
+out.push({
+id: String(cell(row, "id") || ""),
+pref: pref,
+city: String(cell(row, "city") || ""),
+job: String(cell(row, "job") || ""),
+wage: Number.isFinite(wageNum) ? wageNum : 0,
+hours: String(cell(row, "hours") || ""),
+pr: String(cell(row, "pr") || ""),
+type: String(cell(row, "type") || ""),
+on: true,
+order: Number.isFinite(orderNum) ? orderNum : 99
+});
+});
+if (out.length === 0) throw new Error("gviz empty");
+return out;
+}
+// ==== GVIZ_PARSER_END ====
+
+(function loadCasesGviz() {
+let settled = false;
+const timer = setTimeout(function () {
+if (settled) return;
+settled = true;
+finishLoading("fallback");
+}, LOAD_TIMEOUT_MS);
+function settleFallback() {
+if (settled) return;
+settled = true;
+clearTimeout(timer);
+finishLoading("fallback");
+}
+// gviz の応答は google.visualization.Query.setResponse(...) の形で
+// 返ってくるため、その受け口を先に用意してから script を読み込む（JSONP）。
+window.google = window.google || {};
+window.google.visualization = window.google.visualization || {};
+window.google.visualization.Query = window.google.visualization.Query || {};
+window.google.visualization.Query.setResponse = function (resp) {
+if (settled) return;
+let mapped;
+try { mapped = gvizToCases_(resp);}
+catch (e) { settleFallback(); return;}
+settled = true;
+clearTimeout(timer);
+CASES = mapped;
+finishLoading("live");
+};
+const script = document.createElement("script");
+script.src = GVIZ_URL;
+script.onerror = function () { settleFallback();};
+document.head.appendChild(script);
+})();
+</script>
+</body>
+</html>
