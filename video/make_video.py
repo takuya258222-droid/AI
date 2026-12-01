@@ -146,7 +146,8 @@ def build(script):
                 say(l["spk"], l["text"], l.get("read"), head=sc["head"], q=None,
                     flash=RED if first else None, shake=first, bg=sc.get("bg", 0))
         elif sc["type"] == "advice":
-            st = dict(label=sc["label"], judge=sc.get("judge", ""), bad=sc["bad"], good=sc["good"], show_good=False)
+            st = dict(label=sc["label"], judge=sc.get("judge", ""), bad=sc["bad"], good=sc["good"], show_good=False,
+                      titles=sc.get("titles"), icons=sc.get("icons"), palette=sc.get("palette"))
             for i, l in enumerate(sc["lines"]):
                 first = i == 0
                 turn = l.get("show") == "good"
@@ -307,6 +308,8 @@ def zoomed(im, s, cx=W / 2, cy=H * 0.42):
     y0 = min(max(cy - h / 2, 0), H - h)
     return im.resize((W, H), Image.BILINEAR, box=(x0, y0, x0 + w, y0 + h))
 
+PANEL_COLORS = {"red": ((110, 0, 14), (255, 90, 90)), "green": ((0, 84, 44), (90, 240, 140)),
+                "blue": ((0, 40, 110), (120, 200, 255)), "orange": ((110, 50, 0), (255, 180, 60))}
 CONFETTI = [(255, 80, 80), (255, 220, 60), (90, 220, 255), (120, 255, 140), (255, 140, 220), (255, 255, 255)]
 
 def fit_layer(text, maxw, maxh, sizes, **kw):
@@ -452,9 +455,12 @@ def render(e, t, total, title):
         if st["judge"]:
             d.rounded_rectangle([110, 290, W - 110, 344], 27, fill=WHITE)
             d.text((W / 2, 317), st["judge"], font=font(34), fill=(160, 0, 20), anchor="mm")
-        panels = [("ここがダメ", st["bad"], (110, 0, 14), (255, 90, 90), 366, True, False)]
+        titles = st.get("titles") or ["ここがダメ", "こうすればいい"]
+        icons = st.get("icons") or ["x", "o"]
+        cols = [PANEL_COLORS[c] for c in (st.get("palette") or ["red", "green"])]
+        panels = [(titles[0], st["bad"], *cols[0], 366, icons[0] == "x", False)]
         if st["show_good"]:
-            panels.append(("こうすればいい", st["good"], (0, 84, 44), (90, 240, 140), 730, False, st.get("turn")))
+            panels.append((titles[1], st["good"], *cols[1], 730, icons[1] == "x", st.get("turn")))
         for name, rows, fill, edge, y, bad, pop in panels:
             if pop and k < 5:
                 continue_scale = ease_pop(k)
