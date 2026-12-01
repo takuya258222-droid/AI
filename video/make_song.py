@@ -23,51 +23,72 @@ CONTOUR = [1, 2, 3, 2, 1, 2, 3, 3, 2, 1, 0, 1, 2, 2, 1, 0]
 
 
 # ---------- vocal ----------
-def sing(kana, bar0, bars, sid):
-    """kanaを bar0 小節目から bars 小節で歌わせる。(音声, 先頭秒, モーラ開始時刻リスト) を返す。"""
-    mv.vv_tts("あ", sid)
-    v = mv._vv
-    q = v.create_audio_query(kana.replace(" ", "").replace("？", "").replace("、", ""), sid)
-    moras = []
-    for ap in q.accent_phrases:
-        ap.pause_mora = None
-        moras += ap.moras
-    n = len(moras)
+FRAME_RATE = 93.75
+PENTA = [60, 62, 64, 67, 69, 72]
+MELODY = [2, 2, 3, 4, 3, 2, 1, 2, 3, 3, 2, 1, 2, 1, 0, 1, 2, 2, 3, 4, 3, 2, 1, 1]
+_sing = None
+
+def singer():
+    global _sing
+    if _sing is None:
+        import pyopenjtalk
+        from voicevox_core.blocking import Onnxruntime, OpenJtalk, Synthesizer, VoiceModelFile
+        ort = Onnxruntime.load_once(filename=os.path.join(mv.VV_DIR, "libvoicevox_onnxruntime.so"))
+        dic = pyopenjtalk.OPEN_JTALK_DICT_DIR
+        _sing = Synthesizer(ort, OpenJtalk(dic.decode() if isinstance(dic, bytes) else dic))
+        with VoiceModelFile.open(os.path.join(mv.VV_DIR, "s0.vvm")) as m:
+            _sing.load_voice_model(m)
+    return _sing
+
+def moras_of(kana):
+    mv.vv_tts("あ", 3)
+    q = mv._vv.create_audio_query(kana.replace(" ", "").replace("？", "").replace("、", "").replace("！", ""), 3)
+    return [m.text for ap in q.accent_phrases for m in ap.moras]
+
+def place(kana, bar0, bars):
+    """モーラを16分音符の枠に割り付け、(開始秒, 長さ秒, 歌詞, MIDIキー) のリストを返す。"""
+    ms = moras_of(kana)
+    n = len(ms)
     total16 = bars * 16
-    slots = [0] * n
     last = 3
     avail = total16 - last - 1
     base, rem = divmod(avail, n - 1)
-    for i in range(n - 1):
-        slots[i] = base + (1 if (i * rem) // (n - 1) != ((i + 1) * rem) // (n - 1) else 0)
-    slots[-1] = last
-    starts, pos = [], 0
-    for i, m in enumerate(moras):
-        dur = slots[i] * SIX
-        start_bar = bar0 + pos // 16
-        chord = CHORDS[start_bar % 4][1]
-        if i == n - 1:
-            name = chord[0] if (bar0 // 2) % 2 == 0 else chord[2]
+    slots = [base + (1 if (i * rem) // (n - 1) != ((i + 1) * rem) // (n - 1) else 0) for i in range(n - 1)] + [last]
+    end_key = 67 if (bar0 // 2) % 2 == 0 else 60
+    notes, pos = [], 0
+    for i, (m, sl) in enumerate(zip(ms, slots)):
+        key = end_key if i == n - 1 else PENTA[MELODY[i % len(MELODY)]]
+        notes.append((bar0 * BAR + pos * SIX, sl * SIX, m, key))
+        pos += sl
+    return notes
+
+def sing_song(all_notes, total):
+    from voicevox_core import Note, Score
+    lead = 8
+    score, cur = [Note(lead, "")], lead
+    def fr(sec):
+        return int(round(sec * FRAME_RATE)) + lead
+    for st, du, lyr, key in all_notes:
+        a, b = fr(st), fr(st + du)
+        if a > cur:
+            score.append(Note(a - cur, ""))
+            cur = a
+        if lyr == "ッ":
+            score.append(Note(b - cur, ""))
         else:
-            name = chord[CONTOUR[i % len(CONTOUR)]]
-        m.vowel = m.vowel.lower() if m.vowel not in ("N", "cl") else m.vowel
-        cl = m.consonant_length or 0.0
-        cl = min(cl, dur * 0.45)
-        if m.consonant_length is not None:
-            m.consonant_length = cl
-        m.vowel_length = max(0.03, dur - cl)
-        m.pitch = math.log(NOTE[name]) if m.vowel != "cl" else 0.0
-        starts.append(bar0 * BAR + pos * SIX)
-        pos += slots[i]
-    q.pre_phoneme_length, q.post_phoneme_length = 0.0, 0.05
-    q.speed_scale, q.pitch_scale, q.intonation_scale, q.volume_scale = 1.0, 0.0, 1.0, 1.0
-    with wave.open(io.BytesIO(v.synthesis(q, sid))) as w:
+            score.append(Note(b - cur, lyr, key=key))
+        cur = b
+    score.append(Note(max(8, fr(total) - cur), ""))
+    syn = singer()
+    faq = syn.create_sing_frame_audio_query(Score(score), 6000)
+    data = syn.frame_synthesis(faq, 3003)
+    with wave.open(io.BytesIO(data)) as w:
         sr = w.getframerate()
         x = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float32) / 32768.0
     nn = int(len(x) * SR / sr)
     x = np.interp(np.arange(nn) * sr / SR, np.arange(len(x)), x).astype(np.float32)
-    x = x / (np.abs(x).max() + 1e-6) * 0.8
-    return x, bar0 * BAR - (cl if moras[0].consonant_length else 0.0), starts
+    x = x[int(lead / FRAME_RATE * SR):]
+    return x / (np.abs(x).max() + 1e-6) * 0.85
 
 
 # ---------- instruments / sfx ----------
@@ -171,7 +192,7 @@ def big_text(im, text, cx, cy, maxw, sizes, color=WHITE, stroke=12, scale=1.0):
     mv.paste_scaled(im, lay, cx, cy, scale)
 
 def stamp_img(text, color=RED):
-    lay = mv.text_layer(text, 170, 700, color=WHITE, stroke=12)
+    lay = mv.text_layer(text, 170, 3000, color=WHITE, stroke=12)
     x0, _, x1, _ = lay.getbbox()
     lay = lay.crop((max(0, x0 - 30), 0, min(lay.width, x1 + 30), lay.height))
     bg = Image.new("RGBA", (lay.width + 40, lay.height + 30), (0, 0, 0, 0))
@@ -251,7 +272,47 @@ def scene_end(im, d, sc, p, t):
     rr(d, (290, 900, 790, 1020), 60, RED, outline=WHITE)
     d.text((540, 960), "わかる！", font=font(70), fill=WHITE, anchor="mm")
 
-SCENES = {"title": scene_title, "phone": scene_phone, "search": scene_search, "mail": scene_mail,
+def bubble(d, box, text, fill, tcol, left=True):
+    rr(d, box, 36, fill, outline=BLACK, width=5)
+    x0, y0, x1, y1 = box
+    tip = [(x0 + 40, y1 - 4), (x0 + 10, y1 + 34), (x0 + 90, y1 - 4)] if left else [(x1 - 40, y1 - 4), (x1 - 10, y1 + 34), (x1 - 90, y1 - 4)]
+    d.polygon(tip, fill=fill, outline=BLACK)
+    d.multiline_text(((x0 + x1) / 2, (y0 + y1) / 2), text, font=font(48), fill=tcol, anchor="mm", align="center", spacing=10)
+
+def scene_chat(im, d, sc, p, t):
+    rr(d, (110, 400, 970, 1060), 40, (235, 240, 250))
+    d.text((540, 450), "求職者さんとのチャット", font=font(38), fill=(100, 100, 130), anchor="mm")
+    bubble(d, (150, 500, 770, 680), "職場の人間関係って\nどうですか？", WHITE, (30, 30, 40), True)
+    if p < 1.6:
+        dots = "・" * (1 + int(t * 4) % 3)
+        bubble(d, (560, 760, 930, 880), dots, (140, 230, 120), (30, 30, 40), False)
+    else:
+        bubble(d, (390, 740, 930, 900), "確認しますね…", (140, 230, 120), (30, 30, 40), False)
+        st = cached(("st", "わからない"), lambda: stamp_img("わからない", (120, 120, 140)))
+        mv.paste_scaled(im, st, 540, 990, mv.ease_pop(int((p - 1.6) * FPS)) * 0.55)
+
+def scene_range(im, d, sc, p, t):
+    rr(d, (130, 420, 950, 860), 40, WHITE)
+    d.text((540, 500), "想定年収", font=font(56), fill=(80, 80, 100), anchor="mm")
+    d.text((540, 650), "400万〜900万円", font=font(92), fill=(30, 30, 40), anchor="mm")
+    d.text((540, 780), "※経験・能力を考慮の上決定", font=font(36), fill=(120, 120, 140), anchor="mm")
+    if p > 1.8:
+        st = cached(("st", "結局いくら？"), lambda: stamp_img("結局いくら？", (230, 120, 0)))
+        mv.paste_scaled(im, st, 540, 930, mv.ease_pop(int((p - 1.8) * FPS)) * 0.55)
+
+def scene_diff(im, d, sc, p, t):
+    big_text(im, "思ってたのと\n違う…", 540, 500, 900, (92, 84), color=WHITE, stroke=10)
+    rr(d, (90, 640, 520, 1060), 30, (235, 245, 255))
+    d.text((305, 690), "採用担当", font=font(48), fill=(40, 100, 220), anchor="mm")
+    d.multiline_text((305, 860), "残業\nほぼ\nないです！", font=font(56), fill=(30, 30, 40), anchor="mm", align="center", spacing=8)
+    if p > 3.6:
+        rr(d, (560, 640, 990, 1060), 30, (255, 235, 235))
+        d.text((775, 690), "現場", font=font(48), fill=RED, anchor="mm")
+        d.multiline_text((775, 860), "毎日\n終電\nだよ", font=font(56), fill=(30, 30, 40), anchor="mm", align="center", spacing=8)
+        d.ellipse([480, 790, 600, 910], fill=YELLOW, outline=BLACK, width=6)
+        d.text((540, 850), "VS", font=font(52), fill=RED, anchor="mm")
+
+SCENES = {"chat": scene_chat, "range": scene_range, "diff": scene_diff, "title": scene_title, "phone": scene_phone, "search": scene_search, "mail": scene_mail,
           "job": scene_job, "muri": scene_muri, "end": scene_end}
 
 def render(song, secs, t, total):
@@ -298,18 +359,16 @@ def main(path, out):
     song = json.load(open(path, encoding="utf-8"))
     random.seed(1)
     np.random.seed(1)
-    secs, bar = [], 0
-    vocal_parts = []
+    secs, bar, all_notes = [], 0, []
     for s in song["sections"]:
-        x, t0v, starts = sing(s["kana"], bar, s["bars"], 3)
-        vocal_parts.append((t0v, x))
-        secs.append(dict(s, t0=bar * BAR, v0=starts[0], v1=starts[-1] + BEAT * 0.5))
+        notes = place(s["kana"], bar, s["bars"])
+        all_notes += notes
+        secs.append(dict(s, t0=bar * BAR, v0=notes[0][0], v1=notes[-1][0] + notes[-1][1]))
         bar += s["bars"]
     total = bar * BAR + 1.0
     n = int(SR * total)
     voc = np.zeros(n, np.float32)
-    for t0v, x in vocal_parts:
-        add(voc, max(0.0, t0v), x)
+    add(voc, 0.0, sing_song(all_notes, total))
     echo = np.zeros_like(voc)
     dl = int(SR * BEAT * 0.75)
     echo[dl:] = voc[:-dl] * 0.18
@@ -335,6 +394,16 @@ def main(path, out):
         elif s["scene"] == "muri":
             add(fx, t0 + 1.5, buzzer())
             add(fx, t0 + 1.5, mv.se_don(), 0.6)
+        elif s["scene"] == "chat":
+            add(fx, t0, ping(), 0.8)
+            for k in range(10):
+                add(fx, t0 + 0.6 + k * 0.08, keyclick(), 0.4)
+            add(fx, t0 + 1.6, mv.se_don(), 0.4)
+        elif s["scene"] == "range":
+            add(fx, t0 + 1.8, buzzer(), 0.7)
+        elif s["scene"] == "diff":
+            add(fx, t0 + 3.6, mv.se_don(), 0.7)
+            add(fx, t0 + 3.6, buzzer(), 0.5)
         elif s["scene"] in ("title", "end"):
             add(fx, t0, sparkle(), 0.8)
     audio = np.clip(voc + echo + music * 0.55 + fx * 0.6, -1, 1)
