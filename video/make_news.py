@@ -82,7 +82,7 @@ def top_band(d, script, t):
     d.rectangle([0, 0, W, 290], fill=(6, 10, 30))
     d.rectangle([0, 286, W, 290], fill=(255, 40, 60))
     d.rounded_rectangle([60, 120, 290, 210], 16, fill=(230, 20, 45))
-    d.text((175, 165), "NEWS", font=font(66), fill=WHITE, anchor="mm")
+    d.text((175, 165), script.get("label", "NEWS"), font=font(66 if len(script.get("label", "NEWS")) <= 4 else 54), fill=WHITE, anchor="mm")
     d.text((320, 140), script["title"], font=font(56), fill=WHITE, anchor="lm")
     d.text((322, 200), script.get("date", ""), font=font(34), fill=(170, 180, 210), anchor="lm")
     if (t * 2) % 2 < 1.4:
