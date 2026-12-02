@@ -1,0 +1,44 @@
+{
+  "platform": "coconala",
+  "url": "https://coconala.com",
+  "services": [
+    {
+      "id": "zundamon-edit",
+      "title": "ずんだもん動画編集します",
+      "category": "動画・アニメーション制作",
+      "subcategory": "動画編集",
+      "price": 5000,
+      "delivery_days": 5,
+      "revisions": 2,
+      "options": [
+        { "name": "サムネイル作成", "price": 1500 },
+        { "name": "BGM・SE選定込み", "price": 1000 },
+        { "name": "お急ぎ（3日以内）", "price": 2000 },
+        { "name": "台本作成込み", "price": 3000 }
+      ],
+      "status": "出品準備中"
+    },
+    {
+      "id": "medical-writing",
+      "title": "医療・介護系の記事を執筆します",
+      "category": "ライティング・翻訳",
+      "subcategory": "記事・Webコンテンツ作成",
+      "price": 5000,
+      "delivery_days": 7,
+      "revisions": 2,
+      "options": [
+        { "name": "SEO構成案作成込み", "price": 2000 },
+        { "name": "WordPress入稿", "price": 1500 }
+      ],
+      "status": "出品準備中"
+    }
+  ],
+  "initial_setup_checklist": [
+    "アカウント登録（メールアドレス or SNS連携）",
+    "プロフィール画像を設定",
+    "自己紹介文を設定",
+    "本人確認書類を提出",
+    "振込口座を登録",
+    "サービスを出品"
+  ]
+}
