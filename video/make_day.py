@@ -18,6 +18,9 @@ def build(day):
     ev, sfx, t = [], [], 0.0
     for si, s in enumerate(day["slots"]):
         sfx.append((t, ms.ping() * 0.8))
+        if s.get("intro"):
+            for i in range(4):
+                sfx.append((t + 0.05 + i * 0.16, mv.tone(990 if i % 2 == 0 else 740, 0.15, 6, 0.3, "square")))
         for li, l in enumerate(s["lines"]):
             a = mv.tts(l.get("read") or l["text"].replace("『", "").replace("』", ""), l["spk"])
             d = len(a) / SR + 0.05
@@ -47,6 +50,14 @@ def render(e, t, day, slot_t0):
     im = mn.background(t)
     d = ImageDraw.Draw(im, "RGBA")
     mn.top_band(d, day, t)
+    if s.get("intro"):
+        tw = font(50).getlength(s["target"]) + 70
+        d.rounded_rectangle([60, 300, 60 + tw, 375], 14, fill=YELLOW, outline=BLACK, width=5)
+        d.text((95, 338), s["target"], font=font(50), fill=(15, 15, 25), anchor="lm")
+        head = cached(("ihead", s["head"]), lambda: mv.fit_layer(s["head"], 900, 270, (110, 100, 90), stroke=12))
+        mv.paste_scaled(im, head, 470, 520, 1.0)
+        mn.panel_intro(im, d, {"alarm": s["alarm"]}, t, still)
+        return finish(im, d, e, t, k, still)
     mn.badge(d, day["badge"])
 
     # 時計と予定
@@ -75,7 +86,10 @@ def render(e, t, day, slot_t0):
     hc = (90, 230, 120) if hp > 60 else (255, 200, 0) if hp > 30 else (255, 60, 60)
     d.rounded_rectangle([bx0, 1003, bx0 + max(44, int((bx1 - bx0) * hp / 100)), 1047], 22, fill=hc)
 
-    # キャラ
+    return finish(im, d, e, t, k, still)
+
+
+def finish(im, d, e, t, k, still):
     for kind in ("Z", "T"):
         active = e["spk"] == kind
         sp = mn.sprite(kind, active)
