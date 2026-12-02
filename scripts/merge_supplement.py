@@ -3,10 +3,10 @@
 
 Cumulative merge:
 - All base records are kept (never deleted).
-- If a facility name matches (NFKC-normalized, stripped): always update
-  date/order/shifts/time/contact/facility_type from supplement. If supplement
-  date is empty, use today's date (the facility is in the active spreadsheet,
-  so it's a current listing).
+- If a facility name matches (NFKC-normalized, stripped): update
+  date/order/shifts/time/contact/facility_type from supplement, but only when
+  the supplement date is not older than the base date (an empty supplement
+  date never overwrites a dated base record).
 - If a facility is in supplement but not in base: add it.
 - lat/lon/tel from base are always preserved.
 
@@ -52,6 +52,7 @@ def main():
             supp_by_name[nn] = r
 
     updated = 0
+    kept_newer = 0
     added = 0
 
     today = datetime.now().strftime("%Y/%m/%d")
@@ -62,6 +63,10 @@ def main():
             idx = base_by_name[nn]
             base_rec = base[idx]
             supp_date = supp_rec.get("d", "")
+            # Never roll a record back: newer info may have come from a CSV import.
+            if supp_date < (base_rec.get("d") or ""):
+                kept_newer += 1
+                continue
             if supp_date:
                 base_rec["d"] = supp_date
             if supp_rec.get("o"):
@@ -85,6 +90,7 @@ def main():
     base.sort(key=lambda x: x.get("d", ""), reverse=True)
 
     print(f"Updated info: {updated} existing records")
+    print(f"Kept (base newer): {kept_newer} records")
     print(f"Added new: {added} records")
     print(f"Merged total: {len(base)} records")
 
