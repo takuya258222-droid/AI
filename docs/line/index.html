@@ -264,6 +264,7 @@
 
   /* ===== フォーム ===== */
   .form-title { font-size: 18px; font-weight: 800; margin-bottom: 12px; }
+  .form-section { font-size: 15px; font-weight: 800; color: var(--green-deep); border-left: 4px solid var(--green); padding-left: 9px; margin: 26px 0 14px; }
   .summary-box {
     background: var(--green-soft); border: 1px solid #bfe8cf;
     border-radius: var(--radius); padding: 14px 16px;
@@ -281,7 +282,7 @@
     color: #fff; background: var(--red); font-size: 10.5px; font-weight: 700;
     padding: 1px 7px; border-radius: 999px; margin-left: 6px; vertical-align: 2px;
   }
-  .field input, .field select {
+  .field input, .field select, .field textarea {
     width: 100%; min-height: 52px; padding: 12px 14px;
     border: 1.5px solid var(--line); border-radius: 12px;
     font-size: 16px; background: #fff; color: var(--ink);
@@ -302,7 +303,7 @@
   .other-cta p { font-size: 13.5px; color: var(--sub); line-height: 1.7; margin: 0 0 10px; }
   .other-cta-btn { display: block; text-align: center; background: var(--green); color: #fff; font-weight: 800; font-size: 15px; border-radius: 10px; padding: 13px; text-decoration: none; }
   a.empty-btn { text-decoration: none; text-align: center; box-sizing: border-box; }
-  .field input:focus, .field select:focus {
+  .field input:focus, .field select:focus, .field textarea:focus {
     border-color: var(--green); outline: none;
     box-shadow: 0 0 0 3px rgba(6, 199, 85, 0.18);
   }
@@ -310,6 +311,7 @@
   .field-error { display: none; color: var(--red); font-size: 13px; font-weight: 600; margin-top: 6px; }
   .field-error.show { display: block; }
   .submit-btn {
+    position: sticky; bottom: 10px; z-index: 5;
     display: block; width: 100%;
     min-height: 56px; padding: 14px 0; margin-top: 8px;
     background: var(--green); color: #fff;
@@ -369,7 +371,7 @@
   .field-note { font-size: 12.5px; color: var(--faint); margin-top: 6px; }
   .quick-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
   .qchip { min-height: 44px; padding: 8px 14px; background: #fff; border: 1.5px solid var(--line); border-radius: 999px; font-size: 13.5px; font-weight: 700; color: var(--ink); }
-  .qchip.active { border-color: var(--green); background: var(--green-soft); color: var(--green-deep); }
+  .qchip.active { border-color: var(--green); background: var(--green); color: #fff; box-shadow: 0 2px 8px rgba(4, 163, 68, 0.3); }
   .submit-note { text-align: center; font-size: 13px; color: var(--sub); line-height: 1.7; margin-top: 12px; }
   .case-notes { margin-top: 14px; padding: 10px 12px 10px 26px; background: #f2f6f2; border: 1px solid #dde5dd; border-radius: 10px; font-size: 12px; line-height: 1.8; color: var(--faint); }
   .privacy-note { text-align: center; font-size: 12px; color: var(--faint); line-height: 1.7; margin-top: 8px; }
@@ -464,15 +466,19 @@
   <div class="summary-box" id="entrySummary"></div>
   <p class="form-intro">下の項目を入力して送信すると、担当者からお電話します。見学するかどうかは、お話を聞いてから決めて大丈夫です。分からない項目は空欄のままで構いません。施設名は、担当者からのお電話でご案内します。</p>
 
+  <div class="form-section" style="margin-top:2px">希望条件</div>
   <div class="field">
-    <label for="fTourDate">見学希望日（任意）</label>
-    <div class="quick-chips" data-target="fTourDate"><button type="button" class="qchip" data-value="まずは電話で相談したい" aria-pressed="false">まずは電話で相談したい</button><button type="button" class="qchip" data-value="来週の平日" aria-pressed="false">来週の平日</button><button type="button" class="qchip" data-value="来週の土日" aria-pressed="false">来週の土日</button><button type="button" class="qchip" data-value="日程は相談したい" aria-pressed="false">日程は相談したい</button></div>
-    <input type="text" id="fTourDate" placeholder="例：12/10（水）午前、来週の平日ならいつでも" autocomplete="off">
+    <label for="fTourDatePicker">見学希望日（任意）</label>
+    <p class="field-desc">タップして日付を選べます。未定の場合は空欄のままで大丈夫です。</p>
+    <input type="date" id="fTourDatePicker">
+    <div class="quick-chips" data-target="fTourTime"><button type="button" class="qchip" data-value="午前" aria-pressed="false">午前</button><button type="button" class="qchip" data-value="午後" aria-pressed="false">午後</button><button type="button" class="qchip" data-value="夕方" aria-pressed="false">夕方</button></div>
+    <input type="hidden" id="fTourTime" value="">
+    <input type="hidden" id="fTourDate" value="">
   </div>
   <div class="field">
     <label for="fStartDate">入職希望日（任意）</label>
     <div class="quick-chips" data-target="fStartDate"><button type="button" class="qchip" data-value="すぐにでも" aria-pressed="false">すぐにでも</button><button type="button" class="qchip" data-value="今月中" aria-pressed="false">今月中</button><button type="button" class="qchip" data-value="来月から" aria-pressed="false">来月から</button><button type="button" class="qchip" data-value="まだ決まっていない・相談したい" aria-pressed="false">まだ決まっていない・相談したい</button></div>
-    <input type="text" id="fStartDate" placeholder="例：1月から、すぐにでも、来月以降" autocomplete="off">
+    <input type="hidden" id="fStartDate" value="">
   </div>
   <div class="field">
     <label>週の勤務回数（任意）</label>
@@ -481,15 +487,16 @@
   </div>
   <div class="field">
     <label for="fHours">希望の勤務時間（任意）</label>
-    <div class="quick-chips" data-target="fHours"><button type="button" class="qchip" data-value="日勤のみ" aria-pressed="false">日勤のみ</button><button type="button" class="qchip" data-value="早番がいい" aria-pressed="false">早番がいい</button><button type="button" class="qchip" data-value="遅番がいい" aria-pressed="false">遅番がいい</button><button type="button" class="qchip" data-value="夜勤もできる" aria-pressed="false">夜勤もできる</button><button type="button" class="qchip" data-value="夜勤専従希望" aria-pressed="false">夜勤専従希望</button><button type="button" class="qchip" data-value="平日のみ" aria-pressed="false">平日のみ</button><button type="button" class="qchip" data-value="土日もできる" aria-pressed="false">土日もできる</button><button type="button" class="qchip" data-value="土日休みがいい" aria-pressed="false">土日休みがいい</button><button type="button" class="qchip" data-value="短時間勤務がいい" aria-pressed="false">短時間勤務がいい</button><button type="button" class="qchip" data-value="相談したい" aria-pressed="false">相談したい</button></div>
-    <input type="text" id="fHours" placeholder="例：日勤のみ、9:00から17:00まで" autocomplete="off">
+    <div class="quick-chips" data-target="fHours"><button type="button" class="qchip" data-value="日勤" aria-pressed="false">日勤</button><button type="button" class="qchip" data-value="早出" aria-pressed="false">早出</button><button type="button" class="qchip" data-value="遅出" aria-pressed="false">遅出</button><button type="button" class="qchip" data-value="夜勤" aria-pressed="false">夜勤</button><button type="button" class="qchip" data-value="相談したい" aria-pressed="false">相談したい</button></div>
+    <input type="hidden" id="fHours" value="">
   </div>
   <div class="field">
     <label for="fContactTime">連絡希望時間帯（任意）</label>
     <p class="field-desc">担当者からの電話に出やすい時間帯があれば教えてください。</p>
     <div class="quick-chips" data-target="fContactTime"><button type="button" class="qchip" data-value="午前中（9〜12時）" aria-pressed="false">午前中（9〜12時）</button><button type="button" class="qchip" data-value="午後（12〜15時）" aria-pressed="false">午後（12〜15時）</button><button type="button" class="qchip" data-value="夕方（15〜18時）" aria-pressed="false">夕方（15〜18時）</button><button type="button" class="qchip" data-value="夜（18〜21時）" aria-pressed="false">夜（18〜21時）</button><button type="button" class="qchip" data-value="いつでもよい" aria-pressed="false">いつでもよい</button></div>
-    <input type="text" id="fContactTime" placeholder="例：夕方17時以降、平日の午前中" autocomplete="off">
+    <input type="hidden" id="fContactTime" value="">
   </div>
+  <div class="form-section">あなたの情報</div>
   <div class="field">
     <label for="fName">お名前<span class="req">必須</span></label>
     <input type="text" id="fName" placeholder="例：山田 花子" autocomplete="name">
@@ -512,6 +519,13 @@
     </div>
     <input type="hidden" id="fDob" value="">
     <p class="field-error" id="errDob" role="alert">生年月日が未来の日付になっています。ご確認ください。</p>
+  </div>
+  <div class="form-section">その他</div>
+  <div class="field">
+    <label for="fComment">コメント（任意）</label>
+    <p class="field-desc">気になることや、伝えておきたいことがあれば書いてください。</p>
+    <textarea id="fComment" rows="3" maxlength="1000" placeholder="例：夜勤の回数は相談したいです"></textarea>
+    <p class="field-note" id="commentCount"></p>
   </div>
   <p class="privacy-note">お預かりした個人情報は、担当者からのご連絡のためにのみ使います。第三者への提供や、目的外の利用はしません。求職者の方の費用は無料です（運営：ファーストスタッフィング関西）。</p>
   <button type="button" class="submit-btn not-ready" id="submitBtn">この内容で相談を申し込む</button>
@@ -583,7 +597,8 @@ name: "entry.1263549505",
 tel: "entry.26798490",
 dob: "entry.345603728",
 contactTime: "entry.1288673444",
-source: "entry.1837713752"
+source: "entry.1837713752",
+comment: "entry.564740866"
 };
 const PREF_ORDER = ["兵庫県", "大阪府", "奈良県", "京都府"]; // リッチメニューのボタン順
 const MAX_PER_GROUP = 5; // 1市区町村×1職種あたりの最大表示件数
@@ -1115,6 +1130,7 @@ const entrySummary = $("entrySummary");
 const fTourDate = $("fTourDate"), fStartDate = $("fStartDate"), fDays = $("fDays"),
 fHours = $("fHours"), fName = $("fName"), fTel = $("fTel"), fDob = $("fDob"),
 fContactTime = $("fContactTime");
+const fComment = $("fComment"), fTourDatePicker = $("fTourDatePicker"), fTourTime = $("fTourTime");
 const doneRecordNote = $("doneRecordNote");
 const errName = $("errName"), errTel = $("errTel");
 const errDob = $("errDob");
@@ -1237,6 +1253,9 @@ fStartDate.value = "";
 fDays.value = "相談したい";
 fHours.value = "";
 if (fContactTime) fContactTime.value = "";
+if (fTourDatePicker) fTourDatePicker.value = "";
+if (fTourTime) fTourTime.value = "";
+if (fComment) fComment.value = "";
 document.querySelectorAll(".quick-chips .qchip.active").forEach(function (chip) {
 chip.classList.remove("active");
 chip.setAttribute("aria-pressed", "false");
@@ -1344,6 +1363,32 @@ chip.setAttribute("aria-pressed", "true");
 });
 });
 });
+function syncTourDate_() {
+let v = "";
+if (fTourDatePicker && fTourDatePicker.value) {
+const p = fTourDatePicker.value.split("-");
+const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+v = Number(p[1]) + "/" + Number(p[2]) + "（" + "日月火水木金土".charAt(dt.getDay()) + "）";
+}
+const t = fTourTime ? fTourTime.value : "";
+if (t) v = v ? v + " " + t : t;
+fTourDate.value = v;
+}
+if (fTourDatePicker) {
+const todayD = new Date();
+fTourDatePicker.min = todayD.getFullYear() + "-" + String(todayD.getMonth() + 1).padStart(2, "0") + "-" + String(todayD.getDate()).padStart(2, "0");
+fTourDatePicker.addEventListener("change", syncTourDate_);
+}
+const commentCount = $("commentCount");
+if (fComment && commentCount) {
+const updCount = function () { commentCount.textContent = "あと" + (1000 - fComment.value.length) + "文字入力できます"; };
+fComment.addEventListener("input", updCount);
+updCount();
+}
+const tourTimeGroup = document.querySelector(".quick-chips[data-target=\"fTourTime\"]");
+if (tourTimeGroup) tourTimeGroup.querySelectorAll(".qchip").forEach(function (chip) {
+chip.addEventListener("click", syncTourDate_);
+});
 $("formBackBtn").addEventListener("click", function () { showView(listView, "back"); updateCrumb();});
 const otherCtaBtn = $("otherCtaBtn");
 if (otherCtaBtn) otherCtaBtn.addEventListener("click", function () { otherCtaBtn.href = otherPageUrl(); });
@@ -1375,6 +1420,7 @@ showSubmitError("");
 setSending(true);
 // 未入力項目は空文字のまま送る（サーバー側で扱う）
 // 複数選択時は案件IDをカンマ区切りで1回だけ送る（サーバー側で案件ごとに記録する）
+syncTourDate_();
 const payload = {
 caseId: entryCases.map(function (c) { return c.id; }).join(","),
 tourDate: fTourDate.value.trim(),
@@ -1385,7 +1431,8 @@ name: fName.value.trim(),
 tel: fTel.value.trim(),
 dob: fDob.value,
 contactTime: fContactTime ? fContactTime.value.trim() : "",
-source: entrySource_()
+source: entrySource_(),
+comment: fComment ? fComment.value.trim() : ""
 };
 // Googleフォームの formResponse へ entry パラメータで送る。
 // mode: "no-cors" のため応答は読めない。fetch が解決すれば、少なくとも
@@ -1405,6 +1452,7 @@ formBody.append(FORM_ENTRY.tel, payload.tel);
 formBody.append(FORM_ENTRY.dob, payload.dob);
 formBody.append(FORM_ENTRY.contactTime, payload.contactTime);
 formBody.append(FORM_ENTRY.source, payload.source);
+formBody.append(FORM_ENTRY.comment, payload.comment);
 // 15秒でタイムアウトさせる（タイムアウト時は届いている可能性もあるため、失敗文言にはLINEでの代替連絡を含めている）
 const ctrl = (typeof AbortController !== "undefined")? new AbortController(): null;
 const timer = ctrl? setTimeout(function () { ctrl.abort();}, 15000): null;
