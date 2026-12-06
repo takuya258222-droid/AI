@@ -1,8 +1,14 @@
-// gen-dynamic-images.js — dense infographic section images for note articles
+// gen-dynamic-images.js — cover + dense infographic section images for note articles
 // Usage: node gen-dynamic-images.js <article.json> <output-dir>
-// Preferred input: art.visuals[i] = { type, lead, items:[{t,v,n,d}], left:{label,items}, right:{label,items}, note }
-// type: bars | grid | list | flow | compare. Without visuals, content is extracted from the body.
-// All sizes are in rem; the fit() pass grows the root font until the canvas is full.
+//
+// Input (article JSON):
+//   series: "career-stories" | "ai-career" | "industry-news"   (picks the accent colour and label)
+//   cover:  { main: "主コピー8〜16字（\nで改行可）", em: "main内の強調語（数字）", sub: "補足20字以内" }
+//   visuals[i] = { type, lead, note, source, items:[{t,v,n,d}], ... }
+//     type: bars | grid | list | flow | compare | number | timeline | matrix
+//     compare: left/right = {label, items}; number: big, caption; matrix: x/y = {label, lo, hi}
+// Without visuals, content is extracted from the body. Rules: docs/note-posting-rules.md
+// (spec source: reports/note伸びるアカウントと画像制作.md, 実装仕様).
 
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -24,9 +30,23 @@ if (art.body) {
   }
 }
 
+// ---------- design tokens ----------
 const W = 1080, H = 1350;
-const G = '#b8942e', G2 = '#d4af37', GB = '#faf6eb', INK = '#1a1a1a';
-const PAL = ['#b8942e', '#2f6fb3', '#1f9d6b', '#7c4dcc', '#d9662b', '#c43c5a'];
+const NAVY = '#1F2A44', INK = '#1A1A1A', SUB = '#444B55', MUTED = '#5F6B76';
+const GOLD_TXT = '#7A5C12', GOLD_FILL = '#D4AF37', CARD = '#F5F6F8', LINE = '#E2E5EA';
+const CMP_L = '#005AFF', CMP_R = '#F6AA00';            // colour-blind safe pair (no red × green)
+const PAL = ['#1F2A44', '#005AFF', '#007A55', '#A65200', '#7A5C12', '#7B3FA0']; // all ≥4.5:1 on #F5F6F8
+const BRAND = 'NAGI CAREER｜転職を数字で解説';
+
+// Minimum on-image sizes. A 1080px image shows at ~0.34-0.37× on a phone, so 32px ≈ 11-12pt (Apple's floor).
+const MIN_TEXT = 32, MIN_TITLE = 36;
+const MIN_ITEMS = { bars: 3, grid: 4, list: 3, flow: 3, timeline: 3, compare: 2, number: 0, matrix: 4 };
+
+const SERIES = {
+  'career-stories': { label: '転職ケーススタディ', accent: '#E8D48B' },
+  'ai-career':      { label: 'AI×キャリア',       accent: '#22D3EE' },
+  'industry-news':  { label: '業界研究',           accent: '#FFB86B' },
+};
 
 function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
@@ -44,25 +64,23 @@ function extractItems(body, secTitle) {
   const lines = sectionLines(body || '', secTitle);
   const items = [];
   for (const line of lines) {
-    // 「見出し」本文… pattern → title + description
-    const m = line.match(/^「([^」]{2,40})」(.*)$/);
-    if (m) {
-      const t = m[1];
+    const m = line.match(/^(?:▶\s*|「)([^」]{2,30})」?(.*)$/);
+    if (m && items.length < 5) {
+      const t = m[1].replace(/\*\*/g, '');
       const v = (t.match(/[0-9０-９][0-9,，.]*\s*(万円|億円|兆円|%|％|倍|人|件|年)/) || [])[0] || '';
-      const d = m[2].split('。').filter(Boolean).slice(0, 2).join('。');
-      items.push({ t, v, d: d ? d + '。' : '' });
+      items.push({ t, v, d: '' });
     }
   }
   if (items.length < 3) {
     for (const line of lines) {
-      for (const s of line.split('。').map(x => x.trim()).filter(x => x.length >= 12 && x.length <= 70)) {
-        if (items.length >= 6) break;
+      for (const s of line.replace(/\*\*/g, '').split('。').map(x => x.trim()).filter(x => x.length >= 8 && x.length <= 40)) {
+        if (items.length >= 5) break;
         const v = (s.match(/[0-9][0-9,.]*\s*(万円|億円|兆円|%|％|倍|人|件)/) || [])[0] || '';
-        items.push({ t: s.length > 26 ? s.split('、')[0] : s, v, d: s.length > 26 ? s : '' });
+        items.push({ t: s.length > 20 ? s.split('、')[0] : s, v, d: s.length > 20 ? s : '' });
       }
     }
   }
-  return items.slice(0, 6);
+  return items.slice(0, 5);
 }
 
 function pickType(sec, items, idx) {
@@ -78,23 +96,31 @@ function splitCompare(items) {
   return { left: { label: 'BEFORE', items: items.slice(0, h) }, right: { label: 'AFTER', items: items.slice(h) } };
 }
 
-// ---------- shared CSS ----------
+// Numbers big, units small: "+80万円" -> <b>+80</b><span class=u>万円</span>
+function bigNum(s) {
+  return esc(s).split(/([+\-−±]?[0-9０-９][0-9０-９,，.／/]*)/).filter(Boolean)
+    .map(x => /[0-9０-９]/.test(x) ? `<b>${x}</b>` : `<span class="u">${x}</span>`).join('');
+}
+
+// ---------- shared CSS (all text in rem; fit() picks the root size) ----------
 const BASE = `@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
-html{font-size:20px}
+html{font-size:32px}
 body{width:${W}px;height:${H}px;background:#fff;font-family:'Noto Sans JP',sans-serif;color:${INK};overflow:hidden}
-.page{width:100%;height:100%;padding:22px 26px 18px;display:flex;flex-direction:column;gap:.5rem}
-.hdr{display:flex;align-items:center;gap:.6rem;flex-shrink:0}
-.hdr .bar{width:.45rem;align-self:stretch;background:${G};border-radius:3px}
-.hdr h2{font-size:1.6rem;font-weight:900;line-height:1.25}
-.lead{font-size:1.05rem;font-weight:700;color:#7a6118;background:${GB};border-radius:8px;padding:.35rem .7rem;flex-shrink:0}
-.main{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5rem}
+.page{width:100%;height:100%;padding:44px 48px 0;display:flex;flex-direction:column;gap:.45rem}
+.hdr{flex-shrink:0;background:${NAVY};border-radius:14px;padding:.4rem .7rem;display:flex;gap:.5rem;align-items:center}
+.hdr .bar{width:.3rem;align-self:stretch;background:${GOLD_FILL};border-radius:3px}
+.hdr h2{font-size:1.55rem;font-weight:900;line-height:1.25;color:#fff}
+.lead{font-size:1.05rem;font-weight:700;color:${NAVY};background:#EEF1F6;border-left:.25rem solid ${GOLD_FILL};border-radius:8px;padding:.3rem .6rem;flex-shrink:0;line-height:1.4}
+.main{flex:1;min-height:0;display:flex;flex-direction:column;gap:.45rem}
 .fit{overflow:hidden;min-height:0}
-.note{flex-shrink:0;background:linear-gradient(90deg,${G},${G2});color:#fff;border-radius:10px;padding:.45rem .9rem;font-size:1.05rem;font-weight:900;text-align:center}
-.t{font-weight:900;line-height:1.3}
-.d{font-weight:500;color:#444;line-height:1.45}
-.v{font-weight:900;color:${G};white-space:nowrap}
-.brand{position:absolute;bottom:4px;right:14px;font-size:10px;color:${G}90;letter-spacing:3px;font-weight:700}
+.note{flex-shrink:0;background:${GOLD_FILL};color:${INK};border-radius:10px;padding:.35rem .8rem;font-size:1.05rem;font-weight:900;text-align:center;line-height:1.35}
+.t{font-weight:900;line-height:1.3;font-size:1.2rem}
+.d{font-weight:500;color:${SUB};line-height:1.45;font-size:1rem}
+.v{font-weight:900;color:${GOLD_TXT};white-space:nowrap;font-size:1.5rem;line-height:1.2}
+.foot{flex-shrink:0;height:64px;display:flex;align-items:center;justify-content:space-between;gap:24px;border-top:1px solid ${LINE};margin-top:.1rem}
+.foot span{font-size:24px;color:${MUTED};font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.foot .acc{font-weight:700;color:${NAVY}}
 `;
 
 function frame(title, v, inner) {
@@ -103,42 +129,40 @@ function frame(title, v, inner) {
 ${v.lead ? `<div class="lead">${esc(v.lead)}</div>` : ''}
 <div class="main">${inner.html}</div>
 ${v.note ? `<div class="note">${esc(v.note)}</div>` : ''}
-</div><div class="brand">NAGI CAREER</div>`;
+<div class="foot"><span class="src">${v.source ? '出典：' + esc(v.source) : ''}</span><span class="acc">${BRAND}</span></div>
+</div>`;
 }
 
 // ---------- templates ----------
 function T_bars(title, v) {
   const items = v.items;
-  const nums = items.map(i => i.n ?? parseFloat(String(i.v).replace(/[^0-9.]/g, '')) ?? 0);
+  const nums = items.map(i => i.n ?? parseFloat(String(i.v).replace(/[^0-9.]/g, '')));
   const max = Math.max(...nums.filter(n => !isNaN(n)), 1);
+  // One line per item: rank | label | bar | value (columns shared by all rows via subgrid, so bar lengths compare),
+  // with the description underneath.
   return frame(title, v, {
-    css: `.rows{flex:1;display:flex;flex-direction:column;gap:.35rem}
-.row{flex:1;display:grid;grid-template-columns:2.2rem 1fr;gap:.6rem;align-items:center;background:#fafafa;border-radius:10px;padding:.3rem .6rem}
-.rk{width:2.2rem;height:2.2rem;border-radius:50%;background:${G};color:#fff;font-weight:900;font-size:1.1rem;display:flex;align-items:center;justify-content:center}
-.row:nth-child(n+4) .rk{background:#999}
-.lbl .t{font-size:1.15rem}
-.track{display:flex;flex-direction:column;gap:.15rem;min-width:0}
-.bw{display:flex;align-items:center;gap:.5rem}
-.bf{height:1.1rem;border-radius:6px;background:linear-gradient(90deg,${G},${G2})}
-.bw .v{font-size:1.15rem}
-.track .d{font-size:.8rem}`,
+    css: `.rows{flex:1;display:grid;grid-template-columns:max-content max-content 1fr max-content;grid-auto-rows:1fr;row-gap:.25rem;column-gap:.4rem}
+.row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-content:center;align-items:center;background:${CARD};border-radius:10px;padding:.2rem .5rem}
+.rk{width:1.7rem;height:1.7rem;border-radius:50%;background:${NAVY};color:#fff;font-weight:900;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.row:nth-child(-n+3) .rk{background:${GOLD_FILL};color:${INK}}
+.ba{min-width:2rem}
+.bf{height:.8rem;border-radius:6px;background:${NAVY}}
+.row:nth-child(-n+3) .bf{background:${GOLD_FILL}}
+.row .v{text-align:right}
+.row .d{grid-column:2/-1}`,
     html: `<div class="rows fit">${items.map((it, i) => `<div class="row">
-<div class="rk">${i + 1}</div>
-<div class="track"><div class="lbl"><div class="t">${esc(it.t)}</div></div><div class="bw"><div class="bf" style="width:${isNaN(nums[i]) ? 10 : Math.max(8, nums[i] / max * 70)}%"></div><span class="v">${esc(it.v)}</span></div>${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>
-</div>`).join('')}</div>`
+<div class="rk">${i + 1}</div><div class="t">${esc(it.t)}</div>
+<div class="ba"><div class="bf" style="width:${isNaN(nums[i]) ? 10 : Math.max(8, nums[i] / max * 100)}%"></div></div><span class="v">${esc(it.v)}</span>
+${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>`).join('')}</div>`
   });
 }
 
 function T_grid(title, v) {
-  const cols = 2;
   return frame(title, v, {
-    css: `.grid{flex:1;display:grid;grid-template-columns:repeat(${cols},1fr);grid-auto-rows:1fr;gap:.5rem}
-.cell{border-radius:12px;padding:.6rem .7rem;display:flex;flex-direction:column;justify-content:center;gap:.3rem;border-top:.3rem solid;background:#fafafa}
-.ch{display:flex;align-items:baseline;gap:.4rem}
-.no{font-size:1.4rem;font-weight:900}
-.cell .t{font-size:1.2rem}
-.cell .v{font-size:1.5rem}
-.cell .d{font-size:.85rem}`,
+    css: `.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.45rem}
+.cell{border-radius:12px;padding:.45rem .55rem;display:flex;flex-direction:column;justify-content:center;gap:.2rem;border-top:.25rem solid;background:${CARD}}
+.ch{display:flex;align-items:baseline;gap:.35rem}
+.no{font-size:1.2rem;font-weight:900}`,
     html: `<div class="grid fit">${v.items.map((it, i) => `<div class="cell" style="border-color:${PAL[i % 6]}">
 <div class="ch"><span class="no" style="color:${PAL[i % 6]}">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(it.t)}</span></div>
 ${it.v ? `<div class="v" style="color:${PAL[i % 6]}">${esc(it.v)}</div>` : ''}
@@ -149,12 +173,9 @@ ${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}
 
 function T_list(title, v) {
   return frame(title, v, {
-    css: `.list{flex:1;display:flex;flex-direction:column;gap:.35rem}
-.it{flex:1;display:grid;grid-template-columns:2.4rem 1fr auto;gap:.6rem;align-items:center;background:#fafafa;border-left:.3rem solid ${G};border-radius:10px;padding:.35rem .7rem}
-.num{width:2.4rem;height:2.4rem;border-radius:50%;background:${G};color:#fff;font-weight:900;font-size:1.15rem;display:flex;align-items:center;justify-content:center}
-.it .t{font-size:1.2rem}
-.it .d{font-size:.85rem;margin-top:.1rem}
-.it .v{font-size:1.4rem}`,
+    css: `.list{flex:1;display:flex;flex-direction:column;gap:.3rem}
+.it{flex:1;display:grid;grid-template-columns:1.9rem 1fr auto;gap:.5rem;align-items:center;background:${CARD};border-left:.25rem solid ${NAVY};border-radius:10px;padding:.25rem .6rem}
+.num{width:1.9rem;height:1.9rem;border-radius:50%;background:${NAVY};color:#fff;font-weight:900;font-size:1rem;display:flex;align-items:center;justify-content:center}`,
     html: `<div class="list fit">${v.items.map((it, i) => `<div class="it">
 <div class="num">${i + 1}</div>
 <div><div class="t">${esc(it.t)}</div>${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>
@@ -166,16 +187,13 @@ ${it.v ? `<div class="v">${esc(it.v)}</div>` : '<div></div>'}
 function T_flow(title, v) {
   return frame(title, v, {
     css: `.flow{flex:1;display:flex;flex-direction:column;gap:.25rem}
-.st{flex:1;display:grid;grid-template-columns:4.2rem 1fr;gap:.6rem;align-items:stretch}
-.sn{border-radius:10px;background:linear-gradient(180deg,${G},${G2});color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1}
-.sn small{font-size:.55rem;letter-spacing:1px}
-.sn b{font-size:1.6rem}
-.sb{background:#fafafa;border-radius:10px;padding:.35rem .7rem;display:grid;grid-template-columns:1fr auto;column-gap:.7rem;align-items:center}
-.sb .t{font-size:1.2rem}
-.sb .d{font-size:.85rem;margin-top:.1rem}
-.sb .v{font-size:1.3rem}`,
+.st{flex:1;display:grid;grid-template-columns:3.2rem 1fr;gap:.45rem;align-items:stretch}
+.sn{border-radius:10px;background:${NAVY};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1.05}
+.sn small{font-size:.6rem;letter-spacing:1px}
+.sn b{font-size:1.4rem}
+.sb{background:${CARD};border-radius:10px;padding:.25rem .6rem;display:grid;grid-template-columns:1fr auto;column-gap:.6rem;align-items:center}`,
     html: `<div class="flow fit">${v.items.map((it, i) => `<div class="st">
-<div class="sn"><small>STEP</small><b>${i + 1}</b></div>
+<div class="sn"><b>${i + 1}</b></div>
 <div class="sb"><div><div class="t">${esc(it.t)}</div>${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>${it.v ? `<div class="v">${esc(it.v)}</div>` : '<div></div>'}</div>
 </div>`).join('')}</div>`
   });
@@ -185,36 +203,80 @@ function T_compare(title, v) {
   const L = v.left || splitCompare(v.items).left;
   const R = v.right || splitCompare(v.items).right;
   const side = (s, cls) => `<div class="side ${cls}"><div class="lab">${esc(s.label)}</div>
-${s.items.map(it => `<div class="ci"><div class="t">${esc(it.t)}</div><div class="ct">${it.v ? `<span class="v">${esc(it.v)}</span>` : ''}${it.d ? `<span class="d">${esc(it.d)}</span>` : ''}</div></div>`).join('')}</div>`;
+${s.items.map(it => `<div class="ci"><div class="t">${esc(it.t)}</div>${it.v ? `<div class="v">${esc(it.v)}</div>` : ''}${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>`).join('')}</div>`;
   return frame(title, v, {
-    css: `.cmp{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
-.side{border-radius:12px;padding:.5rem;display:flex;flex-direction:column;gap:.35rem}
-.L{background:#f1f5fb}.R{background:#fbf1f1}
-.lab{font-size:1.2rem;font-weight:900;color:#fff;border-radius:8px;padding:.25rem .7rem;text-align:center}
-.L .lab{background:#2f6fb3}.R .lab{background:#c43c5a}
-.ci{flex:1;background:#fff;border-radius:8px;padding:.3rem .6rem;display:flex;flex-direction:column;justify-content:center}
-.ct{display:flex;align-items:baseline;gap:.5rem}
-.ci .t{font-size:1.1rem}
-.L .v{color:#2f6fb3}.R .v{color:#c43c5a}
-.ci .v{font-size:1.2rem}
-.ci .d{font-size:.8rem}`,
+    css: `.cmp{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
+.side{border-radius:12px;padding:.4rem;display:flex;flex-direction:column;gap:.3rem;background:${CARD}}
+.lab{font-size:1.2rem;font-weight:900;border-radius:8px;padding:.2rem .6rem;text-align:center;line-height:1.3}
+.L .lab{background:${CMP_L};color:#fff}.R .lab{background:${CMP_R};color:${INK}}
+.ci{flex:1;background:#fff;border-radius:8px;padding:.25rem .5rem;display:flex;flex-direction:column;justify-content:center;gap:.05rem}
+.L .v{color:${CMP_L}}.R .v{color:#A65200}
+.ci .t{font-size:1.15rem}.ci .v{font-size:1.3rem}`,
     html: `<div class="cmp fit">${side(L, 'L')}${side(R, 'R')}</div>`
   });
 }
 
-const TEMPLATES = { bars: T_bars, grid: T_grid, list: T_list, flow: T_flow, compare: T_compare };
+function T_number(title, v) {
+  return frame(title, v, {
+    css: `.num-wrap{flex:1;display:flex;flex-direction:column;gap:.4rem}
+.hero{flex:1.4;background:${NAVY};border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.4rem .8rem;text-align:center}
+.big{color:${GOLD_FILL};font-weight:900;line-height:1.25;white-space:nowrap}
+.big b{font-size:5rem}.big .u{font-size:2.6rem}
+.cap{color:#fff;font-weight:700;font-size:1.1rem;line-height:1.4;margin-top:.3rem}
+.pts{flex:1;display:flex;flex-direction:column;gap:.3rem}
+.pt{flex:1;background:${CARD};border-radius:10px;padding:.25rem .6rem;display:flex;flex-direction:column;justify-content:center}`,
+    html: `<div class="num-wrap fit"><div class="hero"><div class="big">${bigNum(v.big || v.items[0]?.v || '')}</div>${v.caption ? `<div class="cap">${esc(v.caption)}</div>` : ''}</div>
+${v.items.length ? `<div class="pts">${v.items.map(it => `<div class="pt"><div class="t">${esc(it.t)}</div>${it.v ? `<div class="v">${esc(it.v)}</div>` : ''}${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>`).join('')}</div>` : ''}</div>`
+  });
+}
 
-// Grow the root font size as far as it goes without any .fit block overflowing.
+function T_timeline(title, v) {
+  return frame(title, v, {
+    css: `.tl{flex:1;display:flex;flex-direction:column}
+.ev{flex:1;display:grid;grid-template-columns:4.6rem 1.2rem 1fr;gap:.4rem;align-items:center}
+.yr{font-weight:900;color:${NAVY};font-size:1.05rem;text-align:right;line-height:1.25}
+.ax{align-self:stretch;position:relative}
+.ax::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:${LINE}}
+.ax::after{content:'';position:absolute;left:50%;top:50%;width:.8rem;height:.8rem;margin:-.4rem 0 0 -.4rem;border-radius:50%;background:${NAVY};border:4px solid #fff;box-shadow:0 0 0 3px ${NAVY}}
+.ev:last-child .ax::after{background:${GOLD_FILL};box-shadow:0 0 0 3px ${GOLD_FILL}}
+.eb{background:${CARD};border-radius:10px;padding:.25rem .6rem;margin:.15rem 0}`,
+    html: `<div class="tl fit">${v.items.map(it => `<div class="ev"><div class="yr">${esc(it.v || '')}</div><div class="ax"></div>
+<div class="eb"><div class="t">${esc(it.t)}</div>${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div></div>`).join('')}</div>`
+  });
+}
+
+// items in reading order: top-left, top-right, bottom-left, bottom-right. item.best marks the target quadrant.
+function T_matrix(title, v) {
+  const x = v.x || { label: '', lo: '低', hi: '高' }, y = v.y || { label: '', lo: '低', hi: '高' };
+  const q = v.items.slice(0, 4);
+  return frame(title, v, {
+    css: `.mx{flex:1;display:grid;grid-template-columns:1.6rem 1fr;grid-template-rows:1fr auto;gap:.3rem}
+.yl{writing-mode:vertical-rl;font-weight:900;color:${NAVY};font-size:1rem;display:flex;justify-content:space-between;align-items:center;white-space:nowrap}
+.xl{grid-column:2;display:flex;justify-content:space-between;font-weight:900;color:${NAVY};font-size:1rem;white-space:nowrap}
+.qs{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.35rem}
+.qd{background:${CARD};border-radius:12px;padding:.4rem .55rem;display:flex;flex-direction:column;justify-content:center;gap:.15rem;border:3px solid transparent}
+.qd.best{border-color:${GOLD_FILL};background:#FBF6E3}`,
+    html: `<div class="mx fit"><div class="yl"><span>${esc(y.hi)}</span><span>${esc(y.label)}</span><span>${esc(y.lo)}</span></div>
+<div class="qs">${q.map(it => `<div class="qd${it.best ? ' best' : ''}"><div class="t">${esc(it.t)}</div>${it.v ? `<div class="v">${esc(it.v)}</div>` : ''}${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>`).join('')}</div>
+<div class="xl"><span>${esc(x.lo)}</span><span>${esc(x.label)} →</span><span>${esc(x.hi)}</span></div></div>`
+  });
+}
+
+const TEMPLATES = { bars: T_bars, grid: T_grid, list: T_list, flow: T_flow, compare: T_compare, number: T_number, timeline: T_timeline, matrix: T_matrix };
+
+// Largest root font size (px) at which nothing overflows and no two text pieces overlap.
 async function fit(page) {
   return page.evaluate(([W, H]) => {
     const root = document.documentElement;
     const over = () => {
       if (document.body.scrollHeight > H + 1 || document.body.scrollWidth > W + 1) return true;
-      for (const el of document.querySelectorAll('.fit, .fit > *, .fit > * > *')) {
-        if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) return true;
+      // Only clipping containers matter here; anything else spilling over is caught by the overlap test below.
+      for (const el of document.querySelectorAll('.page, .fit, .fit *')) {
+        if (getComputedStyle(el).overflow === 'visible' && !el.matches('.page, .fit')) continue;
+        const tol = el.matches('.page, .fit') ? 1 : 3;
+        if (el.scrollHeight > el.clientHeight + tol || el.scrollWidth > el.clientWidth + tol) return true;
       }
-      // No two text pieces may overlap (catches layouts where a value sits on top of text).
-      const texts = [...document.querySelectorAll('.t, .d, .v, .lab, .no, .lead, .note')]
+      const texts = [...document.querySelectorAll('.t, .d, .v, .lab, .no, .lead, .note, .yr, .big, .cap, .yl span, .xl span, .rk, .num, .sn')]
         .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
       for (let a = 0; a < texts.length; a++) for (let b = a + 1; b < texts.length; b++) {
         const r1 = texts[a], r2 = texts[b];
@@ -225,7 +287,7 @@ async function fit(page) {
       }
       return false;
     };
-    let lo = 10, hi = 44;
+    let lo = 20, hi = 60;
     for (let k = 0; k < 14; k++) {
       const mid = (lo + hi) / 2;
       root.style.fontSize = mid + 'px';
@@ -236,78 +298,189 @@ async function fit(page) {
   }, [W, H]);
 }
 
-const title = art.title || "記事タイトル";
+// Shared in-page helpers for the checks: text leaves, effective background, contrast ratio.
+const PAGE_HELPERS = `
+  const lum = c => { const m = c.match(/[\\d.]+/g).map(Number); const f = x => { x /= 255; return x <= .03928 ? x / 12.92 : Math.pow((x + .055) / 1.055, 2.4); };
+    return .2126 * f(m[0]) + .7152 * f(m[1]) + .0722 * f(m[2]); };
+  const bgOf = el => { for (let e = el; e; e = e.parentElement) { const b = getComputedStyle(e).backgroundColor; const a = b.match(/[\\d.]+/g);
+    if (a && (a.length < 4 || +a[3] > .5)) return b; } return 'rgb(255,255,255)'; };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+  const leaves = [...document.querySelectorAll('body *:not(style):not(script)')].filter(e => [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()));
+  return { lum, bgOf, ratio, leaves };
+`;
+
+// Section image checks (D-rules). Errors make the run fail; warnings are logged.
+async function checkSection(page) {
+  return page.evaluate(([MIN_TEXT, MIN_TITLE, helpers]) => {
+    const { bgOf, ratio, leaves } = new Function(helpers)();
+    const errors = [], warnings = [];
+    let chars = 0, maxLine = 0;
+    for (const e of leaves) {
+      const cs = getComputedStyle(e), fs = parseFloat(cs.fontSize), txt = e.textContent.trim();
+      const inFoot = !!e.closest('.foot');
+      if (!inFoot) {
+        chars += txt.length;
+        const min = e.matches('.t, .hdr h2') ? MIN_TITLE : MIN_TEXT;
+        if (fs < min - .5) errors.push(`font ${fs.toFixed(0)}px < ${min}px: "${txt.slice(0, 12)}"`);
+        const lines = Math.max(1, Math.round(e.getBoundingClientRect().height / (parseFloat(cs.lineHeight) || fs * 1.4)));
+        maxLine = Math.max(maxLine, Math.ceil(txt.length / lines));
+      }
+      const cr = ratio(cs.color, bgOf(e));
+      if (cr < 4.5) errors.push(`contrast ${cr.toFixed(2)} < 4.5: "${txt.slice(0, 12)}"`);
+    }
+    if (chars > 260) warnings.push(`${chars} chars on one image (dense; target ≤ 200)`);
+    if (maxLine > 26) warnings.push(`a line runs ~${maxLine} chars (target ≤ 20)`);
+    return { errors, warnings, chars };
+  }, [MIN_TEXT, MIN_TITLE, PAGE_HELPERS]);
+}
+
+// ---------- cover (1280×670) ----------
+// Main copy lives in the centre square (x305-975) so the phone list / Google square crop keeps it;
+// everything stays inside the 75% safe area; the bottom-left corner is left clear for X's domain label.
+function coverCopy() {
+  const c = art.cover || {};
+  let main = (c.main || '').trim();
+  if (!main) {
+    const segs = (art.title || '').split(/[｜|。【】!！?？]/).map(s => s.trim()).filter(Boolean);
+    main = segs.find(s => /[0-9０-９]/.test(s) && s.length >= 6 && s.length <= 16)
+      || segs.filter(s => s.length >= 6 && s.length <= 16).sort((a, b) => a.length - b.length)[0]
+      || segs[0] || '';
+  }
+  let lines = main.split('\n').map(s => s.trim()).filter(Boolean);
+  if (lines.length === 1 && lines[0].length > 8) {
+    const s = lines[0]; let k = Math.ceil(s.length / 2);
+    const glue = /[0-9０-９,.万億千百円%％倍年代歳ヶヵか月日人社件時間分]/;   // keep "年収600万円" / "3ヶ月" together
+    while (k < s.length - 1 && glue.test(s[k]) && glue.test(s[k - 1])) k++;
+    lines = [s.slice(0, k), s.slice(k)];
+  }
+  const em = c.em || ((main.match(/[+\-−]?[0-9０-９][0-9０-９,.]*\s*(万円|億円|円|%|％|倍|年|ヶ月|か月|社|人|時間|分)?/) || [])[0] || '');
+  return { lines: lines.slice(0, 2), em: em.trim(), sub: (c.sub || '').trim() };
+}
+
+function coverHtml(copy, S) {
+  const mark = line => {
+    if (!copy.em || !line.includes(copy.em)) return esc(line);
+    const [a, b] = line.split(copy.em);
+    return `${esc(a)}<em>${bigNum(copy.em)}</em>${esc(b)}`;
+  };
+  return `<!DOCTYPE html><html><head><style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1280px;height:670px;background:#0B1F3A;font-family:'Noto Sans JP',sans-serif;overflow:hidden;position:relative}
+.frame{position:absolute;left:160px;top:80px;width:960px;height:510px;border:2px solid ${S.accent}55;border-radius:18px}
+.lab{position:absolute;left:184px;top:100px;font-size:28px;font-weight:700;color:${S.accent};letter-spacing:.04em}
+.main{position:absolute;left:305px;width:670px;top:130px;height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.ln{color:#fff;font-weight:900;line-height:1.2;white-space:nowrap;font-size:var(--fs)}
+.ln em{font-style:normal;color:${S.accent}}
+.ln em b{font-size:1.4em}.ln em .u{font-size:.8em}
+.sub{position:absolute;left:160px;width:960px;top:412px;text-align:center;font-size:40px;font-weight:700;color:#CBD5E1;white-space:nowrap}
+.acc{position:absolute;right:184px;bottom:104px;font-size:24px;font-weight:700;color:#CBD5E1;letter-spacing:.06em}
+</style></head><body><div class="frame"></div>
+<div class="lab">${esc(S.label)}</div>
+<div class="main" style="--fs:96px">${copy.lines.map(l => `<div class="ln">${mark(l)}</div>`).join('')}</div>
+${copy.sub ? `<div class="sub">${esc(copy.sub)}</div>` : ''}
+<div class="acc">NAGI CAREER</div>
+</body></html>`;
+}
+
+// H-rules: main copy ≥80px (min 64 with a warning) inside the centre square, everything inside the 75% area,
+// bottom-left kept clear, contrast ≥7 for the main copy and ≥4.5 for the rest, no hype symbols/words.
+async function renderCover(page, coverPath) {
+  const copy = coverCopy();
+  const S = SERIES[art.series] || { label: '転職・キャリア', accent: '#E8D48B' };
+  await page.setContent(coverHtml(copy, S));
+  await page.evaluate(() => document.fonts.ready);
+  await sleep(300);
+  const res = await page.evaluate(helpers => {
+    const { bgOf, ratio, leaves } = new Function(helpers)();
+    const main = document.querySelector('.main');
+    let fs = 96;
+    const fits = () => [...main.children].every(l => l.scrollWidth <= 670) && main.scrollHeight <= 270;
+    while (fs > 56 && (main.style.setProperty('--fs', fs + 'px'), !fits())) fs -= 2;
+    const errors = [], warnings = [];
+    const inside = (r, x0, y0, x1, y1) => r.left >= x0 - 1 && r.right <= x1 + 1 && r.top >= y0 - 1 && r.bottom <= y1 + 1;
+    for (const e of leaves) {
+      const r = e.getBoundingClientRect(), txt = e.textContent.trim(), cs = getComputedStyle(e);
+      if (!inside(r, 160, 80, 1120, 590)) errors.push(`outside safe area: "${txt.slice(0, 10)}"`);
+      if (r.left < 460 && r.right > 160 && r.bottom > 490 && r.top < 590) errors.push(`in X domain corner: "${txt.slice(0, 10)}"`);
+      const need = e.closest('.main') ? 7 : 4.5, cr = ratio(cs.color, bgOf(e));
+      if (cr < need) errors.push(`contrast ${cr.toFixed(1)} < ${need}: "${txt.slice(0, 10)}"`);
+    }
+    for (const l of main.children) if (!inside(l.getBoundingClientRect(), 305, 80, 975, 590)) errors.push('main copy leaves the centre square');
+    if (fs < 80) warnings.push(`main copy shrunk to ${fs}px (shorten cover.main to ≤ 8 chars per line)`);
+    if (fs < 64) errors.push(`main copy ${fs}px < 64px`);
+    return { fs, errors, warnings };
+  }, PAGE_HELPERS);
+  const text = copy.lines.join('') + copy.sub;
+  const len = copy.lines.join('').length;
+  if (len < 6 || len > 16) res.warnings.push(`main copy is ${len} chars (target 8-16)`);
+  if (/[【】●★！!]|最強|必ず|絶対|ヤバい|オワコン|手遅れ/.test(text)) res.errors.push('hype symbol/word in cover copy');
+  const body = (art.title || '') + (art.body || '');
+  for (const n of text.match(/[0-9０-９][0-9０-９,.]*/g) || []) if (!body.includes(n)) res.warnings.push(`number "${n}" on cover not found in title/body`);
+  await page.screenshot({ path: coverPath });
+  return { copy, ...res };
+}
+
 const sections = art.sections || [];
 
 async function main() {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
   const coverPage = await browser.newPage({ viewport: { width: 1280, height: 670 } });
   const secPage = await browser.newPage({ viewport: { width: W, height: H } });
+  const failures = [];
 
-  // === COVER (dark premium) ===
-  const ti = (art.id || 0) % 5;
-  const TH = [
-    { bg:"linear-gradient(135deg,#0c0c1d,#1a1a3e,#0d0d2b)", a:"#c9a84c", a2:"#e8d48b", l:"#c9a84c22" },
-    { bg:"linear-gradient(135deg,#0a0f1a,#162032,#0d1520)", a:"#5b9bd5", a2:"#8bbfef", l:"#5b9bd522" },
-    { bg:"linear-gradient(135deg,#0f0a1a,#1e1433,#120d20)", a:"#a78bfa", a2:"#c4b5fd", l:"#a78bfa22" },
-    { bg:"linear-gradient(135deg,#0a1a14,#0f2e22,#0d2018)", a:"#34d399", a2:"#6ee7b7", l:"#34d39922" },
-    { bg:"linear-gradient(135deg,#1a0f0a,#2e1a0f,#201510)", a:"#f59e0b", a2:"#fbbf24", l:"#f59e0b22" },
-  ][ti];
-  const coverPath = path.join(outputDir, `cover_article${art.id||'x'}.png`);
-  await coverPage.setContent(`<!DOCTYPE html><html><head><style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap');
-*{margin:0;padding:0;box-sizing:border-box}
-body{width:1280px;height:670px;background:${TH.bg};font-family:'Noto Sans JP',sans-serif;overflow:hidden;position:relative}
-.g{position:absolute;inset:0;background-image:linear-gradient(${TH.l} 1px,transparent 1px),linear-gradient(90deg,${TH.l} 1px,transparent 1px);background-size:60px 60px}
-.gw{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,${TH.a}08,transparent 70%);top:-100px;right:-100px}
-.bt{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,${TH.a},transparent)}
-.c{position:relative;z-index:1;padding:60px 80px;height:100%;display:flex;flex-direction:column;justify-content:center}
-.br{display:flex;align-items:center;gap:12px;margin-bottom:40px}
-.bl{width:40px;height:2px;background:${TH.a}}
-.bn{font-size:13px;font-weight:700;color:${TH.a};letter-spacing:6px;text-transform:uppercase}
-h1{font-size:46px;font-weight:900;color:#fff;line-height:1.4;max-width:900px}
-h1 em{font-style:normal;color:${TH.a2}}
-.sub{margin-top:30px;font-size:15px;color:#ffffff60;letter-spacing:2px}
-.cn{position:absolute;width:30px;height:30px}
-.tl{top:20px;left:20px;border-top:2px solid ${TH.a}40;border-left:2px solid ${TH.a}40}
-.br2{bottom:20px;right:20px;border-bottom:2px solid ${TH.a}40;border-right:2px solid ${TH.a}40}
-</style></head><body>
-<div class="g"></div><div class="gw"></div><div class="bt"></div>
-<div class="cn tl"></div><div class="cn br2"></div>
-<div class="c">
-  <div class="br"><div class="bl"></div><div class="bn">nagi career</div></div>
-  <h1>${esc(title).replace(/【/g,'<em>').replace(/】/g,'</em>')}</h1>
-  <div class="sub">転職・キャリア戦略メディア</div>
-</div>
-</body></html>`);
-  await sleep(500);
-  await coverPage.screenshot({ path: coverPath });
-  console.log(`  Cover: ${coverPath}`);
+  // === COVER ===
+  const coverPath = path.join(outputDir, `cover_article${art.id || 'x'}.png`);
+  const cv = await renderCover(coverPage, coverPath);
+  console.log(`  Cover: ${coverPath}  "${cv.copy.lines.join(' / ')}" ${cv.fs}px`);
+  cv.warnings.forEach(w => console.log(`    warn: ${w}`));
+  cv.errors.forEach(e => { console.log(`    ERROR: ${e}`); failures.push(`cover: ${e}`); });
 
   // === SECTION IMAGES ===
-  const sectionPaths = [];
+  const sectionPaths = [], typeCount = {};
   for (let i = 0; i < sections.length; i++) {
-    const sp = path.join(outputDir, `sec${art.id||'x'}_${i+1}.png`);
+    const sp = path.join(outputDir, `sec${art.id || 'x'}_${i + 1}.png`);
     const given = art.visuals?.[i];
-    const v = given && given.items?.length || given?.left
-      ? { ...given, items: given.items || [] }
+    const v = given && (given.items?.length || given.left || given.big)
+      ? { ...structuredClone(given), items: structuredClone(given.items || []) }
       : { items: extractItems(art.body, sections[i]) };
-    if (!v.items.length && !v.left) v.items = [{ t: sections[i], d: '' }];
+    if (!v.items.length && !v.left && !v.big) v.items = [{ t: sections[i], d: '' }];
     const type = TEMPLATES[v.type] ? v.type : pickType(sections[i], v.items, i);
-    await secPage.setContent(`<!DOCTYPE html><html><head></head><body>${TEMPLATES[type](sections[i], v)}</body></html>`);
-    await secPage.evaluate(() => document.fonts.ready);
-    await sleep(300);
-    const px = await fit(secPage);
-    console.log(`  Sec ${i+1} [${type}${given ? '' : ', extracted'}] ${v.items.length} items, base ${px.toFixed(1)}px: ${sections[i].substring(0,25)}`);
+    typeCount[type] = (typeCount[type] || 0) + 1;
+
+    // Never shrink below the minimum size: drop trailing items instead (and say so).
+    let px, dropped = 0;
+    for (;;) {
+      await secPage.setContent(`<!DOCTYPE html><html><head></head><body>${TEMPLATES[type](sections[i], v)}</body></html>`);
+      await secPage.evaluate(() => document.fonts.ready);
+      await sleep(200);
+      px = await fit(secPage);
+      if (px >= MIN_TEXT) break;
+      const side = type === 'compare' && v.left ? [v.left, v.right].sort((a, b) => b.items.length - a.items.length)[0].items : v.items;
+      const floor = MIN_ITEMS[type] ?? 3;
+      if (side.length <= floor || type === 'matrix') break;
+      side.pop(); dropped++;
+      if (type === 'grid' && side.length % 2) { side.pop(); dropped++; }
+    }
+    const chk = await checkSection(secPage);
+    console.log(`  Sec ${i + 1} [${type}${given ? '' : ', extracted'}] base ${px.toFixed(1)}px, ${chk.chars} chars: ${sections[i].substring(0, 25)}`);
+    if (dropped) console.log(`    warn: dropped ${dropped} item(s) to keep text ≥ ${MIN_TEXT}px — give fewer/shorter items`);
+    chk.warnings.forEach(w => console.log(`    warn: ${w}`));
+    chk.errors.slice(0, 4).forEach(e => { console.log(`    ERROR: ${e}`); failures.push(`sec ${i + 1}: ${e}`); });
     await secPage.screenshot({ path: sp });
     sectionPaths.push(sp);
   }
+  for (const [t, n] of Object.entries(typeCount)) if (n > 2) console.log(`  warn: type "${t}" used ${n} times (max 2 per article)`);
 
   art.sectionImages = sectionPaths;
   art.coverImage = coverPath;
   fs.writeFileSync(articlePath, JSON.stringify(art, null, 2));
   console.log(`\nUpdated ${articlePath}`);
   await browser.close();
+  if (failures.length) {
+    console.log(`\nIMAGE CHECK FAILED (${failures.length}). Fix the copy/visuals and run again.`);
+    process.exit(2);
+  }
   console.log("Done!");
 }
 

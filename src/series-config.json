@@ -2,13 +2,24 @@
   "series": [
     {
       "id": "career-stories",
-      "name": "転職リアル体験記",
+      "name": "転職ケーススタディ",
       "prefix": "【体験記】",
-      "description": "実在しそうなリアルな転職ストーリー。Before/After形式で共感を呼ぶ",
-      "tone": "共感・ストーリー重視。一人称で語る体験談風。読者が自分を重ねられるように",
+      "description": "公開インタビュー・調査をもとにした転職のケーススタディ。Before/Afterを数字で追う（架空の一人称体験談は書かない）",
+      "tone": "共感・ストーリー重視。三人称のケースとして書き、リードで出典を明記。読者が自分を重ねられる具体的な場面と数字",
       "imageType": "timeline",
-      "affiliates": ["assign", "uzuz", "onecareer"],
-      "hashtags": ["転職", "転職体験記", "キャリア", "20代転職", "30代転職", "仕事辞めたい"]
+      "affiliates": [
+        "assign",
+        "uzuz",
+        "onecareer"
+      ],
+      "hashtags": [
+        "転職体験記",
+        "20代転職",
+        "30代転職",
+        "キャリアチェンジ"
+      ],
+      "template": "A",
+      "prefixUsage": "週に数本だけ（毎回は付けない）"
     },
     {
       "id": "ai-career",
@@ -16,9 +27,20 @@
       "prefix": "【AI×キャリア】",
       "description": "AIに奪われる仕事、AIでできること、AI時代に必要なスキル",
       "tone": "データドリブン。具体的な数字と事例を交えて解説。危機感と希望のバランス",
-      "imageType": "chart",
-      "affiliates": ["assign", "axis", "coconala"],
-      "hashtags": ["AI", "ChatGPT", "キャリア", "転職", "AI時代", "スキルアップ"]
+      "imageType": "number",
+      "affiliates": [
+        "assign",
+        "axis",
+        "coconala"
+      ],
+      "hashtags": [
+        "AI時代",
+        "ChatGPT活用",
+        "キャリア戦略",
+        "スキルアップ"
+      ],
+      "template": "B",
+      "prefixUsage": "週に数本だけ（毎回は付けない）"
     },
     {
       "id": "industry-news",
@@ -26,9 +48,20 @@
       "prefix": "【業界分析】",
       "description": "業界ごとの年収、将来性、転職市場の動向",
       "tone": "ニュース解説風。客観的データと独自の分析。箇条書き多め",
-      "imageType": "comparison",
-      "affiliates": ["assign", "uzuz", "myvision"],
-      "hashtags": ["業界研究", "年収", "転職市場", "キャリア", "就活"]
+      "imageType": "compare",
+      "affiliates": [
+        "assign",
+        "uzuz",
+        "myvision"
+      ],
+      "hashtags": [
+        "業界研究",
+        "転職市場",
+        "年収アップ",
+        "キャリア"
+      ],
+      "template": "C",
+      "prefixUsage": "週に数本だけ（毎回は付けない）"
     }
   ],
   "affiliateLinks": {
