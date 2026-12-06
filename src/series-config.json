@@ -108,6 +108,48 @@
       "reward": 6000,
       "description": "ビジネスのPR・プレスリリース配信",
       "cta": "PR市場を見る"
+    },
+    "uzuzit": {
+      "name": "ウズウズIT",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+79DBCI+33T0+1BMW42",
+      "reward": 18000,
+      "description": "未経験からITエンジニアを目指す専門エージェント",
+      "cta": "ウズウズITに無料相談する"
+    },
+    "crowdtech": {
+      "name": "クラウドワークス テック",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9FE+C1FL6A+2OM2+ZV5HD",
+      "reward": 7875,
+      "description": "フリーランスエンジニア向け案件紹介",
+      "cta": "フリーランス案件を見る"
+    },
+    "mars": {
+      "name": "マーズキャリア",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+70FT9U+5W6C+61JSH",
+      "reward": 6000,
+      "description": "年収UPにコミット。若手ハイクラス転職支援",
+      "cta": "マーズキャリアに無料相談する"
+    },
+    "posiwill": {
+      "name": "POSIWILLエージェント紹介",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+7Q1GAA+5H76+HVNAP",
+      "reward": 16000,
+      "description": "パーソナルマッチングで最適なエージェントを紹介",
+      "cta": "POSIWILLでマッチングする"
+    },
+    "jaic": {
+      "name": "就職カレッジ",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+4OHOZ6+5WRG+5ZEMP",
+      "reward": 13000,
+      "description": "フリーター・既卒から正社員へ。研修付き",
+      "cta": "就職カレッジに無料相談する"
+    },
+    "neo": {
+      "name": "第二新卒エージェントneo",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+6TW1MA+3Y6M+65ME9",
+      "reward": 6300,
+      "description": "第二新卒・既卒・フリーター特化。スピード内定",
+      "cta": "第二新卒neoに無料相談する"
     }
   },
   "agentListPage": "https://takuya258222-droid.github.io/AI/agents/"
