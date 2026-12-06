@@ -487,5 +487,39 @@ a{text-decoration:none;color:inherit}
 </div>
 <div style="height:64px"></div>
 
+<script>
+(function(){
+  var V=localStorage.getItem('ab_v');
+  if(!V){V=Math.random()<.5?'a':'b';localStorage.setItem('ab_v',V)}
+  var ASSIGN='https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6';
+  var tracked=ASSIGN+(ASSIGN.includes('?')?'&':'?')+'variant='+V;
+  if(V==='b'){
+    // Variant B: change CTA text + orange gradient
+    var btns=document.querySelectorAll('.btn-featured, .btn-final.gold, .float-btn');
+    for(var i=0;i<btns.length;i++){
+      var b=btns[i];
+      if(b.href&&b.href.includes('4BC36H+AP7H6A')){
+        b.textContent=b.classList.contains('float-btn')?'今すぐ無料で相談':'今すぐ無料で相談する →';
+        b.style.background='linear-gradient(135deg,#ea580c,#dc2626)';
+        b.href=tracked;
+      }
+    }
+    var topBtn=document.querySelector('.top-cta-btn');
+    if(topBtn){topBtn.textContent='今すぐ無料で相談する →';topBtn.style.background='linear-gradient(135deg,#ea580c,#dc2626)';topBtn.href=tracked}
+  }else{
+    // Variant A: just add tracking param
+    var as=document.querySelectorAll('a[href*="4BC36H+AP7H6A"]');
+    for(var j=0;j<as.length;j++){as[j].href=tracked}
+  }
+  // Debug badge
+  if(location.search.includes('debug=1')){
+    var d=document.createElement('div');
+    d.style.cssText='position:fixed;bottom:70px;left:8px;background:#000;color:#0f0;font-size:11px;padding:4px 8px;border-radius:4px;z-index:9999;opacity:.8';
+    d.textContent='AB: '+V.toUpperCase();
+    document.body.appendChild(d);
+  }
+})();
+</script>
+
 </body>
 </html>
