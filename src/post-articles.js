@@ -113,17 +113,24 @@ function buildBodyHtml(article, sectionImageUrls) {
 }
 
 async function addHashtags(page, hashtags) {
+  await sleep(2000);
   const input = page.locator('input[placeholder*="ハッシュタグ"]').first();
   if (await input.count() === 0) {
-    console.log("  [Tags] Input not found");
-    return;
+    console.log("  [Tags] Input not found, waiting more...");
+    await sleep(3000);
+    if (await input.count() === 0) {
+      console.log("  [Tags] Still not found");
+      return;
+    }
   }
+  await input.scrollIntoViewIfNeeded();
+  await sleep(500);
   for (const tag of hashtags.slice(0, 15)) {
     await input.click();
     await input.fill(tag);
-    await sleep(300);
+    await sleep(200);
     await page.keyboard.press("Enter");
-    await sleep(500);
+    await sleep(400);
   }
   console.log(`  [Tags] Added ${Math.min(hashtags.length, 15)} tags`);
 }
@@ -200,57 +207,12 @@ async function postArticle(context, article) {
   await page.keyboard.type(".", { delay: 2 });
   await sleep(500);
 
-  // Initial save
-  await page.keyboard.press("Control+s");
-  await sleep(3000);
-
-  // Phase 3: Intercept save and inject full body with production image URLs
-  console.log("  [Phase 3] Injecting body with images...");
-  const bodyHtml = buildBodyHtml(article, sectionUrls);
-
-  let intercepted = false;
-  await page.route("**/draft_save**", async route => {
-    try {
-      const body = JSON.parse(route.request().postData());
-      body.body = bodyHtml;
-      body.name = article.title;
-      intercepted = true;
-      await route.continue({ postData: JSON.stringify(body) });
-    } catch(e) { await route.continue(); }
-  });
-
-  // Trigger save by modifying content
-  await pm.click();
-  await sleep(300);
-  await page.keyboard.press("Backspace");
-  await page.keyboard.type(" ");
-  await sleep(500);
+  // Initial save to get note ID
   await page.keyboard.press("Control+s");
   await sleep(5000);
-  await page.unroute("**/draft_save**");
 
-  if (!intercepted) {
-    console.log("  [Warning] First intercept failed, retrying...");
-    await page.route("**/draft_save**", async route => {
-      try {
-        const body = JSON.parse(route.request().postData());
-        body.body = bodyHtml;
-        body.name = article.title;
-        intercepted = true;
-        await route.continue({ postData: JSON.stringify(body) });
-      } catch(e) { await route.continue(); }
-    });
-    await page.keyboard.type("x");
-    await sleep(300);
-    await page.keyboard.press("Control+s");
-    await sleep(5000);
-    await page.unroute("**/draft_save**");
-  }
-
-  console.log(`  [Save] Intercepted: ${intercepted}`);
-
-  // Phase 4: Hashtags
-  console.log("  [Phase 4] Hashtags...");
+  // Phase 3: Hashtags FIRST (before body injection so final save doesn't overwrite)
+  console.log("  [Phase 3] Hashtags...");
   const publishBtn = page.locator("button").filter({ hasText: "公開に進む" }).first();
   if (await publishBtn.count() > 0) {
     await publishBtn.click();
@@ -263,9 +225,49 @@ async function postArticle(context, article) {
     }
   }
 
-  // Final save
+  // Phase 4: Intercept save and inject full body with production image URLs (LAST step)
+  console.log("  [Phase 4] Injecting body with images...");
+  const bodyHtml = buildBodyHtml(article, sectionUrls);
+
+  let intercepted = false;
+  await page.route("**/api/**/draft_save**", async route => {
+    try {
+      const body = JSON.parse(route.request().postData());
+      body.body = bodyHtml;
+      body.name = article.title;
+      intercepted = true;
+      await route.continue({ postData: JSON.stringify(body) });
+    } catch(e) { await route.continue(); }
+  });
+
+  // Trigger save
+  await pm.click();
+  await sleep(300);
+  await page.keyboard.type("x");
+  await sleep(500);
   await page.keyboard.press("Control+s");
-  await sleep(3000);
+  await sleep(8000);
+  await page.unroute("**/api/**/draft_save**");
+
+  if (!intercepted) {
+    console.log("  [Warning] First intercept failed, retrying...");
+    await page.route("**/api/**/draft_save**", async route => {
+      try {
+        const body = JSON.parse(route.request().postData());
+        body.body = bodyHtml;
+        body.name = article.title;
+        intercepted = true;
+        await route.continue({ postData: JSON.stringify(body) });
+      } catch(e) { await route.continue(); }
+    });
+    await page.keyboard.type("y");
+    await sleep(300);
+    await page.keyboard.press("Control+s");
+    await sleep(8000);
+    await page.unroute("**/api/**/draft_save**");
+  }
+
+  console.log(`  [Save] Intercepted: ${intercepted}`);
 
   // Phase 5: Verify
   const editUrl = page.url();
