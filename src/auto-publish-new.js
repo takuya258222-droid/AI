@@ -1,6 +1,7 @@
 // auto-publish-new.js — Creates and publishes a NEW note.com article
 // Usage: node auto-publish-new.js <path-to-article-json>
-// The JSON file should have: { title, body, cta, ctaUrl, ctaSub, ctaSubUrl, hashtags, richImage, sectionImages[] }
+// JSON: { title, body, hashtags, sectionImages[], affiliateLinks[{text,url}] }
+// Format: 目次 → 本文(■セクション+画像5-6枚) → アフィリンク(文字リンク) → PR表記
 
 const { chromium } = require("playwright");
 const fs = require("fs");
@@ -15,10 +16,26 @@ if (!articlePath || !fs.existsSync(articlePath)) {
   process.exit(1);
 }
 
-const art = JSON.parse(fs.readFileSync(articlePath, "utf8"));
+let art = JSON.parse(fs.readFileSync(articlePath, "utf8"));
 const config = JSON.parse(fs.readFileSync(SERIES_CONFIG, "utf8"));
 const LP_URL = config.agentListPage || "https://takuya258222-droid.github.io/AI/agents/";
 const LINE_URL = config.lineUrl || "https://lin.ee/suBuQC6";
+
+const { execSync } = require("child_process");
+const GEN_IMAGES_SCRIPT = path.join(__dirname, "gen-dynamic-images.js");
+if (fs.existsSync(GEN_IMAGES_SCRIPT) && art.body) {
+  console.log("Auto-generating images from article body content...");
+  try {
+    execSync(`node "${GEN_IMAGES_SCRIPT}" "${articlePath}" "/home/user/AI/images"`, {
+      stdio: "inherit", timeout: 60000
+    });
+    art = JSON.parse(fs.readFileSync(articlePath, "utf8"));
+    console.log("Images regenerated from body content.");
+  } catch(e) {
+    console.warn("Image generation failed, using existing images:", e.message);
+  }
+}
+
 let totalImgs = 0;
 
 async function insertImage(page, imgPath) {
@@ -73,9 +90,7 @@ async function typeTextLink(page, anchorText, url) {
     return document.execCommand('createLink', false, linkUrl);
   }, url);
   if (result) {
-    console.log(`    Text link created: "${anchorText}" -> ${url.substring(0, 50)}...`);
-  } else {
-    console.log(`    WARN: execCommand failed for "${anchorText}"`);
+    console.log(`    Text link: "${anchorText.substring(0,30)}..." -> ${url.substring(0, 50)}`);
   }
   await page.keyboard.press("End");
   await sleep(100);
@@ -84,10 +99,10 @@ async function typeTextLink(page, anchorText, url) {
   return result;
 }
 
-async function typeURL(page, url) {
-  await page.keyboard.type(url, { delay: 2 });
-  await page.keyboard.press("Enter");
-  await sleep(800);
+function extractSections(body) {
+  return body.split('\n')
+    .filter(line => line.startsWith('■'))
+    .map(line => line.replace(/^■\s*/, ''));
 }
 
 async function main() {
@@ -107,158 +122,117 @@ async function main() {
   const hasPM = await page.evaluate(() => !!document.querySelector('.ProseMirror'));
   if (!hasPM) { console.log("No ProseMirror!"); await browser.close(); return; }
 
-  // Type title
+  // === TITLE ===
   const titleArea = page.locator('textarea[placeholder="記事タイトル"]').first();
   if (await titleArea.count() > 0) {
     await titleArea.click(); await sleep(200);
     await page.keyboard.type(art.title, { delay: 10 });
-    await sleep(300);
   } else {
-    const anyTextarea = page.locator('textarea').first();
-    if (await anyTextarea.count() > 0) {
-      await anyTextarea.click(); await sleep(200);
-      await anyTextarea.fill(art.title);
-      await sleep(300);
-    }
+    const anyTA = page.locator('textarea').first();
+    if (await anyTA.count() > 0) { await anyTA.click(); await sleep(200); await anyTA.fill(art.title); }
   }
   console.log("Title typed");
+  await sleep(300);
 
-  // Click into body
+  // === BODY ===
   const pm = page.locator('.ProseMirror').first();
   await pm.click(); await sleep(300);
 
-  // LP link at top
-  console.log("Inserting LP link at beginning...");
-  await typeTextLink(page, "👉 おすすめ転職エージェント一覧はこちら", LP_URL);
-  await typeLine(page, "");
-  await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
-  await typeLine(page, "");
+  // --- 1. Table of Contents (目次) ---
+  const sections = extractSections(art.body);
+  if (sections.length > 0) {
+    console.log("Writing table of contents...");
+    await typeLine(page, "▼ 目次");
+    await typeLine(page, "");
+    for (const sec of sections) {
+      await typeLine(page, `・${sec}`);
+    }
+    await typeLine(page, "");
+    await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
+    await typeLine(page, "");
+  }
 
-  // Parse body
+  // --- 2. Body content (sections with images) ---
   const rawLines = art.body.split('\n');
-  const paragraphs = [];
-  let current = [];
-  for (const line of rawLines) {
-    if (line.trim() === '') {
-      if (current.length > 0) { paragraphs.push(current); current = []; }
-      paragraphs.push([]);
-    } else {
-      current.push(line);
+  let sectionIdx = 0;
+
+  // Skip PR line at beginning if present (will be added at end)
+  let startIdx = 0;
+  for (let i = 0; i < rawLines.length; i++) {
+    const trimmed = rawLines[i].trim();
+    if (trimmed.includes('アフィリエイト広告') || trimmed.includes('（PR）') || trimmed.includes('【PR】')) {
+      startIdx = i + 1;
+      while (startIdx < rawLines.length && rawLines[startIdx].trim() === '') startIdx++;
+      break;
+    }
+    if (trimmed !== '' && !trimmed.includes('PR')) break;
+  }
+
+  // Also find where the footer/CTA section starts (LP/LINE links at bottom of body)
+  let endIdx = rawLines.length;
+  for (let i = rawLines.length - 1; i >= 0; i--) {
+    const line = rawLines[i].trim();
+    if (line.startsWith('■')) break;
+    if (line.includes(LP_URL) || line.includes(LINE_URL) || line.includes('おすすめ転職エージェント一覧') || line.startsWith('👉') || line.startsWith('📋') || line.startsWith('📱')) {
+      endIdx = i;
     }
   }
-  if (current.length > 0) paragraphs.push(current);
 
-  let sectionIdx = 0;
-  let richInserted = false;
-  let ctaInserted = false;
+  for (let i = startIdx; i < endIdx; i++) {
+    const line = rawLines[i];
 
-  for (let pi = 0; pi < paragraphs.length; pi++) {
-    const para = paragraphs[pi];
-
-    if (para.length === 0) {
+    if (line.trim() === '') {
       await page.keyboard.press("Enter");
       await sleep(10);
       continue;
     }
 
-    // CTA block
-    if (para[0].startsWith('👇') && !ctaInserted) {
-      ctaInserted = true;
-      if (art.ctaImage && fs.existsSync(art.ctaImage)) {
-        console.log(`  Inserting CTA image...`);
-        await insertImage(page, art.ctaImage);
-        await page.keyboard.press("ArrowDown"); await sleep(500);
-        await page.keyboard.press("End"); await sleep(300);
-      }
-
-      await typeLine(page, '');
-      await typeLine(page, '━━━━━━━━━━━━━━━━━━━━');
-      await typeLine(page, '');
-      await typeLine(page, '📌 無料で今すぐ相談できます');
-      await typeLine(page, '');
-
-      await typeTextLink(page, `👉 ${art.cta}`, art.ctaUrl);
-      await typeLine(page, '✅ 完全無料 ／ 相談だけでもOK ／ スマホで3分');
-      await typeLine(page, '');
-
-      if (art.ctaSub && art.ctaSubUrl) {
-        await typeTextLink(page, `👉 ${art.ctaSub}`, art.ctaSubUrl);
-        await typeLine(page, '');
-      }
-
-      await typeTextLink(page, "📋 その他のおすすめエージェント一覧はこちら", LP_URL);
-      await typeLine(page, '');
-      await typeTextLink(page, "📱 公式LINE｜無料キャリア診断はこちら", LINE_URL);
-      await typeLine(page, '');
-      await typeLine(page, '━━━━━━━━━━━━━━━━━━━━');
-      await typeLine(page, '');
-      await typeLine(page, '💡 迷ったらまずは無料相談。話すだけで視界が開けます。');
-      continue;
-    }
-
-    const isSection = para[0].startsWith('■');
-
-    if (isSection) {
-      await page.keyboard.type(para[0], { delay: 3 });
+    if (line.startsWith('■')) {
+      await page.keyboard.type(line, { delay: 3 });
       await page.keyboard.press("Enter");
       await sleep(300);
 
-      sectionIdx++;
-      const imgPath = art.sectionImages?.[sectionIdx - 1];
+      const imgPath = art.sectionImages?.[sectionIdx];
       if (imgPath && fs.existsSync(imgPath)) {
-        console.log(`  Inserting section image ${sectionIdx}...`);
+        console.log(`  Inserting section image ${sectionIdx + 1}...`);
         await insertImage(page, imgPath);
         await page.keyboard.press("ArrowDown"); await sleep(300);
         await page.keyboard.press("End"); await sleep(200);
       }
-
-      for (let li = 1; li < para.length; li++) {
-        await page.keyboard.type(para[li], { delay: 2 });
-        if (li < para.length - 1) {
-          await page.keyboard.down("Shift");
-          await page.keyboard.press("Enter");
-          await page.keyboard.up("Shift");
-        } else {
-          await page.keyboard.press("Enter");
-        }
-        await sleep(5);
-      }
+      sectionIdx++;
       continue;
     }
 
-    // Rich infographic after first paragraph
-    if (!richInserted && pi >= 1) {
-      richInserted = true;
-      if (art.richImage && fs.existsSync(art.richImage)) {
-        console.log(`  Inserting rich infographic...`);
-        await insertImage(page, art.richImage);
-        await page.keyboard.press("ArrowDown"); await sleep(300);
-        await page.keyboard.press("End"); await sleep(200);
-      }
-    }
-
-    // Regular paragraph
-    for (let li = 0; li < para.length; li++) {
-      await page.keyboard.type(para[li], { delay: 2 });
-      if (li < para.length - 1) {
-        await page.keyboard.down("Shift");
-        await page.keyboard.press("Enter");
-        await page.keyboard.up("Shift");
-      } else {
-        await page.keyboard.press("Enter");
-      }
-      await sleep(5);
-    }
+    // Regular line
+    await page.keyboard.type(line, { delay: 2 });
+    await page.keyboard.press("Enter");
+    await sleep(5);
   }
 
-  // LP and LINE links at end
+  // --- 3. Affiliate links as text links ---
   await typeLine(page, "");
   await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
-  console.log("Inserting LP and LINE links at end...");
-  await typeTextLink(page, "👉 おすすめ転職エージェント一覧をチェックする", LP_URL);
   await typeLine(page, "");
-  await typeTextLink(page, "📱 公式LINE｜無料キャリア診断はこちら", LINE_URL);
+
+  if (art.affiliateLinks && art.affiliateLinks.length > 0) {
+    console.log("Inserting affiliate text links...");
+    for (const link of art.affiliateLinks) {
+      await typeTextLink(page, link.text, link.url);
+      await sleep(200);
+    }
+    await typeLine(page, "");
+  }
+
+  // LP and LINE links
+  console.log("Inserting LP and LINE links...");
+  await typeTextLink(page, "おすすめ転職エージェント一覧をチェックする", LP_URL);
   await typeLine(page, "");
+  await typeTextLink(page, "公式LINE｜無料キャリア相談はこちら", LINE_URL);
+  await typeLine(page, "");
+
+  // --- 4. PR disclaimer at the very end ---
+  await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
+  await typeLine(page, "本記事にはアフィリエイト広告（PR）を含みます。");
 
   console.log(`\nTotal images: ${totalImgs}`);
 
@@ -274,8 +248,7 @@ async function main() {
     const figs = pm.querySelectorAll('figure img');
     let s3 = 0;
     for (const f of figs) if (f.src?.includes('assets.st-note.com')) s3++;
-    const linkDetails = Array.from(links).map(a => ({ text: a.textContent?.substring(0, 40), href: a.href?.substring(0, 60) }));
-    return { imgs: s3, links: links.length, linkDetails, textLen: pm.innerText.length };
+    return { imgs: s3, links: links.length, textLen: pm.innerText.length };
   });
   console.log("Verify:", JSON.stringify(verify));
 
@@ -310,14 +283,11 @@ async function main() {
     await publishBtn.click();
     await sleep(10000);
     console.log("  Published!");
-    const url = page.url();
-    console.log("  URL:", url);
-    const match = url.match(/note\.com\/[^/]+\/(n[a-f0-9]+)/);
-    if (match) console.log("  NoteKey:", match[1]);
+    console.log("  URL:", page.url());
   } else {
-    const pubBtn = page.locator('button').filter({ hasText: /公開に進む/ }).first();
-    if (await pubBtn.count() > 0) {
-      await pubBtn.click();
+    const pubBtn2 = page.locator('button').filter({ hasText: /公開に進む/ }).first();
+    if (await pubBtn2.count() > 0) {
+      await pubBtn2.click();
       await sleep(4000);
       const finalBtn = page.locator('button').filter({ hasText: /投稿する/ }).first();
       if (await finalBtn.count() > 0) {
@@ -329,7 +299,6 @@ async function main() {
     }
   }
 
-  // Save cookies
   fs.writeFileSync(AUTH, JSON.stringify(await ctx.storageState(), null, 2));
   await browser.close();
   console.log("Done!");
