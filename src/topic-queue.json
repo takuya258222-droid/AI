@@ -2,7 +2,7 @@
   "nextIndex": 0,
   "topics": [
     {
-      "id": 1, "series": "career-stories", "status": "pending",
+      "id": 1, "series": "career-stories", "status": "published",
       "title": "営業職3年目、IT業界に未経験転職した話【年収80万アップ】",
       "angle": "営業スキルがIT企業で重宝された体験。SaaS営業への転身ストーリー",
       "sections": ["転職を決意した瞬間", "未経験でも武器になった営業スキル", "転職活動でやったこと全部", "入社後のリアルな1ヶ月", "転職して変わった5つのこと"]
