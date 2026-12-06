@@ -3,7 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const AUTH_FILE = path.join(__dirname, "..", "config", "note-auth.json");
-const ARTICLES_FILE = path.join(__dirname, "note-articles.json");
+const ARTICLES_FILE = path.join(__dirname, "nagi-articles.json");
 const SCREENSHOT_DIR = path.join(__dirname, "..", "screenshots");
 const IMAGES_DIR = path.join(__dirname, "..", "images");
 
@@ -35,12 +35,11 @@ async function generateCoverImage(page, article) {
   const { line1, line2, line3, subtitle } = article.imageText;
 
   const colorSchemes = {
-    7: { bg: "#1a5632", accent: "#4ade80" },
-    8: { bg: "#1e3a5f", accent: "#60a5fa" },
-    9: { bg: "#5b21b6", accent: "#c084fc" },
-    10: { bg: "#7c2d12", accent: "#fb923c" },
-    11: { bg: "#164e63", accent: "#22d3ee" },
-    12: { bg: "#831843", accent: "#f472b6" },
+    1: { bg: "#1a1a2e", accent: "#e94560" },
+    2: { bg: "#0f3460", accent: "#60a5fa" },
+    3: { bg: "#1b4332", accent: "#52b788" },
+    4: { bg: "#3c1361", accent: "#c084fc" },
+    5: { bg: "#1a1a2e", accent: "#fbbf24" },
   };
   const colors = colorSchemes[article.number] || {
     bg: "#1a1a2e",
@@ -112,11 +111,7 @@ async function generateCoverImage(page, article) {
       ctx.font =
         "18px 'Noto Sans JP', 'Hiragino Kaku Gothic ProN', sans-serif";
       ctx.fillStyle = "#ffffff99";
-      ctx.fillText(
-        "転職エージェントが語る、リアルな転職ストーリー",
-        60,
-        600
-      );
+      ctx.fillText("20・30代のキャリア戦略", 60, 600);
 
       return canvas.toDataURL("image/png");
     },
@@ -130,80 +125,17 @@ async function generateCoverImage(page, article) {
 }
 
 function buildArticleBody(article) {
-  const empathyList = article.empathy.map((e) => `✔ ${e}`).join("\n");
+  let body = `本記事にはアフィリエイト広告（PR）を含みます。\n\n${article.body}`;
 
-  let salarySection;
-  if (article.salary.hourlyRate) {
-    salarySection = `■ 給与の変化\n\n${article.salary.breakdown}`;
-  } else {
-    salarySection = `■ 給与の内訳（税込）\n\n${article.salary.breakdown}`;
+  body += `\n👉 ${article.cta}\n${article.ctaUrl}\n`;
+
+  if (article.ctaSub && article.ctaSubUrl) {
+    body += `\n👉 ${article.ctaSub}\n${article.ctaSubUrl}\n`;
   }
 
-  return `本記事にはアフィリエイト広告（PR）を含みます。
+  body += `\n---\n\n${article.hashtags.map((t) => `#${t}`).join(" ")}`;
 
-${article.hook}
-
----
-
-## こんな悩み、ありませんか？
-
-${empathyList}
-
-一つでも当てはまるなら、最後まで読んでみてください。
-
----
-
-## 相談に来たときの状況
-
-${article.background.age}歳、${article.background.qualification}。
-
-${article.background.before}で働いていた${article.background.job}さん。
-
-${article.background.reason}
-
----
-
-## 転職活動のリアル
-
-${article.selectionReality}
-
----
-
-▼ 同じような悩みを持つ方へ。まずは無料で相談できます。
-
-👉 ${article.cta}
-${article.ctaUrl}
-
----
-
-## 結果：給与はどう変わった？
-
-${salarySection}
-
----
-
-## 入職後・1年後のリアル
-
-${article.oneYearLater}
-
----
-
-## エージェントとしての一言
-
-${article.agentComment}
-
----
-
-## 最後に
-
-${article.closing}
-
-👉 ${article.cta}
-${article.ctaUrl}
-
----
-
-${article.hashtags.map((t) => `#${t}`).join(" ")}`;
+  return body;
 }
 
 async function checkAuth() {
