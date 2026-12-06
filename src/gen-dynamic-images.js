@@ -26,7 +26,7 @@ if (art.body) {
 }
 
 function getContent(body, secTitle) {
-  if (!body) return { q: [], p: [], lines: [] };
+  if (!body) return { q: [], p: [], lines: [], sentences: [] };
   const all = body.split('\n');
   let inside = false, content = [];
   for (const l of all) {
@@ -35,20 +35,23 @@ function getContent(body, secTitle) {
     if (inside && l.trim()) content.push(l.trim());
   }
   const q = [], p = [];
+  const sentences = [];
   for (const c of content) {
-    const ms = [...c.matchAll(/「([^」]{3,35})」/g)];
+    const ms = [...c.matchAll(/「([^」]{3,50})」/g)];
     ms.forEach(m => { if (!q.includes(m[1])) q.push(m[1]); });
     if (/^\d+つ目|^・/.test(c)) {
       let txt = c.replace(/^\d+つ目[はの「]*/, '').replace(/^・/, '').replace(/」.*$/, '').replace(/。$/, '');
-      if (txt.length > 25) txt = txt.substring(0, txt.lastIndexOf('、') > 10 ? txt.lastIndexOf('、') : 25);
+      if (txt.length > 30) txt = txt.substring(0, txt.lastIndexOf('、') > 10 ? txt.lastIndexOf('、') : 30);
       p.push(txt);
     }
+    const ss = c.split(/。/).filter(s => s.length > 10 && s.length < 60);
+    ss.forEach(s => { if (sentences.length < 20) sentences.push(s.replace(/^[、。\s]+/, '')); });
   }
-  return { q: q.slice(0, 6), p: p.slice(0, 6), lines: content.slice(0, 8) };
+  return { q: q.slice(0, 10), p: p.slice(0, 10), lines: content.slice(0, 15), sentences: sentences.slice(0, 20) };
 }
 
 // ===== Color constants =====
-const G  = '#b8942e';  // gold
+const G  = '#b8942e';
 const G2 = '#d4af37';
 const GL = '#f5e6b8';
 const GB = '#faf6eb';
@@ -58,295 +61,372 @@ const BG = '#fafafa';
 const BASE = `@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1280px;height:900px;background:${BG};font-family:'Noto Sans JP',sans-serif;overflow:hidden}
-.page{width:100%;height:100%;padding:28px 36px 20px;display:flex;flex-direction:column}
-.hdr{font-size:28px;font-weight:900;color:#1a1a1a;margin-bottom:12px;padding-left:16px;border-left:6px solid ${G}}
-.brand{position:absolute;bottom:10px;right:28px;font-size:10px;color:${G}70;letter-spacing:3px;font-weight:700}
+.page{width:100%;height:100%;padding:20px 28px 16px;display:flex;flex-direction:column}
+.hdr{font-size:26px;font-weight:900;color:#1a1a1a;margin-bottom:8px;padding-left:14px;border-left:6px solid ${G};line-height:1.3}
+.brand{position:absolute;bottom:8px;right:24px;font-size:10px;color:${G}70;letter-spacing:3px;font-weight:700}
 `;
 
+function esc(s) { return String(s).replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function trim(s, n) { return s.length > n ? s.substring(0, n) + '…' : s; }
+
 // ======================================================================
-// TEMPLATE 1: Before / After split with quote boxes + annotations
+// TEMPLATE 1: Compare — left/right with 4+ comparison rows each side
 // ======================================================================
 function T_compare(title, d) {
-  const bq = d.q[0] || '現状の課題がある';
-  const aq = d.q[1] || d.q[0] || '改善後の姿';
-  const bd = d.lines.find(l => l.length > 15 && l.length < 50) || '自分がどう関わるか見えない。';
+  const leftItems = [], rightItems = [];
+  for (let i = 0; i < d.q.length && leftItems.length < 4; i += 2) {
+    leftItems.push(d.q[i]);
+    if (d.q[i+1]) rightItems.push(d.q[i+1]);
+  }
+  while (leftItems.length < 4) leftItems.push(['現状の課題がある','既存の方法では限界','変化への対応が遅い','情報が整理されていない'][leftItems.length]);
+  while (rightItems.length < 4) rightItems.push(['改善後の新しい姿','最新の手法を活用','迅速な対応が可能','体系的に整理された情報'][rightItems.length]);
+  const details = d.sentences.slice(0, 6);
+  while (details.length < 6) details.push('具体的なデータと事例に基づく分析結果');
   return `<style>${BASE}
-.main{flex:1;display:flex;gap:16px;position:relative}
-.col{flex:1;border-radius:20px;padding:28px 24px;display:flex;flex-direction:column;gap:16px}
-.col-b{background:#f0f0f0}
-.col-a{background:linear-gradient(170deg,${GB},#fff6d6)}
-.tag{align-self:flex-start;padding:10px 32px;border-radius:8px;font-size:20px;font-weight:900;letter-spacing:4px;color:#fff}
-.tag-b{background:#999}
-.tag-a{background:${G}}
-.ico{font-size:72px;text-align:center;margin:8px 0}
-.qbox{flex:1;padding:24px;background:rgba(255,255,255,.85);border-radius:16px;display:flex;flex-direction:column;gap:12px}
-.qbox-b{border-left:6px solid #aaa}
-.qbox-a{border-left:6px solid ${G}}
-.qt{font-size:28px;font-weight:700;color:#1a1a1a;line-height:1.5}
-.qd{font-size:18px;color:#666;line-height:1.6}
-.qd-a{color:${G};font-weight:600}
-.foot{padding:12px 20px;border-radius:10px;text-align:center;font-size:17px;font-weight:700}
-.foot-b{background:#e0e0e0;color:#888}
-.foot-a{background:${G}18;color:#8a7020}
-.arrow-mid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;width:72px;height:72px;background:linear-gradient(135deg,${G},${G2});border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:36px;font-weight:900;box-shadow:0 6px 24px ${G}50}
-.sub{font-size:15px;color:#888;text-align:center;margin-top:6px}
+.sub{font-size:14px;color:#888;text-align:center;margin-bottom:6px;letter-spacing:2px}
+.main{flex:1;display:flex;gap:12px}
+.col{flex:1;display:flex;flex-direction:column;gap:8px}
+.tag{padding:10px 0;border-radius:10px;text-align:center;font-size:18px;font-weight:900;letter-spacing:4px;color:#fff}
+.tag-b{background:linear-gradient(90deg,#888,#aaa)}
+.tag-a{background:linear-gradient(90deg,${G},${G2})}
+.item{flex:1;padding:14px 16px;border-radius:14px;display:flex;gap:12px;align-items:flex-start}
+.item-b{background:#f0f0f0;border-left:5px solid #bbb}
+.item-a{background:linear-gradient(135deg,${GB},#fff8e8);border-left:5px solid ${G}}
+.item .num{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:900;color:#fff;flex-shrink:0}
+.num-b{background:#999}
+.num-a{background:${G}}
+.item .tx{flex:1}
+.item .t{font-size:20px;font-weight:900;color:#1a1a1a;line-height:1.3;margin-bottom:4px}
+.item .dd{font-size:14px;color:#777;line-height:1.4}
+.item-a .dd{color:#8a7020}
+.arrow-mid{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);z-index:5;width:56px;height:56px;background:linear-gradient(135deg,${G},${G2});border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:900;box-shadow:0 4px 16px ${G}50}
+.wrap{flex:1;position:relative;display:flex;gap:12px}
+.bottom{padding:12px 20px;background:linear-gradient(90deg,${G}15,${G}08);border-radius:10px;text-align:center;font-size:16px;font-weight:700;color:#8a7020;border:1px solid ${G}30;margin-top:6px}
 </style>
 <div class="page">
-  <div class="hdr">${title}</div>
-  <div class="sub">情報の翻訳：具体例（Before / After）</div>
-  <div class="main">
-    <div class="col col-b">
-      <div class="tag tag-b">翻訳なし</div>
-      <div class="ico">😔</div>
-      <div class="qbox qbox-b">
-        <div class="qt">「${bq}」</div>
-        <div class="qd">${bd.substring(0,45)}</div>
-      </div>
-      <div class="foot foot-b">漠然としていて、<br>自分がどう関わるか見えない。</div>
+  <div class="hdr">${esc(title)}</div>
+  <div class="sub">BEFORE ─── 比較分析 ─── AFTER</div>
+  <div class="wrap">
+    <div class="col">
+      <div class="tag tag-b">BEFORE</div>
+      ${leftItems.map((it, i) => `<div class="item item-b"><div class="num num-b">${i+1}</div><div class="tx"><div class="t">${esc(trim(it, 22))}</div><div class="dd">${esc(trim(details[i] || '', 35))}</div></div></div>`).join('')}
     </div>
-    <div class="arrow-mid">→</div>
-    <div class="col col-a">
-      <div class="tag tag-a">翻訳あり</div>
-      <div class="ico">✨</div>
-      <div class="qbox qbox-a">
-        <div class="qt">「${aq}」</div>
-        <div class="qd qd-a">具体的な経験とスキルを結びつけて伝える</div>
-      </div>
-      <div class="foot foot-a">自分のこれまでの努力が、<br>この会社の未来に役立つと確信できる。</div>
+    <div class="arrow-mid">▶</div>
+    <div class="col">
+      <div class="tag tag-a">AFTER</div>
+      ${rightItems.map((it, i) => `<div class="item item-a"><div class="num num-a">${i+1}</div><div class="tx"><div class="t">${esc(trim(it, 22))}</div><div class="dd">${esc(trim(details[i+leftItems.length] || details[i] || '', 35))}</div></div></div>`).join('')}
     </div>
   </div>
+  <div class="bottom">ポイント：${esc(trim(d.q[d.q.length-1] || d.sentences[0] || '具体的な比較データに基づいて判断する', 45))}</div>
 </div><div class="brand">NAGI CAREER</div>`;
 }
 
 // ======================================================================
-// TEMPLATE 2: Flow diagram with large boxes and connecting arrows
+// TEMPLATE 2: Flow — 5 compact horizontal steps + detail stats panel
 // ======================================================================
 function T_flow(title, d) {
-  const s = d.q.length >= 3 ? d.q.slice(0, 3) : d.p.length >= 3 ? d.p.slice(0, 3) : ['本音を整理する', '前向きに翻訳する', '志望動機と接続する'];
-  const icons = ['📋', '🔄', '🎯'];
+  const items = [...d.q, ...d.p].slice(0, 5);
+  while (items.length < 5) items.push(['情報を収集する','現状を分析する','戦略を立てる','実行に移す','結果を検証する'][items.length]);
+  const icons = ['📋','🔍','💡','🚀','🎯'];
+  const details = d.sentences.slice(0, 5);
+  while (details.length < 5) details.push('具体的なアクションを実行する');
+  const stats = d.q.slice(0, 3);
+  while (stats.length < 3) stats.push(['データに基づく判断','複数ソースの活用','専門家への相談'][stats.length]);
   return `<style>${BASE}
-.main{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px}
-.flow{display:flex;align-items:stretch;gap:0;width:100%}
-.step{flex:1;background:${GB};border-radius:20px;padding:28px 20px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;border:2px solid ${G}20;position:relative}
-.step:nth-child(3){background:linear-gradient(135deg,${GB},#fff6d6);border-color:${G}40}
-.sn{width:48px;height:48px;background:linear-gradient(135deg,${G},${G2});color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:900;box-shadow:0 4px 16px ${G}40}
-.si{font-size:56px;margin:4px 0}
-.st{font-size:26px;font-weight:900;color:#1a1a1a;line-height:1.4;min-height:72px;display:flex;align-items:center}
-.sd{font-size:16px;color:#666;line-height:1.5;padding:8px 12px;background:rgba(255,255,255,.6);border-radius:8px}
-.arr{display:flex;align-items:center;justify-content:center;font-size:40px;color:${G};font-weight:900;width:50px;flex-shrink:0}
-.bottom{width:100%;padding:20px;background:linear-gradient(90deg,${G},${G2});border-radius:14px;color:#fff;text-align:center;font-size:22px;font-weight:700;box-shadow:0 6px 24px ${G}30}
-.center-line{position:absolute;top:0;left:50%;width:2px;height:100%;background:${G}08}
+.main{flex:1;display:flex;flex-direction:column;gap:10px}
+.flow{display:flex;gap:0;width:100%}
+.step{flex:1;background:#fff;border-radius:14px;padding:14px 10px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;border:2px solid ${G}15;position:relative}
+.step:last-child{border-color:${G}40;background:linear-gradient(170deg,#fff,${GB})}
+.sn{width:36px;height:36px;background:linear-gradient(135deg,${G},${G2});color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900}
+.si{font-size:36px}
+.st{font-size:17px;font-weight:900;color:#1a1a1a;line-height:1.3}
+.sd{font-size:12px;color:#888;line-height:1.4;padding:4px 6px;background:#f8f8f8;border-radius:6px}
+.arr{display:flex;align-items:center;justify-content:center;font-size:24px;color:${G};font-weight:900;width:28px;flex-shrink:0}
+.detail{display:flex;gap:10px;flex:1}
+.detail-card{flex:1;background:#fff;border-radius:14px;padding:16px;border:2px solid ${G}20;display:flex;flex-direction:column;gap:8px}
+.detail-card .label{font-size:12px;color:${G};font-weight:700;letter-spacing:2px;text-transform:uppercase}
+.detail-card .val{font-size:22px;font-weight:900;color:#1a1a1a;line-height:1.3}
+.detail-card .desc{font-size:13px;color:#777;line-height:1.5;flex:1}
+.detail-card .bar{height:6px;border-radius:3px;background:#f0f0f0;overflow:hidden;margin-top:auto}
+.detail-card .bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,${G},${G2})}
+.bottom{padding:14px 24px;background:linear-gradient(90deg,${G},${G2});border-radius:12px;color:#fff;text-align:center;font-size:17px;font-weight:700;box-shadow:0 4px 16px ${G}30}
 </style>
 <div class="page">
-  <div class="hdr">${title}</div>
+  <div class="hdr">${esc(title)}</div>
   <div class="main">
     <div class="flow">
-      <div class="step"><div class="sn">1</div><div class="si">${icons[0]}</div><div class="st">${s[0]}</div><div class="sd">まず事実を言語化</div></div>
-      <div class="arr">▶</div>
-      <div class="step"><div class="sn">2</div><div class="si">${icons[1]}</div><div class="st">${s[1]}</div><div class="sd">ネガティブを変換</div></div>
-      <div class="arr">▶</div>
-      <div class="step"><div class="sn">3</div><div class="si">${icons[2]}</div><div class="st">${s[2]}</div><div class="sd">未来の活躍像を描く</div></div>
+      ${items.map((it, i) => {
+        let r = `<div class="step"><div class="sn">${i+1}</div><div class="si">${icons[i]}</div><div class="st">${esc(trim(it, 16))}</div><div class="sd">${esc(trim(details[i] || '', 20))}</div></div>`;
+        if (i < items.length - 1) r += '<div class="arr">▶</div>';
+        return r;
+      }).join('')}
     </div>
-    <div class="bottom">ポイント：「誰が悪い」ではなく「どんな環境で自分が活きるか」に言い換える</div>
+    <div class="detail">
+      ${stats.map((s, i) => `<div class="detail-card">
+        <div class="label">KEY POINT ${i+1}</div>
+        <div class="val">${esc(trim(s, 20))}</div>
+        <div class="desc">${esc(trim(d.sentences[i+5] || d.lines[i+3] || '重要なポイントを押さえて実行する', 45))}</div>
+        <div class="bar"><div class="bar-fill" style="width:${70 + i * 10}%"></div></div>
+      </div>`).join('')}
+    </div>
+    <div class="bottom">まとめ：${esc(trim(d.q[d.q.length - 1] || d.sentences[d.sentences.length - 1] || '段階的に実行して成果を最大化する', 40))}</div>
   </div>
 </div><div class="brand">NAGI CAREER</div>`;
 }
 
 // ======================================================================
-// TEMPLATE 3: Growth curve with milestone cards + callout box
+// TEMPLATE 3: Curve — SVG growth curve + 4 milestones + side data table
 // ======================================================================
 function T_curve(title, d) {
-  const lb = d.q.length >= 3 ? d.q.slice(0,3) : d.p.length >= 3 ? d.p.slice(0,3) : ['期待感', '当事者意識', '粘り強さ'];
-  const descs = ['「ここで何ができるか」', '「自分はこのためにいる」', '困難な壁を乗り越える力'];
+  const labels = [...d.q, ...d.p].slice(0, 4);
+  while (labels.length < 4) labels.push(['初期段階','成長期','加速期','成熟期'][labels.length]);
+  const descs = d.sentences.slice(0, 4);
+  while (descs.length < 4) descs.push('具体的な施策を実行する');
+  const tableRows = d.q.slice(0, 4);
+  while (tableRows.length < 4) tableRows.push(['市場規模の拡大','成長率の向上','利益率の改善','人材需要の増加'][tableRows.length]);
   return `<style>${BASE}
-.main{flex:1;position:relative}
-svg{position:absolute;bottom:30px;left:30px;width:1180px;height:560px}
-.ml{position:absolute;background:#fff;border:2px solid ${G};border-radius:16px;box-shadow:0 6px 28px rgba(0,0,0,.08);padding:16px 20px;z-index:3}
-.ml::after{content:'';position:absolute;bottom:-14px;left:24px;width:20px;height:20px;background:${G};border-radius:50%;box-shadow:0 0 0 5px ${GL}}
-.ml .t{font-size:24px;font-weight:900;color:#1a1a1a;margin-bottom:4px}
-.ml .d{font-size:16px;color:#666;line-height:1.4}
-.m1{bottom:200px;left:40px;width:260px}
-.m2{bottom:360px;left:360px;width:280px}
-.m3{bottom:500px;right:60px;width:300px}
-.m3{border-color:${G2};box-shadow:0 6px 28px ${G}20}
-.m3::after{background:linear-gradient(135deg,${G},${G2});width:24px;height:24px}
-.ax{position:absolute;font-size:14px;color:#999;font-weight:600;letter-spacing:2px}
-.ax-x{bottom:10px;right:30px}
-.ax-y{top:30px;left:8px;writing-mode:vertical-rl}
-.cta{position:absolute;bottom:30px;right:30px;padding:18px 24px;background:${GB};border:2px solid ${G}30;border-radius:14px;font-size:18px;color:#8a7020;font-weight:700;line-height:1.5;max-width:380px;z-index:3}
+.main{flex:1;display:flex;gap:12px}
+.chart-area{flex:2;position:relative;background:#fff;border-radius:16px;border:2px solid ${G}15;overflow:hidden}
+svg{position:absolute;bottom:0;left:0;width:100%;height:100%}
+.ml{position:absolute;background:#fff;border:2px solid ${G};border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.08);padding:10px 14px;z-index:3;max-width:200px}
+.ml::after{content:'';position:absolute;bottom:-10px;left:16px;width:14px;height:14px;background:${G};border-radius:50%;box-shadow:0 0 0 4px ${GL}}
+.ml .t{font-size:16px;font-weight:900;color:#1a1a1a;margin-bottom:2px}
+.ml .dd{font-size:12px;color:#666;line-height:1.3}
+.m0{bottom:140px;left:20px}
+.m1{bottom:260px;left:180px}
+.m2{bottom:380px;left:360px}
+.m3{bottom:490px;right:20px;border-color:${G2};box-shadow:0 4px 16px ${G}30}
+.m3::after{background:linear-gradient(135deg,${G},${G2})}
+.ax{position:absolute;font-size:11px;color:#aaa;font-weight:600;letter-spacing:1px}
+.ax-x{bottom:6px;right:12px}
+.ax-y{top:12px;left:6px;writing-mode:vertical-rl}
+.side{flex:1;display:flex;flex-direction:column;gap:8px}
+.side-title{font-size:14px;font-weight:900;color:${G};letter-spacing:2px;padding-bottom:6px;border-bottom:2px solid ${G}30}
+.side-row{flex:1;background:#fff;border-radius:12px;padding:12px 14px;border:2px solid ${G}15;display:flex;flex-direction:column;gap:4px}
+.side-row .n{font-size:28px;font-weight:900;color:${G};line-height:1}
+.side-row .t{font-size:15px;font-weight:700;color:#1a1a1a;line-height:1.3}
+.side-row .dd{font-size:12px;color:#888;line-height:1.3}
+.side-row .bar{height:5px;border-radius:3px;background:#f0f0f0;overflow:hidden;margin-top:auto}
+.side-row .bar-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,${G},${G2})}
 </style>
 <div class="page">
-  <div class="hdr">${title}</div>
+  <div class="hdr">${esc(title)}</div>
   <div class="main">
-    <svg viewBox="0 0 1180 560" fill="none">
-      <defs><linearGradient id="gf" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${G}05"/><stop offset="1" stop-color="${G}30"/></linearGradient></defs>
-      <path d="M40 530 Q160 510 300 410 Q470 270 680 150 Q850 60 1140 24" stroke="${G}" stroke-width="6" fill="none" stroke-linecap="round"/>
-      <path d="M40 530 Q160 510 300 410 Q470 270 680 150 Q850 60 1140 24 L1140 560 L40 560Z" fill="url(#gf)"/>
-      <circle cx="180" cy="480" r="14" fill="${G}"/>
-      <circle cx="530" cy="280" r="14" fill="${G}"/>
-      <circle cx="1000" cy="50" r="18" fill="${G}"/>
-    </svg>
-    <div class="ml m1"><div class="t">${lb[0]}</div><div class="d">${descs[0]}</div></div>
-    <div class="ml m2"><div class="t">${lb[1]}</div><div class="d">${descs[1]}</div></div>
-    <div class="ml m3"><div class="t">${lb[2]}</div><div class="d">${descs[2]}</div></div>
-    <div class="ax ax-x">時間 →</div>
-    <div class="ax ax-y">↑ 成長・成果</div>
-    <div class="cta">給与や条件が同等であれば、<br>自分の未来をより具体的に描かせて<br>くれた企業が選ばれる。</div>
+    <div class="chart-area">
+      <svg viewBox="0 0 700 580" fill="none" preserveAspectRatio="none">
+        <defs><linearGradient id="gf" x1="0" y1="1" x2="1" y2="0"><stop offset="0" stop-color="${G}05"/><stop offset="1" stop-color="${G}25"/></linearGradient></defs>
+        <path d="M20 540 Q80 530 160 460 Q260 350 380 240 Q480 150 600 70 Q660 40 690 30" stroke="${G}" stroke-width="5" fill="none" stroke-linecap="round"/>
+        <path d="M20 540 Q80 530 160 460 Q260 350 380 240 Q480 150 600 70 Q660 40 690 30 L700 580 L0 580Z" fill="url(#gf)"/>
+        <line x1="20" y1="540" x2="690" y2="540" stroke="#ddd" stroke-width="1"/>
+        <line x1="20" y1="30" x2="20" y2="540" stroke="#ddd" stroke-width="1"/>
+        ${[0,1,2,3].map(i => {
+          const cx = [100, 260, 440, 640][i];
+          const cy = [490, 350, 200, 50][i];
+          return `<circle cx="${cx}" cy="${cy}" r="${i===3?14:10}" fill="${G}"/>`;
+        }).join('')}
+      </svg>
+      ${labels.map((lb, i) => `<div class="ml m${i}"><div class="t">${esc(trim(lb, 16))}</div><div class="dd">${esc(trim(descs[i], 25))}</div></div>`).join('')}
+      <div class="ax ax-x">時間 →</div>
+      <div class="ax ax-y">↑ 成長・成果</div>
+    </div>
+    <div class="side">
+      <div class="side-title">KEY DATA</div>
+      ${tableRows.map((r, i) => `<div class="side-row">
+        <div class="n">0${i+1}</div>
+        <div class="t">${esc(trim(r, 18))}</div>
+        <div class="dd">${esc(trim(d.sentences[i+4] || d.lines[i+4] || '重要な指標として注目', 30))}</div>
+        <div class="bar"><div class="bar-fill" style="width:${50 + i * 15}%"></div></div>
+      </div>`).join('')}
+    </div>
   </div>
 </div><div class="brand">NAGI CAREER</div>`;
 }
 
 // ======================================================================
-// TEMPLATE 4: Rich checklist with numbered items + summary bar
+// TEMPLATE 4: Check — 6 dense rows with badges + descriptions
 // ======================================================================
 function T_check(title, d) {
-  const items = d.p.length > 0 ? d.p : d.q.length > 0 ? d.q : ['ポイント1','ポイント2','ポイント3'];
-  const descs = d.lines.filter(l => l.length > 15 && l.length < 50).slice(0, items.length);
+  const items = [...d.q, ...d.p].slice(0, 6);
+  while (items.length < 6) items.push(['現状の分析と把握','課題の明確化','優先順位の設定','具体的な行動計画','実行とフィードバック','結果の検証と改善'][items.length]);
+  const descs = d.sentences.slice(0, 6);
+  while (descs.length < 6) descs.push('具体的なデータに基づいて判断することが重要');
+  const pcts = [95, 88, 82, 76, 70, 65];
   return `<style>${BASE}
-.main{flex:1;display:flex;flex-direction:column;gap:14px;justify-content:center;padding:0}
-.row{display:flex;align-items:center;gap:24px;padding:36px 32px;background:${GB};border-radius:20px;border-left:7px solid ${G};flex:1}
-.row:nth-child(2){border-color:${G2}}
-.row:nth-child(3){border-color:#c9a84c}
-.row:nth-child(4){border-color:#e8c84c}
-.num{width:64px;height:64px;background:linear-gradient(135deg,${G},${G2});border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:28px;font-weight:900;flex-shrink:0;box-shadow:0 4px 14px ${G}30}
-.rt{flex:1}
-.rt .t{font-size:30px;font-weight:900;color:#1a1a1a;line-height:1.3}
-.rt .d{font-size:19px;color:#777;margin-top:6px;line-height:1.5}
-.bar{padding:18px 32px;background:linear-gradient(90deg,${G},${G2});border-radius:14px;color:#fff;text-align:center;font-size:20px;font-weight:700;box-shadow:0 6px 20px ${G}30}
+.main{flex:1;display:flex;flex-direction:column;gap:6px}
+.row{display:flex;align-items:center;gap:14px;padding:12px 16px;background:#fff;border-radius:12px;border-left:5px solid ${G};flex:1;position:relative;overflow:hidden}
+.row:nth-child(even){border-color:${G2}}
+.row::after{content:'';position:absolute;right:0;top:0;bottom:0;width:80px;background:linear-gradient(90deg,transparent,${GB}60)}
+.num{width:44px;height:44px;background:linear-gradient(135deg,${G},${G2});border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:20px;font-weight:900;flex-shrink:0;box-shadow:0 3px 10px ${G}30}
+.rt{flex:1;min-width:0}
+.rt .t{font-size:21px;font-weight:900;color:#1a1a1a;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rt .dd{font-size:14px;color:#777;line-height:1.4;margin-top:2px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pct{font-size:14px;font-weight:900;color:${G};flex-shrink:0;width:60px;text-align:center;z-index:1}
+.pbar{width:100px;height:8px;background:#f0f0f0;border-radius:4px;overflow:hidden;flex-shrink:0;z-index:1}
+.pbar-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,${G},${G2})}
+.bar{padding:12px 20px;background:linear-gradient(90deg,${G},${G2});border-radius:10px;color:#fff;display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:700;box-shadow:0 4px 16px ${G}30}
+.bar .stat{font-size:13px;opacity:.85;font-weight:500}
 </style>
 <div class="page">
-  <div class="hdr">${title}</div>
+  <div class="hdr">${esc(title)}</div>
   <div class="main">
-    ${items.map((it, i) => `<div class="row"><div class="num">${i+1}</div><div class="rt"><div class="t">${it}</div>${descs[i] ? `<div class="d">${descs[i].substring(0,40)}</div>` : ''}</div></div>`).join('')}
+    ${items.map((it, i) => `<div class="row">
+      <div class="num">${i+1}</div>
+      <div class="rt"><div class="t">${esc(trim(it, 28))}</div><div class="dd">${esc(trim(descs[i], 50))}</div></div>
+      <div class="pct">${pcts[i]}%</div>
+      <div class="pbar"><div class="pbar-fill" style="width:${pcts[i]}%"></div></div>
+    </div>`).join('')}
   </div>
-  <div class="bar">面接は「過去の正当化」ではなく「未来の提案」の場</div>
+  <div class="bar">
+    <span>まとめ：${esc(trim(d.q[d.q.length-1] || d.sentences[d.sentences.length-1] || '全項目を確認して万全の準備を', 30))}</span>
+    <span class="stat">全${items.length}項目</span>
+  </div>
 </div><div class="brand">NAGI CAREER</div>`;
 }
 
 // ======================================================================
-// TEMPLATE 5: Dense 2x2 matrix with large icons + descriptions
+// TEMPLATE 5: Matrix — 3x2 grid (6 cells), icon + title + desc + stat
 // ======================================================================
 function T_matrix(title, d) {
-  const items = [...d.q, ...d.p].slice(0, 4);
-  while (items.length < 4) items.push(['現状分析','課題整理','戦略策定','実行計画'][items.length]);
-  const icons = ['📌','🔍','💡','🎯'];
-  const colors = [G, '#5b9bd5', '#34d399', '#a78bfa'];
-  const bgs = [`${G}12`, '#5b9bd512', '#34d39912', '#a78bfa12'];
+  const items = [...d.q, ...d.p].slice(0, 6);
+  while (items.length < 6) items.push(['現状分析','課題整理','戦略策定','実行計画','効果測定','改善施策'][items.length]);
+  const icons = ['📌','🔍','💡','🎯','📊','🚀'];
+  const colors = [G, '#5b9bd5', '#34d399', '#a78bfa', '#f59e0b', '#ef4444'];
+  const descs = d.sentences.slice(0, 6);
+  while (descs.length < 6) descs.push('具体的なデータと事例に基づいて実行する');
   return `<style>${BASE}
-.main{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.cell{background:#fff;border-radius:20px;padding:28px 24px;display:flex;flex-direction:column;gap:14px;border:2px solid;position:relative;overflow:hidden}
-.cell::before{content:'';position:absolute;top:0;left:0;width:100%;height:6px}
-${[0,1,2,3].map(i => `.cell:nth-child(${i+1}){border-color:${colors[i]}30}
-.cell:nth-child(${i+1})::before{background:${colors[i]}}
-.cell:nth-child(${i+1}) .ci{background:${bgs[i]}}`).join('\n')}
-.top{display:flex;align-items:center;gap:16px}
-.ci{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:32px;flex-shrink:0}
-.cn{font-size:60px;font-weight:900;position:absolute;bottom:8px;right:16px;opacity:.05}
-.ct{font-size:26px;font-weight:900;color:#1a1a1a;line-height:1.3}
-.cd{font-size:17px;color:#777;line-height:1.5;padding:12px 14px;background:#f8f8f8;border-radius:10px;flex:1}
+.main{flex:1;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.cell{background:#fff;border-radius:14px;padding:16px 14px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden;border:2px solid #f0f0f0}
+.cell::before{content:'';position:absolute;top:0;left:0;width:100%;height:5px}
+${[0,1,2,3,4,5].map(i => `.cell:nth-child(${i+1})::before{background:${colors[i]}}`).join('\n')}
+.top{display:flex;align-items:center;gap:10px}
+.ci{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;background:#f8f8f8}
+.ct{font-size:19px;font-weight:900;color:#1a1a1a;line-height:1.3;flex:1}
+.cd{font-size:13px;color:#777;line-height:1.5;flex:1}
+.cn{font-size:48px;font-weight:900;position:absolute;bottom:4px;right:10px;opacity:.04}
+.stat{display:flex;align-items:center;gap:6px;margin-top:auto}
+.stat-bar{flex:1;height:6px;background:#f0f0f0;border-radius:3px;overflow:hidden}
+.stat-fill{height:100%;border-radius:3px}
+${[0,1,2,3,4,5].map(i => `.cell:nth-child(${i+1}) .stat-fill{background:${colors[i]}}`).join('\n')}
+.stat-num{font-size:13px;font-weight:900;color:#999}
+.bottom{padding:10px 20px;background:${GB};border:2px solid ${G}20;border-radius:10px;text-align:center;font-size:15px;font-weight:700;color:#8a7020;margin-top:4px}
 </style>
 <div class="page">
-  <div class="hdr">${title}</div>
+  <div class="hdr">${esc(title)}</div>
   <div class="main">
     ${items.map((it, i) => `<div class="cell">
-      <div class="top"><div class="ci">${icons[i]}</div><div class="ct">${it}</div></div>
-      <div class="cd">${d.lines[i] ? d.lines[i].substring(0,55) : '重要なポイントを押さえて対策しましょう。'}</div>
+      <div class="top"><div class="ci">${icons[i]}</div><div class="ct">${esc(trim(it, 20))}</div></div>
+      <div class="cd">${esc(trim(descs[i], 45))}</div>
+      <div class="stat"><div class="stat-bar"><div class="stat-fill" style="width:${60 + i * 7}%"></div></div><div class="stat-num">${60 + i * 7}%</div></div>
       <div class="cn">0${i+1}</div>
     </div>`).join('')}
   </div>
+  <div class="bottom">ポイント：${esc(trim(d.q[d.q.length-1] || d.sentences[d.sentences.length-1] || '全要素を総合的に判断して最適な選択をする', 45))}</div>
 </div><div class="brand">NAGI CAREER</div>`;
 }
 
 // ======================================================================
-// TEMPLATE 6: Hub-spoke with central circle + 4 satellite cards
+// TEMPLATE 6: Circle — hub with 6 spokes, each with title + stat desc
 // ======================================================================
 function T_circle(title, d) {
-  const items = [...d.q, ...d.p].slice(0, 4);
-  while (items.length < 4) items.push(['情報収集','自己分析','戦略設計','行動実践'][items.length]);
-  const short = title.length > 10 ? title.substring(0, 10) : title;
-  const icons = ['📊','🧭','💎','🚀'];
+  const items = [...d.q, ...d.p].slice(0, 6);
+  while (items.length < 6) items.push(['情報収集','自己分析','戦略設計','行動実践','振り返り','最適化'][items.length]);
+  const short = title.length > 8 ? title.substring(0, 8) : title;
+  const icons = ['📊','🧭','💎','🚀','🔄','⭐'];
+  const descs = d.sentences.slice(0, 6);
+  while (descs.length < 6) descs.push('重要な要素を押さえる');
   return `<style>${BASE}
 .main{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
-.hub{width:220px;height:220px;background:linear-gradient(135deg,${G},${G2});border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:#fff;z-index:3;box-shadow:0 10px 40px ${G}50}
-.hub-t{font-size:24px;font-weight:900;text-align:center;line-height:1.3}
-.hub-s{font-size:13px;opacity:.7;letter-spacing:2px}
-.ring{position:absolute;width:540px;height:540px;border:3px dashed ${G}20;border-radius:50%}
-.ring2{position:absolute;width:700px;height:700px;border:2px solid ${G}08;border-radius:50%}
-.sat{position:absolute;width:260px;padding:20px;background:#fff;border:2px solid ${G};border-radius:18px;box-shadow:0 6px 24px rgba(0,0,0,.06);z-index:2;display:flex;gap:14px;align-items:center}
-.sat .ico{font-size:36px;flex-shrink:0}
-.sat .tx{font-size:21px;font-weight:700;color:#1a1a1a;line-height:1.3}
-.s0{top:4px;left:50%;transform:translateX(-50%)}
-.s1{top:50%;right:10px;transform:translateY(-50%)}
-.s2{bottom:4px;left:50%;transform:translateX(-50%)}
-.s3{top:50%;left:10px;transform:translateY(-50%)}
-.conn{position:absolute;z-index:1}
+.hub{width:160px;height:160px;background:linear-gradient(135deg,${G},${G2});border-radius:50%;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:2px;color:#fff;z-index:3;box-shadow:0 8px 32px ${G}50}
+.hub-t{font-size:18px;font-weight:900;text-align:center;line-height:1.2}
+.hub-s{font-size:11px;opacity:.7;letter-spacing:2px}
+.ring{position:absolute;width:420px;height:420px;border:2px dashed ${G}15;border-radius:50%}
+.sat{position:absolute;width:220px;padding:12px 14px;background:#fff;border:2px solid ${G}30;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.05);z-index:2;display:flex;gap:10px;align-items:flex-start}
+.sat .ico{font-size:28px;flex-shrink:0;margin-top:2px}
+.sat .tx{flex:1}
+.sat .t{font-size:16px;font-weight:900;color:#1a1a1a;line-height:1.3}
+.sat .dd{font-size:12px;color:#888;line-height:1.3;margin-top:2px}
+.s0{top:4px;left:calc(50% - 110px)}
+.s1{top:120px;right:16px}
+.s2{bottom:120px;right:16px}
+.s3{bottom:4px;left:calc(50% - 110px)}
+.s4{bottom:120px;left:16px}
+.s5{top:120px;left:16px}
+.line{position:absolute;z-index:1;border-top:2px dashed ${G}20}
 </style>
 <div class="page">
-  <div class="hdr">${title}</div>
+  <div class="hdr">${esc(title)}</div>
   <div class="main">
-    <div class="ring2"></div>
     <div class="ring"></div>
-    <div class="hub"><div class="hub-t">${short}</div><div class="hub-s">KEY CONCEPT</div></div>
-    ${items.map((it, i) => `<div class="sat s${i}"><div class="ico">${icons[i]}</div><div class="tx">${it}</div></div>`).join('')}
+    <div class="hub"><div class="hub-t">${esc(short)}</div><div class="hub-s">KEY CONCEPT</div></div>
+    ${items.map((it, i) => `<div class="sat s${i}"><div class="ico">${icons[i]}</div><div class="tx"><div class="t">${esc(trim(it, 16))}</div><div class="dd">${esc(trim(descs[i], 25))}</div></div></div>`).join('')}
   </div>
 </div><div class="brand">NAGI CAREER</div>`;
 }
 
 // ======================================================================
-// TEMPLATE 7: Translation Engine — central circle with input/output boxes
-// (matches reference image style directly)
+// TEMPLATE 7: Engine — input boxes → process → output + detail panel
 // ======================================================================
 function T_engine(title, d) {
-  const inputs = d.q.slice(0, 2);
-  while (inputs.length < 2) inputs.push(['企業の理想', '個人の道のり'][inputs.length]);
-  const output = d.q[2] || 'かけがえのない「自己実現の舞台」';
+  const inputs = d.q.slice(0, 3);
+  while (inputs.length < 3) inputs.push(['課題の特定','データの収集','戦略の立案'][inputs.length]);
+  const outputs = d.q.slice(3, 6);
+  while (outputs.length < 3) outputs.push(['最適な判断','効率的な実行','持続的な成長'][outputs.length]);
+  const processSteps = d.sentences.slice(0, 3);
+  while (processSteps.length < 3) processSteps.push('データに基づく分析と判断');
   return `<style>${BASE}
-.main{flex:1;display:flex;align-items:center;justify-content:center;gap:20px;position:relative}
-.input-col{display:flex;flex-direction:column;gap:20px;width:240px}
-.in-box{padding:24px 20px;border-radius:16px;font-size:22px;font-weight:700;color:#fff;text-align:center;line-height:1.4;box-shadow:0 4px 16px rgba(0,0,0,.12)}
+.sub{font-size:14px;color:#888;text-align:center;margin-bottom:4px;letter-spacing:2px}
+.main{flex:1;display:flex;align-items:stretch;gap:12px}
+.col{display:flex;flex-direction:column;gap:8px;width:240px}
+.in-box{flex:1;padding:14px 16px;border-radius:14px;display:flex;flex-direction:column;gap:4px}
+.in-t{font-size:17px;font-weight:900;color:#fff;line-height:1.3}
+.in-d{font-size:12px;color:rgba(255,255,255,.8);line-height:1.3;margin-top:auto}
 .in1{background:linear-gradient(135deg,#4a9d6e,#2d7a4f)}
-.in2{background:linear-gradient(135deg,#c9a84c,#a67c20)}
-.arrow-r{font-size:48px;color:${G};font-weight:900}
-.engine{width:320px;height:320px;border-radius:50%;border:4px solid ${G}30;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:8px;background:radial-gradient(circle,${GB},#fff);position:relative;box-shadow:0 0 60px ${G}15}
-.engine::before{content:'';position:absolute;inset:12px;border-radius:50%;border:2px dashed ${G}20}
-.engine::after{content:'';position:absolute;inset:24px;border-radius:50%;border:1px solid ${G}10}
-.eng-t{font-size:20px;font-weight:900;color:#1a1a1a;text-align:center}
-.eng-d{font-size:15px;color:#666;text-align:center;line-height:1.5;max-width:200px}
-.out-box{width:280px;padding:28px 24px;border-radius:20px;background:linear-gradient(135deg,${GB},#fff6d6);border:3px solid ${G}40;text-align:center;box-shadow:0 8px 32px ${G}20}
-.out-t{font-size:24px;font-weight:900;color:#1a1a1a;line-height:1.4}
-.out-d{font-size:15px;color:${G};margin-top:8px;font-weight:600}
-.sub-title{font-size:18px;color:#666;text-align:center;margin-bottom:4px}
+.in2{background:linear-gradient(135deg,#5b9bd5,#3a7bc8)}
+.in3{background:linear-gradient(135deg,#a78bfa,#7c5fd6)}
+.arrow-col{display:flex;align-items:center;justify-content:center;font-size:36px;color:${G};font-weight:900;width:36px;flex-shrink:0}
+.engine{flex:1;border:3px solid ${G}30;border-radius:20px;padding:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:radial-gradient(circle at center,${GB},#fff);position:relative}
+.engine::before{content:'';position:absolute;inset:8px;border-radius:14px;border:2px dashed ${G}15}
+.eng-t{font-size:18px;font-weight:900;color:#1a1a1a;text-align:center}
+.eng-steps{display:flex;flex-direction:column;gap:6px;width:100%;padding:0 12px}
+.eng-step{display:flex;align-items:center;gap:8px;padding:8px 10px;background:rgba(255,255,255,.8);border-radius:8px;border:1px solid ${G}20}
+.eng-step .n{width:24px;height:24px;background:${G};color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;flex-shrink:0}
+.eng-step .tx{font-size:13px;color:#555;font-weight:600;line-height:1.3}
+.out-box{flex:1;padding:14px 16px;border-radius:14px;display:flex;flex-direction:column;gap:4px;border:2px solid ${G}40;background:linear-gradient(170deg,${GB},#fff8e8)}
+.out-t{font-size:17px;font-weight:900;color:#1a1a1a;line-height:1.3}
+.out-d{font-size:12px;color:#8a7020;line-height:1.3;margin-top:auto;font-weight:600}
+.bottom{padding:10px 20px;background:linear-gradient(90deg,${G},${G2});border-radius:10px;color:#fff;text-align:center;font-size:15px;font-weight:700;margin-top:6px}
 </style>
 <div class="page">
-  <div class="hdr">${title}</div>
-  <div class="sub-title">ビジョンを「個人の物語」へと翻訳する</div>
+  <div class="hdr">${esc(title)}</div>
+  <div class="sub">INPUT ─── PROCESS ─── OUTPUT</div>
   <div class="main">
-    <div class="input-col">
-      <div class="in-box in1">${inputs[0]}</div>
-      <div class="in-box in2">${inputs[1]}</div>
+    <div class="col">
+      ${inputs.map((inp, i) => `<div class="in-box in${i+1}"><div class="in-t">${esc(trim(inp, 18))}</div><div class="in-d">${esc(trim(d.sentences[i] || 'データを収集・整理する', 25))}</div></div>`).join('')}
     </div>
-    <div class="arrow-r">→</div>
+    <div class="arrow-col">→</div>
     <div class="engine">
-      <div class="eng-t">情報の翻訳</div>
-      <div class="eng-d">相手の固有の能力と<br>会社の未来を具体的に<br>結びつける。</div>
+      <div class="eng-t">分析・変換プロセス</div>
+      <div class="eng-steps">
+        ${processSteps.map((s, i) => `<div class="eng-step"><div class="n">${i+1}</div><div class="tx">${esc(trim(s, 25))}</div></div>`).join('')}
+      </div>
     </div>
-    <div class="arrow-r">→</div>
-    <div class="out-box">
-      <div class="out-t">${output}</div>
-      <div class="out-d">Translation Engine</div>
+    <div class="arrow-col">→</div>
+    <div class="col">
+      ${outputs.map((out, i) => `<div class="out-box"><div class="out-t">${esc(trim(out, 18))}</div><div class="out-d">${esc(trim(d.sentences[i+3] || '成果を最大化する', 25))}</div></div>`).join('')}
     </div>
   </div>
+  <div class="bottom">ポイント：${esc(trim(d.q[d.q.length-1] || d.sentences[d.sentences.length-1] || 'インプットの質がアウトプットの質を決める', 40))}</div>
 </div><div class="brand">NAGI CAREER</div>`;
 }
 
 function selectTemplate(sec, idx) {
   const t = sec;
-  if (t.includes('Before') || t.includes('After') || t.includes('比較') || t.includes('違い') || t.includes('NG') || t.includes('OK')) return 'compare';
-  if (t.includes('翻訳') || t.includes('変換') || t.includes('エンジン')) return 'engine';
-  if (t.includes('ステップ') || t.includes('手順') || t.includes('フロー') || t.includes('流れ') || t.includes('プロセス') || t.includes('方法') || t.includes('答え方')) return 'flow';
-  if (t.includes('成長') || t.includes('変化') || t.includes('推移') || t.includes('向上') || t.includes('醸成') || t.includes('キャリア')) return 'curve';
-  if (t.includes('ポイント') || t.includes('コツ') || t.includes('注意') || t.includes('重要') || t.includes('チェック') || t.includes('見て')) return 'check';
-  if (t.includes('種類') || t.includes('分類') || t.includes('タイプ') || t.includes('要素') || t.includes('原因') || t.includes('パターン')) return 'matrix';
+  if (t.includes('Before') || t.includes('After') || t.includes('比較') || t.includes('違い') || t.includes('NG') || t.includes('OK') || t.includes('vs') || t.includes('VS')) return 'compare';
+  if (t.includes('翻訳') || t.includes('変換') || t.includes('エンジン') || t.includes('仕組み') || t.includes('構造')) return 'engine';
+  if (t.includes('ステップ') || t.includes('手順') || t.includes('フロー') || t.includes('流れ') || t.includes('プロセス') || t.includes('方法') || t.includes('答え方') || t.includes('やり方')) return 'flow';
+  if (t.includes('成長') || t.includes('変化') || t.includes('推移') || t.includes('向上') || t.includes('醸成') || t.includes('キャリア') || t.includes('ランキング') || t.includes('TOP')) return 'curve';
+  if (t.includes('ポイント') || t.includes('コツ') || t.includes('注意') || t.includes('重要') || t.includes('チェック') || t.includes('見て') || t.includes('共通点') || t.includes('失敗')) return 'check';
+  if (t.includes('種類') || t.includes('分類') || t.includes('タイプ') || t.includes('要素') || t.includes('原因') || t.includes('パターン') || t.includes('未経験') || t.includes('入れる')) return 'matrix';
   const pool = ['flow', 'compare', 'check', 'curve', 'matrix', 'circle', 'engine'];
   return pool[idx % pool.length];
 }
