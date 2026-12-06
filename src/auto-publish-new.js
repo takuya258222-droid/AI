@@ -164,6 +164,14 @@ async function main() {
   const pm = page.locator('.ProseMirror').first();
   await pm.click(); await sleep(300);
 
+  const hasAffiliates = art.affiliateLinks && art.affiliateLinks.length > 0;
+
+  // Stealth-marketing rules treat an end-only disclosure as unclear, so it also goes first.
+  if (hasAffiliates) {
+    await typeLine(page, "※この記事にはアフィリエイト広告（PR）を含みます。");
+    await typeLine(page, "");
+  }
+
   // --- 1. Table of Contents (目次) ---
   const sections = extractSections(art.body);
   if (sections.length > 0) {
@@ -236,13 +244,12 @@ async function main() {
     await sleep(5);
   }
 
-  const hasAffiliates = art.affiliateLinks && art.affiliateLinks.length > 0;
-
   // --- 3. Affiliate links as text links (skip if no affiliates) ---
   if (hasAffiliates) {
     await typeLine(page, "");
     await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
     await typeLine(page, "");
+    await typeLine(page, "【PR】以下はアフィリエイト広告のリンクです。");
     console.log("Inserting affiliate text links...");
     for (const link of art.affiliateLinks) {
       await typeTextLink(page, link.text, link.url);
