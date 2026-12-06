@@ -4,3 +4,4 @@ screenshots/
 images/
 scripts/__pycache__/
 test-results/
+config/note-auth.json
