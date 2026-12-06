@@ -24,7 +24,7 @@ if (art.body) {
   }
 }
 
-const W = 1280, H = 900;
+const W = 1080, H = 1350;
 const G = '#b8942e', G2 = '#d4af37', GB = '#faf6eb', INK = '#1a1a1a';
 const PAL = ['#b8942e', '#2f6fb3', '#1f9d6b', '#7c4dcc', '#d9662b', '#c43c5a'];
 
@@ -113,7 +113,7 @@ function T_bars(title, v) {
   const max = Math.max(...nums.filter(n => !isNaN(n)), 1);
   return frame(title, v, {
     css: `.rows{flex:1;display:flex;flex-direction:column;gap:.35rem}
-.row{flex:1;display:grid;grid-template-columns:2.2rem 12rem 1fr;gap:.6rem;align-items:center;background:#fafafa;border-radius:10px;padding:.3rem .6rem}
+.row{flex:1;display:grid;grid-template-columns:2.2rem 1fr;gap:.6rem;align-items:center;background:#fafafa;border-radius:10px;padding:.3rem .6rem}
 .rk{width:2.2rem;height:2.2rem;border-radius:50%;background:${G};color:#fff;font-weight:900;font-size:1.1rem;display:flex;align-items:center;justify-content:center}
 .row:nth-child(n+4) .rk{background:#999}
 .lbl .t{font-size:1.15rem}
@@ -124,14 +124,13 @@ function T_bars(title, v) {
 .track .d{font-size:.8rem}`,
     html: `<div class="rows fit">${items.map((it, i) => `<div class="row">
 <div class="rk">${i + 1}</div>
-<div class="lbl"><div class="t">${esc(it.t)}</div></div>
-<div class="track"><div class="bw"><div class="bf" style="width:${isNaN(nums[i]) ? 10 : Math.max(8, nums[i] / max * 70)}%"></div><span class="v">${esc(it.v)}</span></div>${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>
+<div class="track"><div class="lbl"><div class="t">${esc(it.t)}</div></div><div class="bw"><div class="bf" style="width:${isNaN(nums[i]) ? 10 : Math.max(8, nums[i] / max * 70)}%"></div><span class="v">${esc(it.v)}</span></div>${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>
 </div>`).join('')}</div>`
   });
 }
 
 function T_grid(title, v) {
-  const n = v.items.length, cols = n <= 4 ? 2 : 3;
+  const cols = 2;
   return frame(title, v, {
     css: `.grid{flex:1;display:grid;grid-template-columns:repeat(${cols},1fr);grid-auto-rows:1fr;gap:.5rem}
 .cell{border-radius:12px;padding:.6rem .7rem;display:flex;flex-direction:column;justify-content:center;gap:.3rem;border-top:.3rem solid;background:#fafafa}
@@ -186,7 +185,7 @@ function T_compare(title, v) {
   const L = v.left || splitCompare(v.items).left;
   const R = v.right || splitCompare(v.items).right;
   const side = (s, cls) => `<div class="side ${cls}"><div class="lab">${esc(s.label)}</div>
-${s.items.map(it => `<div class="ci"><div class="ct"><span class="t">${esc(it.t)}</span>${it.v ? `<span class="v">${esc(it.v)}</span>` : ''}</div>${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>`).join('')}</div>`;
+${s.items.map(it => `<div class="ci"><div class="t">${esc(it.t)}</div><div class="ct">${it.v ? `<span class="v">${esc(it.v)}</span>` : ''}${it.d ? `<span class="d">${esc(it.d)}</span>` : ''}</div></div>`).join('')}</div>`;
   return frame(title, v, {
     css: `.cmp{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.6rem}
 .side{border-radius:12px;padding:.5rem;display:flex;flex-direction:column;gap:.35rem}
@@ -194,7 +193,7 @@ ${s.items.map(it => `<div class="ci"><div class="ct"><span class="t">${esc(it.t)
 .lab{font-size:1.2rem;font-weight:900;color:#fff;border-radius:8px;padding:.25rem .7rem;text-align:center}
 .L .lab{background:#2f6fb3}.R .lab{background:#c43c5a}
 .ci{flex:1;background:#fff;border-radius:8px;padding:.3rem .6rem;display:flex;flex-direction:column;justify-content:center}
-.ct{display:flex;justify-content:space-between;align-items:baseline;gap:.5rem}
+.ct{display:flex;align-items:baseline;gap:.5rem}
 .ci .t{font-size:1.1rem}
 .L .v{color:#2f6fb3}.R .v{color:#c43c5a}
 .ci .v{font-size:1.2rem}
