@@ -1,4 +1,4 @@
-// gen-dynamic-images.js — Generate cover, section, CTA, and rich images for a note article
+// gen-dynamic-images.js — Generate premium cover + section images for a note article
 // Usage: node gen-dynamic-images.js <article.json> <output-dir>
 
 const { chromium } = require("playwright");
@@ -17,163 +17,124 @@ if (!articlePath || !fs.existsSync(articlePath)) {
 const art = JSON.parse(fs.readFileSync(articlePath, "utf8"));
 fs.mkdirSync(outputDir, { recursive: true });
 
-// Extract section titles from body text (■ lines) to ensure image-content match
+// Extract section titles from body text
 if (art.body) {
-  const bodyLines = art.body.split('\n');
-  const extractedSections = bodyLines
+  const extracted = art.body.split('\n')
     .filter(line => line.startsWith('■'))
     .map(line => line.replace(/^■\s*/, ''));
-  if (extractedSections.length > 0) {
-    console.log(`  Extracted ${extractedSections.length} sections from body text:`);
-    extractedSections.forEach((s, i) => console.log(`    [${i+1}] ${s}`));
-    // Limit to max 6 images - pick evenly spaced sections if more
+  if (extracted.length > 0) {
+    console.log(`  Extracted ${extracted.length} sections from body text`);
     const MAX_IMG = 6;
-    if (extractedSections.length > MAX_IMG) {
-      const step = extractedSections.length / MAX_IMG;
-      const picked = [];
-      for (let j = 0; j < MAX_IMG; j++) picked.push(extractedSections[Math.floor(j * step)]);
-      console.log(`  Limited to ${MAX_IMG} images (${extractedSections.length} sections)`);
-      art.sections = picked;
+    if (extracted.length > MAX_IMG) {
+      const step = extracted.length / MAX_IMG;
+      art.sections = Array.from({ length: MAX_IMG }, (_, j) => extracted[Math.floor(j * step)]);
+      console.log(`  Limited to ${MAX_IMG} images`);
     } else {
-      art.sections = extractedSections;
+      art.sections = extracted;
     }
   }
 }
 
-const COLORS = [
-  { bg1: "#1a1a2e", bg2: "#0a0a0a", accent: "#e94560" },
-  { bg1: "#0f0c29", bg2: "#302b63", accent: "#6366f1" },
-  { bg1: "#0d1b2a", bg2: "#1b263b", accent: "#00b4d8" },
-  { bg1: "#1a1a2e", bg2: "#16213e", accent: "#f59e0b" },
-  { bg1: "#0a0a0a", bg2: "#1a1a2e", accent: "#10b981" },
+const THEMES = [
+  { bg: "linear-gradient(135deg, #0c0c1d 0%, #1a1a3e 50%, #0d0d2b 100%)", accent: "#c9a84c", accent2: "#e8d48b", line: "#c9a84c22" },
+  { bg: "linear-gradient(135deg, #0a0f1a 0%, #162032 50%, #0d1520 100%)", accent: "#5b9bd5", accent2: "#8bbfef", line: "#5b9bd522" },
+  { bg: "linear-gradient(135deg, #0f0a1a 0%, #1e1433 50%, #120d20 100%)", accent: "#a78bfa", accent2: "#c4b5fd", line: "#a78bfa22" },
+  { bg: "linear-gradient(135deg, #0a1a14 0%, #0f2e22 50%, #0d2018 100%)", accent: "#34d399", accent2: "#6ee7b7", line: "#34d39922" },
+  { bg: "linear-gradient(135deg, #1a0f0a 0%, #2e1a0f 50%, #201510 100%)", accent: "#f59e0b", accent2: "#fbbf24", line: "#f59e0b22" },
 ];
 
-async function genCanvas(page, width, height, drawFn) {
-  return page.evaluate(({ w, h, fn }) => {
-    const canvas = document.createElement("canvas");
-    canvas.width = w; canvas.height = h;
-    const ctx = canvas.getContext("2d");
-    new Function("ctx", "canvas", fn)(ctx, canvas);
-    return canvas.toDataURL("image/png");
-  }, { w: width, h: height, fn: drawFn });
-}
-
-function saveImage(dataUrl, filePath) {
-  const base64 = dataUrl.replace(/^data:image\/png;base64,/, "");
-  fs.writeFileSync(filePath, Buffer.from(base64, "base64"));
-  console.log(`  Generated: ${filePath}`);
-}
+const title = art.title || "記事タイトル";
+const sections = art.sections || [];
+const themeIdx = (art.id || 0) % THEMES.length;
+const T = THEMES[themeIdx];
 
 async function main() {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-  const page = await (await browser.newContext()).newPage();
-  await page.goto("about:blank");
+  const page = await browser.newPage({ viewport: { width: 1280, height: 670 } });
 
-  const colorIdx = (art.id || 0) % COLORS.length;
-  const { bg1, bg2, accent } = COLORS[colorIdx];
-  const title = art.title || "記事タイトル";
-  const sections = art.sections || [];
-
-  // 1. Cover image (1280x670)
+  // === COVER IMAGE (1280x670) ===
   const coverPath = path.join(outputDir, `cover_article${art.id || 'x'}.png`);
-  const titleLines = [];
-  let remaining = title;
-  while (remaining.length > 0) {
-    if (remaining.length <= 14) { titleLines.push(remaining); break; }
-    let cut = 14;
-    titleLines.push(remaining.substring(0, cut));
-    remaining = remaining.substring(cut);
-  }
+  await page.setContent(`<!DOCTYPE html><html><head><style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1280px;height:670px;background:${T.bg};font-family:'Noto Sans JP',sans-serif;overflow:hidden;position:relative}
+.grid{position:absolute;inset:0;background-image:linear-gradient(${T.line} 1px,transparent 1px),linear-gradient(90deg,${T.line} 1px,transparent 1px);background-size:60px 60px}
+.glow{position:absolute;width:600px;height:600px;border-radius:50%;background:radial-gradient(circle,${T.accent}08,transparent 70%);top:-100px;right:-100px}
+.glow2{position:absolute;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,${T.accent}06,transparent 70%);bottom:-50px;left:-50px}
+.border-top{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,transparent,${T.accent},transparent)}
+.border-bot{position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,${T.accent}40,transparent)}
+.content{position:relative;z-index:1;padding:60px 80px;height:100%;display:flex;flex-direction:column;justify-content:center}
+.brand{display:flex;align-items:center;gap:12px;margin-bottom:40px}
+.brand-line{width:40px;height:2px;background:${T.accent}}
+.brand-text{font-size:13px;font-weight:700;color:${T.accent};letter-spacing:6px;text-transform:uppercase}
+h1{font-size:46px;font-weight:900;color:#fff;line-height:1.4;max-width:900px;letter-spacing:1px}
+h1 em{font-style:normal;color:${T.accent2}}
+.sub{margin-top:30px;font-size:15px;color:#ffffff60;letter-spacing:2px}
+.corner{position:absolute;width:30px;height:30px}
+.corner-tl{top:20px;left:20px;border-top:2px solid ${T.accent}40;border-left:2px solid ${T.accent}40}
+.corner-br{bottom:20px;right:20px;border-bottom:2px solid ${T.accent}40;border-right:2px solid ${T.accent}40}
+.dots{position:absolute;bottom:40px;right:80px;display:flex;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:${T.accent}30}
+.dot.active{background:${T.accent}}
+</style></head><body>
+<div class="grid"></div><div class="glow"></div><div class="glow2"></div>
+<div class="border-top"></div><div class="border-bot"></div>
+<div class="corner corner-tl"></div><div class="corner corner-br"></div>
+<div class="content">
+  <div class="brand"><div class="brand-line"></div><div class="brand-text">nagi career</div></div>
+  <h1>${title.replace(/【/g,'<em>').replace(/】/g,'</em>')}</h1>
+  <div class="sub">転職・キャリア戦略メディア</div>
+</div>
+<div class="dots">${sections.slice(0,6).map((_,i)=>`<div class="dot${i===0?' active':''}"></div>`).join('')}</div>
+</body></html>`);
+  await sleep(500);
+  await page.screenshot({ path: coverPath });
+  console.log(`  Cover: ${coverPath}`);
 
-  const coverFn = `
-    const grad = ctx.createLinearGradient(0, 0, 1280, 670);
-    grad.addColorStop(0, "${bg1}"); grad.addColorStop(1, "${bg2}");
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, 1280, 670);
-    ctx.strokeStyle = "${accent}20"; ctx.lineWidth = 1;
-    for (let i = 0; i < 1280; i += 40) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 670); ctx.stroke(); }
-    for (let j = 0; j < 670; j += 40) { ctx.beginPath(); ctx.moveTo(0, j); ctx.lineTo(1280, j); ctx.stroke(); }
-    ctx.fillStyle = "${accent}"; ctx.fillRect(60, 50, 6, 80);
-    ctx.font = "bold 22px 'Noto Sans JP', sans-serif"; ctx.fillStyle = "${accent}";
-    ctx.fillText("nagi_career", 80, 85);
-    const lines = ${JSON.stringify(titleLines)};
-    let y = 220;
-    for (const line of lines) {
-      ctx.font = "bold 52px 'Noto Sans JP', sans-serif";
-      ctx.fillStyle = lines.indexOf(line) === 0 ? "#ffffff" : "${accent}";
-      ctx.fillText(line, 60, y); y += 80;
-    }
-    ctx.font = "18px 'Noto Sans JP', sans-serif"; ctx.fillStyle = "#ffffff99";
-    ctx.fillText("20・30代のキャリア戦略 | nagi_career", 60, 620);
-  `;
-  const coverData = await genCanvas(page, 1280, 670, coverFn);
-  saveImage(coverData, coverPath);
-
-  // 2. Section images (640x360 each)
+  // === SECTION IMAGES (1280x670 each) ===
   const sectionPaths = [];
   for (let i = 0; i < sections.length; i++) {
     const secPath = path.join(outputDir, `sec${art.id || 'x'}_${i + 1}.png`);
-    const secFn = `
-      ctx.fillStyle = "${bg1}"; ctx.fillRect(0, 0, 640, 360);
-      ctx.fillStyle = "${accent}"; ctx.fillRect(0, 0, 640, 4);
-      ctx.fillStyle = "${accent}30"; ctx.beginPath(); ctx.arc(500, 50, 100, 0, Math.PI*2); ctx.fill();
-      ctx.font = "bold 100px sans-serif"; ctx.fillStyle = "${accent}30";
-      ctx.fillText("${i + 1}", 500, 300);
-      ctx.font = "bold 28px 'Noto Sans JP', sans-serif"; ctx.fillStyle = "#ffffff";
-      const text = ${JSON.stringify(sections[i])};
-      if (text.length > 16) {
-        ctx.fillText(text.substring(0, 16), 30, 180);
-        ctx.fillText(text.substring(16), 30, 220);
-      } else {
-        ctx.fillText(text, 30, 200);
-      }
-    `;
-    const secData = await genCanvas(page, 640, 360, secFn);
-    saveImage(secData, secPath);
+    await page.setContent(`<!DOCTYPE html><html><head><style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap');
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1280px;height:670px;background:${T.bg};font-family:'Noto Sans JP',sans-serif;overflow:hidden;position:relative}
+.accent-bar{position:absolute;left:0;top:0;width:4px;height:100%;background:linear-gradient(180deg,${T.accent},transparent)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(${T.line} 1px,transparent 1px),linear-gradient(90deg,${T.line} 1px,transparent 1px);background-size:80px 80px}
+.num-bg{position:absolute;right:60px;bottom:20px;font-size:280px;font-weight:900;color:${T.accent}08;line-height:1;font-family:sans-serif}
+.border-top{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,${T.accent},transparent 60%)}
+.content{position:relative;z-index:1;padding:80px 100px;height:100%;display:flex;flex-direction:column;justify-content:center}
+.section-label{display:flex;align-items:center;gap:16px;margin-bottom:30px}
+.section-num{font-size:14px;font-weight:700;color:${T.accent};letter-spacing:4px;border:1px solid ${T.accent}40;padding:6px 16px;border-radius:4px}
+.section-line{flex:1;height:1px;background:linear-gradient(90deg,${T.accent}40,transparent)}
+h1{font-size:52px;font-weight:900;color:#fff;line-height:1.3;max-width:800px}
+.brand{position:absolute;bottom:30px;left:100px;font-size:12px;color:${T.accent}50;letter-spacing:4px;font-weight:700}
+.dots{position:absolute;bottom:30px;right:60px;display:flex;gap:8px}
+.dot{width:8px;height:8px;border-radius:50%;background:${T.accent}20;border:1px solid ${T.accent}30}
+.dot.active{background:${T.accent};border-color:${T.accent}}
+.corner{position:absolute;width:24px;height:24px}
+.corner-tr{top:16px;right:16px;border-top:1px solid ${T.accent}30;border-right:1px solid ${T.accent}30}
+.corner-bl{bottom:16px;left:16px;border-bottom:1px solid ${T.accent}30;border-left:1px solid ${T.accent}30}
+</style></head><body>
+<div class="accent-bar"></div><div class="grid"></div>
+<div class="border-top"></div>
+<div class="num-bg">0${i+1}</div>
+<div class="corner corner-tr"></div><div class="corner corner-bl"></div>
+<div class="content">
+  <div class="section-label"><span class="section-num">SECTION 0${i+1}</span><div class="section-line"></div></div>
+  <h1>${sections[i]}</h1>
+</div>
+<div class="brand">NAGI CAREER</div>
+<div class="dots">${sections.map((_,j)=>`<div class="dot${j===i?' active':''}"></div>`).join('')}</div>
+</body></html>`);
+    await sleep(300);
+    await page.screenshot({ path: secPath });
+    console.log(`  Section ${i+1}: ${secPath}`);
     sectionPaths.push(secPath);
   }
 
-  // 3. CTA image (640x200)
-  const ctaPath = path.join(outputDir, `cta${art.id || 'x'}.png`);
-  const ctaFn = `
-    const grad = ctx.createLinearGradient(0, 0, 640, 200);
-    grad.addColorStop(0, "${accent}"); grad.addColorStop(1, "${bg1}");
-    ctx.fillStyle = grad; ctx.fillRect(0, 0, 640, 200);
-    ctx.font = "bold 24px 'Noto Sans JP', sans-serif"; ctx.fillStyle = "#ffffff";
-    ctx.fillText("無料で今すぐ相談", 30, 80);
-    ctx.font = "18px 'Noto Sans JP', sans-serif"; ctx.fillStyle = "#ffffffcc";
-    ctx.fillText("完全無料 ／ 相談だけでもOK ／ スマホで3分", 30, 130);
-    ctx.fillStyle = "#ffffff"; ctx.fillRect(30, 160, 200, 3);
-  `;
-  const ctaData = await genCanvas(page, 640, 200, ctaFn);
-  saveImage(ctaData, ctaPath);
-
-  // 4. Rich infographic (800x500)
-  const richPath = path.join(outputDir, `rich${art.id || 'x'}.png`);
-  const richFn = `
-    ctx.fillStyle = "${bg1}"; ctx.fillRect(0, 0, 800, 500);
-    ctx.strokeStyle = "${accent}40"; ctx.lineWidth = 1;
-    for (let i = 0; i < 800; i += 30) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 500); ctx.stroke(); }
-    ctx.fillStyle = "${accent}"; ctx.fillRect(20, 20, 4, 40);
-    ctx.font = "bold 20px 'Noto Sans JP', sans-serif"; ctx.fillStyle = "#ffffff";
-    ctx.fillText(${JSON.stringify(title.substring(0, 30))}, 35, 50);
-    const items = ${JSON.stringify(sections.slice(0, 5))};
-    items.forEach((item, i) => {
-      const y = 100 + i * 75;
-      ctx.fillStyle = "${accent}30"; ctx.fillRect(30, y, 740, 55);
-      ctx.fillStyle = "${accent}"; ctx.fillRect(30, y, 4, 55);
-      ctx.font = "bold 16px 'Noto Sans JP', sans-serif"; ctx.fillStyle = "${accent}";
-      ctx.fillText((i+1).toString(), 50, y + 35);
-      ctx.font = "16px 'Noto Sans JP', sans-serif"; ctx.fillStyle = "#ffffffcc";
-      ctx.fillText(item, 80, y + 35);
-    });
-  `;
-  const richData = await genCanvas(page, 800, 500, richFn);
-  saveImage(richData, richPath);
-
-  // Update article JSON with paths
-  art.richImage = richPath;
+  // Update article JSON
   art.sectionImages = sectionPaths;
-  art.ctaImage = ctaPath;
   art.coverImage = coverPath;
   fs.writeFileSync(articlePath, JSON.stringify(art, null, 2));
   console.log(`\nUpdated ${articlePath} with image paths`);
