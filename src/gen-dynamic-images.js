@@ -26,7 +26,17 @@ if (art.body) {
   if (extractedSections.length > 0) {
     console.log(`  Extracted ${extractedSections.length} sections from body text:`);
     extractedSections.forEach((s, i) => console.log(`    [${i+1}] ${s}`));
-    art.sections = extractedSections;
+    // Limit to max 6 images - pick evenly spaced sections if more
+    const MAX_IMG = 6;
+    if (extractedSections.length > MAX_IMG) {
+      const step = extractedSections.length / MAX_IMG;
+      const picked = [];
+      for (let j = 0; j < MAX_IMG; j++) picked.push(extractedSections[Math.floor(j * step)]);
+      console.log(`  Limited to ${MAX_IMG} images (${extractedSections.length} sections)`);
+      art.sections = picked;
+    } else {
+      art.sections = extractedSections;
+    }
   }
 }
 

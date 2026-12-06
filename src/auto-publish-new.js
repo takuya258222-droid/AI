@@ -193,7 +193,8 @@ async function main() {
       await sleep(300);
 
       const imgPath = art.sectionImages?.[sectionIdx];
-      if (imgPath && fs.existsSync(imgPath)) {
+      const MAX_IMAGES = 6;
+      if (imgPath && fs.existsSync(imgPath) && totalImgs < MAX_IMAGES) {
         console.log(`  Inserting section image ${sectionIdx + 1}...`);
         await insertImage(page, imgPath);
         await page.keyboard.press("ArrowDown"); await sleep(300);
