@@ -17,6 +17,19 @@ if (!articlePath || !fs.existsSync(articlePath)) {
 const art = JSON.parse(fs.readFileSync(articlePath, "utf8"));
 fs.mkdirSync(outputDir, { recursive: true });
 
+// Extract section titles from body text (■ lines) to ensure image-content match
+if (art.body) {
+  const bodyLines = art.body.split('\n');
+  const extractedSections = bodyLines
+    .filter(line => line.startsWith('■'))
+    .map(line => line.replace(/^■\s*/, ''));
+  if (extractedSections.length > 0) {
+    console.log(`  Extracted ${extractedSections.length} sections from body text:`);
+    extractedSections.forEach((s, i) => console.log(`    [${i+1}] ${s}`));
+    art.sections = extractedSections;
+  }
+}
+
 const COLORS = [
   { bg1: "#1a1a2e", bg2: "#0a0a0a", accent: "#e94560" },
   { bg1: "#0f0c29", bg2: "#302b63", accent: "#6366f1" },
