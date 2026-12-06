@@ -17,7 +17,7 @@
       "description": "AIに奪われる仕事、AIでできること、AI時代に必要なスキル",
       "tone": "データドリブン。具体的な数字と事例を交えて解説。危機感と希望のバランス",
       "imageType": "chart",
-      "affiliates": ["assign", "agentnavi", "coconala"],
+      "affiliates": ["assign", "axis", "coconala"],
       "hashtags": ["AI", "ChatGPT", "キャリア", "転職", "AI時代", "スキルアップ"]
     },
     {
@@ -27,7 +27,7 @@
       "description": "業界ごとの年収、将来性、転職市場の動向",
       "tone": "ニュース解説風。客観的データと独自の分析。箇条書き多め",
       "imageType": "comparison",
-      "affiliates": ["assign", "uzuz", "agentnavi"],
+      "affiliates": ["assign", "uzuz", "myvision"],
       "hashtags": ["業界研究", "年収", "転職市場", "キャリア", "就活"]
     }
   ],
@@ -74,19 +74,75 @@
       "description": "30代のキャリア迷子を救うプロ集団",
       "cta": "キャリナビに無料相談する"
     },
-    "tokihana": {
-      "name": "トキハナキャリア",
-      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+6UHH82+4P5Q+HV7V6",
-      "reward": 15000,
-      "description": "ハイクラス転職特化。年収600万以上",
-      "cta": "トキハナキャリアに無料登録する"
+    "axis": {
+      "name": "アクシスコンサルティング",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+7CCHDE+4G96+5YJRM",
+      "reward": 18000,
+      "description": "コンサル・IT業界転職の老舗。Big4・戦略ファーム実績トップクラス",
+      "cta": "アクシスコンサルティングに無料相談する"
     },
-    "dodachallenge": {
-      "name": "dodaチャレンジ",
-      "url": "https://px.a8.net/svt/ejp?a8mat=4BC36H+DML78Y+47GS+5ZU29",
+    "myvision": {
+      "name": "MyVision",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+4VMW8I+5B0Y+TSBE9",
+      "reward": 50000,
+      "description": "コンサル・ハイクラス転職特化",
+      "cta": "MyVisionに無料面談する"
+    },
+    "mabeginners": {
+      "name": "M&A BEGINNERS",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+56CP4I+5W6C+HVNAP",
+      "reward": 19000,
+      "description": "M&A業界特化の専門エージェント",
+      "cta": "M&A BEGINNERSに無料相談する"
+    },
+    "kaigobatake": {
+      "name": "かいご畑",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9FE+BLCVUA+1W34+BWVTD",
       "reward": 6000,
-      "description": "障害者雇用枠に特化した転職支援",
-      "cta": "dodaチャレンジに相談する"
+      "description": "介護専門求人サイト。ニッソーネット運営。資格取得支援あり",
+      "cta": "かいご畑に無料登録する"
+    },
+    "pebank": {
+      "name": "PE-BANK",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BIK88+4SNQ7M+3SLI+60WN6",
+      "reward": 9000,
+      "description": "フリーランスエンジニア支援の老舗",
+      "cta": "PE-BANKに無料登録する"
+    },
+    "midworks": {
+      "name": "Midworks",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+7IW90Y+3TVC+BWVTE",
+      "reward": 10000,
+      "description": "フリーランスエンジニア向け。福利厚生充実",
+      "cta": "Midworksで案件を見る"
+    },
+    "groovement": {
+      "name": "Groovement Agent",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+6V2WTU+4SXU+NUMHT",
+      "reward": 15000,
+      "description": "コンサル・DX・スタートアップ。CxO直結求人",
+      "cta": "Groovement Agentに無料相談する"
+    },
+    "itk": {
+      "name": "itk（アイティーケー）",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9FE+C7DX82+3JBM+5YJRM",
+      "reward": 18500,
+      "description": "外食産業・飲食店特化型転職支援",
+      "cta": "itkに無料登録する"
+    },
+    "nursejj": {
+      "name": "ナースJJ",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+6J68QA+2YJA+BXB8Y",
+      "reward": 20000,
+      "description": "看護師専門の転職サイト",
+      "cta": "ナースJJに無料登録する"
+    },
+    "hrcareer": {
+      "name": "HR CAREER AGENT",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC2EP+53DJ3M+5W6C+BXB8X",
+      "reward": 17000,
+      "description": "人材業界特化の転職エージェント",
+      "cta": "HR CAREER AGENTに無料相談する"
     },
     "brushup": {
       "name": "ブラッシュアップ・ジャパン",

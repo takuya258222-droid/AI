@@ -3,523 +3,740 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>業界別おすすめ転職エージェント完全ガイド｜nagi_career</title>
-<meta name="description" content="IT・コンサル・メーカー・営業・M&Aなど業界別に最適な転職エージェントを厳選。あなたに合ったエージェントが見つかります。">
+<title>おすすめ転職エージェント一覧｜nagi_career</title>
+<meta name="description" content="IT・コンサル・M&A・介護・飲食など、業界別に最適な転職エージェントを厳選。すべてA8.net提携の実在サービスのみ掲載。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
-:root{--primary:#4f46e5;--primary-light:#818cf8;--primary-dark:#3730a3;--accent:#f59e0b;--dark:#0f172a;--darker:#020617;--glass:rgba(255,255,255,.06);--glass-border:rgba(255,255,255,.1)}
-body{font-family:'Noto Sans JP',sans-serif;background:#f8fafc;color:#334155;line-height:1.8;overflow-x:hidden}
+body{font-family:'Noto Sans JP',sans-serif;background:#f8f9fa;color:#333;line-height:1.8}
 a{text-decoration:none;color:inherit}
-
-/* Animations */
-@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
-@keyframes glow{0%,100%{opacity:.4}50%{opacity:.8}}
-@keyframes slideUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
-@keyframes gradientShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(79,70,229,.4)}70%{box-shadow:0 0 0 12px rgba(79,70,229,0)}}
-.fade-in{animation:slideUp .6s ease-out both}
-
-/* Hero - Premium */
-.hero{background:var(--darker);position:relative;overflow:hidden;padding:80px 20px 100px;text-align:center;color:#fff}
-.hero::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at 20% 50%,rgba(79,70,229,.2) 0%,transparent 50%),radial-gradient(ellipse at 80% 20%,rgba(245,158,11,.1) 0%,transparent 50%),radial-gradient(ellipse at 50% 80%,rgba(129,140,248,.15) 0%,transparent 50%)}
-.hero::after{content:'';position:absolute;bottom:-2px;left:0;right:0;height:120px;background:linear-gradient(to bottom,transparent,#f8fafc);pointer-events:none}
-.hero-orb{position:absolute;border-radius:50%;filter:blur(80px);pointer-events:none}
-.orb-1{width:400px;height:400px;background:rgba(79,70,229,.15);top:-100px;left:-100px;animation:float 8s ease-in-out infinite}
-.orb-2{width:300px;height:300px;background:rgba(245,158,11,.1);bottom:-50px;right:-50px;animation:float 6s ease-in-out infinite 2s}
-.orb-3{width:200px;height:200px;background:rgba(129,140,248,.12);top:20%;right:10%;animation:float 7s ease-in-out infinite 1s}
-.hero-inner{position:relative;z-index:2;max-width:720px;margin:0 auto}
-.hero-badge{display:inline-flex;align-items:center;gap:6px;background:var(--glass);border:1px solid var(--glass-border);backdrop-filter:blur(12px);border-radius:40px;padding:8px 24px;font-size:12px;font-weight:700;letter-spacing:2px;margin-bottom:24px;color:var(--primary-light);text-transform:uppercase}
-.hero-badge::before{content:'';width:6px;height:6px;background:var(--accent);border-radius:50%;animation:glow 2s ease-in-out infinite}
-.hero h1{font-size:clamp(28px,6vw,48px);font-weight:900;line-height:1.3;margin-bottom:16px;background:linear-gradient(135deg,#fff 0%,#c7d2fe 50%,#fff 100%);background-size:200% 200%;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:gradientShift 4s ease infinite}
-.hero-sub{font-size:16px;color:rgba(255,255,255,.65);max-width:500px;margin:0 auto 36px;font-weight:300;line-height:2}
-.hero-stats{display:flex;justify-content:center;gap:40px;margin-top:12px}
-.hero-stat{text-align:center}
-.hero-stat-num{font-size:32px;font-weight:900;color:#fff}
-.hero-stat-label{font-size:11px;color:rgba(255,255,255,.5);letter-spacing:1px}
-
-/* Top CTA */
-.top-cta-wrap{max-width:640px;margin:-56px auto 0;padding:0 16px;position:relative;z-index:10}
-.top-cta{background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:20px;padding:32px 28px;color:#fff;text-align:center;box-shadow:0 20px 60px rgba(79,70,229,.3),0 0 0 1px rgba(255,255,255,.1) inset}
-.top-cta-eyecatch{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--accent);margin-bottom:8px}
-.top-cta h2{font-size:22px;font-weight:900;margin-bottom:8px}
-.top-cta p{font-size:14px;opacity:.85;margin-bottom:20px}
-.btn-primary{display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--primary-dark);padding:14px 36px;border-radius:12px;font-weight:700;font-size:15px;transition:all .25s;box-shadow:0 4px 16px rgba(0,0,0,.1);animation:pulse 2s infinite}
-.btn-primary:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 8px 24px rgba(0,0,0,.15)}
-.btn-primary svg{width:16px;height:16px}
-
-.container{max-width:860px;margin:0 auto;padding:0 20px}
-
-/* Section headers */
-.section{padding:56px 0}
-.section-eyebrow{font-size:11px;font-weight:700;letter-spacing:3px;text-transform:uppercase;color:var(--primary);text-align:center;margin-bottom:8px}
-.section-title{font-size:clamp(22px,4vw,30px);font-weight:900;text-align:center;margin-bottom:6px;color:var(--dark)}
-.section-sub{font-size:14px;color:#94a3b8;text-align:center;margin-bottom:40px}
-
-/* Industry chips */
-.chip-wrap{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:40px}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:10px 20px;background:#fff;border:1.5px solid #e2e8f0;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;transition:all .25s;color:#475569;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.chip:hover{background:var(--primary);color:#fff;border-color:var(--primary);transform:translateY(-2px);box-shadow:0 4px 12px rgba(79,70,229,.25)}
-
-/* Featured card */
-.featured-card{background:linear-gradient(135deg,var(--dark) 0%,#1e293b 100%);border-radius:24px;padding:36px 32px;margin-bottom:28px;color:#fff;position:relative;overflow:hidden;box-shadow:0 20px 60px rgba(15,23,42,.3)}
-.featured-card::before{content:'';position:absolute;top:0;right:0;width:300px;height:300px;background:radial-gradient(circle,rgba(79,70,229,.2),transparent 70%);pointer-events:none}
-.featured-label{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,var(--accent),#d97706);color:#fff;font-size:12px;font-weight:700;padding:5px 16px;border-radius:8px;margin-bottom:16px;letter-spacing:.5px}
-.featured-name{font-size:28px;font-weight:900;margin-bottom:6px}
-.featured-catch{font-size:15px;color:rgba(255,255,255,.7);margin-bottom:20px;font-weight:300}
-.featured-tags{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}
-.ftag{padding:5px 14px;border-radius:8px;font-size:12px;font-weight:600;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.15);color:rgba(255,255,255,.9)}
-.featured-points{margin-bottom:24px}
-.fp{display:flex;align-items:flex-start;gap:10px;padding:6px 0;font-size:14px;color:rgba(255,255,255,.85)}
-.fp-icon{flex-shrink:0;width:22px;height:22px;background:linear-gradient(135deg,var(--primary-light),var(--primary));border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:2px}
-.btn-featured{display:block;width:100%;padding:16px;background:#fff;color:var(--primary-dark);text-align:center;border-radius:14px;font-size:16px;font-weight:700;transition:all .25s;box-shadow:0 4px 20px rgba(0,0,0,.2)}
-.btn-featured:hover{transform:translateY(-2px);box-shadow:0 8px 30px rgba(0,0,0,.3)}
-.btn-note{text-align:center;font-size:12px;color:rgba(255,255,255,.45);margin-top:8px}
-
-/* Regular agent card */
-.agent-card{background:#fff;border-radius:20px;padding:28px;margin-bottom:20px;box-shadow:0 1px 3px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.03);border:1px solid #f1f5f9;transition:all .25s}
-.agent-card:hover{transform:translateY(-3px);box-shadow:0 12px 36px rgba(0,0,0,.08);border-color:#e2e8f0}
-.agent-name{font-size:20px;font-weight:900;color:var(--dark);margin-bottom:4px}
+.hero{background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#334155 100%);color:#fff;padding:56px 20px 52px;text-align:center;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-60%;left:-20%;width:140%;height:200%;background:radial-gradient(circle,rgba(99,102,241,.12) 0%,transparent 60%);pointer-events:none}
+.hero::after{content:'';position:absolute;bottom:-40px;left:0;right:0;height:80px;background:#f8f9fa;border-radius:50% 50% 0 0}
+.hero-badge{display:inline-block;background:rgba(99,102,241,.2);border:1px solid rgba(99,102,241,.4);border-radius:40px;padding:6px 20px;font-size:12px;font-weight:700;letter-spacing:1.5px;margin-bottom:16px;color:#a5b4fc}
+.hero h1{font-size:clamp(22px,5vw,34px);font-weight:900;margin-bottom:12px;line-height:1.5}
+.hero h1 span{color:#818cf8}
+.hero p{font-size:14px;opacity:.8;max-width:560px;margin:0 auto}
+.container{max-width:820px;margin:0 auto;padding:0 16px}
+.section{padding:44px 0}
+.section-label{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#6366f1;text-align:center;margin-bottom:6px}
+.section-title{font-size:22px;font-weight:900;text-align:center;margin-bottom:6px}
+.section-sub{font-size:14px;color:#94a3b8;text-align:center;margin-bottom:32px}
+.top-cta{background:linear-gradient(135deg,#4f46e5,#6366f1);border-radius:16px;padding:24px;color:#fff;text-align:center;margin:-20px 16px 0;position:relative;z-index:2;max-width:820px;margin-left:auto;margin-right:auto}
+.top-cta-title{font-size:18px;font-weight:900;margin-bottom:8px}
+.top-cta-desc{font-size:13px;opacity:.9;margin-bottom:16px}
+.top-cta-btn{display:inline-block;background:#fff;color:#4f46e5;padding:12px 32px;border-radius:10px;font-weight:700;font-size:15px;transition:transform .2s}
+.top-cta-btn:hover{transform:scale(1.03)}
+.industry-nav{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:36px}
+.industry-chip{display:inline-flex;align-items:center;gap:5px;padding:8px 16px;background:#fff;border:1.5px solid #e2e8f0;border-radius:10px;font-size:13px;font-weight:600;cursor:pointer;transition:all .2s;color:#475569}
+.industry-chip:hover{background:#4f46e5;color:#fff;border-color:#4f46e5}
+.agent-card{background:#fff;border-radius:16px;padding:28px 24px;margin-bottom:20px;box-shadow:0 1px 8px rgba(0,0,0,.04);border:1px solid #e2e8f0;transition:transform .15s,box-shadow .15s}
+.agent-card:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(0,0,0,.08)}
+.agent-card.featured{border:2px solid #4f46e5;box-shadow:0 4px 20px rgba(79,70,229,.12)}
+.featured-label{display:inline-block;background:#4f46e5;color:#fff;font-size:11px;font-weight:700;padding:3px 12px;border-radius:6px;margin-bottom:12px;letter-spacing:.5px}
+.agent-name{font-size:20px;font-weight:900;margin-bottom:4px}
 .agent-catch{font-size:14px;color:#64748b;margin-bottom:16px}
 .agent-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px}
-.tag{padding:4px 12px;border-radius:8px;font-size:12px;font-weight:600}
-.tag-purple{background:#ede9fe;color:#6d28d9}
-.tag-blue{background:#dbeafe;color:#1d4ed8}
-.tag-green{background:#ecfdf5;color:#059669}
-.tag-amber{background:#fef3c7;color:#b45309}
-.tag-rose{background:#ffe4e6;color:#be123c}
-.points{margin-bottom:20px}
-.pt{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:14px;color:#475569}
-.pt-dot{flex-shrink:0;width:20px;height:20px;background:linear-gradient(135deg,#ecfdf5,#d1fae5);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:10px;margin-top:3px;color:#059669}
-.btn-agent{display:block;width:100%;padding:14px;background:var(--primary);color:#fff;text-align:center;border-radius:12px;font-size:15px;font-weight:700;transition:all .25s}
-.btn-agent:hover{opacity:.92;transform:translateY(-1px)}
-.btn-agent.dark{background:var(--dark)}
-.btn-sub{text-align:center;font-size:12px;color:#94a3b8;margin-top:6px}
-
-/* Industry section */
-.ind-section{padding:44px 0}
-.ind-header{display:flex;align-items:center;gap:14px;margin-bottom:24px}
-.ind-icon{width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:24px;box-shadow:0 4px 12px rgba(0,0,0,.06)}
-.ind-name{font-size:21px;font-weight:900;color:var(--dark)}
-.ind-desc{font-size:13px;color:#94a3b8}
-.ind-divider{width:100%;height:1px;background:linear-gradient(to right,transparent,#e2e8f0,transparent);margin:8px 0 20px}
-
-/* Mini card */
-.mini{background:#fff;border-radius:16px;padding:20px 24px;margin-bottom:12px;border:1px solid #f1f5f9;display:flex;align-items:center;gap:20px;transition:all .25s;box-shadow:0 1px 3px rgba(0,0,0,.03)}
-.mini:hover{transform:translateX(4px);box-shadow:0 4px 16px rgba(0,0,0,.06);border-color:#e2e8f0}
-.mini-info{flex:1;min-width:0}
-.mini-name{font-size:16px;font-weight:700;color:var(--dark);margin-bottom:2px}
+.agent-tag{padding:4px 12px;border-radius:8px;font-size:12px;font-weight:600}
+.tag-age{background:#ede9fe;color:#6d28d9}
+.tag-type{background:#dbeafe;color:#1d4ed8}
+.tag-feature{background:#ecfdf5;color:#059669}
+.tag-industry{background:#fef3c7;color:#b45309}
+.point-list{margin-bottom:18px}
+.point-item{display:flex;align-items:flex-start;gap:8px;padding:5px 0;font-size:14px}
+.point-icon{flex-shrink:0;width:20px;height:20px;background:#ecfdf5;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;margin-top:3px}
+.cta-btn{display:block;width:100%;padding:14px;background:#4f46e5;color:#fff;text-align:center;border-radius:12px;font-size:15px;font-weight:700;border:none;cursor:pointer;transition:opacity .2s}
+.cta-btn:hover{opacity:.9}
+.cta-btn.secondary{background:#1e293b}
+.cta-btn.orange{background:linear-gradient(135deg,#ea580c,#dc2626)}
+.cta-note{text-align:center;font-size:12px;color:#94a3b8;margin-top:6px}
+.industry-section{padding:36px 0;border-top:1px solid #e2e8f0}
+.industry-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.industry-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px}
+.industry-name{font-size:19px;font-weight:900}
+.industry-desc{font-size:13px;color:#64748b}
+.mini-card{background:#fff;border-radius:12px;padding:20px;margin-bottom:12px;border:1px solid #e2e8f0;display:flex;align-items:center;gap:16px;transition:transform .15s}
+.mini-card:hover{transform:translateY(-1px)}
+.mini-info{flex:1}
+.mini-name{font-size:16px;font-weight:700;margin-bottom:2px}
 .mini-desc{font-size:13px;color:#64748b;margin-bottom:8px}
 .mini-tags{display:flex;gap:4px;flex-wrap:wrap}
-.mini-btn{flex-shrink:0;padding:10px 24px;background:var(--primary);color:#fff;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap;transition:all .25s;box-shadow:0 2px 8px rgba(79,70,229,.2)}
-.mini-btn:hover{transform:translateY(-1px);box-shadow:0 4px 12px rgba(79,70,229,.3)}
-
-/* Comparison */
-.compare-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:28px;border-radius:16px;box-shadow:0 4px 20px rgba(0,0,0,.06)}
-.compare-table{width:100%;min-width:620px;border-collapse:collapse;font-size:13px}
-.compare-table th{background:var(--dark);color:#fff;padding:14px 12px;font-weight:600;font-size:12px;letter-spacing:.5px}
-.compare-table th:first-child{border-radius:16px 0 0 0}
-.compare-table th:last-child{border-radius:0 16px 0 0}
-.compare-table td{padding:14px 12px;border-bottom:1px solid #f1f5f9;text-align:center;background:#fff}
-.compare-table tr:last-child td:first-child{border-radius:0 0 0 16px}
-.compare-table tr:last-child td:last-child{border-radius:0 0 16px 0}
-.compare-table tr:hover td{background:#f8fafc}
-.compare-table td:first-child{text-align:left;font-weight:700;color:var(--dark)}
-.stars{color:var(--accent);letter-spacing:1px}
-
-/* FAQ */
-.faq{background:#fff;border-radius:16px;padding:24px 28px;margin-bottom:12px;border:1px solid #f1f5f9;transition:all .2s;box-shadow:0 1px 3px rgba(0,0,0,.03)}
-.faq:hover{box-shadow:0 4px 12px rgba(0,0,0,.06)}
-.faq-q{font-weight:700;font-size:15px;margin-bottom:8px;color:var(--dark);display:flex;gap:10px;align-items:flex-start}
-.faq-q::before{content:'Q';flex-shrink:0;display:flex;align-items:center;justify-content:center;width:24px;height:24px;background:var(--primary);color:#fff;border-radius:6px;font-size:12px;font-weight:700;margin-top:1px}
-.faq-a{font-size:14px;color:#64748b;padding-left:34px}
-
-/* Final CTA */
-.final-cta{background:var(--darker);position:relative;overflow:hidden;padding:64px 20px;text-align:center;color:#fff}
-.final-cta::before{content:'';position:absolute;top:0;left:0;right:0;bottom:0;background:radial-gradient(ellipse at center,rgba(79,70,229,.15),transparent 70%)}
-.final-cta h2{font-size:clamp(22px,5vw,32px);font-weight:900;margin-bottom:12px;position:relative}
-.final-cta p{font-size:15px;color:rgba(255,255,255,.6);margin-bottom:32px;position:relative}
-.final-btns{display:flex;flex-direction:column;gap:12px;max-width:420px;margin:0 auto;position:relative}
-.btn-final{display:block;padding:16px 24px;border-radius:14px;font-size:15px;font-weight:700;text-align:center;transition:all .25s}
-.btn-final:hover{transform:translateY(-2px)}
-.btn-final.gold{background:linear-gradient(135deg,var(--primary-light),var(--primary));color:#fff;box-shadow:0 8px 24px rgba(79,70,229,.3)}
-.btn-final.silver{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.15)}
-.btn-final.silver:hover{background:rgba(255,255,255,.12)}
-
-.footer{background:var(--darker);border-top:1px solid rgba(255,255,255,.05);color:rgba(255,255,255,.4);padding:32px 20px;text-align:center;font-size:12px}
-.footer-brand{font-size:16px;font-weight:900;color:rgba(255,255,255,.8);margin-bottom:4px;letter-spacing:1px}
-
-/* Floating */
-.float-bar{position:fixed;bottom:0;left:0;right:0;background:rgba(15,23,42,.95);backdrop-filter:blur(16px);padding:12px 20px;box-shadow:0 -4px 24px rgba(0,0,0,.2);z-index:100;display:flex;align-items:center;justify-content:center;gap:16px;border-top:1px solid rgba(255,255,255,.08)}
-.float-text{font-size:13px;font-weight:600;color:rgba(255,255,255,.7)}
-.float-btn{padding:11px 28px;background:linear-gradient(135deg,var(--primary-light),var(--primary));color:#fff;border-radius:10px;font-size:14px;font-weight:700;white-space:nowrap;box-shadow:0 4px 16px rgba(79,70,229,.3);transition:all .2s}
-.float-btn:hover{transform:scale(1.03)}
-
-@media(max-width:640px){
-  .hero{padding:60px 16px 80px}
-  .hero-stats{gap:20px}
-  .hero-stat-num{font-size:24px}
-  .featured-card{padding:24px 20px}
-  .featured-name{font-size:22px}
-  .mini{flex-direction:column;align-items:stretch}
-  .mini-btn{text-align:center}
-  .float-text{display:none}
-  .chip-wrap{gap:6px}
-  .chip{padding:8px 14px;font-size:12px}
+.mini-btn{flex-shrink:0;padding:10px 20px;background:#4f46e5;color:#fff;border-radius:10px;font-size:13px;font-weight:700;white-space:nowrap}
+.mini-btn:hover{opacity:.9}
+.faq-item{background:#fff;border-radius:12px;padding:20px 24px;margin-bottom:10px;border:1px solid #e2e8f0}
+.faq-q{font-weight:700;font-size:15px;margin-bottom:6px;color:#1e293b}
+.faq-a{font-size:14px;color:#64748b}
+.footer{background:#0f172a;color:rgba(255,255,255,.6);padding:36px 20px;text-align:center;font-size:13px}
+.footer-brand{font-size:18px;font-weight:900;color:#fff;margin-bottom:6px}
+.float-cta{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.97);backdrop-filter:blur(12px);padding:10px 16px;box-shadow:0 -2px 20px rgba(0,0,0,.08);z-index:100;display:flex;align-items:center;justify-content:center;gap:12px}
+.float-text{font-size:13px;font-weight:700;color:#1e293b}
+.float-btn{padding:10px 24px;background:#4f46e5;color:#fff;border-radius:8px;font-size:14px;font-weight:700;white-space:nowrap}
+@media(max-width:600px){
+.hero h1{font-size:22px}
+.mini-card{flex-direction:column;align-items:stretch}
+.mini-btn{text-align:center}
+.float-text{display:none}
+.top-cta{margin:0 12px}
 }
 </style>
 </head>
 <body>
 
-<!-- Hero -->
 <div class="hero">
-  <div class="hero-orb orb-1"></div>
-  <div class="hero-orb orb-2"></div>
-  <div class="hero-orb orb-3"></div>
-  <div class="hero-inner">
-    <div class="hero-badge">全エージェント無料で利用可能</div>
-    <h1>あなたの業界に合った<br>転職エージェントが見つかる</h1>
-    <div class="hero-sub">IT・コンサル・メーカー・営業・M&Aなど<br>業界経験者が選ぶおすすめエージェントを厳選</div>
-    <div class="hero-stats">
-      <div class="hero-stat"><div class="hero-stat-num">12+</div><div class="hero-stat-label">掲載エージェント</div></div>
-      <div class="hero-stat"><div class="hero-stat-num">9</div><div class="hero-stat-label">業界カテゴリ</div></div>
-      <div class="hero-stat"><div class="hero-stat-num">0円</div><div class="hero-stat-label">利用料金</div></div>
-    </div>
-  </div>
+<div class="hero-badge">全エージェント無料 ・ 提携済みサービスのみ掲載</div>
+<h1>業界別<span>おすすめ転職エージェント</span><br>完全ガイド</h1>
+<p>IT・コンサル・M&A・介護・飲食など、<br>あなたの業界に合った転職エージェントが見つかります。</p>
 </div>
 
-<!-- Top CTA -->
-<div class="top-cta-wrap">
-  <div class="top-cta">
-    <div class="top-cta-eyecatch">Most Popular</div>
-    <h2>迷ったらここからスタート</h2>
-    <p>20〜30代に最も選ばれている転職エージェント。<br>キャリア相談だけでもOK、完全無料。</p>
-    <a class="btn-primary" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">ASSIGN AGENTに無料相談する <svg viewBox="0 0 20 20" fill="currentColor"><path d="M10.293 3.293a1 1 0 011.414 0l6 6a1 1 0 010 1.414l-6 6a1 1 0 01-1.414-1.414L14.586 11H3a1 1 0 110-2h11.586l-4.293-4.293a1 1 0 010-1.414z"/></svg></a>
-  </div>
+<div style="padding:0 16px">
+<div class="top-cta">
+<div class="top-cta-title">迷ったらここからスタート</div>
+<div class="top-cta-desc">20〜30代の若手に最も選ばれている転職エージェント。<br>キャリア相談だけでもOK、完全無料。</div>
+<a class="top-cta-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">ASSIGN AGENTに無料相談する →</a>
+</div>
 </div>
 
-<!-- Industry Nav -->
 <div class="section">
-  <div class="container">
-    <div class="section-eyebrow">Category</div>
-    <div class="section-title">業界・タイプから探す</div>
-    <div class="section-sub">あなたの状況に合ったエージェントをチェック</div>
-    <div class="chip-wrap">
-      <a class="chip" href="#ranking">🏆 総合ランキング</a>
-      <a class="chip" href="#it">💻 IT・エンジニア</a>
-      <a class="chip" href="#consul">📊 コンサル</a>
-      <a class="chip" href="#maker">🏭 メーカー</a>
-      <a class="chip" href="#sales">🤝 営業</a>
-      <a class="chip" href="#ma">💹 M&A・金融</a>
-      <a class="chip" href="#hr">👥 人材</a>
-      <a class="chip" href="#medical">🏥 医療・介護</a>
-      <a class="chip" href="#first">🔰 初めての転職</a>
-      <a class="chip" href="#skill">📚 スキルアップ</a>
-    </div>
-  </div>
+<div class="container">
+<div class="section-label">CATEGORY</div>
+<div class="section-title">業界・タイプから探す</div>
+<div class="section-sub">あなたの状況に合ったエージェントをチェック</div>
+<div class="industry-nav">
+<a class="industry-chip" href="#top5">TOP5</a>
+<a class="industry-chip" href="#it">IT・エンジニア</a>
+<a class="industry-chip" href="#consul">コンサル・戦略</a>
+<a class="industry-chip" href="#ma">M&A・金融</a>
+<a class="industry-chip" href="#medical">医療・介護・福祉</a>
+<a class="industry-chip" href="#food">飲食・外食</a>
+<a class="industry-chip" href="#hr">人材業界</a>
+<a class="industry-chip" href="#highclass">ハイクラス</a>
+<a class="industry-chip" href="#young">第二新卒・20代</a>
+<a class="industry-chip" href="#realestate">不動産・建設</a>
+<a class="industry-chip" href="#disability">障害者支援</a>
+</div>
+</div>
 </div>
 
-<!-- Ranking -->
-<div class="section" id="ranking" style="background:#fff;padding:56px 0">
-  <div class="container">
-    <div class="section-eyebrow">Ranking</div>
-    <div class="section-title">総合おすすめ TOP5</div>
-    <div class="section-sub">迷ったらまずこの5つから選べば間違いなし</div>
+<!-- TOP5 -->
+<div class="section" id="top5" style="background:#fff;padding:48px 0">
+<div class="container">
+<div class="section-label">RANKING</div>
+<div class="section-title">総合おすすめTOP5</div>
+<div class="section-sub">迷ったらまずこの5つから選べば間違いなし</div>
 
-    <div class="featured-card fade-in">
-      <div class="featured-label">👑 迷ったらコレ！ 人気No.1</div>
-      <div class="featured-name">ASSIGN AGENT</div>
-      <div class="featured-catch">若手ハイエンド特化。20〜30代のキャリアアップならここ一択。</div>
-      <div class="featured-tags">
-        <span class="ftag">20〜30代</span>
-        <span class="ftag">ハイエンド特化</span>
-        <span class="ftag">キャリア診断あり</span>
-        <span class="ftag">アプリで簡単</span>
-      </div>
-      <div class="featured-points">
-        <div class="fp"><div class="fp-icon">✓</div>20〜30代のキャリアアップに圧倒的な実績</div>
-        <div class="fp"><div class="fp-icon">✓</div>AI×プロのキャリア診断で自分の市場価値がわかる</div>
-        <div class="fp"><div class="fp-icon">✓</div>IT・コンサル・メーカー・金融など幅広い業界に対応</div>
-      </div>
-      <a class="btn-featured" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">無料でキャリア相談する →</a>
-      <div class="btn-note">完全無料 ／ スマホで3分登録 ／ 相談だけでもOK</div>
-    </div>
-
-    <div class="agent-card fade-in">
-      <div class="agent-name">トキハナキャリア</div>
-      <div class="agent-catch">年収600万以上のハイクラス転職に特化。管理職・専門職の方に。</div>
-      <div class="agent-tags"><span class="tag tag-purple">30代〜</span><span class="tag tag-blue">ハイクラス特化</span><span class="tag tag-green">年収UP実績多数</span></div>
-      <div class="points">
-        <div class="pt"><div class="pt-dot">✓</div>年収600万以上の求人に強い</div>
-        <div class="pt"><div class="pt-dot">✓</div>管理職・マネージャー経験者向けの独占求人</div>
-        <div class="pt"><div class="pt-dot">✓</div>専属コンサルタントが年収交渉まで代行</div>
-      </div>
-      <a class="btn-agent dark" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6UHH82+4P5Q+HV7V6" target="_blank" rel="noopener">無料で登録する →</a>
-      <div class="btn-sub">完全無料 ／ ハイクラス求人多数</div>
-    </div>
-
-    <div class="agent-card fade-in">
-      <div class="agent-name">キャリナビ</div>
-      <div class="agent-catch">「何がしたいか分からない」を解決するキャリアコーチング。</div>
-      <div class="agent-tags"><span class="tag tag-purple">30代中心</span><span class="tag tag-amber">キャリアコーチング</span><span class="tag tag-green">自己分析サポート</span></div>
-      <div class="points">
-        <div class="pt"><div class="pt-dot">✓</div>キャリアの方向性が見えないときのプロ相談</div>
-        <div class="pt"><div class="pt-dot">✓</div>オンラインで気軽に相談可能</div>
-        <div class="pt"><div class="pt-dot">✓</div>適性診断で自分の強みが見つかる</div>
-      </div>
-      <a class="btn-agent" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7E4S6Q+5WEE+5ZEMP" target="_blank" rel="noopener">無料でキャリア相談する →</a>
-      <div class="btn-sub">完全無料 ／ オンライン対応 ／ 相談だけOK</div>
-    </div>
-
-    <div class="agent-card fade-in">
-      <div class="agent-name">UZUZ（ウズウズ）</div>
-      <div class="agent-catch">第二新卒・既卒専門。初めての転職を手厚くサポート。</div>
-      <div class="agent-tags"><span class="tag tag-purple">20代中心</span><span class="tag tag-blue">第二新卒専門</span><span class="tag tag-green">書類添削あり</span></div>
-      <div class="points">
-        <div class="pt"><div class="pt-dot">✓</div>ブラック企業を徹底排除した求人のみ紹介</div>
-        <div class="pt"><div class="pt-dot">✓</div>書類添削・面接対策まで無料サポート</div>
-        <div class="pt"><div class="pt-dot">✓</div>就職成功率86%以上の実績</div>
-      </div>
-      <a class="btn-agent dark" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DQR8HE+33T0+60WN5" target="_blank" rel="noopener">UZUZに無料相談する →</a>
-    </div>
-
-    <div class="agent-card fade-in">
-      <div class="agent-name">転職AGENT Navi</div>
-      <div class="agent-catch">自分に合うエージェントがわかる比較・診断サイト。</div>
-      <div class="agent-tags"><span class="tag tag-purple">全年代</span><span class="tag tag-amber">エージェント比較</span><span class="tag tag-green">最短1分で診断</span></div>
-      <div class="points">
-        <div class="pt"><div class="pt-dot">✓</div>質問に答えるだけで自分に合うエージェントがわかる</div>
-        <div class="pt"><div class="pt-dot">✓</div>複数エージェントを一括比較できる</div>
-      </div>
-      <a class="btn-agent" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DODI2A+5BJK+5YJRM" target="_blank" rel="noopener">エージェント診断してみる →</a>
-    </div>
-  </div>
+<div class="agent-card featured">
+<div class="featured-label">迷ったらコレ！ 人気No.1</div>
+<div class="agent-name">ASSIGN AGENT</div>
+<div class="agent-catch">若手ハイエンド特化。20〜30代のキャリアアップならここ一択。</div>
+<div class="agent-tags">
+<span class="agent-tag tag-age">20〜30代</span>
+<span class="agent-tag tag-type">ハイエンド特化</span>
+<span class="agent-tag tag-feature">キャリア診断あり</span>
+</div>
+<div class="point-list">
+<div class="point-item"><div class="point-icon">✓</div>20〜30代のキャリアアップに圧倒的な実績</div>
+<div class="point-item"><div class="point-icon">✓</div>AI×プロのキャリア診断で自分の市場価値がわかる</div>
+<div class="point-item"><div class="point-icon">✓</div>大手・外資・スタートアップなど幅広い求人</div>
+</div>
+<a class="cta-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">無料でキャリア相談する →</a>
+<div class="cta-note">完全無料 ／ スマホで3分登録 ／ 相談だけでもOK</div>
 </div>
 
-<!-- IT -->
-<div class="ind-section" id="it">
-  <div class="container">
-    <div class="ind-header">
-      <div class="ind-icon" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe)">💻</div>
-      <div><div class="ind-name">IT・エンジニア</div><div class="ind-desc">エンジニア転職・未経験IT・フリーランス案件</div></div>
-    </div>
-    <div class="ind-divider"></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ウズウズIT</div><div class="mini-desc">未経験からITエンジニアを目指す専門エージェント。研修付きで安心。</div><div class="mini-tags"><span class="tag tag-purple">20代</span><span class="tag tag-amber">IT未経験OK</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+79DBCI+33T0+1BMW42" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">クラウドワークス テック</div><div class="mini-desc">フリーランスエンジニア向け。副業・リモート案件も豊富。</div><div class="mini-tags"><span class="tag tag-blue">フリーランス</span><span class="tag tag-green">リモート多数</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+C1FL6A+2OM2+ZV5HD" target="_blank" rel="noopener">案件を見る →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ASSIGN AGENT</div><div class="mini-desc">IT業界のハイエンド転職にも強い。年収UPを目指すエンジニアに。</div><div class="mini-tags"><span class="tag tag-purple">20〜30代</span><span class="tag tag-blue">ハイエンド</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">無料相談 →</a></div>
-  </div>
+<div class="agent-card">
+<div class="agent-name">アクシスコンサルティング</div>
+<div class="agent-catch">コンサル・IT業界転職の老舗。Big4・戦略ファームへの転職実績トップクラス。</div>
+<div class="agent-tags">
+<span class="agent-tag tag-age">20〜40代</span>
+<span class="agent-tag tag-type">コンサル特化</span>
+<span class="agent-tag tag-feature">業界実績No.1級</span>
+</div>
+<div class="point-list">
+<div class="point-item"><div class="point-icon">✓</div>コンサル業界出身アドバイザーが多数在籍</div>
+<div class="point-item"><div class="point-icon">✓</div>Big4・MBB・総合コンサルへの圧倒的な転職実績</div>
+<div class="point-item"><div class="point-icon">✓</div>フリーコンサルタント案件も紹介可能</div>
+</div>
+<a class="cta-btn secondary" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7CCHDE+4G96+5YJRM" target="_blank" rel="noopener">無料でキャリア相談する →</a>
+<div class="cta-note">完全無料 ／ コンサル転職なら実績No.1</div>
 </div>
 
-<!-- コンサル -->
-<div class="ind-section" id="consul" style="background:#fff">
-  <div class="container">
-    <div class="ind-header">
-      <div class="ind-icon" style="background:linear-gradient(135deg,#dbeafe,#bfdbfe)">📊</div>
-      <div><div class="ind-name">コンサル</div><div class="ind-desc">戦略・IT・総合コンサルティングファームへの転職</div></div>
-    </div>
-    <div class="ind-divider"></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ASSIGN AGENT</div><div class="mini-desc">コンサル出身者が多数在籍。Big4・戦略ファームへの転職実績多数。</div><div class="mini-tags"><span class="tag tag-purple">20〜30代</span><span class="tag tag-amber">コンサル特化</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">トキハナキャリア</div><div class="mini-desc">ハイクラスコンサル転職に。マネージャー以上のポジションに強い。</div><div class="mini-tags"><span class="tag tag-purple">30代〜</span><span class="tag tag-blue">ハイクラス</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6UHH82+4P5Q+HV7V6" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ワンキャリア転職</div><div class="mini-desc">コンサルファームの年収・選考情報・口コミが充実。</div><div class="mini-tags"><span class="tag tag-green">口コミ情報豊富</span><span class="tag tag-green">選考対策</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC3YU+1L5MUQ+5O7E+BYT9F" target="_blank" rel="noopener">企業を調べる →</a></div>
-  </div>
+<div class="agent-card">
+<div class="agent-name">MyVision</div>
+<div class="agent-catch">コンサル・ハイクラス転職に特化。年収大幅UPの実績多数。</div>
+<div class="agent-tags">
+<span class="agent-tag tag-age">20〜30代</span>
+<span class="agent-tag tag-type">ハイクラス特化</span>
+<span class="agent-tag tag-feature">年収UP実績多数</span>
+</div>
+<div class="point-list">
+<div class="point-item"><div class="point-icon">✓</div>コンサルファーム出身者による専門的なサポート</div>
+<div class="point-item"><div class="point-icon">✓</div>非公開求人を多数保有</div>
+<div class="point-item"><div class="point-icon">✓</div>面接対策・年収交渉まで徹底サポート</div>
+</div>
+<a class="cta-btn secondary" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+4VMW8I+5B0Y+TSBE9" target="_blank" rel="noopener">無料で面談を予約する →</a>
+<div class="cta-note">完全無料 ／ ハイクラス求人多数</div>
 </div>
 
-<!-- メーカー -->
-<div class="ind-section" id="maker">
-  <div class="container">
-    <div class="ind-header">
-      <div class="ind-icon" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">🏭</div>
-      <div><div class="ind-name">メーカー</div><div class="ind-desc">製造業・自動車・電機・化学・素材メーカーへの転職</div></div>
-    </div>
-    <div class="ind-divider"></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ASSIGN AGENT</div><div class="mini-desc">大手メーカーへの転職実績多数。技術職・企画職・管理部門に。</div><div class="mini-tags"><span class="tag tag-purple">20〜30代</span><span class="tag tag-amber">メーカー実績多数</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">マーズキャリア</div><div class="mini-desc">年収UPにコミット。メーカーからのキャリアアップを支援。</div><div class="mini-tags"><span class="tag tag-purple">20〜30代</span><span class="tag tag-green">年収UPコミット</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+70FT9U+5W6C+61JSH" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ワンキャリア転職</div><div class="mini-desc">メーカー各社の年収・福利厚生・社風を比較。</div><div class="mini-tags"><span class="tag tag-green">企業口コミ</span><span class="tag tag-green">年収データ</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC3YU+1L5MUQ+5O7E+BYT9F" target="_blank" rel="noopener">企業を調べる →</a></div>
-  </div>
+<div class="agent-card">
+<div class="agent-name">就職カレッジ</div>
+<div class="agent-catch">フリーター・既卒・未経験から正社員へ。研修付きで安心。</div>
+<div class="agent-tags">
+<span class="agent-tag tag-age">20代中心</span>
+<span class="agent-tag tag-type">未経験OK</span>
+<span class="agent-tag tag-feature">研修付き</span>
+</div>
+<div class="point-list">
+<div class="point-item"><div class="point-icon">✓</div>就職成功率80%以上の実績</div>
+<div class="point-item"><div class="point-icon">✓</div>ビジネスマナー研修から面接対策まで無料サポート</div>
+<div class="point-item"><div class="point-icon">✓</div>書類選考なしで優良企業と面接できる</div>
+</div>
+<a class="cta-btn secondary" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+4OHOZ6+5WRG+5ZEMP" target="_blank" rel="noopener">就職カレッジに無料相談する →</a>
+<div class="cta-note">完全無料 ／ 研修付き ／ フリーター歓迎</div>
 </div>
 
-<!-- 営業 -->
-<div class="ind-section" id="sales" style="background:#fff">
-  <div class="container">
-    <div class="ind-header">
-      <div class="ind-icon" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5)">🤝</div>
-      <div><div class="ind-name">営業</div><div class="ind-desc">法人営業・SaaS営業・インサイドセールス</div></div>
-    </div>
-    <div class="ind-divider"></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ASSIGN AGENT</div><div class="mini-desc">SaaS営業・法人営業のハイクラスポジションに強い。</div><div class="mini-tags"><span class="tag tag-purple">20〜30代</span><span class="tag tag-amber">営業職特化</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">マーズキャリア</div><div class="mini-desc">営業職の年収アップにコミット。トップ営業の転職を支援。</div><div class="mini-tags"><span class="tag tag-purple">20〜30代</span><span class="tag tag-green">年収UPコミット</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+70FT9U+5W6C+61JSH" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">転職AGENT Navi</div><div class="mini-desc">営業に強いエージェントを比較。最適なところが見つかる。</div><div class="mini-tags"><span class="tag tag-blue">エージェント比較</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DODI2A+5BJK+5YJRM" target="_blank" rel="noopener">診断する →</a></div>
-  </div>
+<div class="agent-card">
+<div class="agent-name">かいご畑</div>
+<div class="agent-catch">介護専門の転職サイト。ニッソーネット運営で信頼度抜群。</div>
+<div class="agent-tags">
+<span class="agent-tag tag-type">介護専門</span>
+<span class="agent-tag tag-feature">資格取得支援あり</span>
+<span class="agent-tag tag-industry">ニッソーネット運営</span>
+</div>
+<div class="point-list">
+<div class="point-item"><div class="point-icon">✓</div>介護業界に特化した豊富な求人を保有</div>
+<div class="point-item"><div class="point-icon">✓</div>無資格・未経験OKの求人も多数</div>
+<div class="point-item"><div class="point-icon">✓</div>資格取得支援制度あり（0円で介護資格取得可能）</div>
+</div>
+<a class="cta-btn secondary" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+BLCVUA+1W34+BWVTD" target="_blank" rel="noopener">かいご畑に無料登録する →</a>
+<div class="cta-note">完全無料 ／ 資格取得0円制度あり</div>
+</div>
+</div>
 </div>
 
-<!-- M&A -->
-<div class="ind-section" id="ma">
-  <div class="container">
-    <div class="ind-header">
-      <div class="ind-icon" style="background:linear-gradient(135deg,#fce7f3,#fbcfe8)">💹</div>
-      <div><div class="ind-name">M&A・金融</div><div class="ind-desc">投資銀行・M&A仲介・証券・ファンド・金融機関</div></div>
-    </div>
-    <div class="ind-divider"></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ASSIGN AGENT</div><div class="mini-desc">M&A・投資銀行への転職に強い。金融出身のアドバイザー在籍。</div><div class="mini-tags"><span class="tag tag-purple">20〜30代</span><span class="tag tag-amber">金融・M&A</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">トキハナキャリア</div><div class="mini-desc">金融ハイクラスポジション特化。VP・ディレクタークラスに。</div><div class="mini-tags"><span class="tag tag-purple">30代〜</span><span class="tag tag-blue">ハイクラス</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6UHH82+4P5Q+HV7V6" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ワンキャリア転職</div><div class="mini-desc">M&A仲介・証券会社の年収情報や選考フローが見れる。</div><div class="mini-tags"><span class="tag tag-green">企業口コミ</span><span class="tag tag-green">年収データ</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC3YU+1L5MUQ+5O7E+BYT9F" target="_blank" rel="noopener">企業を調べる →</a></div>
-  </div>
+<!-- IT・エンジニア -->
+<div class="section" id="it">
+<div class="container">
+<div class="industry-header">
+<div class="industry-icon" style="background:#ede9fe">💻</div>
+<div><div class="industry-name">IT・エンジニア</div>
+<div class="industry-desc">エンジニア転職・フリーランス案件・未経験IT転職</div></div>
 </div>
 
-<!-- 人材 -->
-<div class="ind-section" id="hr" style="background:#fff">
-  <div class="container">
-    <div class="ind-header">
-      <div class="ind-icon" style="background:linear-gradient(135deg,#e0e7ff,#c7d2fe)">👥</div>
-      <div><div class="ind-name">人材</div><div class="ind-desc">人材紹介・人材派遣・HR Tech・採用コンサル</div></div>
-    </div>
-    <div class="ind-divider"></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ASSIGN AGENT</div><div class="mini-desc">人材業界からのキャリアチェンジにも強い。事業会社の人事・HRBPへ。</div><div class="mini-tags"><span class="tag tag-purple">20〜30代</span><span class="tag tag-green">キャリアチェンジ</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">POSIWILLエージェント紹介</div><div class="mini-desc">パーソナルマッチングであなたに最適なエージェントを紹介。</div><div class="mini-tags"><span class="tag tag-blue">マッチング型</span><span class="tag tag-green">パーソナル対応</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7Q1GAA+5H76+HVNAP" target="_blank" rel="noopener">マッチングする →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">転職AGENT Navi</div><div class="mini-desc">人材業界に強いエージェントを比較・診断。</div><div class="mini-tags"><span class="tag tag-blue">エージェント比較</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DODI2A+5BJK+5YJRM" target="_blank" rel="noopener">診断する →</a></div>
-  </div>
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">PE-BANK</div>
+<div class="mini-desc">設立25年以上のフリーランスエンジニア支援の老舗。安定案件多数。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">フリーランス</span><span class="agent-tag tag-feature">老舗・信頼</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BIK88+4SNQ7M+3SLI+60WN6" target="_blank" rel="noopener">無料登録 →</a>
 </div>
 
-<!-- 医療・介護 -->
-<div class="ind-section" id="medical">
-  <div class="container">
-    <div class="ind-header">
-      <div class="ind-icon" style="background:linear-gradient(135deg,#fee2e2,#fecaca)">🏥</div>
-      <div><div class="ind-name">医療・介護</div><div class="ind-desc">介護職・看護師・福祉の転職</div></div>
-    </div>
-    <div class="ind-divider"></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">介護JJ</div><div class="mini-desc">介護職専門の転職エージェント。好条件の施設求人が豊富。</div><div class="mini-tags"><span class="tag tag-rose">介護専門</span><span class="tag tag-green">好条件求人多数</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+BAN2YA+52NU+BWVTE" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">キャリナビ</div><div class="mini-desc">医療・介護業界のキャリア相談もOK。方向性が見えてくる。</div><div class="mini-tags"><span class="tag tag-amber">キャリアコーチング</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7E4S6Q+5WEE+5ZEMP" target="_blank" rel="noopener">無料相談 →</a></div>
-  </div>
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">Midworks</div>
+<div class="mini-desc">フリーランスエンジニアに安心保障と豊富な案件を紹介。正社員並みの福利厚生。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">フリーランス</span><span class="agent-tag tag-feature">福利厚生充実</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7IW90Y+3TVC+BWVTE" target="_blank" rel="noopener">案件を見る →</a>
 </div>
 
-<!-- 初めての転職 -->
-<div class="ind-section" id="first" style="background:#fff">
-  <div class="container">
-    <div class="ind-header">
-      <div class="ind-icon" style="background:linear-gradient(135deg,#ecfdf5,#d1fae5)">🔰</div>
-      <div><div class="ind-name">初めての転職・第二新卒</div><div class="ind-desc">転職活動のやり方から丁寧にサポート</div></div>
-    </div>
-    <div class="ind-divider"></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">UZUZ（ウズウズ）</div><div class="mini-desc">第二新卒・既卒専門。ブラック企業を排除した求人のみ。</div><div class="mini-tags"><span class="tag tag-purple">20代中心</span><span class="tag tag-green">ブラック排除</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DQR8HE+33T0+60WN5" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">就職カレッジ</div><div class="mini-desc">フリーター・既卒・未経験から正社員へ。研修付き。</div><div class="mini-tags"><span class="tag tag-purple">20代</span><span class="tag tag-amber">未経験OK</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+4OHOZ6+5WRG+5ZEMP" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">第二新卒エージェントneo</div><div class="mini-desc">第二新卒・既卒・フリーター特化。内定まで平均10日。</div><div class="mini-tags"><span class="tag tag-purple">20代</span><span class="tag tag-green">スピード内定</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6TW1MA+3Y6M+65ME9" target="_blank" rel="noopener">無料相談 →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">キャリナビ</div><div class="mini-desc">「何がしたいか分からない」をプロに相談。方向性を見つける。</div><div class="mini-tags"><span class="tag tag-amber">キャリアコーチング</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7E4S6Q+5WEE+5ZEMP" target="_blank" rel="noopener">無料相談 →</a></div>
-  </div>
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">IT求人ナビ フリーランス</div>
+<div class="mini-desc">フリーランスエンジニア向け。高単価案件を専任担当が紹介。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">フリーランス</span><span class="agent-tag tag-feature">高単価</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6KD3XU+4LXM+5YJRM" target="_blank" rel="noopener">案件を見る →</a>
 </div>
 
-<!-- スキルアップ -->
-<div class="ind-section" id="skill">
-  <div class="container">
-    <div class="ind-header">
-      <div class="ind-icon" style="background:linear-gradient(135deg,#ede9fe,#ddd6fe)">📚</div>
-      <div><div class="ind-name">スキルアップ・副業</div><div class="ind-desc">転職前にスキルアップ、副業で市場価値を上げる</div></div>
-    </div>
-    <div class="ind-divider"></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ブラッシュアップ・ジャパン</div><div class="mini-desc">AI時代のスキルアップ・資格取得を支援。リスキリングに最適。</div><div class="mini-tags"><span class="tag tag-amber">資格・スキル</span><span class="tag tag-green">リスキリング</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DUX9PU+10SQ+BWVTE" target="_blank" rel="noopener">講座を見る →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">ココナラ</div><div class="mini-desc">自分のスキルを売って副業スタート。在宅で月5万を目指す。</div><div class="mini-tags"><span class="tag tag-blue">副業</span><span class="tag tag-green">在宅OK</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+62I3SI+2PEO+639IP" target="_blank" rel="noopener">出品する →</a></div>
-    <div class="mini"><div class="mini-info"><div class="mini-name">PR市場</div><div class="mini-desc">ビジネスのPR・プレスリリースを配信。広報スキルを活かす。</div><div class="mini-tags"><span class="tag tag-amber">広報・PR</span></div></div><a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+AWY41E+5HTE+5YZ76" target="_blank" rel="noopener">PR市場を見る →</a></div>
-  </div>
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">@PRO人（アットプロジン）</div>
+<div class="mini-desc">IT専門の転職エージェント。エンジニア経験者の年収UP転職に強い。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">IT専門転職</span><span class="agent-tag tag-feature">年収UP</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+74LUIA+4GWI+BX3J6" target="_blank" rel="noopener">無料相談 →</a>
 </div>
 
-<!-- Comparison -->
-<div class="section" style="background:#fff;padding:56px 0">
-  <div class="container">
-    <div class="section-eyebrow">Comparison</div>
-    <div class="section-title">エージェント比較表</div>
-    <div class="section-sub">スマホは横スクロールで全項目チェック</div>
-    <div class="compare-wrap">
-      <table class="compare-table">
-        <thead><tr><th>エージェント</th><th>対象年代</th><th>得意業界</th><th>特徴</th><th>おすすめ度</th></tr></thead>
-        <tbody>
-          <tr><td>ASSIGN AGENT</td><td>20〜30代</td><td>IT・コンサル・メーカー・営業・M&A</td><td>若手ハイエンド特化</td><td class="stars">★★★★★</td></tr>
-          <tr><td>トキハナキャリア</td><td>30代〜</td><td>コンサル・金融・IT</td><td>ハイクラス特化</td><td class="stars">★★★★★</td></tr>
-          <tr><td>キャリナビ</td><td>30代中心</td><td>全業界</td><td>キャリアコーチング</td><td class="stars">★★★★★</td></tr>
-          <tr><td>UZUZ</td><td>20代</td><td>全業界</td><td>第二新卒専門</td><td class="stars">★★★★☆</td></tr>
-          <tr><td>ウズウズIT</td><td>20代</td><td>IT・エンジニア</td><td>IT未経験OK</td><td class="stars">★★★★☆</td></tr>
-          <tr><td>マーズキャリア</td><td>20〜30代</td><td>営業・メーカー</td><td>年収UPコミット</td><td class="stars">★★★★☆</td></tr>
-          <tr><td>転職AGENT Navi</td><td>全年代</td><td>全業界</td><td>エージェント比較</td><td class="stars">★★★★☆</td></tr>
-          <tr><td>ワンキャリア転職</td><td>全年代</td><td>全業界</td><td>企業口コミ・年収情報</td><td class="stars">★★★★☆</td></tr>
-          <tr><td>POSIWILL</td><td>全年代</td><td>全業界</td><td>パーソナルマッチング</td><td class="stars">★★★★☆</td></tr>
-          <tr><td>就職カレッジ</td><td>20代</td><td>全業界</td><td>未経験→正社員</td><td class="stars">★★★★☆</td></tr>
-          <tr><td>介護JJ</td><td>全年代</td><td>介護</td><td>介護職専門</td><td class="stars">★★★★☆</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </div>
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">明光キャリアパートナーズ</div>
+<div class="mini-desc">エンジニア転職に特化。大手からスタートアップまで幅広い求人。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">エンジニア特化</span><span class="agent-tag tag-feature">高待遇</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6A8QNM+5P1E+5YRHE" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">ウズウズIT</div>
+<div class="mini-desc">未経験からITエンジニアを目指す人の専門エージェント。研修付き。</div>
+<div class="mini-tags"><span class="agent-tag tag-age">20代</span><span class="agent-tag tag-industry">未経験OK</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+79DBCI+33T0+1BMW42" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">SAPテンショク</div>
+<div class="mini-desc">SAPコンサルタント・SAPエンジニアに特化した転職サービス。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">SAP特化</span><span class="agent-tag tag-feature">高年収</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6XGN8Y+5N98+BXB8X" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">セキュリティプロ・フリーランス</div>
+<div class="mini-desc">セキュリティ特化のフリーランス案件紹介。需要急増中の専門領域。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">セキュリティ特化</span><span class="agent-tag tag-feature">高単価</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+87WGFM+5N98+HV7V6" target="_blank" rel="noopener">案件を見る →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">クラウドワークス テック</div>
+<div class="mini-desc">フリーランスエンジニア向け。副業・リモート案件も豊富。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">フリーランス</span><span class="agent-tag tag-feature">リモート案件</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+C1FL6A+2OM2+ZV5HD" target="_blank" rel="noopener">案件を見る →</a>
+</div>
+</div>
+</div>
+
+<!-- コンサル・戦略 -->
+<div class="section" id="consul" style="background:#fff">
+<div class="container">
+<div class="industry-header">
+<div class="industry-icon" style="background:#dbeafe">📊</div>
+<div><div class="industry-name">コンサル・戦略</div>
+<div class="industry-desc">戦略・IT・総合コンサルティングファームへの転職</div></div>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">アクシスコンサルティング</div>
+<div class="mini-desc">コンサル転職の老舗。Big4・MBBへの転職実績トップクラス。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">コンサル特化</span><span class="agent-tag tag-feature">実績No.1級</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7CCHDE+4G96+5YJRM" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">MyVision</div>
+<div class="mini-desc">コンサル・ハイクラス転職に特化。非公開求人多数保有。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">ハイクラス特化</span><span class="agent-tag tag-feature">非公開求人</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+4VMW8I+5B0Y+TSBE9" target="_blank" rel="noopener">無料面談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">Groovement Agent</div>
+<div class="mini-desc">コンサル・DX・スタートアップへ。CxO直結の非公開求人で年収を最大化。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">DX・スタートアップ</span><span class="agent-tag tag-feature">CxO直結</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6V2WTU+4SXU+NUMHT" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">sXars（エスクロス）</div>
+<div class="mini-desc">関西コンサル転職に特化。経歴を強みに変える専門エージェント。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">関西特化</span><span class="agent-tag tag-industry">コンサル</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6HDXWY+5YHY+60WN5" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+</div>
+</div>
+
+<!-- M&A・金融 -->
+<div class="section" id="ma">
+<div class="container">
+<div class="industry-header">
+<div class="industry-icon" style="background:#fce7f3">💹</div>
+<div><div class="industry-name">M&A・金融</div>
+<div class="industry-desc">M&A仲介・投資銀行・証券・ファンドへの転職</div></div>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">M&A BEGINNERS</div>
+<div class="mini-desc">未経験からM&A業界へ。業界特化の専門エージェントが内定まで徹底サポート。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">M&A特化</span><span class="agent-tag tag-feature">未経験OK</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+56CP4I+5W6C+HVNAP" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">NewMA</div>
+<div class="mini-desc">M&A業界への転職に特化。高年収ポジションの非公開求人を多数保有。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">M&A特化</span><span class="agent-tag tag-feature">高年収</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6D7WOI+5YCE+5Z6WX" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">ASSIGN AGENT</div>
+<div class="mini-desc">金融・M&A領域のハイエンド求人も豊富。金融出身アドバイザーが在籍。</div>
+<div class="mini-tags"><span class="agent-tag tag-age">20〜30代</span><span class="agent-tag tag-industry">金融・M&A</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+</div>
+</div>
+
+<!-- 医療・介護・福祉 -->
+<div class="section" id="medical" style="background:#fff">
+<div class="container">
+<div class="industry-header">
+<div class="industry-icon" style="background:#fef2f2">🏥</div>
+<div><div class="industry-name">医療・介護・福祉</div>
+<div class="industry-desc">介護・看護師・薬剤師・医師・保育士の転職</div></div>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">かいご畑（ニッソーネット）</div>
+<div class="mini-desc">介護専門求人サイト。資格取得支援制度あり。無資格・未経験OK。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">介護専門</span><span class="agent-tag tag-feature">資格0円</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+BLCVUA+1W34+BWVTD" target="_blank" rel="noopener">無料登録 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">ほいく畑（ニッソーネット）</div>
+<div class="mini-desc">保育専門求人サイト。保育士・幼稚園教諭の転職をサポート。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">保育専門</span><span class="agent-tag tag-feature">ニッソーネット運営</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC2EP+526NW2+1W34+HWXLE" target="_blank" rel="noopener">無料登録 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">介護JJ</div>
+<div class="mini-desc">介護職・福祉専門の転職サイト。好条件の施設求人が豊富。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">介護専門</span><span class="agent-tag tag-feature">好条件多数</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BCLW1+8WB90A+2YJA+TTTEQ" target="_blank" rel="noopener">無料登録 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">ナースJJ</div>
+<div class="mini-desc">看護師専門の転職サイト。病院・クリニック・訪問看護など幅広い求人。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">看護師専門</span><span class="agent-tag tag-feature">求人豊富</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6J68QA+2YJA+BXB8Y" target="_blank" rel="noopener">無料登録 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">ファゲット</div>
+<div class="mini-desc">薬剤師専門の転職サイト。調剤薬局・病院・ドラッグストアの求人。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">薬剤師専門</span><span class="agent-tag tag-feature">高年収</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6DTCAA+2YJA+I4FNL" target="_blank" rel="noopener">無料登録 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">MCナースネット</div>
+<div class="mini-desc">看護師の常勤・派遣・単発求人。メディカル・コンシェルジュ運営。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">看護師</span><span class="agent-tag tag-feature">派遣・単発も</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+BET46Q+28MI+60OXE" target="_blank" rel="noopener">無料登録 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">MC介護のお仕事</div>
+<div class="mini-desc">介護職の常勤・派遣・単発求人。柔軟な働き方に対応。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">介護</span><span class="agent-tag tag-feature">働き方自由</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+BMJR1U+28MI+NTJWY" target="_blank" rel="noopener">無料登録 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">MCドクターズネット</div>
+<div class="mini-desc">医師専門の求人サイト。常勤・非常勤・スポット勤務に対応。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">医師専門</span><span class="agent-tag tag-feature">高待遇</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6QBFZM+28MI+HWXLE" target="_blank" rel="noopener">無料登録 →</a>
+</div>
+</div>
+</div>
+
+<!-- 飲食・外食 -->
+<div class="section" id="food">
+<div class="container">
+<div class="industry-header">
+<div class="industry-icon" style="background:#fef3c7">🍽️</div>
+<div><div class="industry-name">飲食・外食</div>
+<div class="industry-desc">飲食店・外食産業の転職支援</div></div>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">itk（アイティーケー）</div>
+<div class="mini-desc">外食産業・飲食店特化型転職支援。業界最大級の求人数。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">飲食特化</span><span class="agent-tag tag-feature">求人数最大級</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+C7DX82+3JBM+5YJRM" target="_blank" rel="noopener">無料登録 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">RestLab</div>
+<div class="mini-desc">飲食業界特化型の求人紹介サービス。キャリアアドバイザーが丁寧にサポート。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">飲食特化</span><span class="agent-tag tag-feature">丁寧なサポート</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+8SQMLU+5R4Y+5YJRM" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+</div>
+</div>
+
+<!-- 人材業界 -->
+<div class="section" id="hr" style="background:#fff">
+<div class="container">
+<div class="industry-header">
+<div class="industry-icon" style="background:#e0e7ff">👥</div>
+<div><div class="industry-name">人材業界特化</div>
+<div class="industry-desc">人材紹介・人材派遣・HR Tech・採用コンサルへの転職</div></div>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">HR CAREER AGENT</div>
+<div class="mini-desc">人材業界への転職を熟知したプロが全力サポート。業界特化ならではの求人。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">人材業界特化</span><span class="agent-tag tag-feature">業界出身者多数</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC2EP+53DJ3M+5W6C+BXB8X" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">マスメディアン</div>
+<div class="mini-desc">マーケティング・クリエイティブ職種特化型。宣伝会議グループ運営。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">マーケ・クリエイティブ</span><span class="agent-tag tag-feature">宣伝会議グループ</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+C0U5KI+3JN0+62ENN" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+</div>
+</div>
+
+<!-- ハイクラス・年収UP -->
+<div class="section" id="highclass">
+<div class="container">
+<div class="industry-header">
+<div class="industry-icon" style="background:#fef3c7">👔</div>
+<div><div class="industry-name">ハイクラス・年収UP</div>
+<div class="industry-desc">年収アップ・管理職・エグゼクティブ転職</div></div>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">ASSIGN AGENT</div>
+<div class="mini-desc">若手ハイエンド特化。20〜30代の年収UP・キャリアアップに強い。</div>
+<div class="mini-tags"><span class="agent-tag tag-age">20〜30代</span><span class="agent-tag tag-type">ハイエンド</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">マーズキャリア</div>
+<div class="mini-desc">年収UPにコミットする若手ハイクラス特化の転職支援。</div>
+<div class="mini-tags"><span class="agent-tag tag-age">20〜30代</span><span class="agent-tag tag-feature">年収UPコミット</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+70FT9U+5W6C+61JSH" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">ハイディメンション</div>
+<div class="mini-desc">エグゼクティブ・ハイクラス転職。年収1000万以上のポジションに特化。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">エグゼクティブ</span><span class="agent-tag tag-feature">年収1000万〜</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6AU69E+56P4+5ZEMP" target="_blank" rel="noopener">無料面談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">明光キャリアパートナーズ</div>
+<div class="mini-desc">エンジニア転職に特化。ハイクラスエンジニアポジション多数。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">エンジニア特化</span><span class="agent-tag tag-feature">高待遇</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6A8QNM+5P1E+5YRHE" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+</div>
+</div>
+
+<!-- 第二新卒・20代 -->
+<div class="section" id="young" style="background:#fff">
+<div class="container">
+<div class="industry-header">
+<div class="industry-icon" style="background:#ecfdf5">🔰</div>
+<div><div class="industry-name">第二新卒・20代・未経験</div>
+<div class="industry-desc">初めての転職・未経験からの正社員転職</div></div>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">UZUZ（ウズウズ）第二新卒</div>
+<div class="mini-desc">第二新卒・既卒専門。ブラック企業を排除した求人のみ紹介。</div>
+<div class="mini-tags"><span class="agent-tag tag-age">20代</span><span class="agent-tag tag-feature">ブラック排除</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DQR8HE+33T0+60WN5" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">就職カレッジ</div>
+<div class="mini-desc">フリーター・既卒から正社員へ。研修付きで就職成功率80%以上。</div>
+<div class="mini-tags"><span class="agent-tag tag-age">20代</span><span class="agent-tag tag-feature">研修付き</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+4OHOZ6+5WRG+5ZEMP" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">第二新卒エージェントneo</div>
+<div class="mini-desc">第二新卒・既卒・フリーター特化。内定まで平均10日のスピード対応。</div>
+<div class="mini-tags"><span class="agent-tag tag-age">20代</span><span class="agent-tag tag-feature">スピード内定</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6TW1MA+3Y6M+65ME9" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">キャリナビ</div>
+<div class="mini-desc">20・30代の年収アップを目指す完全無料キャリアコーチング。</div>
+<div class="mini-tags"><span class="agent-tag tag-age">20〜30代</span><span class="agent-tag tag-type">キャリアコーチング</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7E4S6Q+5WEE+5ZEMP" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+</div>
+</div>
+
+<!-- 不動産・建設 -->
+<div class="section" id="realestate">
+<div class="container">
+<div class="industry-header">
+<div class="industry-icon" style="background:#fef3c7">🏗️</div>
+<div><div class="industry-name">不動産・建設</div>
+<div class="industry-desc">不動産業界・建設業界・施工管理の転職</div></div>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">RSG不動産転職</div>
+<div class="mini-desc">不動産業界専門の転職支援サービス。業界知識豊富なアドバイザー。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">不動産特化</span><span class="agent-tag tag-feature">業界精通</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+C9RNN6+4PCE+NTJWY" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">職人から施工管理エージェント</div>
+<div class="mini-desc">職人・現場作業員専門の転職支援。施工管理へのキャリアアップをサポート。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">施工管理特化</span><span class="agent-tag tag-feature">キャリアアップ</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+CAD38Y+4PCE+TSJ41" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+</div>
+</div>
+
+<!-- 障害者支援 -->
+<div class="section" id="disability" style="background:#fff">
+<div class="container">
+<div class="industry-header">
+<div class="industry-icon" style="background:#e0e7ff">🤝</div>
+<div><div class="industry-name">障害者支援</div>
+<div class="industry-desc">障害をお持ちの方の就職・転職サポート</div></div>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">パーソルダイバース</div>
+<div class="mini-desc">パーソルグループの障害者雇用支援。大手企業の求人が豊富。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">障害者雇用</span><span class="agent-tag tag-feature">パーソルグループ</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+79YQYA+47GS+HVV0H" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+
+<div class="mini-card">
+<div class="mini-info">
+<div class="mini-name">障害者ナビ</div>
+<div class="mini-desc">障がいの種別に合わせた個別キャリア支援。一人ひとりに寄り添うサポート。</div>
+<div class="mini-tags"><span class="agent-tag tag-type">障害者支援</span><span class="agent-tag tag-feature">個別対応</span></div>
+</div>
+<a class="mini-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7U7HIQ+5X02+5ZEMP" target="_blank" rel="noopener">無料相談 →</a>
+</div>
+</div>
+</div>
+
+<!-- LINE CTA -->
+<div class="section" style="background:linear-gradient(135deg,#059669,#10b981);padding:48px 0;color:#fff;text-align:center">
+<div class="container">
+<div style="font-size:48px;margin-bottom:12px">📱</div>
+<div style="font-size:24px;font-weight:900;margin-bottom:8px">公式LINE｜無料キャリア診断</div>
+<div style="font-size:15px;opacity:.9;margin-bottom:24px">30秒で、あなたに合う転職サービスが見つかります。</div>
+<div style="display:flex;flex-direction:column;gap:10px;max-width:400px;margin:0 auto 24px;text-align:left">
+<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.15);border-radius:10px;padding:12px 16px;font-size:14px"><span style="font-size:18px">🎯</span>職種・年齢・年収から最適サービスを提案</div>
+<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.15);border-radius:10px;padding:12px 16px;font-size:14px"><span style="font-size:18px">📖</span>転職体験記が読める</div>
+<div style="display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.15);border-radius:10px;padding:12px 16px;font-size:14px"><span style="font-size:18px">✅</span>完全無料・登録不要</div>
+</div>
+<a class="cta-btn" style="background:#fff;color:#059669;max-width:400px;margin:0 auto;font-size:16px" href="https://lin.ee/suBuQC6" target="_blank" rel="noopener">公式LINEを開く →</a>
+<div style="font-size:12px;opacity:.7;margin-top:10px">※ LINEを開くだけ。個人情報の入力は不要です。</div>
+</div>
 </div>
 
 <!-- FAQ -->
 <div class="section">
-  <div class="container">
-    <div class="section-eyebrow">FAQ</div>
-    <div class="section-title">よくある質問</div>
-    <div class="section-sub">転職エージェントについての疑問を解消</div>
-    <div class="faq"><div class="faq-q">転職エージェントは本当に無料ですか？</div><div class="faq-a">はい、すべて完全無料です。エージェントは企業から紹介手数料を受け取るため、求職者に費用は一切かかりません。</div></div>
-    <div class="faq"><div class="faq-q">複数のエージェントに登録しても大丈夫？</div><div class="faq-a">むしろ推奨です。2〜3社に登録して比較するのがベスト。それぞれ得意分野が違うため、幅広い求人に出会えます。</div></div>
-    <div class="faq"><div class="faq-q">転職するか決めてなくても相談できる？</div><div class="faq-a">もちろんです。「今の市場価値を知りたい」「キャリアの方向性を相談したい」など、情報収集だけでも大歓迎です。</div></div>
-    <div class="faq"><div class="faq-q">業界未経験でも転職できますか？</div><div class="faq-a">できます。ITなら「ウズウズIT」、それ以外は「UZUZ」や「就職カレッジ」が未経験転職を専門にサポートしてくれます。</div></div>
-    <div class="faq"><div class="faq-q">どのエージェントを選べばいいか分からない</div><div class="faq-a">迷ったらまず「ASSIGN AGENT」がおすすめ。幅広い業界に対応していて、20〜30代のキャリアアップに強いです。</div></div>
-  </div>
+<div class="container">
+<div class="section-label">FAQ</div>
+<div class="section-title">よくある質問</div>
+<div class="section-sub">転職エージェントについての疑問を解消</div>
+<div class="faq-item"><div class="faq-q">Q. 転職エージェントは本当に無料ですか？</div><div class="faq-a">はい、すべて完全無料です。エージェントは企業から紹介手数料を受け取るため、求職者に費用は一切かかりません。</div></div>
+<div class="faq-item"><div class="faq-q">Q. 複数のエージェントに登録しても大丈夫？</div><div class="faq-a">むしろ推奨です。2〜3社に登録して比較するのがベスト。それぞれ得意分野が違うため、幅広い求人に出会えます。</div></div>
+<div class="faq-item"><div class="faq-q">Q. 転職するか決めてなくても相談できる？</div><div class="faq-a">もちろんです。「今の市場価値を知りたい」「キャリアの方向性を相談したい」など、情報収集目的の相談も大歓迎です。</div></div>
+<div class="faq-item"><div class="faq-q">Q. 業界未経験でも転職できますか？</div><div class="faq-a">できます。IT未経験なら「ウズウズIT」、M&A未経験なら「M&A BEGINNERS」、全般なら「就職カレッジ」が未経験転職を専門にサポートしてくれます。</div></div>
+<div class="faq-item"><div class="faq-q">Q. どのエージェントを選べばいいか分からない</div><div class="faq-a">迷ったらまず「ASSIGN AGENT」がおすすめ。幅広い業界に対応していて、20〜30代のキャリアアップに強いです。コンサルなら「アクシスコンサルティング」、介護なら「かいご畑」が専門性が高くおすすめです。</div></div>
+</div>
 </div>
 
 <!-- Final CTA -->
-<div class="final-cta">
-  <h2>迷ったら、まず無料相談から。</h2>
-  <p>話すだけで視界が開けます。登録は3分、相談は完全無料。</p>
-  <div class="final-btns">
-    <a class="btn-final gold" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">ASSIGN AGENTに無料相談する（人気No.1）→</a>
-    <a class="btn-final silver" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6UHH82+4P5Q+HV7V6" target="_blank" rel="noopener">トキハナキャリア（ハイクラス）→</a>
-    <a class="btn-final silver" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DQR8HE+33T0+60WN5" target="_blank" rel="noopener">UZUZ（第二新卒・20代）→</a>
-  </div>
+<div class="section" style="background:linear-gradient(135deg,#0f172a,#1e293b);padding:48px 0;color:#fff;text-align:center">
+<div class="container">
+<div style="font-size:24px;font-weight:900;margin-bottom:12px">迷ったら、まず無料相談から。</div>
+<div style="font-size:14px;opacity:.8;margin-bottom:28px">話すだけで視界が開けます。<br>登録は3分、相談は完全無料です。</div>
+<div style="display:flex;flex-direction:column;gap:12px;max-width:400px;margin:0 auto">
+<a class="cta-btn" style="background:#6366f1" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">ASSIGN AGENTに無料相談する（人気No.1）→</a>
+<a class="cta-btn orange" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7CCHDE+4G96+5YJRM" target="_blank" rel="noopener">アクシスコンサルティング（コンサル転職）→</a>
+<a class="cta-btn secondary" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DQR8HE+33T0+60WN5" target="_blank" rel="noopener">UZUZ（第二新卒・20代）→</a>
+</div>
+</div>
 </div>
 
 <div class="footer">
-  <div class="footer-brand">nagi_career</div>
-  <p>キャリアの教科書 ｜ 20〜30代の転職・キャリアを応援</p>
-  <p style="margin-top:12px;opacity:.4">※ 当サイトはアフィリエイトプログラムに参加しています。リンク先のサービスは各企業が運営しています。</p>
+<div class="footer-brand">nagi_career</div>
+<p>キャリアの教科書 ｜ 20〜30代の転職・キャリアを応援</p>
+<p style="margin-top:16px;font-size:11px;opacity:.4">※ 当サイトはアフィリエイトプログラムに参加しています。リンク先のサービスは各企業が運営しています。</p>
 </div>
 
-<div class="float-bar">
-  <span class="float-text">迷ったらまずここ →</span>
-  <a class="float-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">ASSIGN AGENTに無料相談</a>
+<div class="float-cta">
+<span class="float-text">迷ったらまずここ →</span>
+<a class="float-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">ASSIGN AGENTに無料相談</a>
 </div>
-<div style="height:64px"></div>
 
-<script>
-(function(){
-  var V=localStorage.getItem('ab_v');
-  if(!V){V=Math.random()<.5?'a':'b';localStorage.setItem('ab_v',V)}
-  var ASSIGN='https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6';
-  var tracked=ASSIGN+(ASSIGN.includes('?')?'&':'?')+'variant='+V;
-  if(V==='b'){
-    // Variant B: change CTA text + orange gradient
-    var btns=document.querySelectorAll('.btn-featured, .btn-final.gold, .float-btn');
-    for(var i=0;i<btns.length;i++){
-      var b=btns[i];
-      if(b.href&&b.href.includes('4BC36H+AP7H6A')){
-        b.textContent=b.classList.contains('float-btn')?'今すぐ無料で相談':'今すぐ無料で相談する →';
-        b.style.background='linear-gradient(135deg,#ea580c,#dc2626)';
-        b.href=tracked;
-      }
-    }
-    var topBtn=document.querySelector('.top-cta-btn');
-    if(topBtn){topBtn.textContent='今すぐ無料で相談する →';topBtn.style.background='linear-gradient(135deg,#ea580c,#dc2626)';topBtn.href=tracked}
-  }else{
-    // Variant A: just add tracking param
-    var as=document.querySelectorAll('a[href*="4BC36H+AP7H6A"]');
-    for(var j=0;j<as.length;j++){as[j].href=tracked}
-  }
-  // Debug badge
-  if(location.search.includes('debug=1')){
-    var d=document.createElement('div');
-    d.style.cssText='position:fixed;bottom:70px;left:8px;background:#000;color:#0f0;font-size:11px;padding:4px 8px;border-radius:4px;z-index:9999;opacity:.8';
-    d.textContent='AB: '+V.toUpperCase();
-    document.body.appendChild(d);
-  }
-})();
-</script>
-
+<div style="height:60px"></div>
 </body>
 </html>
