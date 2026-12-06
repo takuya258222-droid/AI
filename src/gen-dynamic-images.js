@@ -170,13 +170,13 @@ function T_flow(title, v) {
 .sn{border-radius:10px;background:linear-gradient(180deg,${G},${G2});color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1}
 .sn small{font-size:.55rem;letter-spacing:1px}
 .sn b{font-size:1.6rem}
-.sb{background:#fafafa;border-radius:10px;padding:.35rem .7rem;display:flex;flex-direction:column;justify-content:center;position:relative}
+.sb{background:#fafafa;border-radius:10px;padding:.35rem .7rem;display:grid;grid-template-columns:1fr auto;column-gap:.7rem;align-items:center}
 .sb .t{font-size:1.2rem}
 .sb .d{font-size:.85rem;margin-top:.1rem}
-.sb .v{position:absolute;right:.7rem;top:50%;transform:translateY(-50%);font-size:1.3rem}`,
+.sb .v{font-size:1.3rem}`,
     html: `<div class="flow fit">${v.items.map((it, i) => `<div class="st">
 <div class="sn"><small>STEP</small><b>${i + 1}</b></div>
-<div class="sb"><div class="t">${esc(it.t)}</div>${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}${it.v ? `<div class="v">${esc(it.v)}</div>` : ''}</div>
+<div class="sb"><div><div class="t">${esc(it.t)}</div>${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>${it.v ? `<div class="v">${esc(it.v)}</div>` : '<div></div>'}</div>
 </div>`).join('')}</div>`
   });
 }
@@ -212,6 +212,16 @@ async function fit(page) {
       if (document.body.scrollHeight > H + 1 || document.body.scrollWidth > W + 1) return true;
       for (const el of document.querySelectorAll('.fit, .fit > *, .fit > * > *')) {
         if (el.scrollHeight > el.clientHeight + 1 || el.scrollWidth > el.clientWidth + 1) return true;
+      }
+      // No two text pieces may overlap (catches layouts where a value sits on top of text).
+      const texts = [...document.querySelectorAll('.t, .d, .v, .lab, .no, .lead, .note')]
+        .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
+      for (let a = 0; a < texts.length; a++) for (let b = a + 1; b < texts.length; b++) {
+        const r1 = texts[a], r2 = texts[b];
+        const ix = Math.min(r1.right, r2.right) - Math.max(r1.left, r2.left);
+        const iy = Math.min(r1.bottom, r2.bottom) - Math.max(r1.top, r2.top);
+        if (ix > 1 && iy > 1 && !(r1.left <= r2.left && r1.right >= r2.right && r1.top <= r2.top && r1.bottom >= r2.bottom)
+            && !(r2.left <= r1.left && r2.right >= r1.right && r2.top <= r1.top && r2.bottom >= r1.bottom)) return true;
       }
       return false;
     };
