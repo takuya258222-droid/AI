@@ -30,26 +30,6 @@
       "affiliates": ["assign", "uzuz", "agentnavi"],
       "hashtags": ["業界研究", "年収", "転職市場", "キャリア", "就活"]
     },
-    {
-      "id": "side-business",
-      "name": "副業・スキルアップ",
-      "prefix": "【副業】",
-      "description": "副業の始め方、スキルアップ方法、収入を増やす具体策",
-      "tone": "実践的ハウツー。ステップバイステップ。金額や期間を具体的に",
-      "imageType": "flowchart",
-      "affiliates": ["coconala", "assign", "onecareer"],
-      "hashtags": ["副業", "スキルアップ", "ココナラ", "フリーランス", "収入アップ"]
-    },
-    {
-      "id": "job-change-tips",
-      "name": "転職ノウハウ",
-      "prefix": "【転職術】",
-      "description": "履歴書、面接対策、年収交渉、エージェント活用法",
-      "tone": "プロのアドバイス風。具体的なテンプレやフレーズを提供",
-      "imageType": "checklist",
-      "affiliates": ["assign", "uzuz", "agentnavi", "onecareer"],
-      "hashtags": ["転職", "面接対策", "履歴書", "職務経歴書", "年収交渉"]
-    }
   ],
   "affiliateLinks": {
     "assign": {
