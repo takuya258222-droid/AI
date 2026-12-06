@@ -1,0 +1,91 @@
+{
+  "series": [
+    {
+      "id": "career-stories",
+      "name": "転職リアル体験記",
+      "prefix": "【体験記】",
+      "description": "実在しそうなリアルな転職ストーリー。Before/After形式で共感を呼ぶ",
+      "tone": "共感・ストーリー重視。一人称で語る体験談風。読者が自分を重ねられるように",
+      "imageType": "timeline",
+      "affiliates": ["assign", "uzuz", "onecareer"],
+      "hashtags": ["転職", "転職体験記", "キャリア", "20代転職", "30代転職", "仕事辞めたい"]
+    },
+    {
+      "id": "ai-career",
+      "name": "AI時代のキャリア戦略",
+      "prefix": "【AI×キャリア】",
+      "description": "AIに奪われる仕事、AIでできること、AI時代に必要なスキル",
+      "tone": "データドリブン。具体的な数字と事例を交えて解説。危機感と希望のバランス",
+      "imageType": "chart",
+      "affiliates": ["assign", "agentnavi", "coconala"],
+      "hashtags": ["AI", "ChatGPT", "キャリア", "転職", "AI時代", "スキルアップ"]
+    },
+    {
+      "id": "industry-news",
+      "name": "業界研究・トレンド",
+      "prefix": "【業界分析】",
+      "description": "業界ごとの年収、将来性、転職市場の動向",
+      "tone": "ニュース解説風。客観的データと独自の分析。箇条書き多め",
+      "imageType": "comparison",
+      "affiliates": ["assign", "uzuz", "agentnavi"],
+      "hashtags": ["業界研究", "年収", "転職市場", "キャリア", "就活"]
+    },
+    {
+      "id": "side-business",
+      "name": "副業・スキルアップ",
+      "prefix": "【副業】",
+      "description": "副業の始め方、スキルアップ方法、収入を増やす具体策",
+      "tone": "実践的ハウツー。ステップバイステップ。金額や期間を具体的に",
+      "imageType": "flowchart",
+      "affiliates": ["coconala", "assign", "onecareer"],
+      "hashtags": ["副業", "スキルアップ", "ココナラ", "フリーランス", "収入アップ"]
+    },
+    {
+      "id": "job-change-tips",
+      "name": "転職ノウハウ",
+      "prefix": "【転職術】",
+      "description": "履歴書、面接対策、年収交渉、エージェント活用法",
+      "tone": "プロのアドバイス風。具体的なテンプレやフレーズを提供",
+      "imageType": "checklist",
+      "affiliates": ["assign", "uzuz", "agentnavi", "onecareer"],
+      "hashtags": ["転職", "面接対策", "履歴書", "職務経歴書", "年収交渉"]
+    }
+  ],
+  "affiliateLinks": {
+    "assign": {
+      "name": "ASSIGN AGENT",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6",
+      "reward": 7875,
+      "description": "若手ハイエンド特化の転職エージェント",
+      "cta": "ASSIGN AGENTに無料相談する"
+    },
+    "uzuz": {
+      "name": "UZUZ第二新卒",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BCBRC+DQR8HE+33T0+60WN5",
+      "reward": 9000,
+      "description": "第二新卒・既卒専門の転職支援",
+      "cta": "UZUZに無料相談する"
+    },
+    "onecareer": {
+      "name": "ワンキャリア転職",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC3YU+1L5MUQ+5O7E+BYT9F",
+      "reward": 3000,
+      "description": "企業の年収・クチコミ・選考対策が満載",
+      "cta": "ワンキャリアで企業を調べる"
+    },
+    "coconala": {
+      "name": "ココナラ",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+62I3SI+2PEO+639IP",
+      "reward": 278,
+      "description": "スキルを売り買いできるマーケット",
+      "cta": "ココナラで出品を始める"
+    },
+    "agentnavi": {
+      "name": "転職AGENT Navi",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BCBRC+DODI2A+5BJK+5YJRM",
+      "reward": 8000,
+      "description": "自分に合うエージェントが見つかる",
+      "cta": "転職AGENT Naviで比較する"
+    }
+  }
+}
