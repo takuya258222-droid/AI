@@ -36,6 +36,8 @@ if (fs.existsSync(GEN_IMAGES_SCRIPT) && art.body) {
   }
 }
 
+// Optional: rewrite the body of an already-published article (cover, title and tags are kept).
+const EDIT_KEY = process.argv[3] || art.noteKey || null;
 let totalImgs = 0;
 
 async function insertImage(page, imgPath) {
@@ -73,12 +75,6 @@ async function insertImage(page, imgPath) {
   } catch(e) { console.log("    Err: " + e.message); return false; }
 }
 
-async function typeLine(page, text) {
-  await page.keyboard.type(text, { delay: 3 });
-  await page.keyboard.press("Enter");
-  await sleep(10);
-}
-
 async function typeTextLink(page, anchorText, url) {
   await page.keyboard.type(anchorText, { delay: 3 });
   await sleep(300);
@@ -99,12 +95,6 @@ async function typeTextLink(page, anchorText, url) {
   return result;
 }
 
-function extractSections(body) {
-  return body.split('\n')
-    .filter(line => line.startsWith('■'))
-    .map(line => line.replace(/^■\s*/, ''));
-}
-
 async function main() {
   console.log(`=== Publishing: ${art.title} ===`);
   const st = JSON.parse(fs.readFileSync(AUTH, "utf8"));
@@ -116,14 +106,14 @@ async function main() {
   });
   const page = await ctx.newPage();
 
-  await page.goto("https://editor.note.com/new/", { waitUntil: "networkidle", timeout: 30000 });
+  await page.goto(EDIT_KEY ? `https://editor.note.com/notes/${EDIT_KEY}/edit/` : "https://editor.note.com/new/", { waitUntil: "networkidle", timeout: 60000 });
   await sleep(6000);
 
   const hasPM = await page.evaluate(() => !!document.querySelector('.ProseMirror'));
   if (!hasPM) { console.log("No ProseMirror!"); await browser.close(); return; }
 
   // === COVER IMAGE (見出し画像) ===
-  if (art.coverImage && fs.existsSync(art.coverImage)) {
+  if (!EDIT_KEY && art.coverImage && fs.existsSync(art.coverImage)) {
     console.log("Setting cover image...");
     const coverBtn = page.locator('.sc-bd7e047a-0 button').first();
     if (await coverBtn.count() > 0) {
@@ -150,7 +140,9 @@ async function main() {
 
   // === TITLE ===
   const titleArea = page.locator('textarea[placeholder="記事タイトル"]').first();
-  if (await titleArea.count() > 0) {
+  if (EDIT_KEY) {
+    // keep the published title
+  } else if (await titleArea.count() > 0) {
     await titleArea.click(); await sleep(200);
     await page.keyboard.type(art.title, { delay: 10 });
   } else {
@@ -161,118 +153,155 @@ async function main() {
   await sleep(300);
 
   // === BODY ===
+  // Body markup: "■ " = 大見出し(h2), "▶ " = bold sub-heading line, "・"/"- " = bullet list,
+  // "1. " = numbered list, **text** = bold, blank line = new paragraph.
+  // In note's editor one Enter is a soft break; two Enters start a new block, and
+  // the "## " / "- " / "1. " shortcuts only work at the start of a fresh block.
   const pm = page.locator('.ProseMirror').first();
   await pm.click(); await sleep(300);
+  if (EDIT_KEY) {
+    await page.keyboard.press("Control+a"); await page.keyboard.press("Delete"); await sleep(800);
+  }
 
   const hasAffiliates = art.affiliateLinks && art.affiliateLinks.length > 0;
+  const enter = async () => { await page.keyboard.press("Enter"); await sleep(40); };
+  const typeRich = async text => {
+    const parts = text.split(/\*\*(.+?)\*\*/);
+    for (let k = 0; k < parts.length; k++) {
+      if (!parts[k]) continue;
+      if (k % 2) { await page.keyboard.press("Control+b"); await page.keyboard.type(parts[k], { delay: 2 }); await page.keyboard.press("Control+b"); }
+      else await page.keyboard.type(parts[k], { delay: 2 });
+    }
+  };
+  let state = 'fresh';
+  const ensureFresh = async () => {
+    if (state === 'para' || state === 'ul' || state === 'ol') { await enter(); await enter(); }
+    state = 'fresh';
+  };
 
   // Stealth-marketing rules treat an end-only disclosure as unclear, so it also goes first.
-  if (hasAffiliates) {
-    await typeLine(page, "※この記事にはアフィリエイト広告（PR）を含みます。");
-    await typeLine(page, "");
-  }
+  if (hasAffiliates) { await typeRich("※この記事にはアフィリエイト広告（PR）を含みます。"); state = 'para'; await ensureFresh(); }
 
-  // --- 1. Table of Contents (目次) ---
-  const sections = extractSections(art.body);
-  if (sections.length > 0) {
-    console.log("Writing table of contents...");
-    await typeLine(page, "▼ 目次");
-    await typeLine(page, "");
-    for (const sec of sections) {
-      await typeLine(page, `・${sec}`);
-    }
-    await typeLine(page, "");
-    await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
-    await typeLine(page, "");
-  }
-
-  // --- 2. Body content (sections with images) ---
   const rawLines = art.body.split('\n');
-  let sectionIdx = 0;
-
-  // Skip PR line at beginning if present (will be added at end)
-  let startIdx = 0;
-  for (let i = 0; i < rawLines.length; i++) {
-    const trimmed = rawLines[i].trim();
-    if (trimmed.includes('アフィリエイト広告') || trimmed.includes('（PR）') || trimmed.includes('【PR】')) {
-      startIdx = i + 1;
-      while (startIdx < rawLines.length && rawLines[startIdx].trim() === '') startIdx++;
-      break;
-    }
-    if (trimmed !== '' && !trimmed.includes('PR')) break;
-  }
-
-  // Also find where the footer/CTA section starts (LP/LINE links at bottom of body)
   let endIdx = rawLines.length;
   for (let i = rawLines.length - 1; i >= 0; i--) {
     const line = rawLines[i].trim();
     if (line.startsWith('■')) break;
-    if (line.includes(LP_URL) || line.includes(LINE_URL) || line.includes('おすすめ転職エージェント一覧') || line.startsWith('👉') || line.startsWith('📋') || line.startsWith('📱')) {
-      endIdx = i;
-    }
+    if (line.includes(LP_URL) || line.includes(LINE_URL) || line.includes('おすすめ転職エージェント一覧') || line.startsWith('👉') || line.startsWith('📋') || line.startsWith('📱')) endIdx = i;
   }
 
-  for (let i = startIdx; i < endIdx; i++) {
-    const line = rawLines[i];
+  const CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳";
+  const isNum = k => /^\d+[.．]\s/.test((rawLines[k] || '').trim());
+  const isListNeighbour = k => isNum(k - 1) || isNum(k + 1);
 
-    if (line.trim() === '') {
-      await page.keyboard.press("Enter");
-      await sleep(10);
-      continue;
-    }
-
+  let sectionIdx = 0;
+  for (let i = 0; i < endIdx; i++) {
+    const line = rawLines[i].trim();
+    if (!line || /アフィリエイト広告|【PR】|（PR）/.test(line)) { await ensureFresh(); continue; }
+    let m;
     if (line.startsWith('■')) {
-      await page.keyboard.type(line, { delay: 3 });
-      await page.keyboard.press("Enter");
-      await sleep(300);
-
+      await ensureFresh();
+      await page.keyboard.type("## " + line.replace(/^■\s*/, ''), { delay: 3 });
+      await enter(); state = 'fresh';
       const imgPath = art.sectionImages?.[sectionIdx];
-      const MAX_IMAGES = 6;
-      if (imgPath && fs.existsSync(imgPath) && totalImgs < MAX_IMAGES) {
+      if (imgPath && fs.existsSync(imgPath) && totalImgs < 6) {
         console.log(`  Inserting section image ${sectionIdx + 1}...`);
-        await insertImage(page, imgPath);
-        await page.keyboard.press("ArrowDown"); await sleep(300);
-        await page.keyboard.press("End"); await sleep(200);
+        // After upload the caret is in the image caption; Enter leaves it for a new paragraph below.
+        if (await insertImage(page, imgPath)) { await sleep(800); await enter(); }
       }
       sectionIdx++;
-      continue;
+    } else if (line.startsWith('▶')) {
+      // Bold line rather than h3, so the 目次 lists only the main headings.
+      await ensureFresh();
+      await typeRich("**" + line.replace(/^▶\s*/, '') + "**"); state = 'para';
+    } else if ((m = line.match(/^(?:・|-\s|•\s?)\s*(.+)$/))) {
+      if (state === 'ul') await enter(); else { await ensureFresh(); await page.keyboard.type("- ", { delay: 3 }); }
+      await typeRich(m[1]); state = 'ul';
+    } else if ((m = line.match(/^(\d+)[.．]\s*(.+)$/)) && !isListNeighbour(i)) {
+      // A numbered point followed by its own explanation: separate one-item lists all render as "1." on note.
+      await ensureFresh();
+      await typeRich("**" + (CIRCLED[+m[1] - 1] || m[1] + ".") + " " + m[2].replace(/\*\*/g, '') + "**"); state = 'para';
+    } else if ((m = line.match(/^(\d+)[.．]\s*(.+)$/))) {
+      if (state === 'ol') await enter(); else { await ensureFresh(); await page.keyboard.type(`${m[1]}. `, { delay: 3 }); }
+      await typeRich(m[2]); state = 'ol';
+    } else {
+      if (state === 'para') await enter(); else if (state !== 'fresh') await ensureFresh();
+      await typeRich(line); state = 'para';
     }
-
-    // Regular line
-    await page.keyboard.type(line, { delay: 2 });
-    await page.keyboard.press("Enter");
-    await sleep(5);
   }
+  await ensureFresh();
 
-  // --- 3. Affiliate links as text links (skip if no affiliates) ---
+  // --- Affiliate links ---
   if (hasAffiliates) {
-    await typeLine(page, "");
-    await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
-    await typeLine(page, "");
-    await typeLine(page, "【PR】以下はアフィリエイト広告のリンクです。");
+    await page.keyboard.type("━━━━━━━━━━━━━━━━━━━━", { delay: 2 }); await enter(); await enter();
+    await typeRich("**【PR】以下はアフィリエイト広告のリンクです。**"); await enter(); await enter();
     console.log("Inserting affiliate text links...");
     for (const link of art.affiliateLinks) {
       await typeTextLink(page, link.text, link.url);
+      await enter();
       await sleep(200);
     }
-    await typeLine(page, "");
   }
 
-  // LP and LINE links
-  await typeLine(page, "");
+  // --- LP and LINE links ---
   console.log("Inserting LP and LINE links...");
   await typeTextLink(page, "おすすめ転職エージェント一覧をチェックする", LP_URL);
-  await typeLine(page, "");
+  await enter();
   await typeTextLink(page, "公式LINE｜無料キャリア相談はこちら", LINE_URL);
-  await typeLine(page, "");
 
-  // --- 4. PR disclaimer at the very end (only if affiliates) ---
-  if (hasAffiliates) {
-    await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
-    await typeLine(page, "本記事にはアフィリエイト広告（PR）を含みます。");
+  // Images land after an empty line under their heading; remove that line.
+  for (let k = 0; k < 10; k++) {
+    const gap = page.locator('.ProseMirror > h2 + p:has(+ figure)').filter({ hasNotText: /\S/ }).first();
+    if (await gap.count() === 0) break;
+    await gap.scrollIntoViewIfNeeded(); await gap.click(); await page.keyboard.press("Backspace"); await sleep(400);
+  }
+  const gapsLeft = await page.locator('.ProseMirror > h2 + p:has(+ figure)').filter({ hasNotText: /\S/ }).count();
+  if (gapsLeft) console.log(`  WARNING: ${gapsLeft} empty line(s) left above images`);
+
+  // --- 目次 (note's own table of contents block, placed just before the first heading) ---
+  const firstH2 = page.locator('.ProseMirror > h2').first();
+  if (await firstH2.count() > 0) {
+    const prevEl = (await firstH2.evaluateHandle(h => h.previousElementSibling)).asElement();
+    if (prevEl) { await prevEl.scrollIntoViewIfNeeded(); await sleep(400); }
+    if (prevEl) {
+      // Put the caret at the very end of the block above the first heading (a mouse click
+      // is unreliable here when something overlays the editor).
+      await prevEl.evaluate(el => {
+        el.closest('.ProseMirror').focus();
+        const r = document.createRange(); r.selectNodeContents(el); r.collapse(false);
+        const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      });
+      await sleep(300);
+      await page.keyboard.press("End"); await enter(); await enter(); await sleep(500);
+      // Several "+" buttons can exist (one per empty line); use the one level with the caret.
+      const caretY = await page.evaluate(() => { const r = getSelection().getRangeAt(0); const el = r.startContainer.nodeType === 1 ? r.startContainer : r.startContainer.parentElement; return el.getBoundingClientRect().top; });
+      const plusBtns = await page.locator('.sc-876c5825-1').all();
+      let best = null, bestD = Infinity;
+      for (const b of plusBtns) { const bb = await b.boundingBox(); if (bb && Math.abs(bb.y - caretY) < bestD) { bestD = Math.abs(bb.y - caretY); best = b; } }
+      if (process.env.DEBUG_TOC) console.log("  toc debug caretY", caretY, "plus", await Promise.all(plusBtns.map(async b => JSON.stringify(await b.boundingBox()))));
+      await (best || page.locator('.sc-876c5825-1').first()).click({ force: true }); await sleep(1500);
+      const tocBtn = page.locator('button').filter({ hasText: /^目次$/ }).first();
+      if (await tocBtn.count() > 0) {
+        await tocBtn.click(); await sleep(1500);
+        const ok = await page.evaluate(() => { const t = document.querySelector('.ProseMirror > table-of-contents'); const h = document.querySelector('.ProseMirror > h2'); return !!(t && h && (t.compareDocumentPosition(h) & Node.DOCUMENT_POSITION_FOLLOWING)); });
+        console.log(ok ? "  Table of contents inserted" : "  WARNING: table of contents is not above the first heading");
+      }
+      else { await page.keyboard.press("Escape"); console.log("  No 目次 button"); }
+    }
   }
 
   console.log(`\nTotal images: ${totalImgs}`);
+  if (process.env.DRY_RUN) {
+    const pm2 = await page.evaluate(() => { const pm = document.querySelector('.ProseMirror');
+      return { h2: pm.querySelectorAll('h2').length, h3: pm.querySelectorAll('h3').length, ul: pm.querySelectorAll('ul').length, ol: [...pm.querySelectorAll('ol')].map(o => o.getAttribute('data-start') + ':' + o.children.length), toc: pm.querySelector('table-of-contents')?.getAttribute('toc')?.slice(0, 120), order: [...pm.children].slice(0, 6).map(n => n.tagName).join(','), captions: [...pm.querySelectorAll('figcaption')].map(c => c.innerText.trim()).filter(Boolean), gaps: pm.querySelectorAll('h2 + p:empty + figure').length, figs: pm.querySelectorAll('figure img').length, links: pm.querySelectorAll('a[href]').length }; });
+    console.log("DRY RUN:", JSON.stringify(pm2));
+    await page.setViewportSize({ width: 800, height: 900 });
+    for (const [n, sel] of [["top", '.ProseMirror > p'], ["toc", 'table-of-contents'], ["list", '.ProseMirror > ol'], ["sec4", '.ProseMirror > h2 >> nth=3'], ["end", 'a[href*="lin.ee"]']]) {
+      await page.locator(sel).first().scrollIntoViewIfNeeded().catch(() => {}); await sleep(500);
+      await page.screenshot({ path: `${process.env.DRY_RUN}/dry-${n}.png` });
+    }
+    await browser.close(); return;
+  }
 
   // Save draft
   await page.keyboard.press("Control+s");
@@ -286,7 +315,7 @@ async function main() {
     const figs = pm.querySelectorAll('figure img');
     let s3 = 0;
     for (const f of figs) if (f.src?.includes('assets.st-note.com')) s3++;
-    return { imgs: s3, links: links.length, textLen: pm.innerText.length };
+    return { imgs: s3, links: links.length, h2: pm.querySelectorAll('h2').length, toc: !!pm.querySelector('table-of-contents'), textLen: pm.innerText.length };
   });
   console.log("Verify:", JSON.stringify(verify));
 
@@ -301,7 +330,7 @@ async function main() {
     }
   }
 
-  if (art.hashtags && art.hashtags.length > 0) {
+  if (!EDIT_KEY && art.hashtags && art.hashtags.length > 0) {
     const tagInput = page.locator('input[placeholder*="タグ"]').first();
     if (await tagInput.count() > 0) {
       for (const tag of art.hashtags) {
@@ -316,7 +345,7 @@ async function main() {
 
   // Publish
   console.log("\nPublishing...");
-  const publishBtn = page.locator('button').filter({ hasText: /投稿する/ }).first();
+  const publishBtn = page.locator('button').filter({ hasText: /投稿する|更新する/ }).first();
   if (await publishBtn.count() > 0) {
     await publishBtn.click();
     await sleep(10000);
@@ -327,7 +356,7 @@ async function main() {
     if (await pubBtn2.count() > 0) {
       await pubBtn2.click();
       await sleep(4000);
-      const finalBtn = page.locator('button').filter({ hasText: /投稿する/ }).first();
+      const finalBtn = page.locator('button').filter({ hasText: /投稿する|更新する/ }).first();
       if (await finalBtn.count() > 0) {
         await finalBtn.click();
         await sleep(10000);
