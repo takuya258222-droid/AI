@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>おすすめ転職エージェント一覧 2025｜nagi_career</title>
+<meta name="description" content="20〜30代向け転職エージェントを徹底比較。タイプ別おすすめランキング・向いている人・報酬額まで完全網羅。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Noto Sans JP',sans-serif;background:#f8f9fa;color:#333;line-height:1.8}
+a{text-decoration:none;color:inherit}
+
+/* Hero */
+.hero{background:linear-gradient(135deg,#1a1a2e 0%,#16213e 50%,#0f3460 100%);color:#fff;padding:60px 20px 48px;text-align:center;position:relative;overflow:hidden}
+.hero::after{content:'';position:absolute;bottom:-40px;left:0;right:0;height:80px;background:#f8f9fa;border-radius:50% 50% 0 0}
+.hero-badge{display:inline-block;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);border-radius:40px;padding:6px 20px;font-size:13px;font-weight:700;letter-spacing:1px;margin-bottom:16px}
+.hero h1{font-size:clamp(24px,5vw,36px);font-weight:900;margin-bottom:12px;line-height:1.4}
+.hero p{font-size:15px;opacity:.85;max-width:600px;margin:0 auto}
+
+/* Container */
+.container{max-width:800px;margin:0 auto;padding:0 16px}
+
+/* Section */
+.section{padding:40px 0}
+.section-title{font-size:22px;font-weight:900;text-align:center;margin-bottom:8px}
+.section-sub{font-size:14px;color:#888;text-align:center;margin-bottom:32px}
+
+/* Ranking Badge */
+.rank-badge{position:absolute;top:-12px;left:20px;width:48px;height:48px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:18px;color:#fff;z-index:2;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.rank-1 .rank-badge{background:linear-gradient(135deg,#FFD700,#FFA500)}
+.rank-2 .rank-badge{background:linear-gradient(135deg,#C0C0C0,#A0A0A0)}
+.rank-3 .rank-badge{background:linear-gradient(135deg,#CD7F32,#B8860B)}
+.rank-other .rank-badge{background:#666}
+
+/* Agent Card */
+.agent-card{background:#fff;border-radius:16px;padding:32px 24px 24px;margin-bottom:28px;position:relative;box-shadow:0 2px 16px rgba(0,0,0,.06);border:1px solid #eee;transition:transform .2s,box-shadow .2s}
+.agent-card:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.rank-1{border:2px solid #FFD700}
+.agent-name{font-size:22px;font-weight:900;margin-bottom:4px;padding-left:40px}
+.agent-desc{font-size:14px;color:#666;margin-bottom:16px;padding-left:40px}
+.agent-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.meta-tag{display:inline-flex;align-items:center;gap:4px;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700}
+.meta-reward{background:#FFF3E0;color:#E65100}
+.meta-rate{background:#E8F5E9;color:#2E7D32}
+.meta-target{background:#E3F2FD;color:#1565C0}
+
+/* Fit Section */
+.fit-box{background:#f8f9fa;border-radius:12px;padding:16px 20px;margin-bottom:16px}
+.fit-title{font-size:13px;font-weight:700;color:#1565C0;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.fit-list{list-style:none;padding:0}
+.fit-list li{font-size:14px;padding:4px 0;padding-left:20px;position:relative}
+.fit-list li::before{content:'✓';position:absolute;left:0;color:#4CAF50;font-weight:700}
+
+/* Features */
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-bottom:20px}
+.feature{text-align:center;padding:10px 8px;background:#fafafa;border-radius:8px;font-size:12px;font-weight:500}
+.feature-icon{font-size:20px;margin-bottom:4px}
+
+/* CTA Button */
+.cta-btn{display:block;width:100%;padding:16px;background:linear-gradient(135deg,#E53935,#D32F2F);color:#fff;text-align:center;border-radius:12px;font-size:16px;font-weight:700;border:none;cursor:pointer;transition:opacity .2s;letter-spacing:.5px}
+.cta-btn:hover{opacity:.9}
+.cta-btn-sub{background:linear-gradient(135deg,#1976D2,#1565C0)}
+.cta-note{text-align:center;font-size:12px;color:#999;margin-top:8px}
+
+/* Comparison Table */
+.compare-wrap{overflow-x:auto;margin-bottom:32px;-webkit-overflow-scrolling:touch}
+.compare-table{width:100%;min-width:640px;border-collapse:separate;border-spacing:0;font-size:13px}
+.compare-table th{background:#1a1a2e;color:#fff;padding:12px 10px;font-weight:700;position:sticky;top:0}
+.compare-table td{padding:10px;border-bottom:1px solid #eee;text-align:center;background:#fff}
+.compare-table tr:hover td{background:#f5f5f5}
+.compare-table td:first-child{text-align:left;font-weight:700;position:sticky;left:0;background:#fff;z-index:1;border-right:1px solid #eee}
+.compare-table tr:hover td:first-child{background:#f5f5f5}
+
+/* Type Section */
+.type-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:32px}
+.type-card{background:#fff;border-radius:12px;padding:20px;border:1px solid #eee;text-align:center}
+.type-icon{font-size:32px;margin-bottom:8px}
+.type-name{font-size:16px;font-weight:700;margin-bottom:4px}
+.type-desc{font-size:13px;color:#666;margin-bottom:12px}
+.type-agents{font-size:12px;color:#1565C0;font-weight:700}
+
+/* FAQ */
+.faq-item{background:#fff;border-radius:12px;padding:20px 24px;margin-bottom:12px;border:1px solid #eee}
+.faq-q{font-weight:700;font-size:15px;margin-bottom:8px;display:flex;gap:8px}
+.faq-a{font-size:14px;color:#555;padding-left:28px}
+
+/* Footer */
+.footer{background:#1a1a2e;color:rgba(255,255,255,.7);padding:32px 20px;text-align:center;font-size:13px}
+.footer a{color:rgba(255,255,255,.9)}
+.footer-brand{font-size:18px;font-weight:900;color:#fff;margin-bottom:8px}
+
+/* Floating CTA */
+.float-cta{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);padding:12px 16px;box-shadow:0 -2px 16px rgba(0,0,0,.1);z-index:100;display:flex;align-items:center;justify-content:center;gap:12px}
+.float-cta-text{font-size:13px;font-weight:700;color:#333}
+.float-cta-btn{padding:10px 24px;background:#E53935;color:#fff;border-radius:8px;font-size:14px;font-weight:700;white-space:nowrap}
+
+@media(max-width:600px){
+  .agent-name{font-size:18px;padding-left:36px}
+  .agent-desc{padding-left:36px}
+  .rank-badge{width:40px;height:40px;font-size:16px}
+  .float-cta-text{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-badge">2025年最新版</div>
+  <h1>おすすめ転職エージェント<br>完全ランキング</h1>
+  <p>20〜30代のキャリアチェンジを徹底サポート。<br>タイプ別に最適なエージェントが見つかります。</p>
+</div>
+
+<!-- Type Match -->
+<div class="section">
+  <div class="container">
+    <div class="section-title">🎯 あなたのタイプは？</div>
+    <div class="section-sub">状況に合わせて最適なエージェントを選びましょう</div>
+    <div class="type-grid">
+      <div class="type-card">
+        <div class="type-icon">🚀</div>
+        <div class="type-name">年収アップしたい</div>
+        <div class="type-desc">ハイエンド求人に強いエージェントで市場価値を最大化</div>
+        <div class="type-agents">→ ASSIGN AGENT / トキハナキャリア</div>
+      </div>
+      <div class="type-card">
+        <div class="type-icon">🔰</div>
+        <div class="type-name">初めての転職</div>
+        <div class="type-desc">手厚いサポートで不安を解消。未経験でもOK</div>
+        <div class="type-agents">→ UZUZ / キャリナビ</div>
+      </div>
+      <div class="type-card">
+        <div class="type-icon">🔍</div>
+        <div class="type-name">どこがいいか分からない</div>
+        <div class="type-desc">エージェント比較サイトで自分に合うところを発見</div>
+        <div class="type-agents">→ 転職AGENT Navi / ワンキャリア</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Ranking -->
+<div class="section" style="background:#fff;padding:48px 0">
+  <div class="container">
+    <div class="section-title">🏆 おすすめランキング TOP8</div>
+    <div class="section-sub">報酬額・確定率・対象年代を総合評価</div>
+
+    <!-- 1位 -->
+    <div class="agent-card rank-1">
+      <div class="rank-badge">1</div>
+      <div class="agent-name">キャリナビ</div>
+      <div class="agent-desc">30代のキャリア迷子を救うプロ集団</div>
+      <div class="agent-meta">
+        <span class="meta-tag meta-reward">💰 報酬 10,000円</span>
+        <span class="meta-tag meta-rate">✅ 確定率 81%</span>
+        <span class="meta-tag meta-target">👤 30代中心</span>
+      </div>
+      <div class="fit-box">
+        <div class="fit-title">🎯 こんな人に向いている</div>
+        <ul class="fit-list">
+          <li>30代でキャリアに迷っている人</li>
+          <li>「何がしたいか分からない」と感じている人</li>
+          <li>無料でプロのキャリア相談を受けたい人</li>
+        </ul>
+      </div>
+      <div class="features">
+        <div class="feature"><div class="feature-icon">🎯</div>キャリアコーチング</div>
+        <div class="feature"><div class="feature-icon">💬</div>無料相談</div>
+        <div class="feature"><div class="feature-icon">📊</div>適性診断</div>
+      </div>
+      <a class="cta-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7E4S6Q+5WEE+5ZEMP" target="_blank" rel="noopener">無料でキャリア相談する →</a>
+      <div class="cta-note">完全無料 ／ オンライン対応 ／ 相談だけでもOK</div>
+    </div>
+
+    <!-- 2位 -->
+    <div class="agent-card rank-2">
+      <div class="rank-badge">2</div>
+      <div class="agent-name">トキハナキャリア</div>
+      <div class="agent-desc">ハイクラス転職に特化。年収600万以上を目指すなら</div>
+      <div class="agent-meta">
+        <span class="meta-tag meta-reward">💰 報酬 15,000円</span>
+        <span class="meta-tag meta-target">👤 年収600万〜</span>
+      </div>
+      <div class="fit-box">
+        <div class="fit-title">🎯 こんな人に向いている</div>
+        <ul class="fit-list">
+          <li>現在の年収600万以上で、さらに上を目指す人</li>
+          <li>管理職・マネージャー経験がある人</li>
+          <li>外資系やコンサルへの転職を考えている人</li>
+        </ul>
+      </div>
+      <div class="features">
+        <div class="feature"><div class="feature-icon">💎</div>ハイクラス特化</div>
+        <div class="feature"><div class="feature-icon">🤝</div>専属コンサル</div>
+        <div class="feature"><div class="feature-icon">📈</div>年収UP実績多</div>
+      </div>
+      <a class="cta-btn cta-btn-sub" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+6UHH82+4P5Q+HV7V6" target="_blank" rel="noopener">無料で登録する →</a>
+      <div class="cta-note">完全無料 ／ ハイクラス求人多数</div>
+    </div>
+
+    <!-- 3位 -->
+    <div class="agent-card rank-3">
+      <div class="rank-badge">3</div>
+      <div class="agent-name">ASSIGN AGENT</div>
+      <div class="agent-desc">若手ハイエンド特化。20〜30代のキャリアアップに</div>
+      <div class="agent-meta">
+        <span class="meta-tag meta-reward">💰 報酬 7,875円</span>
+        <span class="meta-tag meta-rate">✅ 確定率 45.8%</span>
+        <span class="meta-tag meta-target">👤 20〜30代</span>
+      </div>
+      <div class="fit-box">
+        <div class="fit-title">🎯 こんな人に向いている</div>
+        <ul class="fit-list">
+          <li>20〜30代で年収アップを目指す人</li>
+          <li>プロのエージェントにキャリア設計を相談したい人</li>
+          <li>ハイエンド志向の若手ビジネスパーソン</li>
+        </ul>
+      </div>
+      <div class="features">
+        <div class="feature"><div class="feature-icon">🚀</div>若手特化</div>
+        <div class="feature"><div class="feature-icon">💼</div>ハイエンド求人</div>
+        <div class="feature"><div class="feature-icon">📱</div>アプリ対応</div>
+      </div>
+      <a class="cta-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">無料でキャリア相談する →</a>
+      <div class="cta-note">完全無料 ／ スマホで3分登録</div>
+    </div>
+
+    <!-- 4位 -->
+    <div class="agent-card rank-other">
+      <div class="rank-badge">4</div>
+      <div class="agent-name">UZUZ（ウズウズ）</div>
+      <div class="agent-desc">第二新卒・既卒専門。初めての転職を徹底サポート</div>
+      <div class="agent-meta">
+        <span class="meta-tag meta-reward">💰 報酬 9,000円</span>
+        <span class="meta-tag meta-rate">✅ 確定率 59%</span>
+        <span class="meta-tag meta-target">👤 20代中心</span>
+      </div>
+      <div class="fit-box">
+        <div class="fit-title">🎯 こんな人に向いている</div>
+        <ul class="fit-list">
+          <li>20代で初めての転職を考えている人</li>
+          <li>第二新卒・既卒で正社員を目指す人</li>
+          <li>ブラック企業から脱出したい人</li>
+        </ul>
+      </div>
+      <a class="cta-btn cta-btn-sub" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DQR8HE+33T0+60WN5" target="_blank" rel="noopener">UZUZに無料相談する →</a>
+      <div class="cta-note">完全無料 ／ 書類添削・面接対策あり</div>
+    </div>
+
+    <!-- 5位 -->
+    <div class="agent-card rank-other">
+      <div class="rank-badge">5</div>
+      <div class="agent-name">転職AGENT Navi</div>
+      <div class="agent-desc">自分に合うエージェントが見つかる比較サイト</div>
+      <div class="agent-meta">
+        <span class="meta-tag meta-reward">💰 報酬 8,000円</span>
+        <span class="meta-tag meta-target">👤 全年代</span>
+      </div>
+      <div class="fit-box">
+        <div class="fit-title">🎯 こんな人に向いている</div>
+        <ul class="fit-list">
+          <li>どのエージェントを使えばいいか分からない人</li>
+          <li>複数のエージェントを比較して選びたい人</li>
+          <li>自分に合ったサポートを受けたい人</li>
+        </ul>
+      </div>
+      <a class="cta-btn cta-btn-sub" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DODI2A+5BJK+5YJRM" target="_blank" rel="noopener">エージェントを比較する →</a>
+      <div class="cta-note">完全無料 ／ 最短1分で診断</div>
+    </div>
+
+    <!-- 6位 -->
+    <div class="agent-card rank-other">
+      <div class="rank-badge">6</div>
+      <div class="agent-name">ワンキャリア転職</div>
+      <div class="agent-desc">企業の年収・クチコミ・選考対策が満載</div>
+      <div class="agent-meta">
+        <span class="meta-tag meta-reward">💰 報酬 3,000円</span>
+        <span class="meta-tag meta-rate">✅ 確定率 50%</span>
+        <span class="meta-tag meta-target">👤 全年代</span>
+      </div>
+      <div class="fit-box">
+        <div class="fit-title">🎯 こんな人に向いている</div>
+        <ul class="fit-list">
+          <li>大手・優良企業の内部情報を知りたい人</li>
+          <li>企業の口コミや選考フローを事前に調べたい人</li>
+          <li>年収相場を把握して交渉に臨みたい人</li>
+        </ul>
+      </div>
+      <a class="cta-btn cta-btn-sub" href="https://px.a8.net/svt/ejp?a8mat=4BC3YU+1L5MUQ+5O7E+BYT9F" target="_blank" rel="noopener">企業のクチコミを見る →</a>
+      <div class="cta-note">完全無料 ／ 企業の年収データ公開中</div>
+    </div>
+
+    <!-- 7位 -->
+    <div class="agent-card rank-other">
+      <div class="rank-badge">7</div>
+      <div class="agent-name">dodaチャレンジ</div>
+      <div class="agent-desc">障害者雇用枠に特化した転職支援</div>
+      <div class="agent-meta">
+        <span class="meta-tag meta-reward">💰 報酬 6,000円</span>
+        <span class="meta-tag meta-target">👤 障害をお持ちの方</span>
+      </div>
+      <div class="fit-box">
+        <div class="fit-title">🎯 こんな人に向いている</div>
+        <ul class="fit-list">
+          <li>障害者手帳をお持ちで転職を考えている人</li>
+          <li>障害者雇用枠での就職を目指す人</li>
+          <li>配慮のある職場環境を探している人</li>
+        </ul>
+      </div>
+      <a class="cta-btn cta-btn-sub" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+DML78Y+47GS+5ZU29" target="_blank" rel="noopener">dodaチャレンジに相談する →</a>
+      <div class="cta-note">完全無料 ／ 専門アドバイザーが対応</div>
+    </div>
+
+    <!-- 8位 -->
+    <div class="agent-card rank-other">
+      <div class="rank-badge">8</div>
+      <div class="agent-name">介護JJ</div>
+      <div class="agent-desc">介護職専門の転職エージェント</div>
+      <div class="agent-meta">
+        <span class="meta-tag meta-reward">💰 報酬 10,000円</span>
+        <span class="meta-tag meta-rate">✅ 確定率 66.7%</span>
+        <span class="meta-tag meta-target">👤 介護職</span>
+      </div>
+      <div class="fit-box">
+        <div class="fit-title">🎯 こんな人に向いている</div>
+        <ul class="fit-list">
+          <li>介護職で転職を考えている人</li>
+          <li>介護業界でキャリアアップしたい人</li>
+          <li>より良い待遇の施設を探している人</li>
+        </ul>
+      </div>
+      <a class="cta-btn cta-btn-sub" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+BAN2YA+52NU+BWVTE" target="_blank" rel="noopener">介護JJに相談する →</a>
+      <div class="cta-note">完全無料 ／ 介護業界に特化</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Comparison Table -->
+<div class="section">
+  <div class="container">
+    <div class="section-title">📊 一目で比較</div>
+    <div class="section-sub">スマホは横スクロールで全項目チェック</div>
+    <div class="compare-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th>エージェント</th>
+            <th>対象年代</th>
+            <th>特徴</th>
+            <th>向いている人</th>
+            <th>おすすめ度</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>キャリナビ</td>
+            <td>30代中心</td>
+            <td>キャリアコーチング</td>
+            <td>何がしたいか迷う人</td>
+            <td>⭐⭐⭐⭐⭐</td>
+          </tr>
+          <tr>
+            <td>トキハナキャリア</td>
+            <td>30代〜</td>
+            <td>ハイクラス特化</td>
+            <td>年収600万〜の人</td>
+            <td>⭐⭐⭐⭐⭐</td>
+          </tr>
+          <tr>
+            <td>ASSIGN AGENT</td>
+            <td>20〜30代</td>
+            <td>若手ハイエンド</td>
+            <td>年収UP狙いの若手</td>
+            <td>⭐⭐⭐⭐⭐</td>
+          </tr>
+          <tr>
+            <td>UZUZ</td>
+            <td>20代</td>
+            <td>第二新卒専門</td>
+            <td>初めての転職の人</td>
+            <td>⭐⭐⭐⭐</td>
+          </tr>
+          <tr>
+            <td>転職AGENT Navi</td>
+            <td>全年代</td>
+            <td>エージェント比較</td>
+            <td>どこがいいか迷う人</td>
+            <td>⭐⭐⭐⭐</td>
+          </tr>
+          <tr>
+            <td>ワンキャリア</td>
+            <td>全年代</td>
+            <td>企業クチコミ</td>
+            <td>企業情報を調べたい人</td>
+            <td>⭐⭐⭐⭐</td>
+          </tr>
+          <tr>
+            <td>dodaチャレンジ</td>
+            <td>全年代</td>
+            <td>障害者雇用特化</td>
+            <td>障害をお持ちの方</td>
+            <td>⭐⭐⭐⭐</td>
+          </tr>
+          <tr>
+            <td>介護JJ</td>
+            <td>全年代</td>
+            <td>介護業界特化</td>
+            <td>介護職の方</td>
+            <td>⭐⭐⭐⭐</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Skill Up Section -->
+<div class="section" style="background:#fff;padding:48px 0">
+  <div class="container">
+    <div class="section-title">📚 スキルアップ・副業</div>
+    <div class="section-sub">転職前のスキルアップ、副業で収入アップ</div>
+
+    <div class="agent-card">
+      <div class="agent-name" style="padding-left:0">ブラッシュアップ・ジャパン</div>
+      <div class="agent-desc" style="padding-left:0">AI時代のスキルアップ・資格取得を支援</div>
+      <div class="agent-meta">
+        <span class="meta-tag meta-reward">💰 報酬 5,000円</span>
+        <span class="meta-tag meta-rate">✅ 確定率 53%</span>
+      </div>
+      <div class="fit-box">
+        <div class="fit-title">🎯 こんな人に向いている</div>
+        <ul class="fit-list">
+          <li>AI時代に備えてスキルアップしたい人</li>
+          <li>資格を取ってキャリアアップしたい人</li>
+          <li>リスキリング（学び直し）をしたい人</li>
+        </ul>
+      </div>
+      <a class="cta-btn cta-btn-sub" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DUX9PU+10SQ+BWVTE" target="_blank" rel="noopener">スキルアップ講座を見る →</a>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-name" style="padding-left:0">ココナラ</div>
+      <div class="agent-desc" style="padding-left:0">自分のスキルを売って副業を始めよう</div>
+      <div class="agent-meta">
+        <span class="meta-tag meta-reward">💰 報酬 278円</span>
+        <span class="meta-tag meta-rate">✅ 確定率 100%</span>
+      </div>
+      <div class="fit-box">
+        <div class="fit-title">🎯 こんな人に向いている</div>
+        <ul class="fit-list">
+          <li>副業を始めたい人</li>
+          <li>自分のスキルを売って収入を得たい人</li>
+          <li>在宅で稼ぎたい人</li>
+        </ul>
+      </div>
+      <a class="cta-btn cta-btn-sub" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+62I3SI+2PEO+639IP" target="_blank" rel="noopener">ココナラで出品を始める →</a>
+    </div>
+
+    <div class="agent-card">
+      <div class="agent-name" style="padding-left:0">PR市場</div>
+      <div class="agent-desc" style="padding-left:0">ビジネスのPR・プレスリリースを配信</div>
+      <div class="agent-meta">
+        <span class="meta-tag meta-reward">💰 報酬 6,000円</span>
+      </div>
+      <div class="fit-box">
+        <div class="fit-title">🎯 こんな人に向いている</div>
+        <ul class="fit-list">
+          <li>自分のビジネスを広めたい人</li>
+          <li>プレスリリースを配信したい人</li>
+          <li>広報・マーケティング担当者</li>
+        </ul>
+      </div>
+      <a class="cta-btn cta-btn-sub" href="https://px.a8.net/svt/ejp?a8mat=4BC9FE+AWY41E+5HTE+5YZ76" target="_blank" rel="noopener">PR市場を見る →</a>
+    </div>
+  </div>
+</div>
+
+<!-- FAQ -->
+<div class="section">
+  <div class="container">
+    <div class="section-title">❓ よくある質問</div>
+    <div class="section-sub">転職エージェントについての疑問を解消</div>
+
+    <div class="faq-item">
+      <div class="faq-q">Q. 転職エージェントは本当に無料ですか？</div>
+      <div class="faq-a">はい、すべて完全無料です。エージェントは企業から紹介手数料を受け取るビジネスモデルのため、求職者に費用は一切かかりません。</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Q. 複数のエージェントに登録しても大丈夫？</div>
+      <div class="faq-a">むしろ推奨です。2〜3社に登録して比較するのがベストプラクティスです。それぞれ得意分野が違うため、幅広い求人に出会えます。</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Q. 転職するか決めてなくても相談できる？</div>
+      <div class="faq-a">もちろんです。「今の市場価値を知りたい」「キャリアの方向性を相談したい」など、情報収集目的の相談も歓迎されます。</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Q. 20代におすすめのエージェントは？</div>
+      <div class="faq-a">年収アップなら「ASSIGN AGENT」、第二新卒・既卒なら「UZUZ」がおすすめです。迷ったら両方登録して比較しましょう。</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q">Q. 30代で転職は遅い？</div>
+      <div class="faq-a">全く遅くありません。30代は経験とスキルが評価される年代です。「キャリナビ」でプロに相談すれば、あなたの強みを活かした転職プランが見つかります。</div>
+    </div>
+  </div>
+</div>
+
+<!-- Final CTA -->
+<div class="section" style="background:linear-gradient(135deg,#1a1a2e,#0f3460);padding:48px 0;color:#fff;text-align:center">
+  <div class="container">
+    <div style="font-size:24px;font-weight:900;margin-bottom:12px">迷ったら、まず無料相談から。</div>
+    <div style="font-size:15px;opacity:.85;margin-bottom:28px">話すだけで視界が開けます。<br>登録は3分、相談は完全無料です。</div>
+    <div style="display:flex;flex-direction:column;gap:12px;max-width:400px;margin:0 auto">
+      <a class="cta-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7E4S6Q+5WEE+5ZEMP" target="_blank" rel="noopener">👑 キャリナビに相談する（人気No.1）</a>
+      <a class="cta-btn" style="background:linear-gradient(135deg,#FF6F00,#E65100)" href="https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6" target="_blank" rel="noopener">🚀 ASSIGN AGENTに相談する（20-30代）</a>
+      <a class="cta-btn cta-btn-sub" href="https://px.a8.net/svt/ejp?a8mat=4BCBRC+DQR8HE+33T0+60WN5" target="_blank" rel="noopener">🔰 UZUZに相談する（第二新卒）</a>
+    </div>
+  </div>
+</div>
+
+<!-- Footer -->
+<div class="footer">
+  <div class="footer-brand">nagi_career</div>
+  <p>キャリアの教科書 ｜ 20〜30代の転職・キャリアを応援</p>
+  <p style="margin-top:16px;font-size:11px;opacity:.5">※ 当サイトはアフィリエイトプログラムに参加しています。<br>リンク先のサービスは各企業が運営しています。</p>
+</div>
+
+<!-- Floating CTA -->
+<div class="float-cta">
+  <span class="float-cta-text">迷ったらまずここ →</span>
+  <a class="float-cta-btn" href="https://px.a8.net/svt/ejp?a8mat=4BC9F9+7E4S6Q+5WEE+5ZEMP" target="_blank" rel="noopener">無料相談する</a>
+</div>
+
+</body>
+</html>

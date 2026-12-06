@@ -29,7 +29,7 @@
       "imageType": "comparison",
       "affiliates": ["assign", "uzuz", "agentnavi"],
       "hashtags": ["業界研究", "年収", "転職市場", "キャリア", "就活"]
-    },
+    }
   ],
   "affiliateLinks": {
     "assign": {
@@ -66,6 +66,49 @@
       "reward": 8000,
       "description": "自分に合うエージェントが見つかる",
       "cta": "転職AGENT Naviで比較する"
+    },
+    "carinavi": {
+      "name": "キャリナビ",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+7E4S6Q+5WEE+5ZEMP",
+      "reward": 10000,
+      "description": "30代のキャリア迷子を救うプロ集団",
+      "cta": "キャリナビに無料相談する"
+    },
+    "tokihana": {
+      "name": "トキハナキャリア",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+6UHH82+4P5Q+HV7V6",
+      "reward": 15000,
+      "description": "ハイクラス転職特化。年収600万以上",
+      "cta": "トキハナキャリアに無料登録する"
+    },
+    "dodachallenge": {
+      "name": "dodaチャレンジ",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC36H+DML78Y+47GS+5ZU29",
+      "reward": 6000,
+      "description": "障害者雇用枠に特化した転職支援",
+      "cta": "dodaチャレンジに相談する"
+    },
+    "brushup": {
+      "name": "ブラッシュアップ・ジャパン",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BCBRC+DUX9PU+10SQ+BWVTE",
+      "reward": 5000,
+      "description": "AI時代のスキルアップ・資格取得支援",
+      "cta": "スキルアップ講座を見る"
+    },
+    "kaigojj": {
+      "name": "介護JJ",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9FE+BAN2YA+52NU+BWVTE",
+      "reward": 10000,
+      "description": "介護職専門の転職エージェント",
+      "cta": "介護JJに相談する"
+    },
+    "prichiba": {
+      "name": "PR市場",
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9FE+AWY41E+5HTE+5YZ76",
+      "reward": 6000,
+      "description": "ビジネスのPR・プレスリリース配信",
+      "cta": "PR市場を見る"
     }
-  }
+  },
+  "agentListPage": "https://takuya258222-droid.github.io/AI/agents/"
 }
