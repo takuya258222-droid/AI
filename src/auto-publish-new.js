@@ -75,7 +75,7 @@ async function insertImage(page, imgPath) {
   } catch(e) { console.log("    Err: " + e.message); return false; }
 }
 
-async function typeTextLink(page, anchorText, url) {
+async function typeTextLink(page, anchorText, url, { newline = true } = {}) {
   await page.keyboard.type(anchorText, { delay: 3 });
   await sleep(300);
   for (let i = 0; i < [...anchorText].length; i++) {
@@ -90,8 +90,7 @@ async function typeTextLink(page, anchorText, url) {
   }
   await page.keyboard.press("End");
   await sleep(100);
-  await page.keyboard.press("Enter");
-  await sleep(100);
+  if (newline) { await page.keyboard.press("Enter"); await sleep(100); }
   return result;
 }
 
@@ -175,7 +174,7 @@ async function main() {
   };
   let state = 'fresh';
   const ensureFresh = async () => {
-    if (state === 'para' || state === 'ul' || state === 'ol') { await enter(); await enter(); }
+    if (state === 'para' || state === 'ul' || state === 'ol' || state === 'cta') { await enter(); await enter(); }
     state = 'fresh';
   };
 
@@ -190,6 +189,18 @@ async function main() {
     if (line.includes(LP_URL) || line.includes(LINE_URL) || line.includes('おすすめ転職エージェント一覧') || line.startsWith('👉') || line.startsWith('📋') || line.startsWith('📱')) endIdx = i;
   }
 
+  // Mid-article affiliate links: a body line "[[PR:n]]" (n = 1-based index into affiliateLinks,
+  // or "[[PR]]" for the next unused one). With no marker in the body, links go in automatically
+  // at the end of sections 3 and 4 (never right after the lead).
+  const PR_MARK = /^\[\[PR(?::(\d+))?\]\]$/;
+  if (hasAffiliates && !rawLines.slice(0, endIdx).some(l => PR_MARK.test(l.trim()))) {
+    const heads = rawLines.map((l, k) => l.trim().startsWith('■') ? k : -1).filter(k => k >= 0 && k < endIdx);
+    const spots = [heads[3], heads[4]].filter(k => k !== undefined).slice(0, art.affiliateLinks.length);
+    for (const k of spots.reverse()) rawLines.splice(k, 0, '[[PR]]', '');
+    endIdx += spots.length * 2;
+  }
+  let nextPr = 0;
+
   const CIRCLED = "①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳";
   const isNum = k => /^\d+[.．]\s/.test((rawLines[k] || '').trim());
   const isListNeighbour = k => isNum(k - 1) || isNum(k + 1);
@@ -197,8 +208,18 @@ async function main() {
   let sectionIdx = 0;
   for (let i = 0; i < endIdx; i++) {
     const line = rawLines[i].trim();
-    if (!line || /アフィリエイト広告|【PR】|（PR）/.test(line)) { await ensureFresh(); continue; }
     let m;
+    if ((m = line.match(PR_MARK))) {
+      const link = art.affiliateLinks?.[m[1] ? +m[1] - 1 : nextPr];
+      if (m[1]) nextPr = Math.max(nextPr, +m[1]); else nextPr++;
+      if (!link) continue;
+      await ensureFresh();
+      await page.keyboard.type("【PR】👉 ", { delay: 3 });
+      await typeTextLink(page, link.text, link.url, { newline: false });
+      state = 'cta';
+      continue;
+    }
+    if (!line || /アフィリエイト広告|【PR】|（PR）/.test(line)) { await ensureFresh(); continue; }
     if (line.startsWith('■')) {
       await ensureFresh();
       await page.keyboard.type("## " + line.replace(/^■\s*/, ''), { delay: 3 });
