@@ -9,6 +9,17 @@ const ARTICLES_FILE = "/home/user/AI/src/nagi-articles.json";
 
 function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
 
+function escapeHtml(text) {
+  return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function uuid() {
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === "x" ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
 async function typeText(page, text) {
   const lines = text.split("\n");
   for (let i = 0; i < lines.length; i++) {
@@ -22,219 +33,230 @@ async function typeText(page, text) {
   }
 }
 
-async function uploadCoverImage(page, imgPath) {
-  console.log("  [Cover] Clicking icon...");
+async function uploadImageViaNewPage(context, imgPath) {
+  const page = await context.newPage();
+  let productionUrl = null;
+
+  page.on("response", async resp => {
+    if (resp.url().includes("note_eyecatch") && resp.request().method() === "POST") {
+      try { const j = await resp.json(); productionUrl = j.data?.url; } catch(e) {}
+    }
+  });
+
+  await page.goto("https://note.com/new", { waitUntil: "networkidle", timeout: 30000 });
+  await sleep(5000);
+  try { await page.waitForSelector("textarea", { timeout: 15000 }); }
+  catch(e) { await sleep(10000); }
+
+  // Type dummy title to create the note
+  const titleEl = page.locator("textarea").first();
+  await titleEl.click();
+  await titleEl.fill("tmp-" + Date.now());
+  await sleep(1000);
+
+  // Upload as eyecatch
   const coverSvg = page.locator('svg[aria-label="画像を追加"]');
-  if (await coverSvg.count() === 0) { console.log("  [Cover] Icon not found"); return false; }
-  await coverSvg.locator('../..').click();
+  if (await coverSvg.count() === 0) { await page.close(); return null; }
+  await coverSvg.locator("../..").click();
   await sleep(1500);
 
-  const uploadOpt = page.locator('text=画像をアップロード').first();
-  if (await uploadOpt.count() === 0) { console.log("  [Cover] Upload option not found"); return false; }
+  const uploadOpt = page.locator("text=画像をアップロード").first();
+  if (await uploadOpt.count() === 0) { await page.close(); return null; }
 
   const [fc] = await Promise.all([
-    page.waitForEvent('filechooser', { timeout: 8000 }),
+    page.waitForEvent("filechooser", { timeout: 8000 }),
     uploadOpt.click()
   ]);
   await fc.setFiles(imgPath);
-  console.log("  [Cover] File set, waiting for cropper...");
   await sleep(4000);
 
-  const saveBtn = page.locator('.ReactModalPortal button').filter({ hasText: '保存' }).first();
+  const saveBtn = page.locator(".ReactModalPortal button").filter({ hasText: "保存" }).first();
   if (await saveBtn.count() > 0) {
     await saveBtn.click({ force: true });
     await sleep(4000);
-    console.log("  [Cover] Saved!");
-    return true;
   }
-  console.log("  [Cover] Save button not found");
-  return false;
+
+  await page.close();
+  return productionUrl;
 }
 
-async function insertBodyImage(page, imgPath) {
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Enter");
-  await sleep(800);
+function buildBodyHtml(article, sectionImageUrls) {
+  const bodyParts = article.body.split(/(?=\n■ )/);
+  let html = "";
+  let imgIdx = 0;
 
-  const menuBtn = page.locator('.sc-876c5825-1').first();
-  if (await menuBtn.count() === 0 || !(await menuBtn.isVisible())) {
-    console.log("    [Img] Menu button not found/visible");
-    return false;
+  for (let i = 0; i < bodyParts.length; i++) {
+    const lines = bodyParts[i].split("\n");
+    for (const line of lines) {
+      if (line.trim() === "") {
+        html += `<p name="${uuid()}" id="${uuid()}"><br></p>`;
+      } else {
+        html += `<p name="${uuid()}" id="${uuid()}">${escapeHtml(line)}</p>`;
+      }
+    }
+
+    if (imgIdx < sectionImageUrls.length && sectionImageUrls[imgIdx]) {
+      const uid = uuid();
+      html += `<figure name="${uid}" id="${uid}"><img src="${sectionImageUrls[imgIdx]}" alt="" width="620" height="194"><figcaption></figcaption></figure>`;
+      imgIdx++;
+    }
   }
 
-  await menuBtn.click({ force: true });
-  await sleep(1000);
+  html += `<p name="${uuid()}" id="${uuid()}"><br></p>`;
+  html += `<p name="${uuid()}" id="${uuid()}">${escapeHtml(article.cta)}</p>`;
+  html += `<p name="${uuid()}" id="${uuid()}">${escapeHtml(article.ctaUrl)}</p>`;
+  html += `<p name="${uuid()}" id="${uuid()}"><br></p>`;
+  html += `<p name="${uuid()}" id="${uuid()}">${escapeHtml(article.ctaSub)}</p>`;
+  html += `<p name="${uuid()}" id="${uuid()}">${escapeHtml(article.ctaSubUrl)}</p>`;
 
-  const imgBtn = page.locator('button').filter({ hasText: /^画像$/ }).first();
-  if (await imgBtn.count() === 0) {
-    console.log("    [Img] 画像 button not found");
-    await page.keyboard.press("Escape");
-    return false;
-  }
-
-  try {
-    const [fc] = await Promise.all([
-      page.waitForEvent('filechooser', { timeout: 8000 }),
-      imgBtn.click()
-    ]);
-    await fc.setFiles(imgPath);
-    await sleep(5000);
-
-    const hasImg = await page.evaluate(() => {
-      const pm = document.querySelector('.ProseMirror');
-      return pm ? pm.querySelectorAll('img, figure.image').length : 0;
-    });
-    console.log("    [Img] Images in editor:", hasImg);
-
-    await page.keyboard.press("ArrowDown");
-    await sleep(300);
-    await page.keyboard.press("Enter");
-    await sleep(300);
-    return true;
-  } catch (e) {
-    console.log("    [Img] Failed:", e.message.substring(0, 80));
-    await page.keyboard.press("Escape");
-    await sleep(500);
-    return false;
-  }
+  return html;
 }
 
 async function addHashtags(page, hashtags) {
-  console.log("  [Tags] Adding", hashtags.length, "hashtags...");
-
   const input = page.locator('input[placeholder*="ハッシュタグ"]').first();
   if (await input.count() === 0) {
-    console.log("  [Tags] Input not found, trying fallback...");
-    const anyInput = page.locator('.publish-settings input, [class*="tag"] input, [class*="hash"] input').first();
-    if (await anyInput.count() === 0) {
-      console.log("  [Tags] No input found");
-      return;
-    }
-    for (const tag of hashtags.slice(0, 15)) {
-      await anyInput.click();
-      await anyInput.fill(tag);
-      await sleep(300);
-      await page.keyboard.press("Enter");
-      await sleep(500);
-    }
-  } else {
-    for (const tag of hashtags.slice(0, 15)) {
-      await input.click();
-      await input.fill(tag);
-      await sleep(300);
-      await page.keyboard.press("Enter");
-      await sleep(500);
-    }
+    console.log("  [Tags] Input not found");
+    return;
   }
-  console.log("  [Tags] Done");
+  for (const tag of hashtags.slice(0, 15)) {
+    await input.click();
+    await input.fill(tag);
+    await sleep(300);
+    await page.keyboard.press("Enter");
+    await sleep(500);
+  }
+  console.log(`  [Tags] Added ${Math.min(hashtags.length, 15)} tags`);
 }
 
-async function postArticle(context, article, articleIndex) {
-  const page = await context.newPage();
+async function postArticle(context, article) {
   console.log(`\n${"=".repeat(60)}`);
   console.log(`ARTICLE ${article.number}: ${article.title}`);
   console.log(`${"=".repeat(60)}`);
 
+  // Phase 1: Upload all images via separate pages to get production URLs
+  console.log("  [Phase 1] Uploading images...");
+  const sectionImages = article.sectionImages || [];
+  const sectionPaths = sectionImages.map(si => path.join(IMAGES_DIR, `${si.id}.png`)).filter(p => fs.existsSync(p));
+  const coverPath = path.join(IMAGES_DIR, `cover_no${article.number}.png`);
+
+  // Upload section images first
+  const sectionUrls = [];
+  for (let i = 0; i < sectionPaths.length; i++) {
+    console.log(`    Section ${i+1}/${sectionPaths.length}: ${path.basename(sectionPaths[i])}`);
+    const url = await uploadImageViaNewPage(context, sectionPaths[i]);
+    sectionUrls.push(url);
+    if (url) console.log(`      OK: ${url.substring(60, 120)}...`);
+    else console.log(`      FAILED`);
+  }
+  console.log(`  [Phase 1] Got ${sectionUrls.filter(Boolean).length}/${sectionPaths.length} section URLs`);
+
+  // Phase 2: Create the actual article
+  console.log("  [Phase 2] Creating article...");
+  const page = await context.newPage();
+
+  page.on("response", async resp => {
+    if (resp.url().includes("note_eyecatch") && resp.request().method() === "POST") {
+      try { const j = await resp.json(); console.log(`    Cover uploaded: ${j.data?.url?.substring(60, 120)}...`); } catch(e) {}
+    }
+  });
+
   await page.goto("https://note.com/new", { waitUntil: "networkidle", timeout: 30000 });
   await sleep(5000);
-
-  try { await page.waitForSelector('textarea', { timeout: 15000 }); }
+  try { await page.waitForSelector("textarea", { timeout: 15000 }); }
   catch(e) { await sleep(10000); }
 
-  // 1. Title
-  console.log("  [Title] Filling...");
-  const titleEl = page.locator('textarea').first();
+  // Title
+  const titleEl = page.locator("textarea").first();
   await titleEl.click();
   await titleEl.fill(article.title);
-  await sleep(1000);
+  await sleep(1500);
 
-  // 2. Cover image
-  const coverPath = path.join(IMAGES_DIR, `cover_no${article.number}.png`);
+  // Cover image
   if (fs.existsSync(coverPath)) {
-    await uploadCoverImage(page, coverPath);
-  }
-
-  // 3. Click into body editor
-  console.log("  [Body] Entering editor...");
-  const pm = page.locator('.ProseMirror').first();
-  await pm.click();
-  await sleep(500);
-
-  // 4. Type body text with section images interspersed
-  const bodyParts = splitBodyAtSections(article.body);
-  const sectionImages = article.sectionImages || [];
-
-  for (let i = 0; i < bodyParts.length; i++) {
-    console.log(`  [Body] Section ${i + 1}/${bodyParts.length} (${bodyParts[i].length} chars)...`);
-    await typeText(page, bodyParts[i]);
-    await sleep(500);
-
-    if (i < sectionImages.length) {
-      const imgPath = path.join(IMAGES_DIR, `${sectionImages[i].id}.png`);
-      if (fs.existsSync(imgPath)) {
-        console.log(`  [Body] Inserting image: ${sectionImages[i].id}`);
-        const ok = await insertBodyImage(page, imgPath);
-        if (!ok) {
-          await page.keyboard.press("Enter");
-          await sleep(300);
-        }
+    console.log("  [Cover] Uploading...");
+    const coverSvg = page.locator('svg[aria-label="画像を追加"]');
+    if (await coverSvg.count() > 0) {
+      await coverSvg.locator("../..").click();
+      await sleep(1500);
+      const [fc] = await Promise.all([
+        page.waitForEvent("filechooser", { timeout: 8000 }),
+        page.locator("text=画像をアップロード").first().click()
+      ]);
+      await fc.setFiles(coverPath);
+      await sleep(4000);
+      const saveBtn = page.locator(".ReactModalPortal button").filter({ hasText: "保存" }).first();
+      if (await saveBtn.count() > 0) {
+        await saveBtn.click({ force: true });
+        await sleep(4000);
       }
+      console.log("  [Cover] Done");
     }
   }
 
-  // 5. CTA section
-  console.log("  [CTA] Adding...");
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Enter");
-  await typeText(page, article.cta);
-  await page.keyboard.press("Enter");
-  await typeText(page, article.ctaUrl);
-  await page.keyboard.press("Enter");
-  await page.keyboard.press("Enter");
-  await typeText(page, article.ctaSub);
-  await page.keyboard.press("Enter");
-  await typeText(page, article.ctaSubUrl);
+  // Enter minimal text into editor body
+  const pm = page.locator(".ProseMirror").first();
+  await pm.click();
+  await sleep(500);
+  await page.keyboard.type(".", { delay: 2 });
   await sleep(500);
 
-  // 6. Screenshot before save
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await sleep(500);
-  await page.screenshot({ path: `${SS}/post_art${article.number}_top.png` });
-
-  // 7. Save as draft
-  console.log("  [Save] Saving draft...");
+  // Initial save
   await page.keyboard.press("Control+s");
   await sleep(3000);
 
-  const saveBtn = page.locator('button').filter({ hasText: '下書き保存' }).first();
-  if (await saveBtn.count() > 0) {
-    await saveBtn.click({ force: true });
-    await sleep(3000);
+  // Phase 3: Intercept save and inject full body with production image URLs
+  console.log("  [Phase 3] Injecting body with images...");
+  const bodyHtml = buildBodyHtml(article, sectionUrls);
+
+  let intercepted = false;
+  await page.route("**/draft_save**", async route => {
+    try {
+      const body = JSON.parse(route.request().postData());
+      body.body = bodyHtml;
+      body.name = article.title;
+      intercepted = true;
+      await route.continue({ postData: JSON.stringify(body) });
+    } catch(e) { await route.continue(); }
+  });
+
+  // Trigger save by modifying content
+  await pm.click();
+  await sleep(300);
+  await page.keyboard.press("Backspace");
+  await page.keyboard.type(" ");
+  await sleep(500);
+  await page.keyboard.press("Control+s");
+  await sleep(5000);
+  await page.unroute("**/draft_save**");
+
+  if (!intercepted) {
+    console.log("  [Warning] First intercept failed, retrying...");
+    await page.route("**/draft_save**", async route => {
+      try {
+        const body = JSON.parse(route.request().postData());
+        body.body = bodyHtml;
+        body.name = article.title;
+        intercepted = true;
+        await route.continue({ postData: JSON.stringify(body) });
+      } catch(e) { await route.continue(); }
+    });
+    await page.keyboard.type("x");
+    await sleep(300);
+    await page.keyboard.press("Control+s");
+    await sleep(5000);
+    await page.unroute("**/draft_save**");
   }
 
-  // Count images in editor before leaving
-  const imgCount = await page.evaluate(() => {
-    const pm = document.querySelector('.ProseMirror');
-    return pm ? pm.querySelectorAll('img, figure.image').length : 0;
-  });
-  const charCount = await page.evaluate(() => {
-    const m = document.body.innerText.match(/(\d[\d,]*)\s*文字/);
-    return m ? m[0] : 'unknown';
-  });
-  console.log(`  [Editor] Images: ${imgCount}, Chars: ${charCount}`);
+  console.log(`  [Save] Intercepted: ${intercepted}`);
 
-  // 8. Add hashtags via publish settings
-  console.log("  [Publish] Opening settings...");
-  const publishBtn = page.locator('button').filter({ hasText: '公開に進む' }).first();
+  // Phase 4: Hashtags
+  console.log("  [Phase 4] Hashtags...");
+  const publishBtn = page.locator("button").filter({ hasText: "公開に進む" }).first();
   if (await publishBtn.count() > 0) {
     await publishBtn.click();
     await sleep(3000);
-
     await addHashtags(page, article.hashtags);
-    await page.screenshot({ path: `${SS}/post_art${article.number}_tags.png` });
-
-    // Go back to editor (click キャンセル)
-    const cancelBtn = page.locator('button').filter({ hasText: 'キャンセル' }).first();
+    const cancelBtn = page.locator("button").filter({ hasText: "キャンセル" }).first();
     if (await cancelBtn.count() > 0) {
       await cancelBtn.click();
       await sleep(2000);
@@ -245,25 +267,28 @@ async function postArticle(context, article, articleIndex) {
   await page.keyboard.press("Control+s");
   await sleep(3000);
 
-  await page.screenshot({ path: `${SS}/post_art${article.number}_final.png` });
+  // Phase 5: Verify
+  const editUrl = page.url();
+  await page.goto(editUrl, { waitUntil: "networkidle", timeout: 30000 });
+  await sleep(5000);
 
-  // Save updated cookies
+  const result = await page.evaluate(() => {
+    const pm = document.querySelector(".ProseMirror");
+    return {
+      imgCount: pm?.querySelectorAll("img").length || 0,
+      figCount: pm?.querySelectorAll("figure").length || 0,
+      charCount: document.body.innerText.match(/(\d[\d,]*)\s*文字/)?.[0] || "unknown"
+    };
+  });
+
+  console.log(`  [Done] Images: ${result.imgCount}, Figures: ${result.figCount}, Chars: ${result.charCount}`);
+  await page.screenshot({ path: `${SS}/post_art${article.number}_verified.png` });
+
   const newState = await context.storageState();
   fs.writeFileSync(AUTH_FILE, JSON.stringify(newState, null, 2));
-
   await page.close();
-  return { number: article.number, images: imgCount, chars: charCount };
-}
 
-function splitBodyAtSections(body) {
-  const parts = body.split(/(?=\n■ )/);
-  if (parts.length <= 3) return parts;
-  const result = [];
-  const chunkSize = Math.ceil(parts.length / 4);
-  for (let i = 0; i < parts.length; i += chunkSize) {
-    result.push(parts.slice(i, i + chunkSize).join(""));
-  }
-  return result.slice(0, 4);
+  return { number: article.number, images: result.imgCount, chars: result.charCount, intercepted };
 }
 
 async function main() {
@@ -272,7 +297,6 @@ async function main() {
   const toPost = articleNum ? articles.filter(a => a.number === articleNum) : articles;
 
   if (toPost.length === 0) { console.log("No articles to post"); return; }
-
   fs.mkdirSync(SS, { recursive: true });
 
   const storageState = JSON.parse(fs.readFileSync(AUTH_FILE, "utf8"));
@@ -289,10 +313,10 @@ async function main() {
   const results = [];
   for (const article of toPost) {
     try {
-      const r = await postArticle(context, article, results.length);
+      const r = await postArticle(context, article);
       results.push(r);
       console.log(`\n  >>> Article ${article.number} DONE <<<`);
-      await sleep(3000);
+      await sleep(5000);
     } catch (e) {
       console.error(`  !!! Article ${article.number} FAILED: ${e.message}`);
       results.push({ number: article.number, error: e.message.substring(0, 100) });
@@ -302,7 +326,7 @@ async function main() {
   console.log("\n\n========== RESULTS ==========");
   results.forEach(r => {
     if (r.error) console.log(`Art ${r.number}: FAILED - ${r.error}`);
-    else console.log(`Art ${r.number}: OK (${r.images} images, ${r.chars})`);
+    else console.log(`Art ${r.number}: OK (${r.images} images, ${r.chars}, intercepted: ${r.intercepted})`);
   });
 
   await browser.close();
