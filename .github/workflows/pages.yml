@@ -1,7 +1,7 @@
 name: Deploy to GitHub Pages
 on:
   push:
-    branches: ["claude/jolly-edison-bzgzfi", "claude/github-check-tezbwr"]
+    branches: ["main", "claude/jolly-edison-bzgzfi", "claude/github-check-tezbwr"]
     paths: ["docs/**", ".github/kansai_guard.json"]
   workflow_dispatch:
 
