@@ -50,11 +50,12 @@ const T = THEMES[themeIdx];
 
 async function main() {
   const browser = await chromium.launch({ headless: true, args: ["--no-sandbox"] });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 670 } });
+  const coverPage = await browser.newPage({ viewport: { width: 1280, height: 670 } });
+  const secPage = await browser.newPage({ viewport: { width: 1280, height: 900 } });
 
   // === COVER IMAGE (1280x670) ===
   const coverPath = path.join(outputDir, `cover_article${art.id || 'x'}.png`);
-  await page.setContent(`<!DOCTYPE html><html><head><style>
+  await coverPage.setContent(`<!DOCTYPE html><html><head><style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1280px;height:670px;background:${T.bg};font-family:'Noto Sans JP',sans-serif;overflow:hidden;position:relative}
@@ -88,33 +89,33 @@ h1 em{font-style:normal;color:${T.accent2}}
 <div class="dots">${sections.slice(0,6).map((_,i)=>`<div class="dot${i===0?' active':''}"></div>`).join('')}</div>
 </body></html>`);
   await sleep(500);
-  await page.screenshot({ path: coverPath });
+  await coverPage.screenshot({ path: coverPath });
   console.log(`  Cover: ${coverPath}`);
 
-  // === SECTION IMAGES (1280x670 each) ===
+  // === SECTION IMAGES (1280x900 each) ===
   const sectionPaths = [];
   for (let i = 0; i < sections.length; i++) {
     const secPath = path.join(outputDir, `sec${art.id || 'x'}_${i + 1}.png`);
-    await page.setContent(`<!DOCTYPE html><html><head><style>
+    await secPage.setContent(`<!DOCTYPE html><html><head><style>
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:1280px;height:670px;background:${T.bg};font-family:'Noto Sans JP',sans-serif;overflow:hidden;position:relative}
-.accent-bar{position:absolute;left:0;top:0;width:4px;height:100%;background:linear-gradient(180deg,${T.accent},transparent)}
+body{width:1280px;height:900px;background:${T.bg};font-family:'Noto Sans JP',sans-serif;overflow:hidden;position:relative}
+.accent-bar{position:absolute;left:0;top:0;width:5px;height:100%;background:linear-gradient(180deg,${T.accent},transparent)}
 .grid{position:absolute;inset:0;background-image:linear-gradient(${T.line} 1px,transparent 1px),linear-gradient(90deg,${T.line} 1px,transparent 1px);background-size:80px 80px}
-.num-bg{position:absolute;right:60px;bottom:20px;font-size:280px;font-weight:900;color:${T.accent}08;line-height:1;font-family:sans-serif}
-.border-top{position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,${T.accent},transparent 60%)}
-.content{position:relative;z-index:1;padding:80px 100px;height:100%;display:flex;flex-direction:column;justify-content:center}
-.section-label{display:flex;align-items:center;gap:16px;margin-bottom:30px}
-.section-num{font-size:14px;font-weight:700;color:${T.accent};letter-spacing:4px;border:1px solid ${T.accent}40;padding:6px 16px;border-radius:4px}
+.num-bg{position:absolute;right:60px;bottom:30px;font-size:360px;font-weight:900;color:${T.accent}08;line-height:1;font-family:sans-serif}
+.border-top{position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,${T.accent},transparent 60%)}
+.content{position:relative;z-index:1;padding:120px 120px;height:100%;display:flex;flex-direction:column;justify-content:center}
+.section-label{display:flex;align-items:center;gap:16px;margin-bottom:40px}
+.section-num{font-size:16px;font-weight:700;color:${T.accent};letter-spacing:5px;border:1px solid ${T.accent}40;padding:8px 20px;border-radius:4px}
 .section-line{flex:1;height:1px;background:linear-gradient(90deg,${T.accent}40,transparent)}
-h1{font-size:52px;font-weight:900;color:#fff;line-height:1.3;max-width:800px}
-.brand{position:absolute;bottom:30px;left:100px;font-size:12px;color:${T.accent}50;letter-spacing:4px;font-weight:700}
-.dots{position:absolute;bottom:30px;right:60px;display:flex;gap:8px}
-.dot{width:8px;height:8px;border-radius:50%;background:${T.accent}20;border:1px solid ${T.accent}30}
+h1{font-size:60px;font-weight:900;color:#fff;line-height:1.35;max-width:900px}
+.brand{position:absolute;bottom:40px;left:120px;font-size:13px;color:${T.accent}50;letter-spacing:5px;font-weight:700}
+.dots{position:absolute;bottom:40px;right:80px;display:flex;gap:10px}
+.dot{width:10px;height:10px;border-radius:50%;background:${T.accent}20;border:1px solid ${T.accent}30}
 .dot.active{background:${T.accent};border-color:${T.accent}}
-.corner{position:absolute;width:24px;height:24px}
-.corner-tr{top:16px;right:16px;border-top:1px solid ${T.accent}30;border-right:1px solid ${T.accent}30}
-.corner-bl{bottom:16px;left:16px;border-bottom:1px solid ${T.accent}30;border-left:1px solid ${T.accent}30}
+.corner{position:absolute;width:30px;height:30px}
+.corner-tr{top:20px;right:20px;border-top:2px solid ${T.accent}30;border-right:2px solid ${T.accent}30}
+.corner-bl{bottom:20px;left:20px;border-bottom:2px solid ${T.accent}30;border-left:2px solid ${T.accent}30}
 </style></head><body>
 <div class="accent-bar"></div><div class="grid"></div>
 <div class="border-top"></div>
@@ -128,7 +129,7 @@ h1{font-size:52px;font-weight:900;color:#fff;line-height:1.3;max-width:800px}
 <div class="dots">${sections.map((_,j)=>`<div class="dot${j===i?' active':''}"></div>`).join('')}</div>
 </body></html>`);
     await sleep(300);
-    await page.screenshot({ path: secPath });
+    await secPage.screenshot({ path: secPath });
     console.log(`  Section ${i+1}: ${secPath}`);
     sectionPaths.push(secPath);
   }

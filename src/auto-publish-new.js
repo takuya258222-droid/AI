@@ -236,12 +236,13 @@ async function main() {
     await sleep(5);
   }
 
-  // --- 3. Affiliate links as text links ---
-  await typeLine(page, "");
-  await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
-  await typeLine(page, "");
+  const hasAffiliates = art.affiliateLinks && art.affiliateLinks.length > 0;
 
-  if (art.affiliateLinks && art.affiliateLinks.length > 0) {
+  // --- 3. Affiliate links as text links (skip if no affiliates) ---
+  if (hasAffiliates) {
+    await typeLine(page, "");
+    await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
+    await typeLine(page, "");
     console.log("Inserting affiliate text links...");
     for (const link of art.affiliateLinks) {
       await typeTextLink(page, link.text, link.url);
@@ -251,15 +252,18 @@ async function main() {
   }
 
   // LP and LINE links
+  await typeLine(page, "");
   console.log("Inserting LP and LINE links...");
   await typeTextLink(page, "おすすめ転職エージェント一覧をチェックする", LP_URL);
   await typeLine(page, "");
   await typeTextLink(page, "公式LINE｜無料キャリア相談はこちら", LINE_URL);
   await typeLine(page, "");
 
-  // --- 4. PR disclaimer at the very end ---
-  await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
-  await typeLine(page, "本記事にはアフィリエイト広告（PR）を含みます。");
+  // --- 4. PR disclaimer at the very end (only if affiliates) ---
+  if (hasAffiliates) {
+    await typeLine(page, "━━━━━━━━━━━━━━━━━━━━");
+    await typeLine(page, "本記事にはアフィリエイト広告（PR）を含みます。");
+  }
 
   console.log(`\nTotal images: ${totalImgs}`);
 
