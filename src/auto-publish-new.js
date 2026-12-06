@@ -122,6 +122,32 @@ async function main() {
   const hasPM = await page.evaluate(() => !!document.querySelector('.ProseMirror'));
   if (!hasPM) { console.log("No ProseMirror!"); await browser.close(); return; }
 
+  // === COVER IMAGE (見出し画像) ===
+  if (art.coverImage && fs.existsSync(art.coverImage)) {
+    console.log("Setting cover image...");
+    const coverBtn = page.locator('.sc-bd7e047a-0 button').first();
+    if (await coverBtn.count() > 0) {
+      await coverBtn.click();
+      await sleep(1000);
+      try {
+        const [fc] = await Promise.all([
+          page.waitForEvent('filechooser', { timeout: 10000 }),
+          page.locator('text=画像をアップロード').first().click()
+        ]);
+        await fc.setFiles(art.coverImage);
+        await sleep(3000);
+        const saveModalBtn = page.locator('.ReactModal__Overlay button').filter({ hasText: '保存' }).first();
+        if (await saveModalBtn.count() > 0) {
+          await saveModalBtn.click();
+          await sleep(3000);
+          console.log("  Cover image set!");
+        }
+      } catch(e) {
+        console.warn("  Cover image upload failed:", e.message.substring(0, 60));
+      }
+    }
+  }
+
   // === TITLE ===
   const titleArea = page.locator('textarea[placeholder="記事タイトル"]').first();
   if (await titleArea.count() > 0) {
