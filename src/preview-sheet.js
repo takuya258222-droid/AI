@@ -11,7 +11,7 @@ if (!artPath) { console.error('Usage: node preview-sheet.js <article.json> [out.
 const art = JSON.parse(fs.readFileSync(artPath, 'utf8'));
 const out = process.argv[3] || path.join(path.dirname(art.coverImage || artPath), `preview_${art.id || 'x'}.png`);
 const uri = p => 'data:image/png;base64,' + fs.readFileSync(p).toString('base64');
-const secs = (art.sectionImages || []).filter(p => fs.existsSync(p));
+const secs = [...(art.sectionImages || []), ...(art.extraImages || [])].filter(p => p && fs.existsSync(p));
 
 const html = `<!DOCTYPE html><html><head><style>
 body{margin:0;background:#E9ECF1;font-family:sans-serif;padding:24px;display:flex;gap:28px;align-items:flex-start;width:max-content}

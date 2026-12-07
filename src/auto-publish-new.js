@@ -209,6 +209,14 @@ async function main() {
   for (let i = 0; i < endIdx; i++) {
     const line = rawLines[i].trim();
     let m;
+    // "[[IMG:/abs/path.png]]" on its own line puts that image here (screens, extra figures).
+    if ((m = line.match(/^\[\[IMG:(.+)\]\]$/))) {
+      await ensureFresh();
+      console.log(`  Inserting image ${path.basename(m[1])}...`);
+      if (await insertImage(page, m[1].trim())) { await sleep(800); await enter(); }
+      state = 'fresh';
+      continue;
+    }
     if ((m = line.match(PR_MARK))) {
       const link = art.affiliateLinks?.[m[1] ? +m[1] - 1 : nextPr];
       if (m[1]) nextPr = Math.max(nextPr, +m[1]); else nextPr++;
@@ -225,7 +233,7 @@ async function main() {
       await page.keyboard.type("## " + line.replace(/^■\s*/, ''), { delay: 3 });
       await enter(); state = 'fresh';
       const imgPath = art.sectionImages?.[sectionIdx];
-      if (imgPath && fs.existsSync(imgPath) && totalImgs < 6) {
+      if (imgPath && fs.existsSync(imgPath) && totalImgs < (art.maxImages ?? 6)) {
         console.log(`  Inserting section image ${sectionIdx + 1}...`);
         // After upload the caret is in the image caption; Enter leaves it for a new paragraph below.
         if (await insertImage(page, imgPath)) { await sleep(800); await enter(); }
@@ -264,11 +272,13 @@ async function main() {
     }
   }
 
-  // --- LP and LINE links ---
-  console.log("Inserting LP and LINE links...");
-  await typeTextLink(page, "おすすめ転職エージェント一覧をチェックする", LP_URL);
-  await enter();
-  await typeTextLink(page, "公式LINE｜無料キャリア相談はこちら", LINE_URL);
+  // --- LP and LINE links (article.footerLinks === false skips them, e.g. for a personal essay) ---
+  if (art.footerLinks !== false) {
+    console.log("Inserting LP and LINE links...");
+    await typeTextLink(page, "おすすめ転職エージェント一覧をチェックする", LP_URL);
+    await enter();
+    await typeTextLink(page, "公式LINE｜無料キャリア相談はこちら", LINE_URL);
+  }
 
   // Images land after an empty line under their heading; remove that line.
   for (let k = 0; k < 10; k++) {

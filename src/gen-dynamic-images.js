@@ -29,7 +29,7 @@ fs.mkdirSync(outputDir, { recursive: true });
 if (art.body) {
   const extracted = art.body.split('\n').filter(l => l.startsWith('■')).map(l => l.replace(/^■\s*/, ''));
   if (extracted.length > 0) {
-    art.sections = extracted.slice(0, 6);
+    art.sections = extracted.slice(0, 12);
     console.log(`  Extracted ${art.sections.length} sections`);
   }
 }
@@ -144,7 +144,7 @@ const CONSULT = `.cell,.it,.sb,.side,.ci,.pt,.eb,.qd,.row,.hero,.sn,.lab,.num,.r
 // Layout of a consulting exhibit: tracker line, action title (the message = lead), rule, chart title, body,
 // "示唆" takeaway, source footnote. Without a lead the section title is the action title.
 function frame(title, v, inner) {
-  const S = SERIES[art.series] || { label: '転職・キャリア' };
+  const S = { ...(SERIES[art.series] || { label: '転職・キャリア' }), ...(art.seriesLabel ? { label: art.seriesLabel } : {}) };
   const action = v.lead || title, sub = v.lead ? (v.chartTitle || title) : v.chartTitle;
   return `<style>${BASE}${inner.css}${CONSULT}</style><div class="page">
 <div class="trk"><span>${esc(S.label)}</span><span class="ex">図表${v._no || ''}</span></div>
@@ -173,7 +173,7 @@ function T_bars(title, v) {
 .row.hl .bf{background:${GOLD_FILL}}
 .row .v{color:${NAVY}}.row.hl .v{color:${GOLD_TXT}}
 .row .v{text-align:right}
-.row > .t{white-space:nowrap}
+.row > .t{white-space:nowrap}${items.some(x => String(x.v ?? '').length > 7) ? '\n.row .v{font-size:1.15rem}.rows{grid-template-columns:max-content fit-content(36%) minmax(20%,1fr) max-content!important}' : ''}
 .row .d{grid-column:2/-1}`,
     html: `<div class="rows fit">${items.map((it, i) => `<div class="row${(items.some(x => x.best) ? it.best : i === 0) ? ' hl' : ''}">
 <div class="rk">${i + 1}</div><div class="t">${esc(it.t)}</div>
@@ -536,7 +536,7 @@ ${copy.sub ? `<div class="sub">${esc(copy.sub)}</div>` : ''}
 // bottom-left kept clear, contrast ≥7 for the main copy and ≥4.5 for the rest, no hype symbols/words.
 async function renderCover(page, coverPath) {
   const copy = coverCopy();
-  const S = { icon: SERIES_ICON[art.series] || 'briefcase', ...(SERIES[art.series] || { label: '転職・キャリア', accent: '#E8D48B' }), ...(art.cover?.icon ? { icon: art.cover.icon } : {}) };
+  const S = { icon: SERIES_ICON[art.series] || 'briefcase', ...(SERIES[art.series] || { label: '転職・キャリア', accent: '#E8D48B' }), ...(art.cover?.icon ? { icon: art.cover.icon } : {}), ...(art.seriesLabel ? { label: art.seriesLabel } : {}) };
   await page.setContent(coverHtml(copy, S));
   await page.evaluate(() => document.fonts.ready);
   await sleep(300);
@@ -590,10 +590,11 @@ async function main() {
   for (let i = 0; i < sections.length; i++) {
     const sp = path.join(outputDir, `sec${art.id || 'x'}_${i + 1}.png`);
     const given = art.visuals?.[i];
+    if (given?.skip) { sectionPaths.push(null); console.log(`  Sec ${i + 1} skipped: ${sections[i].substring(0, 25)}`); continue; }
     const v = given && (given.items?.length || given.left || given.big || given.series)
       ? { ...structuredClone(given), items: structuredClone(given.items || []) }
       : { items: extractItems(art.body, sections[i]) };
-    v._no = i + 1;
+    v._no = given?.no ?? ((art.visuals || []).slice(0, i + 1).filter(x => !x?.skip).length || i + 1);
     if (!v.items.length && !v.left && !v.big && !v.series) v.items = [{ t: sections[i], d: '' }];
     const type = TEMPLATES[v.type] ? v.type : pickType(sections[i], v.items, i);
     typeCount[type] = (typeCount[type] || 0) + 1;
@@ -602,7 +603,7 @@ async function main() {
     let px, dropped = 0;
     for (;;) {
       const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"></head><body>${TEMPLATES[type](sections[i], v)}</body></html>`;
-      if (process.env.IMG_DEBUG) fs.writeFileSync(path.join(outputDir, `sec${art.id || "x"}_${i + 1}.html`), html);
+      if (process.env.IMG_DEBUG) fs.writeFileSync(path.join(outputDir, `sec${art.id || "x"}_${i + 1}_${v.items.length}.html`), html);
       await secPage.setContent(html);
       await secPage.evaluate(() => document.fonts.ready);
       await sleep(200);
