@@ -141,7 +141,7 @@ function T_bars(title, v) {
   // One line per item: rank | label | bar | value (columns shared by all rows via subgrid, so bar lengths compare),
   // with the description underneath.
   return frame(title, v, {
-    css: `.rows{flex:1;display:grid;grid-template-columns:max-content max-content 1fr max-content;grid-auto-rows:1fr;row-gap:.25rem;column-gap:.4rem}
+    css: `.rows{flex:1;display:grid;grid-template-columns:max-content fit-content(38%) minmax(28%,1fr) max-content;grid-auto-rows:1fr;row-gap:.25rem;column-gap:.4rem}
 .row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-content:center;align-items:center;background:${CARD};border-radius:10px;padding:.2rem .5rem}
 .rk{width:1.7rem;height:1.7rem;border-radius:50%;background:${NAVY};color:#fff;font-weight:900;font-size:1rem;display:flex;align-items:center;justify-content:center}
 .row:nth-child(-n+3) .rk{background:${GOLD_FILL};color:${INK}}
@@ -149,6 +149,7 @@ function T_bars(title, v) {
 .bf{height:.8rem;border-radius:6px;background:${NAVY}}
 .row:nth-child(-n+3) .bf{background:${GOLD_FILL}}
 .row .v{text-align:right}
+.row > .t{white-space:nowrap}
 .row .d{grid-column:2/-1}`,
     html: `<div class="rows fit">${items.map((it, i) => `<div class="row">
 <div class="rk">${i + 1}</div><div class="t">${esc(it.t)}</div>

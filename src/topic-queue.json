@@ -62,7 +62,7 @@
     {
       "id": 5,
       "series": "ai-career",
-      "status": "pending",
+      "status": "published",
       "title": "AIを使いこなす人 vs 使えない人｜年収格差は5年で2倍になる",
       "angle": "AI活用スキルと年収の相関。具体的なAI活用事例と学習方法",
       "sections": [
@@ -71,7 +71,9 @@
         "ChatGPTで業務効率が3倍になった事例",
         "AI時代に必要な3つのスキル",
         "今日から始めるAI学習ロードマップ"
-      ]
+      ],
+      "publishedTitle": "AIを使える人の賃金は56%高い。データで読む差と今日からの学び方",
+      "noteKey": "n0197726c5518"
     },
     {
       "id": 6,
