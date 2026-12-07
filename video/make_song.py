@@ -312,7 +312,18 @@ def scene_diff(im, d, sc, p, t):
         d.ellipse([480, 790, 600, 910], fill=YELLOW, outline=BLACK, width=6)
         d.text((540, 850), "VS", font=font(52), fill=RED, anchor="mm")
 
-SCENES = {"chat": scene_chat, "range": scene_range, "diff": scene_diff, "title": scene_title, "phone": scene_phone, "search": scene_search, "mail": scene_mail,
+def scene_card(im, d, sc, p, t):
+    glow = 0.5 + 0.5 * math.sin(t * 2 * math.pi / BEAT)
+    rr(d, (130, 410, 950, 1050), 44, WHITE, outline=BLACK, width=8)
+    r = 120 + int(8 * glow)
+    d.ellipse([540 - r, 560 - r, 540 + r, 560 + r], fill=BG[(len(sc["icon"]) * 3 + ord(sc["icon"][0])) % len(BG)], outline=BLACK, width=8)
+    d.text((540, 560), sc["icon"], font=font(140), fill=WHITE, anchor="mm", stroke_width=6, stroke_fill=BLACK)
+    big_text(im, sc["big"], 540, 830, 760, (88, 78, 68, 60), color=(30, 30, 45), stroke=0)
+    if sc.get("stamp") and p > 1.6:
+        st = cached(("st", sc["stamp"]), lambda: stamp_img(sc["stamp"]))
+        mv.paste_scaled(im, st, 640, 1000, mv.ease_pop(int((p - 1.6) * FPS)) * 0.55)
+
+SCENES = {"card": scene_card, "chat": scene_chat, "range": scene_range, "diff": scene_diff, "title": scene_title, "phone": scene_phone, "search": scene_search, "mail": scene_mail,
           "job": scene_job, "muri": scene_muri, "end": scene_end}
 
 def render(song, secs, t, total):
@@ -404,6 +415,11 @@ def main(path, out):
         elif s["scene"] == "diff":
             add(fx, t0 + 3.6, mv.se_don(), 0.7)
             add(fx, t0 + 3.6, buzzer(), 0.5)
+        elif s["scene"] == "card":
+            add(fx, t0, ping(), 0.6)
+            if s.get("stamp"):
+                add(fx, t0 + 1.6, mv.se_don(), 0.5)
+                add(fx, t0 + 1.6, buzzer() if s.get("bad", True) else sparkle(), 0.5)
         elif s["scene"] in ("title", "end"):
             add(fx, t0, sparkle(), 0.8)
     audio = np.clip(voc + echo + music * 0.55 + fx * 0.6, -1, 1)
