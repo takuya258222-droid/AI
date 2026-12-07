@@ -233,8 +233,8 @@ ${v.items.length ? `<div class="pts">${v.items.map(it => `<div class="pt"><div c
 function T_timeline(title, v) {
   return frame(title, v, {
     css: `.tl{flex:1;display:flex;flex-direction:column}
-.ev{flex:1;display:grid;grid-template-columns:4.6rem 1.2rem 1fr;gap:.4rem;align-items:center}
-.yr{font-weight:900;color:${NAVY};font-size:1.05rem;text-align:right;line-height:1.25}
+.ev{flex:1;display:grid;grid-template-columns:max-content 1.2rem 1fr;gap:.4rem;align-items:center}
+.yr{font-weight:900;color:${NAVY};font-size:1.05rem;text-align:right;line-height:1.25;white-space:nowrap;min-width:3.2rem}
 .ax{align-self:stretch;position:relative}
 .ax::before{content:'';position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;background:${LINE}}
 .ax::after{content:'';position:absolute;left:50%;top:50%;width:.8rem;height:.8rem;margin:-.4rem 0 0 -.4rem;border-radius:50%;background:${NAVY};border:4px solid #fff;box-shadow:0 0 0 3px ${NAVY}}
