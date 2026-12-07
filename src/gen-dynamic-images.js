@@ -4,9 +4,12 @@
 // Input (article JSON):
 //   series: "career-stories" | "ai-career" | "industry-news"   (picks the accent colour and label)
 //   cover:  { main: "主コピー8〜16字（\nで改行可）", em: "main内の強調語（数字）", sub: "補足20字以内" }
-//   visuals[i] = { type, lead, note, source, items:[{t,v,n,d}], ... }
-//     type: bars | grid | list | flow | compare | number | timeline | matrix
+//   visuals[i] = { type, lead (= action title, the message), chartTitle?, unit?, note (示唆), source, icon?, items:[{t,v,n,d,best,icon}], ... }
+//     charts:   column (縦棒: items[{t,n,v?,best}], ref{n,label}) | line (labels[], series[{label,values[]}], mark[], zero)
+//               stack (100%積み上げ: labels[], items[{t,values[]}]) | waterfall (items[{t,n}] + {t,total:true})
+//     diagrams: bars | grid | list | flow | compare | number | timeline | matrix
 //     compare: left/right = {label, items}; number: big, caption; matrix: x/y = {label, lo, hi}
+// Look: consulting exhibit (tracker + 図表n, action title, rule, chart title, body, 示唆, 出典).
 // Without visuals, content is extracted from the body. Rules: docs/note-posting-rules.md
 // (spec source: reports/note伸びるアカウントと画像制作.md, 実装仕様).
 
@@ -41,7 +44,7 @@ const BRAND = 'NAGI CAREER｜転職を数字で解説';
 
 // Minimum on-image sizes. A 1080px image shows at ~0.34-0.37× on a phone, so 32px ≈ 11-12pt (Apple's floor).
 const MIN_TEXT = 32, MIN_TITLE = 36;
-const MIN_ITEMS = { bars: 3, grid: 4, list: 3, flow: 3, timeline: 3, compare: 2, number: 0, matrix: 4 };
+const MIN_ITEMS = { column: 3, line: 99, stack: 2, waterfall: 99, bars: 3, grid: 4, list: 3, flow: 3, timeline: 3, compare: 2, number: 0, matrix: 4 };
 
 const SERIES = {
   'career-stories': { label: '転職ケーススタディ', accent: '#E8D48B' },
@@ -109,18 +112,24 @@ function bigNum(s) {
 const BASE = `@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
 html{font-size:32px}
-body{width:${W}px;height:${H}px;background:#fff;font-family:'Noto Sans JP',sans-serif;color:${INK};overflow:hidden}
-.page{width:100%;height:100%;padding:44px 48px 0;display:flex;flex-direction:column;gap:.45rem}
-.hdr{flex-shrink:0;background:${NAVY};border-radius:14px;padding:.4rem .7rem;display:flex;gap:.5rem;align-items:center}
-.hdr .bar{width:.3rem;align-self:stretch;background:${GOLD_FILL};border-radius:3px}
-.hdr .hi{flex-shrink:0;width:2.1rem;height:2.1rem;border-radius:10px;background:${GOLD_FILL};display:flex;align-items:center;justify-content:center}
+body{word-break:auto-phrase;width:${W}px;height:${H}px;background:#fff;font-family:'Noto Sans JP',sans-serif;color:${INK};overflow:hidden}
+.page{width:100%;height:100%;padding:40px 56px 0;display:flex;flex-direction:column;gap:.45rem;border-top:14px solid ${NAVY}}
+.trk{flex-shrink:0;display:flex;justify-content:space-between;align-items:center;font-size:1rem;font-weight:700;color:${MUTED};line-height:1.3}
+.trk .ex{color:${NAVY};border:2px solid ${NAVY};padding:0 .4rem;white-space:nowrap}
+.hdr{flex-shrink:0;padding:0 0 .35rem;display:flex;gap:.5rem;align-items:center;border-bottom:4px solid ${NAVY}}
+.hdr .hi{flex-shrink:0;width:2.1rem;height:2.1rem;border-radius:4px;background:${NAVY};display:flex;align-items:center;justify-content:center}
 .ic{flex-shrink:0;display:block}
 .ico{flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%}
-.hdr h2{font-size:1.55rem;font-weight:900;line-height:1.25;color:#fff}
-.lead{font-size:1.05rem;font-weight:700;color:${NAVY};background:#EEF1F6;border-left:.25rem solid ${GOLD_FILL};border-radius:8px;padding:.3rem .6rem;flex-shrink:0;line-height:1.4}
+.hdr h2{font-size:1.5rem;font-weight:900;line-height:1.3;color:${NAVY};text-wrap:balance}
+.lead{font-size:1.05rem;font-weight:900;color:${INK};flex-shrink:0;line-height:1.4}
+.lead .un{color:${MUTED};font-weight:700}
 .main{flex:1;min-height:0;display:flex;flex-direction:column;gap:.45rem}
 .fit{overflow:hidden;min-height:0}
-.note{flex-shrink:0;background:${GOLD_FILL};color:${INK};border-radius:10px;padding:.35rem .8rem;font-size:1.05rem;font-weight:900;text-align:center;line-height:1.35}
+.note{flex-shrink:0;background:#F1F3F7;color:${NAVY};border-left:.35rem solid ${GOLD_FILL};padding:.35rem .7rem;font-size:1.05rem;font-weight:900;line-height:1.4;display:flex;gap:.6rem;align-items:center}
+.note .nl{flex-shrink:0;background:${NAVY};color:#fff;font-size:1rem;padding:.05rem .45rem;line-height:1.4}
+.lbl{font-weight:700;font-size:1rem;line-height:1.3;color:${INK}}
+.lg{display:flex;flex-wrap:wrap;gap:.2rem .9rem;flex-shrink:0}.lg .lbl{display:flex;align-items:center;gap:.3rem}
+.sw{width:.8rem;height:.8rem;flex-shrink:0;display:inline-block}
 .t{font-weight:900;line-height:1.3;font-size:1.2rem}
 .d{font-weight:500;color:${SUB};line-height:1.45;font-size:1rem}
 .v{font-weight:900;color:${GOLD_TXT};white-space:nowrap;font-size:1.5rem;line-height:1.2}
@@ -128,13 +137,21 @@ body{width:${W}px;height:${H}px;background:#fff;font-family:'Noto Sans JP',sans-
 .foot span{font-size:24px;color:${MUTED};font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .foot .acc{font-weight:700;color:${NAVY}}
 `;
+// Consulting-document look: square corners, hairlines instead of soft cards.
+const CONSULT = `.cell,.it,.sb,.side,.ci,.pt,.eb,.qd,.row,.hero,.sn,.lab,.num,.rk{border-radius:3px!important}
+.cell,.it,.sb,.ci,.pt,.eb,.qd,.row{box-shadow:inset 0 0 0 1px ${LINE}}`;
 
+// Layout of a consulting exhibit: tracker line, action title (the message = lead), rule, chart title, body,
+// "示唆" takeaway, source footnote. Without a lead the section title is the action title.
 function frame(title, v, inner) {
-  return `<style>${BASE}${inner.css}</style><div class="page">
-<div class="hdr"><div class="bar"></div>${v.icon === '' ? '' : `<div class="hi">${icon(v.icon || iconFor(title), NAVY, '1.35rem', 2.4)}</div>`}<h2>${esc(title)}</h2></div>
-${v.lead ? `<div class="lead">${esc(v.lead)}</div>` : ''}
+  const S = SERIES[art.series] || { label: '転職・キャリア' };
+  const action = v.lead || title, sub = v.lead ? (v.chartTitle || title) : v.chartTitle;
+  return `<style>${BASE}${inner.css}${CONSULT}</style><div class="page">
+<div class="trk"><span>${esc(S.label)}</span><span class="ex">図表${v._no || ''}</span></div>
+<div class="hdr">${v.icon === '' ? '' : `<div class="hi">${icon(v.icon || iconFor(title), '#fff', '1.3rem', 2.4)}</div>`}<h2>${esc(action)}</h2></div>
+${sub ? `<div class="lead">${esc(sub)}${v.unit ? `<span class="un">（${esc(v.unit)}）</span>` : ''}</div>` : ''}
 <div class="main">${inner.html}</div>
-${v.note ? `<div class="note">${esc(v.note)}</div>` : ''}
+${v.note ? `<div class="note"><span class="nl">示唆</span><span>${esc(v.note)}</span></div>` : ''}
 <div class="foot"><span class="src">${v.source ? '出典：' + esc(v.source) : ''}</span><span class="acc">${BRAND}</span></div>
 </div>`;
 }
@@ -150,14 +167,15 @@ function T_bars(title, v) {
     css: `.rows{flex:1;display:grid;grid-template-columns:max-content fit-content(38%) minmax(28%,1fr) max-content;grid-auto-rows:1fr;row-gap:.25rem;column-gap:.4rem}
 .row{grid-column:1/-1;display:grid;grid-template-columns:subgrid;align-content:center;align-items:center;background:${CARD};border-radius:10px;padding:.2rem .5rem}
 .rk{width:1.7rem;height:1.7rem;border-radius:50%;background:${NAVY};color:#fff;font-weight:900;font-size:1rem;display:flex;align-items:center;justify-content:center}
-.row:nth-child(-n+3) .rk{background:${GOLD_FILL};color:${INK}}
+.row.hl .rk{background:${GOLD_FILL};color:${INK}}
 .ba{min-width:2rem}
 .bf{height:.8rem;border-radius:6px;background:${NAVY}}
-.row:nth-child(-n+3) .bf{background:${GOLD_FILL}}
+.row.hl .bf{background:${GOLD_FILL}}
+.row .v{color:${NAVY}}.row.hl .v{color:${GOLD_TXT}}
 .row .v{text-align:right}
 .row > .t{white-space:nowrap}
 .row .d{grid-column:2/-1}`,
-    html: `<div class="rows fit">${items.map((it, i) => `<div class="row">
+    html: `<div class="rows fit">${items.map((it, i) => `<div class="row${(items.some(x => x.best) ? it.best : i === 0) ? ' hl' : ''}">
 <div class="rk">${i + 1}</div><div class="t">${esc(it.t)}</div>
 <div class="ba"><div class="bf" style="width:${isNaN(nums[i]) ? 10 : Math.max(8, nums[i] / max * 100)}%"></div></div><span class="v">${esc(it.v)}</span>
 ${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>`).join('')}</div>`
@@ -171,9 +189,9 @@ function T_grid(title, v) {
 .ch{display:flex;align-items:center;gap:.35rem}
 .cell .ico{width:1.9rem;height:1.9rem;margin-left:auto}
 .no{font-size:1.2rem;font-weight:900}`,
-    html: `<div class="grid fit">${v.items.map((it, i) => `<div class="cell" style="border-color:${PAL[i % 6]}">
-<div class="ch"><span class="no" style="color:${PAL[i % 6]}">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(it.t)}</span><span class="ico" style="background:${PAL[i % 6]}1A">${ic(it, PAL[i % 6], '1.2rem')}</span></div>
-${it.v ? `<div class="v" style="color:${PAL[i % 6]}">${esc(it.v)}</div>` : ''}
+    html: `<div class="grid fit">${v.items.map((it, i) => `<div class="cell" style="border-color:${it.best ? GOLD_FILL : NAVY}">
+<div class="ch"><span class="no" style="color:${NAVY}">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(it.t)}</span><span class="ico" style="background:#E8ECF2">${ic(it, NAVY, '1.2rem')}</span></div>
+${it.v ? `<div class="v" style="color:${it.best ? GOLD_TXT : NAVY}">${esc(it.v)}</div>` : ''}
 ${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}
 </div>`).join('')}</div>`
   });
@@ -217,9 +235,9 @@ ${s.items.map(it => `<div class="ci"><div class="t">${esc(it.t)}</div>${it.v ? `
     css: `.cmp{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
 .side{border-radius:12px;padding:.4rem;display:flex;flex-direction:column;gap:.3rem;background:${CARD}}
 .lab{font-size:1.2rem;font-weight:900;border-radius:8px;padding:.2rem .6rem;text-align:center;line-height:1.3;display:flex;align-items:center;justify-content:center;gap:.35rem}
-.L .lab{background:${CMP_L};color:#fff}.R .lab{background:${CMP_R};color:${INK}}
+.L .lab{background:${NAVY};color:#fff}.R .lab{background:${GOLD_FILL};color:${INK}}
 .ci{flex:1;background:#fff;border-radius:8px;padding:.25rem .5rem;display:flex;flex-direction:column;justify-content:center;gap:.05rem}
-.L .v{color:${CMP_L}}.R .v{color:#A65200}
+.L .v{color:${NAVY}}.R .v{color:${GOLD_TXT}}
 .ci .t{font-size:1.15rem}.ci .v{font-size:1.3rem}`,
     html: `<div class="cmp fit">${side(L, 'L')}${side(R, 'R')}</div>`
   });
@@ -273,7 +291,118 @@ function T_matrix(title, v) {
   });
 }
 
-const TEMPLATES = { bars: T_bars, grid: T_grid, list: T_list, flow: T_flow, compare: T_compare, number: T_number, timeline: T_timeline, matrix: T_matrix };
+
+// ---------- charts (consulting-style exhibits) ----------
+const numOf = it => it.n ?? parseFloat(String(it.v ?? '').replace(/[^0-9.\-]/g, ''));
+const fmt = n => Number.isInteger(n) ? n.toLocaleString('en-US') : String(n);
+const SER = [NAVY, '#005AFF', '#A65200', MUTED];            // line / legend colours (text-safe on white)
+const SEG = [[NAVY, '#fff'], ['#005AFF', '#fff'], ['#8FA3BF', INK], ['#D5DCE6', INK], ['#F0D98A', INK]];
+const plotH = k => `calc((100% - 1.9rem) * ${Math.max(0, k).toFixed(4)})`;   // 1.9rem reserved for value labels
+
+// column: vertical bars. items [{t, n, v?, best?}], unit (axis unit), ref {n, label} = dashed reference line
+function T_column(title, v) {
+  const it = v.items, nums = it.map(numOf), N = it.length;
+  const max = Math.max(...nums.filter(x => !isNaN(x)), v.ref?.n || 0, 1);
+  const hl = it.some(x => x.best) ? it.map(x => !!x.best) : nums.map(x => x === max);
+  return frame(title, v, {
+    css: `.ch{flex:1;display:flex;flex-direction:column;gap:.3rem;min-height:0}
+.plot{flex:1;min-height:540px;position:relative;display:grid;grid-template-columns:repeat(${N},1fr);grid-template-rows:100%;column-gap:.5rem;border-bottom:3px solid ${INK}}
+.col{position:relative}
+.bar{position:absolute;left:14%;right:14%;bottom:0;background:#8FA3BF}
+.col.hl .bar{background:${NAVY}}
+.col .v{position:absolute;left:50%;transform:translateX(-50%);text-align:center;font-size:1.25rem;color:${INK};background:#fff;padding:0 .15rem;z-index:1}
+.col.hl .v{color:${NAVY}}
+.ref{position:absolute;left:0;right:0;border-top:3px dashed ${GOLD_TXT}}
+.lg .rs{width:1.4rem;border-top:3px dashed ${GOLD_TXT}}.lg .rl{color:${GOLD_TXT}}
+.xs{display:grid;grid-template-columns:repeat(${N},1fr);column-gap:.5rem;padding-top:.3rem;flex-shrink:0}
+.xs .lbl{text-align:center}`,
+    html: `<div class="ch fit">${v.ref ? `<div class="lg"><span class="lbl rl"><i class="rs"></i>${esc(v.ref.label || '')} ${esc(v.ref.v ?? fmt(v.ref.n))}</span></div>` : ''}<div class="plot">${it.map((x, i) => `<div class="col${hl[i] ? ' hl' : ''}">
+<div class="bar" style="height:${plotH(nums[i] / max)}"></div><div class="v" style="bottom:calc(${plotH(nums[i] / max)} + .1rem)">${esc(x.v ?? fmt(nums[i]))}</div></div>`).join('')}
+${v.ref ? `<div class="ref" style="bottom:${plotH(v.ref.n / max)}"></div>` : ''}</div>
+<div class="xs">${it.map(x => `<div class="lbl">${esc(x.t)}</div>`).join('')}</div></div>`
+  });
+}
+
+// line: labels [x...], series [{label, values:[...]}]  (or items [{t, n}] for one series). Values shown at both ends.
+function T_line(title, v) {
+  const series = v.series || [{ label: v.unit || '', values: v.items.map(numOf) }];
+  const labels = v.labels || v.items.map(x => x.t);
+  const N = labels.length, all = series.flatMap(s => s.values).filter(x => x != null && !isNaN(x));
+  let lo = Math.min(...all), hi = Math.max(...all); const pad = (hi - lo || 1);
+  lo = v.zero ? 0 : lo - pad * (series.length > 1 ? .45 : .2); hi = hi + pad * .3;
+  const X = i => (i + .5) / N * 100, Y = n => 100 - (n - lo) / (hi - lo) * 100;
+  const show = new Set([0, N - 1, ...(v.mark || [])]);
+  const lab = [];
+  for (const i of show) {
+    const pts = series.map((s, k) => ({ k, n: s.values[i] })).filter(p => p.n != null).sort((a, b) => b.n - a.n);
+    pts.forEach((p, j) => lab.push({ i, k: p.k, n: p.n, above: j === 0 }));
+  }
+  const col = k => series[k].color || SER[k % SER.length];
+  return frame(title, v, {
+    css: `.ch{flex:1;display:flex;flex-direction:column;gap:.3rem;min-height:0}
+.plot{flex:1;min-height:500px;position:relative;border-bottom:3px solid ${INK};margin:1.6rem 0 0}
+.plot svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.dot{position:absolute;width:.75rem;height:.75rem;border-radius:50%;transform:translate(-50%,-50%);border:3px solid #fff}
+.pl{position:absolute;font-size:1.2rem;transform:translate(-50%,-125%)}
+.pl.bl{transform:translate(-50%,25%)}
+.xs{display:grid;grid-template-columns:repeat(${N},1fr);flex-shrink:0}
+.xs .lbl{text-align:center}`,
+    html: `<div class="ch fit">${series.length > 1 || series[0].label ? `<div class="lg">${series.map((s, k) => `<span class="lbl"><i class="sw" style="background:${col(k)}"></i>${esc(s.label)}</span>`).join('')}</div>` : ''}
+<div class="plot"><svg viewBox="0 0 100 100" preserveAspectRatio="none">${series.map((s, k) =>
+      `<polyline fill="none" stroke="${col(k)}" stroke-width="6" vector-effect="non-scaling-stroke" stroke-linejoin="round" points="${s.values.map((n, i) => n == null ? '' : `${X(i)},${Y(n)}`).join(' ')}"/>`).join('')}</svg>
+${series.map((s, k) => s.values.map((n, i) => n == null ? '' : `<i class="dot" style="left:${X(i)}%;top:${Y(n)}%;background:${col(k)}"></i>`).join('')).join('')}
+${lab.map(p => `<span class="v pl${p.above ? '' : ' bl'}" style="left:${X(p.i)}%;top:${Y(p.n)}%;color:${col(p.k)}">${esc(fmt(p.n))}</span>`).join('')}</div>
+<div class="xs">${labels.map(l => `<div class="lbl">${esc(l)}</div>`).join('')}</div></div>`
+  });
+}
+
+// stack: 100% horizontal stacked bars. labels = segment names; items [{t, values:[...]}]
+function T_stack(title, v) {
+  const labels = v.labels || [];
+  return frame(title, v, {
+    css: `.st2{flex:1;display:flex;flex-direction:column;gap:.35rem;min-height:0}
+.rows2{flex:1;display:grid;grid-template-columns:max-content 1fr;grid-auto-rows:1fr;gap:.35rem .5rem;align-items:center}
+.rows2 > .t{white-space:nowrap}
+.sbar{display:flex;height:72%;min-height:1.6rem}
+.seg{display:flex;align-items:center;justify-content:safe center;overflow:hidden}
+.seg .v{font-size:1.1rem;color:inherit}`,
+    html: `<div class="st2 fit"><div class="lg">${labels.map((l, k) => `<span class="lbl"><i class="sw" style="background:${SEG[k % SEG.length][0]}"></i>${esc(l)}</span>`).join('')}</div>
+<div class="rows2">${v.items.map(it => {
+      const vals = it.values || [], sum = vals.reduce((a, b) => a + b, 0) || 1;
+      return `<div class="t">${esc(it.t)}</div><div class="sbar">${vals.map((n, k) => {
+        const w = n / sum * 100;
+        return `<div class="seg" style="width:${w}%;background:${SEG[k % SEG.length][0]};color:${SEG[k % SEG.length][1]}">${w >= 18 ? `<span class="v">${Math.round(w)}%</span>` : ''}</div>`;
+      }).join('')}</div>`;
+    }).join('')}</div></div>`
+  });
+}
+
+// waterfall: items [{t, n}] are changes; {t, n?, total:true} draws the running total (or resets it to n)
+function T_waterfall(title, v) {
+  let run = 0; const bars = v.items.map(it => {
+    if (it.total) { if (it.n != null) run = it.n; return { it, lo: 0, hi: run, kind: 'tot', label: it.v ?? fmt(run) }; }
+    const n = numOf(it), a = run; run += n;
+    return { it, lo: Math.min(a, run), hi: Math.max(a, run), kind: n >= 0 ? 'up' : 'dn', label: it.v ?? ((n >= 0 ? '+' : '') + fmt(n)) };
+  });
+  const max = Math.max(...bars.map(b => b.hi), 1), N = bars.length;
+  return frame(title, v, {
+    css: `.ch{flex:1;display:flex;flex-direction:column;min-height:0}
+.plot{flex:1;min-height:540px;display:grid;grid-template-columns:repeat(${N},1fr);grid-template-rows:100%;column-gap:.4rem;border-bottom:3px solid ${INK}}
+.col{position:relative}
+.bar{position:absolute;left:12%;right:12%}
+.tot .bar{background:${NAVY}}.up .bar{background:#005AFF}.dn .bar{background:#A65200}
+.col .v{position:absolute;left:0;right:0;text-align:center;font-size:1.2rem}
+.tot .v{color:${NAVY}}.up .v{color:#005AFF}.dn .v{color:#A65200}
+.xs{display:grid;grid-template-columns:repeat(${N},1fr);column-gap:.4rem;padding-top:.3rem;flex-shrink:0}
+.xs .lbl{text-align:center}`,
+    html: `<div class="ch fit"><div class="plot">${bars.map(b => `<div class="col ${b.kind}">
+<div class="bar" style="bottom:${plotH(b.lo / max)};height:calc(${plotH((b.hi - b.lo) / max)} + 2px)"></div>
+<div class="v" style="bottom:calc(${plotH(b.hi / max)} + .1rem)">${esc(b.label)}</div></div>`).join('')}</div>
+<div class="xs">${bars.map(b => `<div class="lbl">${esc(b.it.t)}</div>`).join('')}</div></div>`
+  });
+}
+
+const TEMPLATES = { column: T_column, line: T_line, stack: T_stack, waterfall: T_waterfall, bars: T_bars, grid: T_grid, list: T_list, flow: T_flow, compare: T_compare, number: T_number, timeline: T_timeline, matrix: T_matrix };
 
 // Largest root font size (px) at which nothing overflows and no two text pieces overlap.
 async function fit(page) {
@@ -284,10 +413,10 @@ async function fit(page) {
       // Only clipping containers matter here; anything else spilling over is caught by the overlap test below.
       for (const el of document.querySelectorAll('.page, .fit, .fit *')) {
         if (getComputedStyle(el).overflow === 'visible' && !el.matches('.page, .fit')) continue;
-        const tol = el.matches('.page, .fit') ? 1 : 3;
+        const tol = el.matches('.page') ? 1 : 3;
         if (el.scrollHeight > el.clientHeight + tol || el.scrollWidth > el.clientWidth + tol) return true;
       }
-      const texts = [...document.querySelectorAll('.t, .d, .v, .lab, .no, .lead, .note, .yr, .big, .cap, .yl span, .xl span, .rk, .num, .sn')]
+      const texts = [...document.querySelectorAll('.t, .d, .v, .lab, .no, .lead, .note, .yr, .big, .cap, .yl span, .xl span, .rk, .num, .sn, .lbl, .trk span, .hdr h2')]
         .map(e => e.getBoundingClientRect()).filter(r => r.width && r.height);
       for (let a = 0; a < texts.length; a++) for (let b = a + 1; b < texts.length; b++) {
         const r1 = texts[a], r2 = texts[b];
@@ -461,17 +590,20 @@ async function main() {
   for (let i = 0; i < sections.length; i++) {
     const sp = path.join(outputDir, `sec${art.id || 'x'}_${i + 1}.png`);
     const given = art.visuals?.[i];
-    const v = given && (given.items?.length || given.left || given.big)
+    const v = given && (given.items?.length || given.left || given.big || given.series)
       ? { ...structuredClone(given), items: structuredClone(given.items || []) }
       : { items: extractItems(art.body, sections[i]) };
-    if (!v.items.length && !v.left && !v.big) v.items = [{ t: sections[i], d: '' }];
+    v._no = i + 1;
+    if (!v.items.length && !v.left && !v.big && !v.series) v.items = [{ t: sections[i], d: '' }];
     const type = TEMPLATES[v.type] ? v.type : pickType(sections[i], v.items, i);
     typeCount[type] = (typeCount[type] || 0) + 1;
 
     // Never shrink below the minimum size: drop trailing items instead (and say so).
     let px, dropped = 0;
     for (;;) {
-      await secPage.setContent(`<!DOCTYPE html><html><head></head><body>${TEMPLATES[type](sections[i], v)}</body></html>`);
+      const html = `<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"></head><body>${TEMPLATES[type](sections[i], v)}</body></html>`;
+      if (process.env.IMG_DEBUG) fs.writeFileSync(path.join(outputDir, `sec${art.id || "x"}_${i + 1}.html`), html);
+      await secPage.setContent(html);
       await secPage.evaluate(() => document.fonts.ready);
       await sleep(200);
       px = await fit(secPage);
