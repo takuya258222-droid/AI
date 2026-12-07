@@ -19,7 +19,8 @@
         "キャリアチェンジ"
       ],
       "template": "A",
-      "prefixUsage": "週に数本だけ（毎回は付けない）"
+      "prefixUsage": "週に数本だけ（毎回は付けない）",
+      "affiliatesNote": "affiliates は旧方式の候補。実際の選定は pick-affiliates.js のスコアで行う"
     },
     {
       "id": "ai-career",
@@ -40,7 +41,8 @@
         "スキルアップ"
       ],
       "template": "B",
-      "prefixUsage": "週に数本だけ（毎回は付けない）"
+      "prefixUsage": "週に数本だけ（毎回は付けない）",
+      "affiliatesNote": "affiliates は旧方式の候補。実際の選定は pick-affiliates.js のスコアで行う"
     },
     {
       "id": "industry-news",
@@ -61,7 +63,8 @@
         "キャリア"
       ],
       "template": "C",
-      "prefixUsage": "週に数本だけ（毎回は付けない）"
+      "prefixUsage": "週に数本だけ（毎回は付けない）",
+      "affiliatesNote": "affiliates は旧方式の候補。実際の選定は pick-affiliates.js のスコアで行う"
     }
   ],
   "affiliateLinks": {
@@ -70,176 +73,371 @@
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC36H+AP7H6A+49JS+C2VV6",
       "reward": 7875,
       "description": "若手ハイエンド特化の転職エージェント",
-      "cta": "ASSIGN AGENTに無料相談する"
+      "cta": "ASSIGN AGENTに無料相談する",
+      "approval": 0.4576,
+      "tags": [
+        "young-agent",
+        "highclass-agent"
+      ],
+      "fitFor": "20〜30代で年収・キャリアアップを目指す人",
+      "notFor": "40代以上や、まず自己分析から始めたい人",
+      "noteDomainAllowed": true
     },
     "uzuz": {
       "name": "UZUZ第二新卒",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BCBRC+DQR8HE+33T0+60WN5",
       "reward": 9000,
       "description": "第二新卒・既卒専門の転職支援",
-      "cta": "UZUZに無料相談する"
+      "cta": "UZUZに無料相談する",
+      "approval": 0.59,
+      "tags": [
+        "second-grad",
+        "young-agent"
+      ],
+      "fitFor": "20代の第二新卒・既卒で初めて転職する人",
+      "notFor": "30代以上や、年収アップが主目的の人",
+      "noteDomainAllowed": true
     },
     "onecareer": {
       "name": "ワンキャリア転職",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC3YU+1L5MUQ+5O7E+BYT9F",
       "reward": 3000,
       "description": "企業の年収・クチコミ・選考対策が満載",
-      "cta": "ワンキャリアで企業を調べる"
+      "cta": "ワンキャリアで企業を調べる",
+      "approval": 0.5,
+      "tags": [
+        "general-agent",
+        "highclass-agent"
+      ],
+      "fitFor": "大手・優良企業の口コミや選考情報を調べたい人",
+      "notFor": "手厚い面談サポートを求める人",
+      "noteDomainAllowed": true
     },
     "coconala": {
       "name": "ココナラ",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+62I3SI+2PEO+639IP",
       "reward": 278,
       "description": "スキルを売り買いできるマーケット",
-      "cta": "ココナラで出品を始める"
+      "cta": "ココナラで出品を始める",
+      "approval": 1.0,
+      "tags": [
+        "side-job",
+        "skill"
+      ],
+      "fitFor": "スキルを小さく売って副業を試したい人",
+      "notFor": "すぐにまとまった収入が必要な人",
+      "noteDomainAllowed": true
     },
     "agentnavi": {
       "name": "転職AGENT Navi",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BCBRC+DODI2A+5BJK+5YJRM",
       "reward": 8000,
       "description": "自分に合うエージェントが見つかる",
-      "cta": "転職AGENT Naviで比較する"
+      "cta": "転職AGENT Naviで比較する",
+      "approval": null,
+      "tags": [
+        "general-agent"
+      ],
+      "fitFor": "どのエージェントを使えばいいか分からない人",
+      "notFor": "希望業界・職種がすでに決まっている人",
+      "noteDomainAllowed": true
     },
     "carinavi": {
       "name": "キャリナビ",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+7E4S6Q+5WEE+5ZEMP",
       "reward": 10000,
       "description": "30代のキャリア迷子を救うプロ集団",
-      "cta": "キャリナビに無料相談する"
+      "cta": "キャリナビに無料相談する",
+      "approval": 0.81,
+      "tags": [
+        "coaching"
+      ],
+      "fitFor": "何をしたいか分からず、まず無料でプロに相談したい人",
+      "notFor": "応募先が決まっていて求人紹介だけ欲しい人",
+      "noteDomainAllowed": true
     },
     "axis": {
       "name": "アクシスコンサルティング",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+7CCHDE+4G96+5YJRM",
       "reward": 18000,
       "description": "コンサル・IT業界転職の老舗。Big4・戦略ファーム実績トップクラス",
-      "cta": "アクシスコンサルティングに無料相談する"
+      "cta": "アクシスコンサルティングに無料相談する",
+      "approval": null,
+      "tags": [
+        "consulting"
+      ],
+      "fitFor": "コンサルタントへの転職を考える経験者",
+      "notFor": "未経験で業界を調べ始めたばかりの人",
+      "noteDomainAllowed": true
     },
     "myvision": {
       "name": "MyVision",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+4VMW8I+5B0Y+TSBE9",
       "reward": 50000,
       "description": "コンサル・ハイクラス転職特化",
-      "cta": "MyVisionに無料面談する"
+      "cta": "MyVisionに無料面談する",
+      "approval": null,
+      "tags": [
+        "consulting"
+      ],
+      "fitFor": "コンサルファームへの転職を本気で目指す人",
+      "notFor": "コンサル以外の業界を検討している人",
+      "noteDomainAllowed": true
     },
     "mabeginners": {
       "name": "M&A BEGINNERS",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+56CP4I+5W6C+HVNAP",
       "reward": 19000,
       "description": "M&A業界特化の専門エージェント",
-      "cta": "M&A BEGINNERSに無料相談する"
+      "cta": "M&A BEGINNERSに無料相談する",
+      "approval": null,
+      "tags": [
+        "ma"
+      ],
+      "fitFor": "M&A業界への転職を考える人",
+      "notFor": "M&A業界に関心がない人",
+      "noteDomainAllowed": true
     },
     "kaigobatake": {
       "name": "かいご畑",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9FE+BLCVUA+1W34+BWVTD",
       "reward": 6000,
       "description": "介護専門求人サイト。ニッソーネット運営。資格取得支援あり",
-      "cta": "かいご畑に無料登録する"
+      "cta": "かいご畑に無料登録する",
+      "approval": null,
+      "tags": [
+        "care"
+      ],
+      "fitFor": "介護職で働きたい・資格を取りたい人",
+      "notFor": "介護以外の職種を探す人",
+      "noteDomainAllowed": true
     },
     "pebank": {
       "name": "PE-BANK",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BIK88+4SNQ7M+3SLI+60WN6",
       "reward": 9000,
       "description": "フリーランスエンジニア支援の老舗",
-      "cta": "PE-BANKに無料登録する"
+      "cta": "PE-BANKに無料登録する",
+      "approval": null,
+      "tags": [
+        "freelance-it"
+      ],
+      "fitFor": "フリーランスで案件を探す実務経験のあるITエンジニア",
+      "notFor": "実務経験のない人",
+      "noteDomainAllowed": true
     },
     "midworks": {
       "name": "Midworks",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+7IW90Y+3TVC+BWVTE",
       "reward": 10000,
       "description": "フリーランスエンジニア向け。福利厚生充実",
-      "cta": "Midworksで案件を見る"
+      "cta": "Midworksで案件を見る",
+      "approval": null,
+      "tags": [
+        "freelance-it"
+      ],
+      "fitFor": "正社員並みの保障を求めるフリーランスエンジニア",
+      "notFor": "実務経験のない人",
+      "noteDomainAllowed": true
     },
     "groovement": {
       "name": "Groovement Agent",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+6V2WTU+4SXU+NUMHT",
       "reward": 15000,
       "description": "コンサル・DX・スタートアップ。CxO直結求人",
-      "cta": "Groovement Agentに無料相談する"
+      "cta": "Groovement Agentに無料相談する",
+      "approval": null,
+      "tags": [
+        "marketing"
+      ],
+      "fitFor": "マーケティング職でキャリアアップしたい人",
+      "notFor": "マーケ未経験で職種を決めていない人",
+      "noteDomainAllowed": true
     },
     "itk": {
       "name": "itk（アイティーケー）",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9FE+C7DX82+3JBM+5YJRM",
       "reward": 18500,
       "description": "外食産業・飲食店特化型転職支援",
-      "cta": "itkに無料登録する"
+      "cta": "itkに無料登録する",
+      "approval": null,
+      "tags": [
+        "it-agent"
+      ],
+      "fitFor": "IT業界で転職したい人",
+      "notFor": "IT以外の業界を探す人",
+      "noteDomainAllowed": true
     },
     "nursejj": {
       "name": "ナースJJ",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+6J68QA+2YJA+BXB8Y",
       "reward": 20000,
       "description": "看護師専門の転職サイト",
-      "cta": "ナースJJに無料登録する"
+      "cta": "ナースJJに無料登録する",
+      "approval": null,
+      "tags": [
+        "nursing"
+      ],
+      "fitFor": "看護師で転職を考える人",
+      "notFor": "看護師資格のない人",
+      "noteDomainAllowed": true
     },
     "hrcareer": {
       "name": "HR CAREER AGENT",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC2EP+53DJ3M+5W6C+BXB8X",
       "reward": 17000,
       "description": "人材業界特化の転職エージェント",
-      "cta": "HR CAREER AGENTに無料相談する"
+      "cta": "HR CAREER AGENTに無料相談する",
+      "approval": null,
+      "tags": [
+        "hr"
+      ],
+      "fitFor": "人事職でキャリアアップしたい人",
+      "notFor": "人事未経験で職種を決めていない人",
+      "noteDomainAllowed": true
     },
     "brushup": {
       "name": "ブラッシュアップ・ジャパン",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BCBRC+DUX9PU+10SQ+BWVTE",
       "reward": 5000,
       "description": "AI時代のスキルアップ・資格取得支援",
-      "cta": "スキルアップ講座を見る"
+      "cta": "スキルアップ講座を見る",
+      "approval": 0.53,
+      "tags": [
+        "school"
+      ],
+      "fitFor": "資格や学び直しでキャリアを広げたい人",
+      "notFor": "すぐに転職先を決めたい人",
+      "noteDomainAllowed": true
     },
     "kaigojj": {
       "name": "介護JJ",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9FE+BAN2YA+52NU+BWVTE",
       "reward": 10000,
       "description": "介護職専門の転職エージェント",
-      "cta": "介護JJに相談する"
+      "cta": "介護JJに相談する",
+      "approval": 0.6666,
+      "tags": [
+        "care"
+      ],
+      "fitFor": "介護職で条件の良い職場に移りたい人",
+      "notFor": "介護以外の職種を探す人",
+      "noteDomainAllowed": true
     },
     "prichiba": {
       "name": "PR市場",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9FE+AWY41E+5HTE+5YZ76",
       "reward": 6000,
       "description": "ビジネスのPR・プレスリリース配信",
-      "cta": "PR市場を見る"
+      "cta": "PR市場を見る",
+      "approval": null,
+      "tags": [
+        "misc"
+      ],
+      "fitFor": "",
+      "notFor": "",
+      "noteDomainAllowed": true
     },
     "uzuzit": {
       "name": "ウズウズIT",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+79DBCI+33T0+1BMW42",
       "reward": 18000,
       "description": "未経験からITエンジニアを目指す専門エージェント",
-      "cta": "ウズウズITに無料相談する"
+      "cta": "ウズウズITに無料相談する",
+      "approval": 0.647,
+      "tags": [
+        "it-agent",
+        "second-grad"
+      ],
+      "fitFor": "20代で未経験からITエンジニアを目指す人",
+      "notFor": "30代以上の経験者",
+      "noteDomainAllowed": true
     },
     "crowdtech": {
       "name": "クラウドワークス テック",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9FE+C1FL6A+2OM2+ZV5HD",
       "reward": 7875,
       "description": "フリーランスエンジニア向け案件紹介",
-      "cta": "フリーランス案件を見る"
+      "cta": "フリーランス案件を見る",
+      "approval": 0.4065,
+      "tags": [
+        "freelance-it"
+      ],
+      "fitFor": "リモート案件を探すITフリーランス",
+      "notFor": "実務経験のない人",
+      "noteDomainAllowed": true
     },
     "mars": {
       "name": "マーズキャリア",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+70FT9U+5W6C+61JSH",
       "reward": 6000,
       "description": "年収UPにコミット。若手ハイクラス転職支援",
-      "cta": "マーズキャリアに無料相談する"
+      "cta": "マーズキャリアに無料相談する",
+      "approval": null,
+      "tags": [
+        "general-agent"
+      ],
+      "fitFor": "転職エージェントを幅広く比べたい人",
+      "notFor": "",
+      "noteDomainAllowed": true
     },
     "posiwill": {
       "name": "POSIWILLエージェント紹介",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+7Q1GAA+5H76+HVNAP",
       "reward": 16000,
       "description": "パーソナルマッチングで最適なエージェントを紹介",
-      "cta": "POSIWILLでマッチングする"
+      "cta": "POSIWILLでマッチングする",
+      "approval": 1.0,
+      "tags": [
+        "coaching"
+      ],
+      "fitFor": "キャリアの方向性を専門家と整理したい人",
+      "notFor": "すでに応募先が決まっている人",
+      "noteDomainAllowed": true
     },
     "jaic": {
       "name": "就職カレッジ",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+4OHOZ6+5WRG+5ZEMP",
       "reward": 13000,
       "description": "フリーター・既卒から正社員へ。研修付き",
-      "cta": "就職カレッジに無料相談する"
+      "cta": "就職カレッジに無料相談する",
+      "approval": null,
+      "tags": [
+        "second-grad",
+        "young-agent"
+      ],
+      "fitFor": "既卒・フリーター・第二新卒で正社員を目指す人",
+      "notFor": "30代以上や経験者",
+      "noteDomainAllowed": true
     },
     "neo": {
       "name": "第二新卒エージェントneo",
       "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+6TW1MA+3Y6M+65ME9",
       "reward": 6300,
       "description": "第二新卒・既卒・フリーター特化。スピード内定",
-      "cta": "第二新卒neoに無料相談する"
+      "cta": "第二新卒neoに無料相談する",
+      "approval": 0.4721,
+      "tags": [
+        "second-grad"
+      ],
+      "fitFor": "第二新卒・既卒で手厚いサポートを求める人",
+      "notFor": "30代以上や経験者",
+      "noteDomainAllowed": true
     }
   },
-  "agentListPage": "https://takuya258222-droid.github.io/AI/agents/"
+  "agentListPage": "https://takuya258222-droid.github.io/AI/agents/",
+  "affiliatePolicy": {
+    "score": "reward × approval（未取得は0.3）× 対象一致（tags が記事の affiliateTags と重なれば1）。node src/pick-affiliates.js で選ぶ",
+    "perStage": {
+      "潜在": 1,
+      "比較検討": 2,
+      "行動直前": 3
+    },
+    "excluded": [
+      "退職代行",
+      "情報商材・高額塾",
+      "『稼げる』を前提にする副業案件"
+    ],
+    "source": "reports/note読者の関心とアフィリエイトと有料記事.md (b)"
+  }
 }

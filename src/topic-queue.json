@@ -76,6 +76,878 @@
       "noteKey": "n0197726c5518"
     },
     {
+      "id": 57,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "S",
+      "months": [
+        12
+      ],
+      "title": "冬のボーナス後に辞める人の逆算スケジュール（12月→3月）",
+      "template": "A",
+      "stage": "行動直前",
+      "images": [
+        "number",
+        "timeline"
+      ],
+      "basis": "冬賞与後に約半数が転職予定（マイナビ）",
+      "sources": [
+        {
+          "name": "マイナビ",
+          "url": "https://career-research.mynavi.jp/column/20260227_107302/"
+        }
+      ],
+      "affiliateTags": [
+        "young-agent"
+      ],
+      "paidUpsell": "P5",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 58,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "months": [
+        12
+      ],
+      "title": "2026年の転職市場を5つの数字で振り返る",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "number",
+        "bars"
+      ],
+      "basis": "求人倍率2.89倍、転職率7.6%、春闘5.01%",
+      "sources": [],
+      "affiliateTags": [],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 59,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "months": [
+        12
+      ],
+      "title": "有効求人倍率1.19倍とdoda 2.89倍、なぜこんなに違う？",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "compare",
+        "bars"
+      ],
+      "basis": "厚労省／doda",
+      "sources": [
+        {
+          "name": "厚労省",
+          "url": "https://www.mhlw.go.jp/stf/newpage_77601.html"
+        },
+        {
+          "name": "doda",
+          "url": "https://doda.jp/guide/kyujin_bairitsu/2026/10.html"
+        }
+      ],
+      "affiliateTags": [],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 60,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "S",
+      "months": [
+        12,
+        1
+      ],
+      "title": "1月は応募が一気に増える。ライバルが増える前にやる3つのこと",
+      "template": "A",
+      "stage": "行動直前",
+      "images": [
+        "number",
+        "flow"
+      ],
+      "basis": "1月の応募数+27.3pt（マイナビ）",
+      "sources": [
+        {
+          "name": "マイナビ",
+          "url": "https://career-research.mynavi.jp/reserch/20260213_107499/"
+        }
+      ],
+      "affiliateTags": [
+        "young-agent",
+        "general-agent"
+      ],
+      "paidUpsell": "P1",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 61,
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "S",
+      "months": [
+        1
+      ],
+      "title": "職務経歴書をAIで書く正しい手順と、見抜かれるNG例",
+      "template": "B",
+      "stage": "行動直前",
+      "images": [
+        "flow",
+        "compare"
+      ],
+      "basis": "利用の中心は文章作成＋1月の応募急増",
+      "sources": [],
+      "affiliateTags": [],
+      "paidUpsell": "P1",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 62,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "months": [
+        1
+      ],
+      "title": "転職で年収は平均いくら上がる？30代+32.4万・50代−4.5万の現実",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "number",
+        "bars"
+      ],
+      "basis": "マイナビ",
+      "sources": [
+        {
+          "name": "マイナビ",
+          "url": "https://career-research.mynavi.jp/reserch/20260323_108572/"
+        }
+      ],
+      "affiliateTags": [
+        "highclass-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 63,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "months": [
+        12,
+        1
+      ],
+      "title": "「成果で評価されない」が18位→3位に。評価制度で会社を見分ける5つの質問",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "number",
+        "list"
+      ],
+      "basis": "doda",
+      "sources": [
+        {
+          "name": "doda",
+          "url": "https://doda.jp/guide/reason/"
+        }
+      ],
+      "affiliateTags": [
+        "coaching"
+      ],
+      "paidUpsell": "P4",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 64,
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        1,
+        2
+      ],
+      "title": "AIで求人票を読み解く：年収・残業・評価の「行間」を見るプロンプト",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "flow",
+        "grid"
+      ],
+      "basis": "給与・残業・評価が不満の上位3つ",
+      "sources": [],
+      "affiliateTags": [],
+      "paidUpsell": "P6",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 65,
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        1,
+        2
+      ],
+      "title": "面接対策をAIと壁打ちする方法：想定質問と回答の磨き方",
+      "template": "B",
+      "stage": "行動直前",
+      "images": [
+        "flow",
+        "list"
+      ],
+      "basis": "同上",
+      "sources": [],
+      "affiliateTags": [],
+      "paidUpsell": "P1",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 66,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        2,
+        3
+      ],
+      "title": "年収交渉で言っていいこと・ダメなこと（オファー面談まで）",
+      "template": "A",
+      "stage": "行動直前",
+      "images": [
+        "compare",
+        "list"
+      ],
+      "basis": "給与1位、年収増56.8%",
+      "sources": [],
+      "affiliateTags": [
+        "highclass-agent"
+      ],
+      "paidUpsell": "P2",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 67,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        2,
+        3
+      ],
+      "title": "退職代行を使うのはアリ？利用16.6%・20代18.6%のデータと注意点",
+      "template": "C",
+      "stage": "行動直前",
+      "images": [
+        "number",
+        "grid"
+      ],
+      "basis": "マイナビ（2024年の古いデータと明記）",
+      "sources": [
+        {
+          "name": "マイナビ",
+          "url": "https://career-research.mynavi.jp/reserch/20241003_86953/"
+        }
+      ],
+      "affiliateTags": [
+        "young-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 68,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        2,
+        3
+      ],
+      "title": "「辞めます」が言えない人へ：引き留めを断る伝え方の型",
+      "template": "A",
+      "stage": "行動直前",
+      "images": [
+        "flow",
+        "list"
+      ],
+      "basis": "退職代行の利用理由の上位",
+      "sources": [],
+      "affiliateTags": [],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 69,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        3,
+        4
+      ],
+      "title": "転職率7.6%で過去最高。「転職が当たり前」時代の会社との付き合い方",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "number",
+        "timeline"
+      ],
+      "basis": "マイナビ転職率",
+      "sources": [],
+      "affiliateTags": [
+        "coaching"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 70,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        4,
+        5,
+        6
+      ],
+      "title": "入社1か月で辞めたい新卒へ：第二新卒の市場価値と動き方",
+      "template": "A",
+      "stage": "潜在",
+      "images": [
+        "timeline",
+        "grid"
+      ],
+      "basis": "20代「働く環境に不満」+2.8pt",
+      "sources": [],
+      "affiliateTags": [
+        "second-grad"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 71,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        5,
+        6
+      ],
+      "title": "夏のボーナス後に転職する人は約6割。6月から逆算する準備リスト",
+      "template": "A",
+      "stage": "行動直前",
+      "images": [
+        "number",
+        "timeline"
+      ],
+      "basis": "2025年夏 約6割",
+      "sources": [],
+      "affiliateTags": [
+        "young-agent",
+        "general-agent"
+      ],
+      "paidUpsell": "P5",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 72,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        7,
+        3
+      ],
+      "title": "春闘5%なのに給料が上がらない：中小4.69%の壁と「転職で上げる」選択肢",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "compare",
+        "bars"
+      ],
+      "basis": "連合",
+      "sources": [
+        {
+          "name": "連合",
+          "url": "https://jtuc-rengo.or.jp/activity/roudou/shuntou/2026/yokyu_kaito/kaito/press_no7.pdf"
+        }
+      ],
+      "affiliateTags": [
+        "highclass-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 73,
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        8,
+        9,
+        10
+      ],
+      "title": "IT・通信の求人が急増中。非エンジニアが「AI人材」枠に入る現実的ルート",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "flow"
+      ],
+      "basis": "doda IT・通信の求人増",
+      "sources": [],
+      "affiliateTags": [
+        "it-agent",
+        "school"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 74,
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        9,
+        10
+      ],
+      "title": "正社員の半分以上がAIを使う時代（54.3%）。使っていない人の取り返し方",
+      "template": "B",
+      "stage": "潜在",
+      "images": [
+        "number",
+        "flow"
+      ],
+      "basis": "パーソル総研の追跡調査（一次資料は未確認と明記）",
+      "sources": [],
+      "affiliateTags": [],
+      "paidUpsell": "P3",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 75,
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        9,
+        10
+      ],
+      "title": "リスキリングは何から？年収につながる学びの優先順位",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "matrix",
+        "list"
+      ],
+      "basis": "AI不安＋IT求人の増加",
+      "sources": [],
+      "affiliateTags": [
+        "coaching",
+        "school"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 76,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "A",
+      "months": [
+        11
+      ],
+      "title": "11〜12月に転職活動を始めるのは損？求人が少ない時期の戦い方",
+      "template": "A",
+      "stage": "比較検討",
+      "images": [
+        "compare",
+        "flow"
+      ],
+      "basis": "マイナビエージェント",
+      "sources": [
+        {
+          "name": "マイナビエージェント",
+          "url": "https://mynavi-agent.jp/knowledge/common/1768.html"
+        }
+      ],
+      "affiliateTags": [
+        "young-agent",
+        "general-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 77,
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "B",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "title": "「AIに仕事を奪われる」不安65.8%、別調査では23.2%。本当のところは？",
+      "template": "B",
+      "stage": "潜在",
+      "images": [
+        "compare",
+        "bars"
+      ],
+      "basis": "デイリー／MONOist",
+      "sources": [
+        {
+          "name": "デイリー",
+          "url": "https://www.daily.co.jp/society/life/2026/08/19/0020723431.shtml"
+        },
+        {
+          "name": "MONOist",
+          "url": "https://monoist.itmedia.co.jp/mn/articles/2510/24/news030.html"
+        }
+      ],
+      "affiliateTags": [],
+      "paidUpsell": "P3",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 78,
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "B",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "title": "AIで時間が浮いても仕事が増えるだけ？「16.7%削減」の落とし穴",
+      "template": "B",
+      "stage": "潜在",
+      "images": [
+        "number",
+        "compare"
+      ],
+      "basis": "パーソル総研",
+      "sources": [
+        {
+          "name": "パーソル総研",
+          "url": "https://monoist.itmedia.co.jp/mn/articles/2602/16/news024.html"
+        }
+      ],
+      "affiliateTags": [],
+      "paidUpsell": "P3",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 79,
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "B",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "title": "「自分の仕事にAIは要らない」人に見せたい職種別の使い方",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "grid",
+        "flow"
+      ],
+      "basis": "非利用理由の上位",
+      "sources": [],
+      "affiliateTags": [],
+      "paidUpsell": "P3",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 80,
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "B",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "title": "問い合わせ対応・事務はAIで消える？奪われやすい業務から逃げるキャリア設計",
+      "template": "B",
+      "stage": "潜在",
+      "images": [
+        "bars",
+        "matrix"
+      ],
+      "basis": "奪われる業務の1位",
+      "sources": [],
+      "affiliateTags": [
+        "coaching"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 81,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "B",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "title": "30代、キャリアが止まった気がしたときの棚卸し3ステップ",
+      "template": "A",
+      "stage": "潜在",
+      "images": [
+        "number",
+        "flow"
+      ],
+      "basis": "停滞感52.6%、30代の昇進不安+3.7pt",
+      "sources": [],
+      "affiliateTags": [
+        "coaching"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 82,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "B",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "title": "残業が理由で辞めるのは甘え？転職理由2位「労働時間」の実情",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "number",
+        "bars"
+      ],
+      "basis": "doda",
+      "sources": [
+        {
+          "name": "doda",
+          "url": "https://doda.jp/guide/reason/"
+        }
+      ],
+      "affiliateTags": [
+        "young-agent",
+        "general-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 83,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "B",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "title": "「人間関係」で辞めるのは逃げ？転職理由3位を面接でどう言い換えるか",
+      "template": "A",
+      "stage": "行動直前",
+      "images": [
+        "compare",
+        "list"
+      ],
+      "basis": "マイナビ3位 20.0%",
+      "sources": [],
+      "affiliateTags": [],
+      "paidUpsell": "P1",
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 84,
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "B",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "title": "生成AI副業で収入が増えた人・増えなかった人の違い",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "compare",
+        "matrix"
+      ],
+      "basis": "lotsful",
+      "sources": [
+        {
+          "name": "lotsful",
+          "url": "https://zaikei.co.jp/releases/3080922/"
+        }
+      ],
+      "affiliateTags": [
+        "skill"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 85,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "B",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "title": "転職エージェントは何社使う？20代・30代・状態別の選び方",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "flow",
+        "grid"
+      ],
+      "basis": "1,000スキ超比較記事の型（コレキヨ）",
+      "sources": [
+        {
+          "name": "コレキヨ",
+          "url": "https://note.com/fine_ixora559/n/na7fa983ef05b"
+        }
+      ],
+      "affiliateTags": [
+        "young-agent",
+        "general-agent",
+        "highclass-agent",
+        "second-grad",
+        "coaching"
+      ],
+      "paidUpsell": null,
+      "hub": true,
+      "firstPersonAllowed": false
+    },
+    {
       "id": 6,
       "series": "industry-news",
       "status": "pending",
@@ -87,7 +959,23 @@
         "自社開発企業の年収と働き方",
         "フリーランスエンジニアの収入実態",
         "IT業界で年収を上げる最短ルート"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 7,
@@ -101,7 +989,23 @@
         "退職を切り出したときの修羅場",
         "3ヶ月の短期離職でも転職できた理由",
         "ブラック企業を見抜く面接チェックリスト"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 8,
@@ -115,7 +1019,23 @@
         "プロンプトエンジニアに必要なスキル",
         "独学でプロンプト力を鍛える方法",
         "AI関連で今アツい5つの職種"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 9,
@@ -129,7 +1049,23 @@
         "コンサルに向いている人・向いていない人",
         "未経験からコンサルに転職する方法",
         "コンサル出身者のネクストキャリア"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 10,
@@ -143,7 +1079,23 @@
         "未経験でも採用された面接のコツ",
         "入社後に苦労したことと乗り越え方",
         "エンジニア2年目の年収と働き方"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 11,
@@ -157,7 +1109,23 @@
         "AIが生み出す新しい職種10選",
         "AIに代替されない人の共通点",
         "今から準備すべきキャリア戦略"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 12,
@@ -171,7 +1139,23 @@
         "Web3業界の年収レンジ",
         "Web3に転職して後悔した人の声",
         "Web3業界で生き残るために必要なスキル"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 13,
@@ -185,7 +1169,23 @@
         "入社して驚いたカルチャーの違い",
         "年収は下がったが得たもの",
         "「安定」の定義が変わった瞬間"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 14,
@@ -199,7 +1199,23 @@
         "スキル2：AI活用ディレクション力",
         "スキル3：人間にしかできない創造力",
         "30日間AIスキルアップチャレンジ"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 15,
@@ -213,7 +1229,23 @@
         "求職者が知らない業界の裏ルール",
         "良いエージェントの見分け方",
         "人材業界の今後とAIの影響"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 16,
@@ -227,7 +1259,23 @@
         "復職 vs 転職の判断基準",
         "メンタル不調を面接でどう伝えるか",
         "新しい職場で大切にしていること"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 17,
@@ -241,7 +1289,23 @@
         "AI提案書作成で成約率が上がった事例",
         "顧客分析AIツール5選",
         "AI時代の営業職が目指すべき姿"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 18,
@@ -255,7 +1319,23 @@
         "MR・医療機器営業の年収と働き方",
         "ヘルステックスタートアップの求人動向",
         "医療業界転職の注意点と成功のコツ"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 19,
@@ -269,7 +1349,23 @@
         "銀行スキルが最強の武器になった理由",
         "スタートアップの働き方に衝撃を受けた話",
         "年収は据え置きだがQOLは爆上がり"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 20,
@@ -283,7 +1379,23 @@
         "AIが書けないコードとは",
         "AIコパイロット時代に求められるスキル",
         "エンジニアの年収はAIで上がるか下がるか"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 21,
@@ -297,7 +1409,23 @@
         "未経験からSaaS企業に転職する方法",
         "SaaS業界の面接で聞かれること",
         "SaaS企業で活躍する人の共通点"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 22,
@@ -311,7 +1439,23 @@
         "面接は全部オンラインだった",
         "東京の家賃に腰を抜かした話",
         "それでも東京に来てよかった理由"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 23,
@@ -325,7 +1469,23 @@
         "経理×AIで価値が上がる人材像",
         "AI会計ツール5選と使い方",
         "バックオフィスからキャリアチェンジする選択肢"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 24,
@@ -339,7 +1499,23 @@
         "広告業界の激務伝説は本当か",
         "デジタルマーケターの需要と年収",
         "広告業界への転職で成功する人の特徴"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 25,
@@ -353,7 +1529,23 @@
         "接客スキルが面接で無双した話",
         "人事の仕事内容とギャップ",
         "年収は倍になった。でも一番変わったのは"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 26,
@@ -367,7 +1559,23 @@
         "無料 vs 有料の差を検証",
         "AIツールを仕事で使う際の注意点",
         "2025年注目のAI新サービス5選"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 27,
@@ -381,7 +1589,23 @@
         "EC業界で求められるスキル",
         "物流DX人材の需要と将来性",
         "未経験から物流・EC業界に転職する方法"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 28,
@@ -395,7 +1619,23 @@
         "教員経験がプロダクト開発に活きた話",
         "年収は上がり、やりがいも残った",
         "教育を変えたい人への転職アドバイス"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 29,
@@ -409,7 +1649,23 @@
         "人間の面接との決定的な違い",
         "AI面接で落ちる人の共通パターン",
         "AI面接時代の面接対策5つ"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 30,
@@ -423,7 +1679,23 @@
         "グリーンジョブの年収データ",
         "再エネ・EVの求人動向",
         "エネルギー業界への転職に必要なスキル"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 31,
@@ -437,7 +1709,23 @@
         "派遣経験を武器に変えた自己PR",
         "正社員になって変わった生活",
         "同じ境遇の人に伝えたいこと"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 32,
@@ -451,7 +1739,23 @@
         "SNSのAI分析で何がバレるか",
         "AI適性検査で高スコアを取る方法",
         "AI採用時代の転職戦略"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 33,
@@ -465,7 +1769,23 @@
         "不動産テック業界の年収データ",
         "未経験から不動産テックに転職する方法",
         "レガシー業界のDXがキャリアのチャンスになる理由"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 34,
@@ -479,7 +1799,23 @@
         "エース社員が辞めると言ったときの会社の反応",
         "転職活動で重視した条件",
         "家族を選んで年収は下がったが幸福度は上がった"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 35,
@@ -493,7 +1829,23 @@
         "現役DSが語る仕事のリアル",
         "DS不要論は本当か？AIとの関係",
         "データ人材として生き残るために"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 36,
@@ -507,7 +1859,23 @@
         "未経験でも歓迎される業界と職種",
         "人手不足業界の年収は上がっているか",
         "売り手市場を最大限活かす転職テクニック"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 37,
@@ -521,7 +1889,23 @@
         "3ヶ月のオンライン学習で何ができるようになったか",
         "未経験IT転職で年収が倍になった",
         "リスキリングを成功させるための3つの鍵"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 38,
@@ -535,7 +1919,23 @@
         "AIが代替できないマネジメントとは",
         "AI時代の新しい管理職の形",
         "ミドル層が今すぐ身につけるべきスキル"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 39,
@@ -549,7 +1949,23 @@
         "スタートアップの年収は本当に低いのか",
         "スタートアップで失敗する人の共通点",
         "スタートアップ転職を成功させるチェックリスト"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 40,
@@ -563,7 +1979,23 @@
         "第二新卒の転職市場は意外と温かかった",
         "短期離職をポジティブに伝える方法",
         "2社目で見つけた本当にやりたいこと"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 41,
@@ -577,7 +2009,23 @@
         "企業が求めるAIスキルレベルとは",
         "独学でAIリテラシーを身につける方法",
         "AI資格を転職でアピールするコツ"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 42,
@@ -591,7 +2039,23 @@
         "半導体関連の求人と年収",
         "文系でも入れる半導体業界の職種",
         "半導体業界の10年後を予測する"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 43,
@@ -605,7 +2069,23 @@
         "AIで縮小が加速する業界と職種",
         "意外な業界がAI特需で急成長",
         "業界地図の変動を転職チャンスに変える方法"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 44,
@@ -619,7 +2099,23 @@
         "自動車業界からの転職先ランキング",
         "EV・バッテリー領域の新しいキャリア",
         "製造業エンジニアが今やるべきリスキリング"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 45,
@@ -633,7 +2129,23 @@
         "ノーコード人材の求人と年収",
         "ビジネス職×ノーコードが最強な理由",
         "今すぐ触るべきノーコードツール5選"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 46,
@@ -647,7 +2159,23 @@
         "DX人材に必要なスキルセット",
         "未経験からDX人材になるロードマップ",
         "DXバブルはいつまで続くのか"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 47,
@@ -661,7 +2189,23 @@
         "リモートワーク可能な職種と年収",
         "働き方で会社を選ぶ転職の新常識",
         "ハイブリッドワーク時代のキャリア戦略"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 48,
@@ -675,7 +2219,23 @@
         "セキュリティエンジニアの仕事内容",
         "未経験からセキュリティ業界に入る方法",
         "注目のセキュリティ資格と学習ロードマップ"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 49,
@@ -689,7 +2249,23 @@
         "消える仕事と変わる仕事の境界線",
         "オーケストレーター型人材に必要なスキル",
         "AIエージェント時代のキャリア設計"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 50,
@@ -703,7 +2279,23 @@
         "宇宙産業で求められる人材と職種",
         "文系でも宇宙業界に入れるポジション",
         "宇宙ビジネスのキャリアを今から始める方法"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 51,
@@ -717,7 +2309,23 @@
         "ライター・編集者のAI時代の生き残り方",
         "AIを味方にするクリエイターの働き方",
         "クリエイティブ×AIで年収を上げる方法"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 52,
@@ -731,7 +2339,23 @@
         "介護テック企業の求人と年収",
         "テクノロジーで介護職の働き方はどう変わるか",
         "異業種から介護テック業界に転職する方法"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 53,
@@ -745,7 +2369,23 @@
         "金融×ITのハイブリッド人材になった経緯",
         "フィンテック企業の給与と働き方のリアル",
         "金融業界にいる人が今すぐ取るべきアクション"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 54,
@@ -759,7 +2399,23 @@
         "物流テック企業という選択肢",
         "業界が変わるときにこそ転職チャンスがある",
         "次の業界変動を見極める方法"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 55,
@@ -773,7 +2429,23 @@
         "医療×AIに必要なスキルセット",
         "非医療従事者でも入れるポジション",
         "ヘルステック業界の将来性と転職戦略"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     },
     {
       "id": 56,
@@ -787,7 +2459,24 @@
         "外資系という選択肢：ドル建て給与の魅力",
         "年収交渉でインフレ率を武器にする方法",
         "経済変動に強いキャリアの作り方"
-      ]
+      ],
+      "priority": "C",
+      "months": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12
+      ],
+      "needsRetitle": "旧キュー：一人称の体験談・煽り（暴露・闇・最強など）は使えない。出典付きの三人称・データ記事に書き換えてから使う"
     }
-  ]
+  ],
+  "selection": "node src/next-topic.js で選ぶ：今月が months に入る pending のうち priority S→A→B→C、同じ優先度なら並び順。同じ日の別記事と同じシリーズは避ける"
 }
