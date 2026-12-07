@@ -13,6 +13,7 @@
 const { chromium } = require("playwright");
 const fs = require("fs");
 const path = require("path");
+const { icon, iconFor, SERIES_ICON } = require('./icons');
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 const articlePath = process.argv[2];
@@ -47,6 +48,8 @@ const SERIES = {
   'ai-career':      { label: 'AI×キャリア',       accent: '#22D3EE' },
   'industry-news':  { label: '業界研究',           accent: '#FFB86B' },
 };
+
+const ic = (it, color, size = '1em') => it.icon === '' ? '' : icon(it.icon || iconFor(it.t, iconFor(it.d, 'circle-dot')), color, size);
 
 function esc(s) { return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
 
@@ -110,6 +113,9 @@ body{width:${W}px;height:${H}px;background:#fff;font-family:'Noto Sans JP',sans-
 .page{width:100%;height:100%;padding:44px 48px 0;display:flex;flex-direction:column;gap:.45rem}
 .hdr{flex-shrink:0;background:${NAVY};border-radius:14px;padding:.4rem .7rem;display:flex;gap:.5rem;align-items:center}
 .hdr .bar{width:.3rem;align-self:stretch;background:${GOLD_FILL};border-radius:3px}
+.hdr .hi{flex-shrink:0;width:2.1rem;height:2.1rem;border-radius:10px;background:${GOLD_FILL};display:flex;align-items:center;justify-content:center}
+.ic{flex-shrink:0;display:block}
+.ico{flex-shrink:0;display:flex;align-items:center;justify-content:center;border-radius:50%}
 .hdr h2{font-size:1.55rem;font-weight:900;line-height:1.25;color:#fff}
 .lead{font-size:1.05rem;font-weight:700;color:${NAVY};background:#EEF1F6;border-left:.25rem solid ${GOLD_FILL};border-radius:8px;padding:.3rem .6rem;flex-shrink:0;line-height:1.4}
 .main{flex:1;min-height:0;display:flex;flex-direction:column;gap:.45rem}
@@ -125,7 +131,7 @@ body{width:${W}px;height:${H}px;background:#fff;font-family:'Noto Sans JP',sans-
 
 function frame(title, v, inner) {
   return `<style>${BASE}${inner.css}</style><div class="page">
-<div class="hdr"><div class="bar"></div><h2>${esc(title)}</h2></div>
+<div class="hdr"><div class="bar"></div>${v.icon === '' ? '' : `<div class="hi">${icon(v.icon || iconFor(title), NAVY, '1.35rem', 2.4)}</div>`}<h2>${esc(title)}</h2></div>
 ${v.lead ? `<div class="lead">${esc(v.lead)}</div>` : ''}
 <div class="main">${inner.html}</div>
 ${v.note ? `<div class="note">${esc(v.note)}</div>` : ''}
@@ -162,10 +168,11 @@ function T_grid(title, v) {
   return frame(title, v, {
     css: `.grid{flex:1;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:1fr;gap:.45rem}
 .cell{border-radius:12px;padding:.45rem .55rem;display:flex;flex-direction:column;justify-content:center;gap:.2rem;border-top:.25rem solid;background:${CARD}}
-.ch{display:flex;align-items:baseline;gap:.35rem}
+.ch{display:flex;align-items:center;gap:.35rem}
+.cell .ico{width:1.9rem;height:1.9rem;margin-left:auto}
 .no{font-size:1.2rem;font-weight:900}`,
     html: `<div class="grid fit">${v.items.map((it, i) => `<div class="cell" style="border-color:${PAL[i % 6]}">
-<div class="ch"><span class="no" style="color:${PAL[i % 6]}">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(it.t)}</span></div>
+<div class="ch"><span class="no" style="color:${PAL[i % 6]}">${String(i + 1).padStart(2, '0')}</span><span class="t">${esc(it.t)}</span><span class="ico" style="background:${PAL[i % 6]}1A">${ic(it, PAL[i % 6], '1.2rem')}</span></div>
 ${it.v ? `<div class="v" style="color:${PAL[i % 6]}">${esc(it.v)}</div>` : ''}
 ${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}
 </div>`).join('')}</div>`
@@ -175,10 +182,10 @@ ${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}
 function T_list(title, v) {
   return frame(title, v, {
     css: `.list{flex:1;display:flex;flex-direction:column;gap:.3rem}
-.it{flex:1;display:grid;grid-template-columns:1.9rem 1fr auto;gap:.5rem;align-items:center;background:${CARD};border-left:.25rem solid ${NAVY};border-radius:10px;padding:.25rem .6rem}
+.it{flex:1;display:grid;grid-template-columns:1.9rem 1.5rem 1fr auto;gap:.5rem;align-items:center;background:${CARD};border-left:.25rem solid ${NAVY};border-radius:10px;padding:.25rem .6rem}
 .num{width:1.9rem;height:1.9rem;border-radius:50%;background:${NAVY};color:#fff;font-weight:900;font-size:1rem;display:flex;align-items:center;justify-content:center}`,
     html: `<div class="list fit">${v.items.map((it, i) => `<div class="it">
-<div class="num">${i + 1}</div>
+<div class="num">${i + 1}</div><div>${ic(it, NAVY, '1.5rem')}</div>
 <div><div class="t">${esc(it.t)}</div>${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>
 ${it.v ? `<div class="v">${esc(it.v)}</div>` : '<div></div>'}
 </div>`).join('')}</div>`
@@ -192,9 +199,10 @@ function T_flow(title, v) {
 .sn{border-radius:10px;background:${NAVY};color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:900;line-height:1.05}
 .sn small{font-size:.6rem;letter-spacing:1px}
 .sn b{font-size:1.4rem}
+.sn .ic{margin-top:.1rem}
 .sb{background:${CARD};border-radius:10px;padding:.25rem .6rem;display:grid;grid-template-columns:1fr auto;column-gap:.6rem;align-items:center}`,
     html: `<div class="flow fit">${v.items.map((it, i) => `<div class="st">
-<div class="sn"><b>${i + 1}</b></div>
+<div class="sn"><b>${i + 1}</b>${ic(it, GOLD_FILL, '1.3rem')}</div>
 <div class="sb"><div><div class="t">${esc(it.t)}</div>${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>${it.v ? `<div class="v">${esc(it.v)}</div>` : '<div></div>'}</div>
 </div>`).join('')}</div>`
   });
@@ -203,12 +211,12 @@ function T_flow(title, v) {
 function T_compare(title, v) {
   const L = v.left || splitCompare(v.items).left;
   const R = v.right || splitCompare(v.items).right;
-  const side = (s, cls) => `<div class="side ${cls}"><div class="lab">${esc(s.label)}</div>
+  const side = (s, cls) => `<div class="side ${cls}"><div class="lab">${s.icon === '' ? '' : icon(s.icon || iconFor(s.label, cls === 'L' ? 'circle-dot' : 'circle-check'), cls === 'L' ? '#fff' : INK, '1.1em', 2.6)}<span>${esc(s.label)}</span></div>
 ${s.items.map(it => `<div class="ci"><div class="t">${esc(it.t)}</div>${it.v ? `<div class="v">${esc(it.v)}</div>` : ''}${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>`).join('')}</div>`;
   return frame(title, v, {
     css: `.cmp{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:.45rem}
 .side{border-radius:12px;padding:.4rem;display:flex;flex-direction:column;gap:.3rem;background:${CARD}}
-.lab{font-size:1.2rem;font-weight:900;border-radius:8px;padding:.2rem .6rem;text-align:center;line-height:1.3}
+.lab{font-size:1.2rem;font-weight:900;border-radius:8px;padding:.2rem .6rem;text-align:center;line-height:1.3;display:flex;align-items:center;justify-content:center;gap:.35rem}
 .L .lab{background:${CMP_L};color:#fff}.R .lab{background:${CMP_R};color:${INK}}
 .ci{flex:1;background:#fff;border-radius:8px;padding:.25rem .5rem;display:flex;flex-direction:column;justify-content:center;gap:.05rem}
 .L .v{color:${CMP_L}}.R .v{color:#A65200}
@@ -222,11 +230,12 @@ function T_number(title, v) {
     css: `.num-wrap{flex:1;display:flex;flex-direction:column;gap:.4rem}
 .hero{flex:1.4;background:${NAVY};border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:.4rem .8rem;text-align:center}
 .big{color:${GOLD_FILL};font-weight:900;line-height:1.25;white-space:nowrap}
+.hero .hico{width:2.6rem;height:2.6rem;border-radius:50%;background:#ffffff1F;display:flex;align-items:center;justify-content:center;margin-bottom:.2rem}
 .big b{font-size:5rem}.big .u{font-size:2.6rem}
 .cap{color:#fff;font-weight:700;font-size:1.1rem;line-height:1.4;margin-top:.3rem}
 .pts{flex:1;display:flex;flex-direction:column;gap:.3rem}
 .pt{flex:1;background:${CARD};border-radius:10px;padding:.25rem .6rem;display:flex;flex-direction:column;justify-content:center}`,
-    html: `<div class="num-wrap fit"><div class="hero"><div class="big">${bigNum(v.big || v.items[0]?.v || '')}</div>${v.caption ? `<div class="cap">${esc(v.caption)}</div>` : ''}</div>
+    html: `<div class="num-wrap fit"><div class="hero">${v.heroIcon === '' ? '' : `<div class="hico">${icon(v.heroIcon || iconFor((v.caption || '') + title), GOLD_FILL, '1.6rem', 2.4)}</div>`}<div class="big">${bigNum(v.big || v.items[0]?.v || '')}</div>${v.caption ? `<div class="cap">${esc(v.caption)}</div>` : ''}</div>
 ${v.items.length ? `<div class="pts">${v.items.map(it => `<div class="pt"><div class="t">${esc(it.t)}</div>${it.v ? `<div class="v">${esc(it.v)}</div>` : ''}${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>`).join('')}</div>` : ''}</div>`
   });
 }
@@ -256,9 +265,10 @@ function T_matrix(title, v) {
 .xl{grid-column:2;display:flex;justify-content:space-between;font-weight:900;color:${NAVY};font-size:1rem;white-space:nowrap}
 .qs{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;gap:.35rem}
 .qd{background:${CARD};border-radius:12px;padding:.4rem .55rem;display:flex;flex-direction:column;justify-content:center;gap:.15rem;border:3px solid transparent}
-.qd.best{border-color:${GOLD_FILL};background:#FBF6E3}`,
+.qd.best{border-color:${GOLD_FILL};background:#FBF6E3}
+.qh{display:flex;align-items:center;gap:.3rem}`,
     html: `<div class="mx fit"><div class="yl"><span>${esc(y.hi)}</span><span>${esc(y.label)}</span><span>${esc(y.lo)}</span></div>
-<div class="qs">${q.map(it => `<div class="qd${it.best ? ' best' : ''}"><div class="t">${esc(it.t)}</div>${it.v ? `<div class="v">${esc(it.v)}</div>` : ''}${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>`).join('')}</div>
+<div class="qs">${q.map(it => `<div class="qd${it.best ? ' best' : ''}"><div class="qh">${it.best ? icon('star', GOLD_TXT, '1.2rem', 2.4) : ic(it, NAVY, '1.2rem')}<div class="t">${esc(it.t)}</div></div>${it.v ? `<div class="v">${esc(it.v)}</div>` : ''}${it.d ? `<div class="d">${esc(it.d)}</div>` : ''}</div>`).join('')}</div>
 <div class="xl"><span>${esc(x.lo)}</span><span>${esc(x.label)} →</span><span>${esc(x.hi)}</span></div></div>`
   });
 }
@@ -368,16 +378,25 @@ function coverHtml(copy, S) {
 @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap');
 *{margin:0;padding:0;box-sizing:border-box}
 body{width:1280px;height:670px;background:#0B1F3A;font-family:'Noto Sans JP',sans-serif;overflow:hidden;position:relative}
+.bg{position:absolute;inset:0;background:radial-gradient(ellipse 560px 300px at 640px 270px, ${S.accent}30, transparent 70%),radial-gradient(circle at 1px 1px, ${S.accent}2E 1.6px, transparent 0) 0 0/32px 32px;
+  -webkit-mask-image:radial-gradient(ellipse 760px 420px at 640px 300px,#000 35%,transparent 100%)}
+.wm{position:absolute;right:176px;top:300px;opacity:.08;transform:rotate(-8deg)}
+.corner{position:absolute;width:44px;height:44px;border-color:${S.accent};border-style:solid}
+.c1{left:160px;top:80px;border-width:5px 0 0 5px;border-radius:18px 0 0 0}.c2{right:160px;top:80px;border-width:5px 5px 0 0;border-radius:0 18px 0 0}
+.c4{right:160px;bottom:80px;border-width:0 5px 5px 0;border-radius:0 0 18px 0}
+.lab{display:flex;align-items:center;gap:10px}
+.lab .chip{width:42px;height:42px;border-radius:12px;background:${S.accent};display:flex;align-items:center;justify-content:center}
 .frame{position:absolute;left:160px;top:80px;width:960px;height:510px;border:2px solid ${S.accent}55;border-radius:18px}
-.lab{position:absolute;left:184px;top:100px;font-size:28px;font-weight:700;color:${S.accent};letter-spacing:.04em}
+.lab{position:absolute;left:184px;top:96px;font-size:28px;font-weight:700;color:${S.accent};letter-spacing:.04em}
 .main{position:absolute;left:305px;width:670px;top:130px;height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
 .ln{color:#fff;font-weight:900;line-height:1.2;white-space:nowrap;font-size:var(--fs)}
-.ln em{font-style:normal;color:${S.accent}}
+.ln em{font-style:normal;color:${S.accent};background:linear-gradient(transparent 86%, ${S.accent}99 86%, ${S.accent}99 92%, transparent 92%)}
 .ln em b{font-size:1.4em}.ln em .u{font-size:.8em}
 .sub{position:absolute;left:160px;width:960px;top:412px;text-align:center;font-size:40px;font-weight:700;color:#CBD5E1;white-space:nowrap}
 .acc{position:absolute;right:184px;bottom:104px;font-size:24px;font-weight:700;color:#CBD5E1;letter-spacing:.06em}
-</style></head><body><div class="frame"></div>
-<div class="lab">${esc(S.label)}</div>
+</style></head><body><div class="bg"></div><div class="frame"></div><div class="corner c1"></div><div class="corner c2"></div><div class="corner c4"></div>
+<div class="wm">${icon(S.icon, S.accent, '210px', 1.6)}</div>
+<div class="lab"><span class="chip">${icon(S.icon, '#0B1F3A', '26px', 2.6)}</span><span>${esc(S.label)}</span></div>
 <div class="main" style="--fs:96px">${copy.lines.map(l => `<div class="ln">${mark(l)}</div>`).join('')}</div>
 ${copy.sub ? `<div class="sub">${esc(copy.sub)}</div>` : ''}
 <div class="acc">NAGI CAREER</div>
@@ -388,7 +407,7 @@ ${copy.sub ? `<div class="sub">${esc(copy.sub)}</div>` : ''}
 // bottom-left kept clear, contrast ≥7 for the main copy and ≥4.5 for the rest, no hype symbols/words.
 async function renderCover(page, coverPath) {
   const copy = coverCopy();
-  const S = SERIES[art.series] || { label: '転職・キャリア', accent: '#E8D48B' };
+  const S = { icon: SERIES_ICON[art.series] || 'briefcase', ...(SERIES[art.series] || { label: '転職・キャリア', accent: '#E8D48B' }), ...(art.cover?.icon ? { icon: art.cover.icon } : {}) };
   await page.setContent(coverHtml(copy, S));
   await page.evaluate(() => document.fonts.ready);
   await sleep(300);
