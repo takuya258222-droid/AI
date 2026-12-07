@@ -36,6 +36,8 @@ const prMarks = (body.match(/^\[\[PR(:\d+)?\]\]$/gm) || []).length;
 const firstHead = body.indexOf('\n■'), firstPr = body.indexOf('[[PR');
 if (firstPr >= 0 && firstHead >= 0 && firstPr < body.indexOf('\n■', firstHead + 1)) fails.push('リードや■1にPRリンクがある（■3以降に置く）');
 if ((art.affiliateLinks || []).length && prMarks > 2 && !art.hub) warns.push(`本文中のPRリンクが ${prMarks} 個（比較ハブ以外は2個まで）`);
+const tags = new Set((art.hashtags || []).map(t => String(t).replace(/^#/, '')));
+if (tags.size < 20) warns.push(`ハッシュタグが ${tags.size} 個（20〜30個が目安）`);
 const charts = (art.visuals || []).filter(v => ['column', 'line', 'stack', 'waterfall', 'bars'].includes(v.type)).length;
 if ((art.visuals || []).length && charts < 2) warns.push(`グラフが ${charts} 枚（2枚以上が目安）`);
 for (const v of art.visuals || []) if (v.lead && !/[0-9０-９]|が|は/.test(v.lead)) warns.push(`図の大見出しが結論の文になっていない: 「${v.lead}」`);

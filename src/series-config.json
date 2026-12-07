@@ -20,7 +20,29 @@
       ],
       "template": "A",
       "prefixUsage": "週に数本だけ（毎回は付けない）",
-      "affiliatesNote": "affiliates は旧方式の候補。実際の選定は pick-affiliates.js のスコアで行う"
+      "affiliatesNote": "affiliates は旧方式の候補。実際の選定は pick-affiliates.js のスコアで行う",
+      "hashtagPool": [
+        "転職",
+        "転職活動",
+        "転職体験記",
+        "キャリア",
+        "キャリアチェンジ",
+        "20代転職",
+        "30代転職",
+        "第二新卒",
+        "未経験転職",
+        "年収アップ",
+        "転職エージェント",
+        "仕事",
+        "働き方",
+        "キャリア設計",
+        "退職",
+        "面接",
+        "職務経歴書",
+        "自己分析",
+        "就職",
+        "会社員"
+      ]
     },
     {
       "id": "ai-career",
@@ -42,7 +64,29 @@
       ],
       "template": "B",
       "prefixUsage": "週に数本だけ（毎回は付けない）",
-      "affiliatesNote": "affiliates は旧方式の候補。実際の選定は pick-affiliates.js のスコアで行う"
+      "affiliatesNote": "affiliates は旧方式の候補。実際の選定は pick-affiliates.js のスコアで行う",
+      "hashtagPool": [
+        "AI",
+        "生成AI",
+        "ChatGPT",
+        "Claude",
+        "AI活用",
+        "AI時代",
+        "キャリア",
+        "キャリア戦略",
+        "スキルアップ",
+        "リスキリング",
+        "業務効率化",
+        "仕事術",
+        "DX",
+        "転職",
+        "働き方",
+        "プロンプト",
+        "副業",
+        "IT",
+        "エンジニア",
+        "自動化"
+      ]
     },
     {
       "id": "industry-news",
@@ -64,7 +108,29 @@
       ],
       "template": "C",
       "prefixUsage": "週に数本だけ（毎回は付けない）",
-      "affiliatesNote": "affiliates は旧方式の候補。実際の選定は pick-affiliates.js のスコアで行う"
+      "affiliatesNote": "affiliates は旧方式の候補。実際の選定は pick-affiliates.js のスコアで行う",
+      "hashtagPool": [
+        "業界研究",
+        "転職",
+        "転職市場",
+        "年収",
+        "年収アップ",
+        "キャリア",
+        "就職活動",
+        "企業研究",
+        "働き方",
+        "経済",
+        "ビジネス",
+        "データ",
+        "求人",
+        "転職活動",
+        "20代",
+        "30代",
+        "仕事",
+        "会社員",
+        "給料",
+        "日本経済"
+      ]
     }
   ],
   "affiliateLinks": {
@@ -439,5 +505,6 @@
       "『稼げる』を前提にする副業案件"
     ],
     "source": "reports/note読者の関心とアフィリエイトと有料記事.md (b)"
-  }
+  },
+  "hashtagPolicy": "1記事20〜30個。シリーズの hashtagPool から記事に関係するもの＋記事固有のタグ（職種・業界・ツール名・悩み・世代）。本文と関係のないタグは付けない。noteの上限は45個以上（2026-12 確認）"
 }

@@ -364,13 +364,14 @@ async function main() {
   if (!EDIT_KEY && art.hashtags && art.hashtags.length > 0) {
     const tagInput = page.locator('input[placeholder*="タグ"]').first();
     if (await tagInput.count() > 0) {
-      for (const tag of art.hashtags) {
+      const tags = [...new Set(art.hashtags.map(t => String(t).replace(/^[#＃]/, '').trim()).filter(Boolean))];
+      for (const tag of tags) {
         await tagInput.click();
         await tagInput.fill(tag);
         await page.keyboard.press("Enter");
         await sleep(500);
       }
-      console.log(`  Added ${art.hashtags.length} hashtags`);
+      console.log(`  Added ${tags.length} hashtags`);
     }
   }
 
