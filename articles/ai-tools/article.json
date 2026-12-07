@@ -294,16 +294,16 @@
   ],
   "sectionImages": [
     null,
-    "images/ai-tools/secaitools_2.png",
-    "images/ai-tools/secaitools_3.png",
-    "images/ai-tools/secaitools_4.png",
+    "/home/user/AI/images/secaitools_2.png",
+    "/home/user/AI/images/secaitools_3.png",
+    "/home/user/AI/images/secaitools_4.png",
     null,
     null,
-    "images/ai-tools/secaitools_7.png",
+    "/home/user/AI/images/secaitools_7.png",
     null,
-    "images/ai-tools/secaitools_9.png",
-    "images/ai-tools/secaitools_10.png",
+    "/home/user/AI/images/secaitools_9.png",
+    "/home/user/AI/images/secaitools_10.png",
     null
   ],
-  "coverImage": "images/ai-tools/cover_articleaitools.png"
+  "coverImage": "/home/user/AI/images/cover_articleaitools.png"
 }
