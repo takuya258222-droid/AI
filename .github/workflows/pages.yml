@@ -2,7 +2,7 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: ["main", "claude/jolly-edison-bzgzfi", "claude/github-check-tezbwr"]
-    paths: ["docs/**", ".github/kansai_guard.json"]
+    paths: ["docs/**", ".github/kansai_guard.json", "scripts/export_line_cases.py", "scripts/line_city_master.json"]
   workflow_dispatch:
 
 permissions:
