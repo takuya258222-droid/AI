@@ -22,6 +22,8 @@ jobs:
       - uses: actions/checkout@v4
       - name: 公開ガード（関西案件の件数・座標が大きく減っていたら公開しない）
         run: python3 scripts/pages_guard.py
+      - name: LINEおすすめ案件ページ用の匿名化データを生成
+        run: python3 scripts/export_line_cases.py docs/index.html docs/line_cases.json
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

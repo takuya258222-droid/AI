@@ -2142,7 +2142,19 @@ function updateSelectBar(){
   }
 }
 
+// LINEおすすめ案件ページの匿名案件ID（scripts/export_line_cases.py の case_id と同じ計算）
+const _LID_ENC=typeof TextEncoder!=='undefined'?new TextEncoder():null;
+function lineCaseId(r){
+  if(r._lid!==undefined)return r._lid;
+  if(!_LID_ENC||typeof BigInt==='undefined')return r._lid='';
+  let h=0xCBF29CE484222325n;const M=0xFFFFFFFFFFFFFFFFn;
+  for(const b of _LID_ENC.encode(String(r.n||'').normalize('NFKC').trim()+'|'+(r.cat||''))){h^=BigInt(b);h=(h*0x100000001B3n)&M;}
+  return r._lid='BO'+(h%(36n**8n)).toString(36).toUpperCase().padStart(8,'0');
+}
 function matchQ(r,terms){
+  // LPから届いた案件ID（例: BO1A2B3C4D、複数はカンマ区切り）での検索
+  const tj=terms.join(' ');
+  if(tj&&/^(?:[\s,、]*bo[0-9a-z]{8})+[\s,、]*$/.test(tj))return tj.includes(lineCaseId(r).toLowerCase());
   const h=(r.n+' '+r.a+' '+r.o+' '+r.c+' '+r.t+' '+r.cat+' '+(r.s||[]).join(' ')).toLowerCase();
   return terms.every(t=>h.includes(t));
 }
