@@ -894,6 +894,9 @@ mark { background: rgba(201,162,39,0.30); color: inherit; border-radius: 2px; pa
   -webkit-mask-image: linear-gradient(to right, #000 94%, transparent);
   mask-image: linear-gradient(to right, #000 94%, transparent);
 }
+#catTabs { overflow: visible; -webkit-mask-image: none; mask-image: none }
+#catTabs .tab { flex: 1 1 0; min-width: 0; justify-content: center; padding: 8px 6px }
+#catTabs .tab .cnt { margin-left: 4px }
 /* 施設形態はグリッド化（P0-5） */
 .ft-filter { flex-wrap: wrap }
 .ft-filter .ft-btn { flex: 1 1 28% }
@@ -1764,9 +1767,8 @@ function lookupGeo(addr){
 
 const cats=[
   {id:'all',label:'すべて'},
-  {id:'rare',label:'レア求人'},
-  {id:'介護',label:'介護案件'},
-  {id:'看護',label:'看護案件'},
+  {id:'介護',label:'介護'},
+  {id:'看護',label:'看護'},
 ];
 let prefs=KANSAI_PREFS;
 let prefLabels=KANSAI_PREF_LABELS;
@@ -2086,7 +2088,7 @@ function init(){
       const s=JSON.parse(saved);
       if(s.q){query=s.q;document.getElementById('q').value=s.q;qClear.hidden=false;}
       if(s.p&&s.p!=='all'){pref=s.p;}
-      if(s.c&&s.c!=='all'){cat=s.c;}
+      if(s.c&&s.c!=='all'&&s.c!=='rare'){cat=s.c;}
       if(s.shifts&&s.shifts.length){s.shifts.forEach(sh=>{activeShifts.add(sh);document.querySelectorAll('.shift-btn').forEach(b=>{if(b.dataset.shift===sh)b.classList.add('active');});});}
       if(s.fts&&s.fts.length){s.fts.forEach(ft=>{activeFT.add(ft);document.querySelectorAll('.ft-btn').forEach(b=>{if(b.dataset.ft===ft)b.classList.add('active');});});}
       if(s.dist&&s.dist.lat){
@@ -2297,7 +2299,7 @@ function showMore(){
       '<div class="c-top" style="padding-right:48px">'+
         '<span class="badge '+cc+'">'+esc(r.cat)+'</span>'+
         (r.ft&&r.ft!=='その他'?'<span class="ft-badge">'+esc(r.ft)+'</span>':'')+
-        '<div class="c-name">'+hl(r.n,terms)+(r.rare?'<span class="rare-badge">レア</span>':'')+distHtml+'</div>'+
+        '<div class="c-name">'+hl(r.n,terms)+distHtml+'</div>'+
       '</div>'+
       '<div class="c-addr"><a href="https://www.google.com/maps/search/'+encodeURIComponent(r.a)+'" target="_blank" rel="noopener" onclick="event.stopPropagation()" class="addr-link">'+hl(r.a,terms)+'</a></div>'+
       '<div class="c-meta">'+meta+'</div>'+
