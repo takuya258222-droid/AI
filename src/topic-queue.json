@@ -78,7 +78,7 @@
     {
       "id": 57,
       "series": "career-stories",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "months": [
         12
@@ -102,7 +102,10 @@
       ],
       "paidUpsell": "P5",
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-08",
+      "publishedTitle": "冬のボーナス後に辞める人は2人に1人。12月→3月の逆算スケジュール",
+      "url": "https://note.com/wise_ivy1277/n/nae0755304f98"
     },
     {
       "id": 58,
