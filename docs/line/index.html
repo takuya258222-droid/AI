@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<meta name="theme-color" content="#06c755">
-<title>おすすめ案件｜ファーストスタッフィング関西</title>
+<meta name="theme-color" content="#0f3a6e">
+<title>介護・看護の派遣求人｜ファーストスタッフィング関西</title>
 <style>
   :root {
     --green: #06c755;
@@ -389,22 +389,128 @@
     box-shadow: 0 -3px 14px rgba(18, 58, 36, 0.07);
   }
   footer strong { color: var(--green-deep); }
+
+  /* ===== 求人サイト風デザイン（2026-12） ===== */
+  :root {
+    --green: #1a5fb4; --green-dark: #154c90; --green-deep: #0f3a6e; --green-soft: #eaf2fc;
+    --brand: #0f3a6e; --accent: #f26b1d; --accent-dark: #d85a10; --wage: #e0461b;
+    --ink: #1d2733; --sub: #566475; --faint: #6b7785;
+    --bg: #f2f4f7; --line: #dde3ea;
+    --amber-bg: #fff1e3; --amber-tx: #b45309; --blue-bg: #e7f0fb; --blue-tx: #1d5aa8;
+    --radius: 12px;
+    --shadow: 0 1px 3px rgba(16, 38, 66, 0.08), 0 1px 2px rgba(16, 38, 66, 0.04);
+  }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans JP", Meiryo, sans-serif; }
+  .app-header { background: #fff; color: var(--ink); padding: calc(8px + env(safe-area-inset-top)) 14px 0; box-shadow: 0 1px 0 var(--line), 0 2px 8px rgba(16,38,66,0.06); }
+  .topbar { display: flex; align-items: center; gap: 10px; padding-bottom: 8px; }
+  .topbar .logo { width: 34px; height: 34px; border-radius: 8px; background: var(--brand); color: #fff; font-weight: 900; font-size: 14px; letter-spacing: 0.02em; display: flex; align-items: center; justify-content: center; flex: none; }
+  .topbar .brandtxt { display: flex; flex-direction: column; line-height: 1.25; min-width: 0; }
+  .topbar .brandtxt b { font-size: 14.5px; font-weight: 800; color: var(--brand); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar .brandtxt small { font-size: 11px; color: var(--sub); }
+  .topbar .free-pill { margin-left: auto; flex: none; font-size: 11.5px; font-weight: 800; color: var(--accent-dark); border: 1.5px solid var(--accent); border-radius: 999px; padding: 2px 10px; }
+  .crumb { background: var(--green-soft); color: var(--green-deep); margin-top: 0; border-top: 1px solid var(--line); padding: 7px 14px; font-size: 13px; }
+  .crumb .cur { background: var(--brand); color: #fff; }
+  .crumb .todo { opacity: 1; color: var(--sub); }
+
+  .view { padding-top: 0; }
+  .hero { margin: 0 -14px 16px; padding: 22px 18px 18px; color: #fff;
+    background: radial-gradient(120% 90% at 100% 0%, rgba(242,107,29,0.28) 0%, rgba(242,107,29,0) 55%), linear-gradient(150deg, #0f3a6e 0%, #1a5fb4 100%); }
+  .hero-kicker { display: inline-block; font-size: 12px; font-weight: 700; background: rgba(255,255,255,0.16); padding: 2px 10px; border-radius: 999px; }
+  .hero-title { font-size: 25px; font-weight: 900; line-height: 1.35; margin: 8px 0 14px; letter-spacing: 0.01em; }
+  .hero-stats { display: grid; grid-template-columns: repeat(3, 1fr); background: #fff; color: var(--ink); border-radius: 12px; padding: 10px 4px; box-shadow: 0 6px 18px rgba(8, 30, 60, 0.25); }
+  .hero-stats div { display: flex; flex-direction: column; align-items: center; gap: 1px; }
+  .hero-stats div + div { border-left: 1px solid var(--line); }
+  .hero-stats b { font-size: 21px; font-weight: 900; color: var(--brand); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .hero-stats b small { font-size: 12px; margin-left: 1px; }
+  .hero-stats span { font-size: 11px; color: var(--sub); font-weight: 700; }
+  .hero-points { list-style: none; margin-top: 12px; display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
+  .hero-points li::before { content: "✓"; display: inline-block; width: 18px; height: 18px; margin-right: 6px; border-radius: 50%; background: var(--accent); color: #fff; font-size: 11px; text-align: center; line-height: 18px; }
+
+  #steps > .step-label, #cityBlock > .step-label, #jobBlock > .step-label { background: #fff; border-left: 4px solid var(--brand); border-radius: 8px; padding: 10px 12px; box-shadow: var(--shadow); font-size: 15px; }
+  .step-label .num { background: var(--brand); }
+  .chip { border-radius: 10px; box-shadow: none; border-color: var(--line); }
+  .chip.active { border-color: var(--green); box-shadow: inset 0 0 0 1px var(--green); }
+  .segment { background: #e3e8ee; border-radius: 10px; }
+  .segment button { border-radius: 8px; }
+  .segment button.active { background: var(--brand); box-shadow: 0 2px 6px rgba(15,58,110,0.3); }
+  .cards-head { font-size: 14px; color: var(--ink); }
+  .cards-head .cnt { color: var(--wage); }
+
+  .card { padding: 0; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+  .card > * { margin-left: 16px; margin-right: 16px; }
+  .card > .entry-btn, .card > .sel-btn { width: calc(100% - 32px); }
+  /* 一覧直後の .more-cta に置き換えたため、下部の旧導線は出さない */
+  .other-cta { display: none; }
+  .card .badges { margin-top: 14px; margin-bottom: 6px; gap: 5px; }
+  .badge { font-size: 11.5px; padding: 2px 8px; border-radius: 4px; }
+  .badge.new-badge { background: var(--wage); color: #fff; letter-spacing: 0.04em; }
+  .badge.type-badge { background: #eef1f5; color: #3d4b5c; }
+  .badge.emp-badge { background: #fff; color: var(--sub); border: 1px solid var(--line); padding: 1px 7px; }
+  .jc-title { font-size: 17px; font-weight: 800; line-height: 1.45; color: var(--green-deep); margin-bottom: 10px; }
+  .jc-info { border-top: 1px solid var(--line); }
+  .jc-row { display: flex; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+  .jc-row dt { flex: 0 0 64px; font-size: 12px; font-weight: 800; color: var(--sub); padding-top: 2px; }
+  .jc-row dd { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .card .jc-wage { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 4px; }
+  .card .jc-wage .wage-pre { font-size: 13px; font-weight: 800; color: var(--wage); }
+  .card .jc-wage .wage { font-size: 22px; font-weight: 900; color: var(--wage); line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .card .jc-wage .wage-unit { font-size: 13px; font-weight: 800; color: var(--wage); }
+  .card .jc-wage .wage.wage-ask { font-size: 15px; color: var(--ink); }
+  .card .jc-wage .wage-note { flex-basis: 100%; font-size: 12px; color: var(--sub); }
+  .jc-row .h-val { display: block; }
+  .jc-row .h-note { display: block; font-size: 12px; color: var(--accent-dark); font-weight: 700; margin-top: 2px; }
+  .card .pr { margin-top: 10px; font-size: 13.5px; color: #3d4b5c; }
+  .jc-feat { list-style: none; display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
+  .jc-feat li { font-size: 11.5px; font-weight: 700; color: var(--green-deep); background: var(--green-soft); border-radius: 4px; padding: 2px 8px; }
+  .entry-btn { background: var(--accent); border-radius: 10px; box-shadow: 0 3px 0 var(--accent-dark); margin-top: 14px; font-size: 16px; }
+  .entry-btn:active { background: var(--accent-dark); box-shadow: none; transform: translateY(2px); }
+  .entry-btn.fallback-btn { color: var(--green-deep); border-color: var(--green); }
+  .sel-btn { border-radius: 10px; border-color: var(--line); color: var(--green-deep); }
+  .sel-btn.on { background: var(--green-deep); border-color: var(--green-deep); }
+  .card.selected { border-color: var(--green); box-shadow: 0 0 0 2px var(--green); background: #f7faff; }
+  .jc-id { margin-top: 12px; padding: 7px 16px; margin-left: 0 !important; margin-right: 0 !important; background: #f6f8fa; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--faint); font-variant-numeric: tabular-nums; }
+  .card > .sel-btn:last-child, .card > .cta-note:last-child { margin-bottom: 16px; }
+  .multi-bar .mb-apply, .submit-btn, .city-view-btn, .other-cta-btn { background: var(--accent); }
+  .submit-btn { box-shadow: 0 3px 0 var(--accent-dark); }
+  .city-row.active .cbx { background: var(--brand); border-color: var(--brand); }
+  .form-section { border-left-color: var(--brand); color: var(--brand); }
+  footer strong { color: var(--accent-dark); }
+  .more-cta { background: #fff7f0; border: 1.5px solid #f7c49e; border-radius: var(--radius); padding: 16px; text-align: center; }
+  .more-cta-title { font-size: 16px; font-weight: 900; color: var(--accent-dark); margin-bottom: 6px; }
+  .more-cta p { font-size: 13.5px; color: #4a3a2e; line-height: 1.7; margin-bottom: 12px; text-align: left; }
+  .more-cta-btn { display: block; background: var(--accent); color: #fff; font-weight: 800; font-size: 15.5px; border-radius: 10px; padding: 14px; text-decoration: none; box-shadow: 0 3px 0 var(--accent-dark); }
+  .more-cta-btn:active { box-shadow: none; transform: translateY(2px); }
+  /* 件数はアピールしない（府県・市区町村ボタンの件数は出さない） */
+  #prefGrid .cnt, #cityGrid .cnt { display: none; }
 </style>
 </head>
 <body>
 
 <header class="app-header">
-  <div class="brand-row">
-    <span class="brand">FS関西</span>
-    <h1>おすすめ案件</h1>
+  <div class="topbar">
+    <span class="logo" aria-hidden="true">FS</span>
+    <div class="brandtxt"><b>ファーストスタッフィング関西</b><small>介護・看護のお仕事探し</small></div>
+    <span class="free-pill">相談無料</span>
   </div>
-  <p class="header-sub">エリアと職種を選ぶだけ。気になる案件は、見学前に電話で相談できます。相談は無料です。</p>
-  <p class="header-note">見学するかどうかは、話を聞いてから決めて大丈夫です。</p>
   <div class="crumb" id="crumbBar"><span class="todo">エリアを選択中</span></div>
 </header>
 
 <!-- ===== 案件一覧ビュー ===== -->
 <main class="view active anim-fade" id="listView">
+  <section class="hero">
+    <p class="hero-kicker">大阪・兵庫・京都・奈良</p>
+    <h1 class="hero-title">介護・看護の<br>派遣求人をさがす</h1>
+    <div class="hero-stats">
+      <div><b>4府県</b><span>対応エリア</span></div>
+      <div><b id="heroDate">毎日</b><span>更新</span></div>
+      <div><b>0円</b><span>ご相談料</span></div>
+    </div>
+    <ul class="hero-points">
+      <li>見学の前に、電話で話を聞ける</li>
+      <li>施設名は担当者からご案内</li>
+      <li>勤務日数・時間も相談できる</li>
+    </ul>
+  </section>
   <p class="data-note hidden" id="dataNote">通信が混み合っているため、少し前の情報を表示しています。気になる案件があれば、LINEのトークで相談できます。担当者が最新の状況を確認してご案内します。<br><button type="button" id="reloadBtn">最新の情報に更新する</button></p>
 
   <!-- 読み込み中スケルトン -->
@@ -466,37 +572,7 @@
   <div class="summary-box" id="entrySummary"></div>
   <p class="form-intro">下の項目を入力して送信すると、担当者からお電話します。見学するかどうかは、お話を聞いてから決めて大丈夫です。分からない項目は空欄のままで構いません。施設名は、担当者からのお電話でご案内します。</p>
 
-  <div class="form-section" style="margin-top:2px">希望条件</div>
-  <div class="field">
-    <label for="fTourDatePicker">見学希望日（任意）</label>
-    <p class="field-desc">タップして日付を選べます。未定の場合は空欄のままで大丈夫です。</p>
-    <input type="date" id="fTourDatePicker">
-    <div class="quick-chips" data-target="fTourTime"><button type="button" class="qchip" data-value="午前" aria-pressed="false">午前</button><button type="button" class="qchip" data-value="午後" aria-pressed="false">午後</button><button type="button" class="qchip" data-value="夕方" aria-pressed="false">夕方</button></div>
-    <input type="hidden" id="fTourTime" value="">
-    <input type="hidden" id="fTourDate" value="">
-  </div>
-  <div class="field">
-    <label for="fStartDate">入職希望日（任意）</label>
-    <div class="quick-chips" data-target="fStartDate"><button type="button" class="qchip" data-value="すぐにでも" aria-pressed="false">すぐにでも</button><button type="button" class="qchip" data-value="今月中" aria-pressed="false">今月中</button><button type="button" class="qchip" data-value="来月から" aria-pressed="false">来月から</button><button type="button" class="qchip" data-value="まだ決まっていない・相談したい" aria-pressed="false">まだ決まっていない・相談したい</button></div>
-    <input type="hidden" id="fStartDate" value="">
-  </div>
-  <div class="field">
-    <label>週の勤務回数（任意）</label>
-    <div class="quick-chips" data-target="fDays"><button type="button" class="qchip active" data-value="相談したい" aria-pressed="true">相談したい</button><button type="button" class="qchip" data-value="週1日" aria-pressed="false">週1日</button><button type="button" class="qchip" data-value="週2日" aria-pressed="false">週2日</button><button type="button" class="qchip" data-value="週3日" aria-pressed="false">週3日</button><button type="button" class="qchip" data-value="週4日" aria-pressed="false">週4日</button><button type="button" class="qchip" data-value="週5日" aria-pressed="false">週5日</button></div>
-    <input type="hidden" id="fDays" value="相談したい">
-  </div>
-  <div class="field">
-    <label for="fHours">希望の勤務時間（任意）</label>
-    <div class="quick-chips" data-target="fHours"><button type="button" class="qchip" data-value="日勤" aria-pressed="false">日勤</button><button type="button" class="qchip" data-value="早出" aria-pressed="false">早出</button><button type="button" class="qchip" data-value="遅出" aria-pressed="false">遅出</button><button type="button" class="qchip" data-value="夜勤" aria-pressed="false">夜勤</button><button type="button" class="qchip" data-value="相談したい" aria-pressed="false">相談したい</button></div>
-    <input type="hidden" id="fHours" value="">
-  </div>
-  <div class="field">
-    <label for="fContactTime">連絡希望時間帯（任意）</label>
-    <p class="field-desc">担当者からの電話に出やすい時間帯があれば教えてください。</p>
-    <div class="quick-chips" data-target="fContactTime"><button type="button" class="qchip" data-value="午前中（9〜12時）" aria-pressed="false">午前中（9〜12時）</button><button type="button" class="qchip" data-value="午後（12〜15時）" aria-pressed="false">午後（12〜15時）</button><button type="button" class="qchip" data-value="夕方（15〜18時）" aria-pressed="false">夕方（15〜18時）</button><button type="button" class="qchip" data-value="夜（18〜21時）" aria-pressed="false">夜（18〜21時）</button><button type="button" class="qchip" data-value="いつでもよい" aria-pressed="false">いつでもよい</button></div>
-    <input type="hidden" id="fContactTime" value="">
-  </div>
-  <div class="form-section">あなたの情報</div>
+  <div class="form-section" style="margin-top:2px">あなたの情報</div>
   <div class="field">
     <label for="fName">お名前<span class="req">必須</span></label>
     <input type="text" id="fName" placeholder="例：山田 花子" autocomplete="name">
@@ -509,6 +585,43 @@
     <p class="field-note">ハイフンはあってもなくても大丈夫です。</p>
     <p class="field-error" id="errTel" role="alert">電話番号を入力してください。</p>
   </div>
+
+  <div class="form-section">面談・勤務のご希望</div>
+  <div class="field">
+    <label for="fMeetDatePicker">面談希望日時（任意）</label>
+    <p class="field-desc">担当エージェントとの電話面談（15分ほど）の希望日と時間帯を選んでください。</p>
+    <input type="date" id="fMeetDatePicker">
+    <div class="quick-chips" data-target="fMeetTime"><button type="button" class="qchip" data-value="午前中（9〜12時）" aria-pressed="false">午前中（9〜12時）</button><button type="button" class="qchip" data-value="午後（12〜15時）" aria-pressed="false">午後（12〜15時）</button><button type="button" class="qchip" data-value="夕方（15〜18時）" aria-pressed="false">夕方（15〜18時）</button><button type="button" class="qchip" data-value="夜（18〜21時）" aria-pressed="false">夜（18〜21時）</button><button type="button" class="qchip" data-value="いつでもよい" aria-pressed="false">いつでもよい</button></div>
+    <input type="hidden" id="fMeetTime" value="">
+    <input type="hidden" id="fContactTime" value="">
+  </div>
+  <div class="field">
+    <label>週の希望回数（任意）</label>
+    <div class="quick-chips" data-target="fDays"><button type="button" class="qchip" data-value="週1日" aria-pressed="false">週1日</button><button type="button" class="qchip" data-value="週2日" aria-pressed="false">週2日</button><button type="button" class="qchip" data-value="週3日" aria-pressed="false">週3日</button><button type="button" class="qchip" data-value="週4日" aria-pressed="false">週4日</button><button type="button" class="qchip" data-value="週5日" aria-pressed="false">週5日</button><button type="button" class="qchip active" data-value="相談したい" aria-pressed="true">相談したい</button></div>
+    <input type="hidden" id="fDays" value="相談したい">
+  </div>
+  <div class="field">
+    <label>希望勤務時間（任意・複数選べます）</label>
+    <div class="quick-chips" data-target="fHours" data-multi="1"><button type="button" class="qchip" data-value="早出" aria-pressed="false">早出</button><button type="button" class="qchip" data-value="日勤" aria-pressed="false">日勤</button><button type="button" class="qchip" data-value="遅出" aria-pressed="false">遅出</button><button type="button" class="qchip" data-value="夜勤" aria-pressed="false">夜勤</button><button type="button" class="qchip" data-value="相談したい" aria-pressed="false">相談したい</button></div>
+    <input type="hidden" id="fHours" value="">
+  </div>
+  <div class="field">
+    <label for="fStartDatePicker">開始希望日（任意）</label>
+    <p class="field-desc">日付を選ぶか、下のボタンから選んでください。</p>
+    <input type="date" id="fStartDatePicker">
+    <div class="quick-chips" data-target="fStartChip"><button type="button" class="qchip" data-value="すぐにでも" aria-pressed="false">すぐにでも</button><button type="button" class="qchip" data-value="今月中" aria-pressed="false">今月中</button><button type="button" class="qchip" data-value="来月から" aria-pressed="false">来月から</button><button type="button" class="qchip" data-value="相談したい" aria-pressed="false">相談したい</button></div>
+    <input type="hidden" id="fStartChip" value="">
+    <input type="hidden" id="fStartDate" value="">
+  </div>
+  <div class="form-section">その他（任意）</div>
+  <div class="field">
+    <label for="fTourDatePicker">見学希望日（任意）</label>
+    <p class="field-desc">タップして日付を選べます。未定の場合は空欄のままで大丈夫です。</p>
+    <input type="date" id="fTourDatePicker">
+    <div class="quick-chips" data-target="fTourTime"><button type="button" class="qchip" data-value="午前" aria-pressed="false">午前</button><button type="button" class="qchip" data-value="午後" aria-pressed="false">午後</button><button type="button" class="qchip" data-value="夕方" aria-pressed="false">夕方</button></div>
+    <input type="hidden" id="fTourTime" value="">
+    <input type="hidden" id="fTourDate" value="">
+  </div>
   <div class="field">
     <label for="fDob">生年月日（任意）</label>
     <p class="field-desc">年齢に合わせた案件のご案内に使います。</p>
@@ -520,7 +633,6 @@
     <input type="hidden" id="fDob" value="">
     <p class="field-error" id="errDob" role="alert">生年月日が未来の日付になっています。ご確認ください。</p>
   </div>
-  <div class="form-section">その他</div>
   <div class="field">
     <label for="fComment">コメント（任意）</label>
     <p class="field-desc">気になることや、伝えておきたいことがあれば書いてください。</p>
@@ -653,6 +765,13 @@ const FOOTER_FORM_TEXT = "入力が難しい場合は、このトーク画面で
 function visibleCases() { return CASES.filter(function (c) { return c.on && (c.job === "介護" || c.job === "看護") && String(c.city || "").trim() !== "" && PREF_ORDER.indexOf(c.pref) !== -1;});}
 // 時給の数値化。0・NaN・数値でない場合は 0 を返し、呼び出し側で「お問い合わせ」表示にする。
 function wageNumber(c) { const n = Number(c && c.wage); return isFinite(n) && n > 0 ? n : 0;}
+// 時給の表示文字列（幅のある案件は「1,500〜1,700円」、それ以外は「1,650円〜」）
+function wageText(c) {
+const wn = wageNumber(c);
+if (wn <= 0) return "お問い合わせください";
+const mx = Number(c && c.wageMax);
+return isFinite(mx) && mx > wn ? wn.toLocaleString() + "〜" + mx.toLocaleString() + "円" : wn.toLocaleString() + "円〜";
+}
 function shortPref(pref) { return pref.replace(/[府県]$/, "");}
 function scrollToEl(el) {
 if (!el) return;
@@ -914,7 +1033,7 @@ cityGrid.appendChild(group);
 }
 cityDone.classList.toggle("hidden", selCities.length === 0);
 const selTotal = selCities.reduce(function (sum, city) { return sum + (counts[city] || 0); }, 0);
-cityViewBtn.textContent = selCities.length > 0 ? "選択した市区町村の案件を見る（" + selTotal + "件）" : "";
+cityViewBtn.textContent = selCities.length > 0 ? "選択した市区町村の案件を見る" : "";
 cityViewBtn.classList.toggle("hidden", selCities.length === 0);
 cityBlock.classList.remove("hidden");
 }
@@ -965,9 +1084,7 @@ const headText = document.createTextNode(selectedLabel() + "のおすすめ案�
 const headCnt = document.createElement("span");
 headCnt.className = "cnt";
 const total = groupTotal(selJob);
-headCnt.textContent = total > list.length
-? "（全" + total + "件中 " + list.length + "件を表示）"
-: "（" + list.length + "件）";
+headCnt.textContent = "";
 cardsHead.appendChild(headText);
 cardsHead.appendChild(headCnt);
 cardsHead.classList.remove("hidden");
@@ -1002,7 +1119,7 @@ if (otherCnt > 0) {
 const b = document.createElement("button");
 b.type = "button";
 b.className = "empty-btn";
-b.textContent = otherJob + "の案件を見る（" + otherCnt + "件）";
+b.textContent = otherJob + "の案件を見る";
 b.addEventListener("click", function () { selJob = otherJob; renderCards(); updateCrumb();});
 empty.appendChild(b);
 }
@@ -1015,67 +1132,91 @@ return;
 }
 
 list.forEach(function (c) { cardList.appendChild(buildCard(c));});
+cardList.appendChild(buildMoreCta_(groupTotal(selJob), list.length));
+}
+
+// 一覧の直後に出す「その他の案件を希望する」導線
+function buildMoreCta_(total, shown) {
+const box = el_("div", "more-cta");
+box.appendChild(el_("div", "more-cta-title", "その他の案件をご希望の方へ"));
+box.appendChild(el_("p", "", "ここに載せているのは求人の一部です。"
++ "ご希望のエリア・勤務時間・日数などを送っていただければ、担当者が条件に合う求人をお探ししてご連絡します。"));
+const a = el_("a", "more-cta-btn", "その他の案件を希望する（無料）");
+a.href = otherPageUrl();
+a.addEventListener("click", function () { a.href = otherPageUrl(); });
+box.appendChild(a);
+return box;
+}
+
+function el_(tag, cls, text) {
+const x = document.createElement(tag);
+if (cls) x.className = cls;
+if (text !== undefined && text !== null) x.textContent = text;
+return x;
+}
+// 掲載日から7日以内なら「NEW」
+function isNew_(c) {
+if (!c.date) return false;
+const t = Date.parse(String(c.date).replace(/\//g, "-"));
+return isFinite(t) && (Date.now() - t) < 8 * 86400000;
+}
+const NO_NIGHT_TYPES = ["デイ", "デイサービス", "訪問介護", "居宅"];
+function jobTitle_(c) {
+const role = c.job === "看護" ? "看護師" : "介護スタッフ";
+return "【" + c.city + "】" + (c.type ? c.type + "の" : "") + role;
 }
 
 function buildCard(c) {
-const div = document.createElement("div");
-div.className = "card";
+const div = el_("article", "card");
 
-const badges = document.createElement("div");
-badges.className = "badges";
-const area = document.createElement("span");
-area.className = "badge area";
-area.textContent = c.pref + " " + c.city;
-const job = document.createElement("span");
-job.className = "badge " + (c.job === "看護"? "job-nurse": "job-care");
-job.textContent = c.job;
-badges.appendChild(area); badges.appendChild(job);
-if (c.type) {
-const typeB = document.createElement("span");
-typeB.className = "badge type-badge";
-typeB.textContent = c.type;
-badges.appendChild(typeB);
+const tags = el_("div", "badges");
+if (isNew_(c)) tags.appendChild(el_("span", "badge new-badge", "NEW"));
+tags.appendChild(el_("span", "badge " + (c.job === "看護" ? "job-nurse" : "job-care"), c.job));
+if (c.type) tags.appendChild(el_("span", "badge type-badge", c.type));
+tags.appendChild(el_("span", "badge emp-badge", "派遣"));
+div.appendChild(tags);
+
+div.appendChild(el_("h3", "jc-title", jobTitle_(c)));
+
+const info = el_("dl", "jc-info");
+function row(label, build) {
+const r = el_("div", "jc-row");
+r.appendChild(el_("dt", "", label));
+const dd = el_("dd");
+build(dd);
+r.appendChild(dd);
+info.appendChild(r);
 }
-div.appendChild(badges);
-
-const wageRow = document.createElement("div");
-wageRow.className = "wage-row";
-const wl = document.createElement("span");
-wl.className = "wage-label"; wl.textContent = "時給（目安）";
-const w = document.createElement("span");
-w.className = "wage";
+row("給与", function (dd) {
 const wn = wageNumber(c);
-const wu = document.createElement("span");
-wu.className = "wage-unit";
+dd.className = "jc-wage";
 if (wn > 0) {
-w.textContent = wn.toLocaleString();
-wu.textContent = "円〜";
+dd.appendChild(el_("span", "wage-pre", "時給"));
+const mx = Number(c.wageMax);
+dd.appendChild(el_("span", "wage", mx > wn ? wn.toLocaleString() + "〜" + mx.toLocaleString() : wn.toLocaleString()));
+dd.appendChild(el_("span", "wage-unit", mx > wn ? "円" : "円〜"));
 } else {
 // 時給が未設定・異常値のときは金額として壊れた表示（0円〜・NaN円）にしない
-w.textContent = "お問い合わせください";
-w.classList.add("wage-ask");
-wu.textContent = "";
+dd.appendChild(el_("span", "wage wage-ask", "お問い合わせください"));
 }
-wageRow.appendChild(wl); wageRow.appendChild(w); wageRow.appendChild(wu);
-div.appendChild(wageRow);
+if (c.wageNote) dd.appendChild(el_("span", "wage-note", c.wageNote));
+});
+row("勤務地", function (dd) { dd.textContent = c.pref + c.city; });
+row("勤務時間", function (dd) {
+dd.appendChild(el_("span", "h-val", c.hours));
+// 夜勤のない施設形態（デイ・訪問介護・居宅）には夜勤専従の案内を出さない
+if (c.job === "介護") dd.appendChild(el_("span", "h-note", NO_NIGHT_TYPES.indexOf(c.type) !== -1 || /デイ|通所/.test(c.type || "")
+? "※勤務時間はあくまで一例です。時間・曜日はご相談いただけます。"
+: "※勤務時間はあくまで一例です。夜勤専従などもご相談いただけます。"));
+else dd.appendChild(el_("span", "h-note", "※時間・曜日はご相談いただけます。"));
+});
+div.appendChild(info);
 
-const hours = document.createElement("div");
-hours.className = "hours";
-const hl = document.createElement("span");
-hl.className = "h-label"; hl.textContent = "勤務例";
-const hv = document.createElement("span");
-hv.className = "h-val";
-hv.textContent = c.hours;
-hours.appendChild(hl); hours.appendChild(hv);
-div.appendChild(hours);
-const note = document.createElement("span");
-note.className = "badge consult-badge"; note.textContent = "時間・曜日は相談できます";
-div.appendChild(note);
+if (c.pr) div.appendChild(el_("p", "pr", c.pr));
 
-const pr = document.createElement("p");
-pr.className = "pr";
-pr.textContent = c.pr;
-div.appendChild(pr);
+const feat = el_("ul", "jc-feat");
+["相談無料", "見学前に電話で相談OK", "時間・曜日の相談OK"].forEach(function (t) { feat.appendChild(el_("li", "", t)); });
+div.appendChild(feat);
 
 const btn = document.createElement("button");
 btn.type = "button";
@@ -1087,18 +1228,18 @@ btn.addEventListener("click", function () { pageFooter.scrollIntoView({ behavior
 div.appendChild(btn);
 } else {
 btn.className = "entry-btn";
-btn.textContent = "この案件について相談する";
+btn.textContent = "応募・相談する（無料）";
 btn.addEventListener("click", function () { openEntryForm([c]);});
 div.appendChild(btn);
 const ctaNote = document.createElement("p");
 ctaNote.className = "cta-note";
-ctaNote.textContent = "電話で詳しく聞くだけでも大丈夫です。見学は相談のあとに決められます。";
+ctaNote.textContent = "まずは電話で話を聞くだけでも大丈夫です。施設名は担当者からご案内します。";
 div.appendChild(ctaNote);
 const selBtn = document.createElement("button");
 selBtn.type = "button";
 const selOn = !!selCaseMap[c.id];
 selBtn.className = "sel-btn" + (selOn ? " on" : "");
-selBtn.textContent = selOn ? "選択中（タップで解除）" : "この案件も一緒に申し込む";
+selBtn.textContent = selOn ? "✓ キープ中（タップで解除）" : "＋ キープしてまとめて応募";
 if (selOn) div.classList.add("selected");
 selBtn.addEventListener("click", function () {
 if (selCaseMap[c.id]) { delete selCaseMap[c.id]; }
@@ -1109,11 +1250,12 @@ selCaseMap[c.id] = c;
 const on = !!selCaseMap[c.id];
 div.classList.toggle("selected", on);
 selBtn.classList.toggle("on", on);
-selBtn.textContent = on ? "選択中（タップで解除）" : "この案件も一緒に申し込む";
+selBtn.textContent = on ? "✓ キープ中（タップで解除）" : "＋ キープしてまとめて応募";
 updateMultiBar_();
 });
 div.appendChild(selBtn);
 }
+if (c.id && !isFallback) div.appendChild(el_("div", "jc-id", "求人番号：" + c.id));
 
 return div;
 }
@@ -1255,6 +1397,7 @@ fHours.value = "";
 if (fContactTime) fContactTime.value = "";
 if (fTourDatePicker) fTourDatePicker.value = "";
 if (fTourTime) fTourTime.value = "";
+["fMeetDatePicker", "fMeetTime", "fStartDatePicker", "fStartChip"].forEach(function (id) { const x = $(id); if (x) x.value = ""; });
 if (fComment) fComment.value = "";
 document.querySelectorAll(".quick-chips .qchip.active").forEach(function (chip) {
 chip.classList.remove("active");
@@ -1278,7 +1421,7 @@ wl.textContent = "時給（目安） ";
 const wv = document.createElement("span");
 wv.className = "s-wage";
 const wn2 = wageNumber(c);
-wv.textContent = wn2 > 0 ? wn2.toLocaleString() + "円〜" : "お問い合わせください";
+wv.textContent = wageText(c);
 wage.appendChild(wl); wage.appendChild(wv);
 const hours = document.createElement("div");
 hours.textContent = "勤務時間例：" + c.hours;
@@ -1356,10 +1499,24 @@ const target = $(group.getAttribute("data-target"));
 if (!target) return;
 group.querySelectorAll(".qchip").forEach(function (chip) {
 chip.addEventListener("click", function () {
+const chips = group.querySelectorAll(".qchip");
+function setOn(o, on) { o.classList.toggle("active", on); o.setAttribute("aria-pressed", on ? "true" : "false"); }
+if (group.getAttribute("data-multi") === "1") {
+// 複数選択（希望勤務時間）。「相談したい」は他と排他。
+const v = chip.getAttribute("data-value");
+const turnOn = !chip.classList.contains("active");
+chips.forEach(function (o) {
+if (o === chip) setOn(o, turnOn);
+else if (turnOn && (v === "相談したい" || o.getAttribute("data-value") === "相談したい")) setOn(o, false);
+});
+const vals = [];
+chips.forEach(function (o) { if (o.classList.contains("active")) vals.push(o.getAttribute("data-value")); });
+target.value = vals.join("・");
+} else {
 target.value = chip.getAttribute("data-value");
-group.querySelectorAll(".qchip").forEach(function (o) { o.classList.remove("active"); o.setAttribute("aria-pressed", "false");});
-chip.classList.add("active");
-chip.setAttribute("aria-pressed", "true");
+chips.forEach(function (o) { setOn(o, o === chip); });
+}
+target.dispatchEvent(new Event("change"));
 });
 });
 });
@@ -1379,6 +1536,26 @@ const todayD = new Date();
 fTourDatePicker.min = todayD.getFullYear() + "-" + String(todayD.getMonth() + 1).padStart(2, "0") + "-" + String(todayD.getDate()).padStart(2, "0");
 fTourDatePicker.addEventListener("change", syncTourDate_);
 }
+// 日付ピッカー＋時間帯/ボタンを1つの送信用 hidden にまとめる
+function fmtPickedDate_(picker) {
+if (!picker || !picker.value) return "";
+const p = picker.value.split("-");
+const dt = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+return Number(p[1]) + "/" + Number(p[2]) + "（" + "日月火水木金土".charAt(dt.getDay()) + "）";
+}
+function bindCombo_(pickerId, chipHiddenId, outId) {
+const picker = $(pickerId), chipH = $(chipHiddenId), out = $(outId);
+if (!out) return;
+function sync() { out.value = [fmtPickedDate_(picker), chipH ? chipH.value : ""].filter(Boolean).join(" "); }
+if (picker) {
+const t = new Date();
+picker.min = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+picker.addEventListener("change", sync);
+}
+if (chipH) chipH.addEventListener("change", sync);
+}
+bindCombo_("fMeetDatePicker", "fMeetTime", "fContactTime");
+bindCombo_("fStartDatePicker", "fStartChip", "fStartDate");
 const commentCount = $("commentCount");
 if (fComment && commentCount) {
 const updCount = function () { commentCount.textContent = "あと" + (1000 - fComment.value.length) + "文字入力できます"; };
@@ -1474,7 +1651,7 @@ entryCases.forEach(function (c) {
 const dsLine = document.createElement("div");
 dsLine.className = "ds-area";
 const wn3 = wageNumber(c);
-dsLine.textContent = c.pref + " " + c.city + "｜" + c.job + "（時給 " + (wn3 > 0? wn3.toLocaleString() + "円〜": "お問い合わせください") + "）";
+dsLine.textContent = c.pref + " " + c.city + "｜" + c.job + "（時給 " + wageText(c) + "）";
 doneSummary.appendChild(dsLine);
 });
 const dsTel = document.createElement("div");
@@ -1549,9 +1726,18 @@ updateCrumb();
 scrollToEl(cityApplied? jobBlock: cityBlock);
 }
 
+function updateHero_() {
+const hc = $("heroCount"), hd = $("heroDate");
+if (hc) hc.textContent = "";
+let latest = "";
+CASES.forEach(function (c) { if (c.date && c.date > latest) latest = c.date; });
+const m = /^\d{4}\/(\d{2})\/(\d{2})$/.exec(latest);
+if (hd && m) hd.textContent = Number(m[1]) + "/" + Number(m[2]);
+}
 function finishLoading(source) {
 if (dataReady) return;
 dataReady = true;
+if (source !== "fallback") updateHero_();
 skeleton.classList.add("hidden");
 steps.classList.remove("hidden");
 isFallback = (source === "fallback");
@@ -1618,38 +1804,77 @@ return out;
 }
 // ==== GVIZ_PARSER_END ====
 
-(function loadCasesGviz() {
+// 案件検索アプリ（関西バックオーダー）の匿名化データ。
+// scripts/export_line_cases.py が GitHub Pages の公開時に生成する。
+// 施設名・番地・担当者・オーダー本文は含まれない（id は匿名ID）。
+// 時給は職種ごとの一律レンジ（介護は資格・勤務日数により変動）。
+const APP_CASES_URL = "https://takuya258222-droid.github.io/AI/line_cases.json";
+const APP_WAGE = { "介護": [1500, 1700], "看護": [2200, 2400] };
+function appToCases_(j) {
+if (!j || !Array.isArray(j.fields) || !Array.isArray(j.rows)) return [];
+const ix = {};
+j.fields.forEach(function (f, i) { ix[f] = i; });
+const out = [];
+j.rows.forEach(function (r, i) {
+const job = r[ix.job];
+const wg = APP_WAGE[job];
+if (!wg) return;
+const shift = String(r[ix.shift] || "");
+const type = String(r[ix.type] || "");
+const pr = shift ? shift + "のシフトがあります。" : "";
+out.push({
+id: String(r[ix.id] || ""), pref: String(r[ix.pref] || ""), city: String(r[ix.city] || ""),
+job: job, wage: wg[0], wageMax: wg[1],
+hours: String(r[ix.hours] || "") || shift || "相談できます",
+pr: pr, type: type, on: true, order: 100 + i,
+wageNote: job === "介護" ? "資格・勤務日数により変わります" : "",
+date: ix.date !== undefined ? String(r[ix.date] || "") : ""
+});
+});
+return out;
+}
+
+(function loadCases() {
+// 公開用シート（手動で選んだおすすめ案件）とアプリの案件を並行して読み、
+// シートの案件を各グループの先頭（order が小さい）に、アプリの案件をその後ろに並べる。
+// どちらも読めなかった場合のみ FALLBACK_CASES を表示する。
 let settled = false;
-const timer = setTimeout(function () {
-if (settled) return;
-settled = true;
-finishLoading("fallback");
-}, LOAD_TIMEOUT_MS);
-function settleFallback() {
+let pending = 2;
+let sheetCases = null, appCases = null;
+function done() {
 if (settled) return;
 settled = true;
 clearTimeout(timer);
-finishLoading("fallback");
+const merged = (sheetCases || []).concat(appCases || []);
+if (merged.length > 0) { CASES = merged; finishLoading("live"); }
+else finishLoading("fallback");
 }
+function oneDone() { pending -= 1; if (pending <= 0) done(); }
+const timer = setTimeout(done, LOAD_TIMEOUT_MS);
+
 // gviz の応答は google.visualization.Query.setResponse(...) の形で
 // 返ってくるため、その受け口を先に用意してから script を読み込む（JSONP）。
+let sheetDone = false;
+function sheetFinish() { if (sheetDone) return; sheetDone = true; oneDone(); }
 window.google = window.google || {};
 window.google.visualization = window.google.visualization || {};
 window.google.visualization.Query = window.google.visualization.Query || {};
 window.google.visualization.Query.setResponse = function (resp) {
-if (settled) return;
-let mapped;
-try { mapped = gvizToCases_(resp);}
-catch (e) { settleFallback(); return;}
-settled = true;
-clearTimeout(timer);
-CASES = mapped;
-finishLoading("live");
+try { sheetCases = gvizToCases_(resp);} catch (e) { sheetCases = null;}
+sheetFinish();
 };
 const script = document.createElement("script");
 script.src = GVIZ_URL;
-script.onerror = function () { settleFallback();};
+script.onerror = sheetFinish;
 document.head.appendChild(script);
+
+try {
+fetch(APP_CASES_URL, { cache: "no-cache" })
+.then(function (res) { return res.ok ? res.json() : null; })
+.then(function (j) { appCases = appToCases_(j); })
+.catch(function () { appCases = null; })
+.then(oneDone);
+} catch (e) { oneDone(); }
 })();
 </script>
 </body>
