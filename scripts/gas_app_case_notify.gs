@@ -19,11 +19,11 @@
  */
 
 const APP_NOTIFY_TO = [
-  't-sugimoto@kikari.co.jp',
+  'r-bamba@kikari.co.jp',
   'h-suganuma@kikari.co.jp',
-  'k-ishihara@kikari.co.jp',
-  'a-yokoyama@kikari.co.jp',
+  't-sugimoto@kikari.co.jp',
   'y-tsuruta@kikari.co.jp',
+  'a-yokoyama@kikari.co.jp',
 ];
 const FORM_ID = ''; // スプシに付いたプロジェクトのときだけ入れる
 const APP_DATA_URL = 'https://takuya258222-droid.github.io/AI/';
