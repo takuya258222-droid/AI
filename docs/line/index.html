@@ -480,6 +480,8 @@
   .more-cta p { font-size: 13.5px; color: #4a3a2e; line-height: 1.7; margin-bottom: 12px; text-align: left; }
   .more-cta-btn { display: block; background: var(--accent); color: #fff; font-weight: 800; font-size: 15.5px; border-radius: 10px; padding: 14px; text-decoration: none; box-shadow: 0 3px 0 var(--accent-dark); }
   .more-cta-btn:active { box-shadow: none; transform: translateY(2px); }
+  /* 件数はアピールしない（府県・市区町村ボタンの件数は出さない） */
+  #prefGrid .cnt, #cityGrid .cnt { display: none; }
 </style>
 </head>
 <body>
@@ -499,7 +501,7 @@
     <p class="hero-kicker">大阪・兵庫・京都・奈良</p>
     <h1 class="hero-title">介護・看護の<br>派遣求人をさがす</h1>
     <div class="hero-stats">
-      <div><b id="heroCount">―</b><span>掲載求人数</span></div>
+      <div><b>4府県</b><span>対応エリア</span></div>
       <div><b id="heroDate">毎日</b><span>更新</span></div>
       <div><b>0円</b><span>ご相談料</span></div>
     </div>
@@ -1031,7 +1033,7 @@ cityGrid.appendChild(group);
 }
 cityDone.classList.toggle("hidden", selCities.length === 0);
 const selTotal = selCities.reduce(function (sum, city) { return sum + (counts[city] || 0); }, 0);
-cityViewBtn.textContent = selCities.length > 0 ? "選択した市区町村の案件を見る（" + selTotal + "件）" : "";
+cityViewBtn.textContent = selCities.length > 0 ? "選択した市区町村の案件を見る" : "";
 cityViewBtn.classList.toggle("hidden", selCities.length === 0);
 cityBlock.classList.remove("hidden");
 }
@@ -1082,9 +1084,7 @@ const headText = document.createTextNode(selectedLabel() + "のおすすめ案�
 const headCnt = document.createElement("span");
 headCnt.className = "cnt";
 const total = groupTotal(selJob);
-headCnt.textContent = total > list.length
-? "（全" + total + "件中 " + list.length + "件を表示）"
-: "（" + list.length + "件）";
+headCnt.textContent = "";
 cardsHead.appendChild(headText);
 cardsHead.appendChild(headCnt);
 cardsHead.classList.remove("hidden");
@@ -1119,7 +1119,7 @@ if (otherCnt > 0) {
 const b = document.createElement("button");
 b.type = "button";
 b.className = "empty-btn";
-b.textContent = otherJob + "の案件を見る（" + otherCnt + "件）";
+b.textContent = otherJob + "の案件を見る";
 b.addEventListener("click", function () { selJob = otherJob; renderCards(); updateCrumb();});
 empty.appendChild(b);
 }
@@ -1139,9 +1139,7 @@ cardList.appendChild(buildMoreCta_(groupTotal(selJob), list.length));
 function buildMoreCta_(total, shown) {
 const box = el_("div", "more-cta");
 box.appendChild(el_("div", "more-cta-title", "その他の案件をご希望の方へ"));
-box.appendChild(el_("p", "", (total > shown
-? "ここに載せているのは全" + total + "件のうち" + shown + "件です。"
-: "掲載しているのは求人の一部です。")
+box.appendChild(el_("p", "", "ここに載せているのは求人の一部です。"
 + "ご希望のエリア・勤務時間・日数などを送っていただければ、担当者が条件に合う求人をお探ししてご連絡します。"));
 const a = el_("a", "more-cta-btn", "その他の案件を希望する（無料）");
 a.href = otherPageUrl();
@@ -1730,7 +1728,7 @@ scrollToEl(cityApplied? jobBlock: cityBlock);
 
 function updateHero_() {
 const hc = $("heroCount"), hd = $("heroDate");
-if (hc) hc.innerHTML = visibleCases().length.toLocaleString() + "<small>件</small>";
+if (hc) hc.textContent = "";
 let latest = "";
 CASES.forEach(function (c) { if (c.date && c.date > latest) latest = c.date; });
 const m = /^\d{4}\/(\d{2})\/(\d{2})$/.exec(latest);
