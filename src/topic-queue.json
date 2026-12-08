@@ -110,7 +110,7 @@
     {
       "id": 58,
       "series": "industry-news",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "months": [
         12
@@ -127,7 +127,10 @@
       "affiliateTags": [],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-08",
+      "publishedTitle": "2026年の転職市場を5つの数字で振り返る。転職率は7.6%に上昇",
+      "url": "https://note.com/wise_ivy1277/n/n22d97865c0ef"
     },
     {
       "id": 59,
