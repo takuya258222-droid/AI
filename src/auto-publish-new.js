@@ -364,7 +364,7 @@ async function main() {
   if (!EDIT_KEY && art.hashtags && art.hashtags.length > 0) {
     const tagInput = page.locator('input[placeholder*="タグ"]').first();
     if (await tagInput.count() > 0) {
-      const tags = [...new Set(art.hashtags.map(t => String(t).replace(/^[#＃]/, '').trim()).filter(Boolean))];
+      const tags = [...new Set(art.hashtags.map(t => String(t).replace(/^[#＃]/, '').trim()).filter(Boolean))].slice(0, 30);   // note's limit is 30
       for (const tag of tags) {
         await tagInput.click();
         await tagInput.fill(tag);

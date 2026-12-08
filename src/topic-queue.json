@@ -104,8 +104,9 @@
       "hub": false,
       "firstPersonAllowed": false,
       "publishedAt": "2026-12-08",
-      "publishedTitle": "冬のボーナス後に辞める人は2人に1人。12月→3月の逆算スケジュール",
-      "url": "https://note.com/wise_ivy1277/n/nae0755304f98"
+      "publishedTitle": "【20〜30代・会社員】転職を考える人の51.4%が冬のボーナス後に動く。なのに1月は応募が27.3pt増える｜12月→3月の逆算手順を全部まとめた",
+      "url": "https://note.com/wise_ivy1277/n/nae0755304f98",
+      "coverStyle": "light"
     },
     {
       "id": 58,
@@ -129,8 +130,9 @@
       "hub": false,
       "firstPersonAllowed": false,
       "publishedAt": "2026-12-08",
-      "publishedTitle": "2026年の転職市場を5つの数字で振り返る。転職率は7.6%に上昇",
-      "url": "https://note.com/wise_ivy1277/n/n22d97865c0ef"
+      "publishedTitle": "【20〜30代の会社員】転職で年収は平均19.2万円増。なのに50代は4.5万円減｜2026年の転職市場を5つの数字で全部比較",
+      "url": "https://note.com/wise_ivy1277/n/n22d97865c0ef",
+      "coverStyle": "numeral"
     },
     {
       "id": 59,
@@ -164,6 +166,38 @@
       "firstPersonAllowed": false
     },
     {
+      "id": 86,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "看護師の年収は職場で変わる｜病院・クリニック・訪問看護・施設を公的データで並べた早見表",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（看護師）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "general-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "看護師"
+    },
+    {
       "id": 60,
       "series": "career-stories",
       "status": "pending",
@@ -195,6 +229,38 @@
       "firstPersonAllowed": false
     },
     {
+      "id": 87,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "介護職の年収は資格と施設タイプで変わる｜無資格・初任者・介護福祉士の差を公的データで一覧に",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（介護職）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "general-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "介護職"
+    },
+    {
       "id": 61,
       "series": "ai-career",
       "status": "pending",
@@ -215,6 +281,38 @@
       "paidUpsell": "P1",
       "hub": false,
       "firstPersonAllowed": false
+    },
+    {
+      "id": 88,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "ITエンジニアの年収は職種で変わる｜SE・プログラマー・PMの差を公的データで並べた早見表",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（ITエンジニア）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "it-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "ITエンジニア"
     },
     {
       "id": 62,
@@ -244,6 +342,39 @@
       "paidUpsell": null,
       "hub": false,
       "firstPersonAllowed": false
+    },
+    {
+      "id": 89,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "営業職の年収は扱う商材で変わる｜IT・金融・不動産・メーカーの差を公的データで一覧に",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（営業職）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "young-agent",
+        "highclass-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "営業職"
     },
     {
       "id": 63,
@@ -276,6 +407,38 @@
       "firstPersonAllowed": false
     },
     {
+      "id": 90,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "事務職の年収と求人倍率を公的データで確認｜一般事務・経理・人事・営業事務の差の早見表",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（事務職）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "general-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "事務職"
+    },
+    {
       "id": 64,
       "series": "ai-career",
       "status": "pending",
@@ -297,6 +460,38 @@
       "paidUpsell": "P6",
       "hub": false,
       "firstPersonAllowed": false
+    },
+    {
+      "id": 91,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "薬剤師の年収は働き先で変わる｜薬局・病院・ドラッグストア・企業を公的データで並べた早見表",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（薬剤師）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "general-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "薬剤師"
     },
     {
       "id": 65,
@@ -322,6 +517,38 @@
       "firstPersonAllowed": false
     },
     {
+      "id": 92,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "保育士の年収と求人倍率を公的データで確認｜園のタイプ別に比べるチェックリスト",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（保育士）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "general-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "保育士"
+    },
+    {
       "id": 66,
       "series": "career-stories",
       "status": "pending",
@@ -345,6 +572,38 @@
       "paidUpsell": "P2",
       "hub": false,
       "firstPersonAllowed": false
+    },
+    {
+      "id": 93,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "施工管理の年収と残業を公的データで確認｜未経験から入る前に比べる5つの数字",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（施工管理）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "general-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "施工管理"
     },
     {
       "id": 67,
@@ -377,6 +636,38 @@
       "firstPersonAllowed": false
     },
     {
+      "id": 94,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "販売・サービス職から異業種へ｜年収が上がりやすい転職先を公的データで一覧に",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（販売・サービス職）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "young-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "販売・サービス職"
+    },
+    {
       "id": 68,
       "series": "career-stories",
       "status": "pending",
@@ -398,6 +689,39 @@
       "paidUpsell": null,
       "hub": false,
       "firstPersonAllowed": false
+    },
+    {
+      "id": 95,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "公務員の年収を民間の同年代と比べる｜20代・30代・40代の差を公的データで並べた早見表",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（公務員）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "general-agent",
+        "coaching"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "公務員"
     },
     {
       "id": 69,
@@ -425,6 +749,38 @@
       "firstPersonAllowed": false
     },
     {
+      "id": 96,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "経理の年収は会社規模と資格で変わる｜簿記2級・1級・税理士科目の差を公的データで一覧に",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（経理）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "general-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "経理"
+    },
+    {
       "id": 70,
       "series": "career-stories",
       "status": "pending",
@@ -449,6 +805,38 @@
       "paidUpsell": null,
       "hub": false,
       "firstPersonAllowed": false
+    },
+    {
+      "id": 97,
+      "series": "industry-news",
+      "status": "pending",
+      "priority": "S",
+      "title": "人事の年収とキャリアの分かれ道｜採用・労務・制度企画の差を公的データで並べた早見表",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "compare"
+      ],
+      "basis": "職種特化（人事）。実測で職種入りタイトルはビュー約1.7倍、早見表・一覧の約束は約2.1倍（reports/クリック分析.md）",
+      "sources": [
+        {
+          "name": "厚生労働省 職業情報提供サイト job tag",
+          "url": "https://shigoto.mhlw.go.jp/User/"
+        },
+        {
+          "name": "厚生労働省 賃金構造基本統計調査",
+          "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
+        }
+      ],
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "affiliateTags": [
+        "general-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false,
+      "jobSpecific": "人事"
     },
     {
       "id": 71,

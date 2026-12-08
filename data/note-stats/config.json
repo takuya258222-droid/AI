@@ -1,0 +1,17 @@
+{
+ "autoKeys": [
+  "n17773c3fa73e",
+  "nb91888100ea5",
+  "nda2b8c1c1015",
+  "n618e8d4dae31",
+  "n13133341a7b4",
+  "ndf5c99121178",
+  "nd0a471858af5",
+  "n11fe7e4ce672",
+  "nd08575300344",
+  "nf35111955d4a",
+  "n0197726c5518"
+ ],
+ "minDays": 3,
+ "note": "autoKeys = 自動投稿だが topic-queue に url が無い記事。minDays = 刷新候補にする最短の公開日数"
+}

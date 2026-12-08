@@ -474,101 +474,8 @@ async function checkSection(page) {
   }, [MIN_TEXT, MIN_TITLE, PAGE_HELPERS]);
 }
 
-// ---------- cover (1280×670) ----------
-// Main copy lives in the centre square (x305-975) so the phone list / Google square crop keeps it;
-// everything stays inside the 75% safe area; the bottom-left corner is left clear for X's domain label.
-function coverCopy() {
-  const c = art.cover || {};
-  let main = (c.main || '').trim();
-  if (!main) {
-    const segs = (art.title || '').split(/[｜|。【】!！?？]/).map(s => s.trim()).filter(Boolean);
-    main = segs.find(s => /[0-9０-９]/.test(s) && s.length >= 6 && s.length <= 16)
-      || segs.filter(s => s.length >= 6 && s.length <= 16).sort((a, b) => a.length - b.length)[0]
-      || segs[0] || '';
-  }
-  let lines = main.split('\n').map(s => s.trim()).filter(Boolean);
-  if (lines.length === 1 && lines[0].length > 8) {
-    const s = lines[0]; let k = Math.ceil(s.length / 2);
-    const glue = /[0-9０-９,.万億千百円%％倍年代歳ヶヵか月日人社件時間分]/;   // keep "年収600万円" / "3ヶ月" together
-    while (k < s.length - 1 && glue.test(s[k]) && glue.test(s[k - 1])) k++;
-    lines = [s.slice(0, k), s.slice(k)];
-  }
-  const em = c.em || ((main.match(/[+\-−]?[0-9０-９][0-9０-９,.]*\s*(万円|億円|円|%|％|倍|年|ヶ月|か月|社|人|時間|分)?/) || [])[0] || '');
-  return { lines: lines.slice(0, 2), em: em.trim(), sub: (c.sub || '').trim() };
-}
-
-function coverHtml(copy, S) {
-  const mark = line => {
-    if (!copy.em || !line.includes(copy.em)) return esc(line);
-    const [a, b] = line.split(copy.em);
-    return `${esc(a)}<em>${bigNum(copy.em)}</em>${esc(b)}`;
-  };
-  return `<!DOCTYPE html><html><head><style>
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@500;700;900&display=swap');
-*{margin:0;padding:0;box-sizing:border-box}
-body{width:1280px;height:670px;background:#0B1F3A;font-family:'Noto Sans JP',sans-serif;overflow:hidden;position:relative}
-.bg{position:absolute;inset:0;background:radial-gradient(ellipse 560px 300px at 640px 270px, ${S.accent}30, transparent 70%),radial-gradient(circle at 1px 1px, ${S.accent}2E 1.6px, transparent 0) 0 0/32px 32px;
-  -webkit-mask-image:radial-gradient(ellipse 760px 420px at 640px 300px,#000 35%,transparent 100%)}
-.wm{position:absolute;right:176px;top:300px;opacity:.08;transform:rotate(-8deg)}
-.corner{position:absolute;width:44px;height:44px;border-color:${S.accent};border-style:solid}
-.c1{left:160px;top:80px;border-width:5px 0 0 5px;border-radius:18px 0 0 0}.c2{right:160px;top:80px;border-width:5px 5px 0 0;border-radius:0 18px 0 0}
-.c4{right:160px;bottom:80px;border-width:0 5px 5px 0;border-radius:0 0 18px 0}
-.lab{display:flex;align-items:center;gap:10px}
-.lab .chip{width:42px;height:42px;border-radius:12px;background:${S.accent};display:flex;align-items:center;justify-content:center}
-.frame{position:absolute;left:160px;top:80px;width:960px;height:510px;border:2px solid ${S.accent}55;border-radius:18px}
-.lab{position:absolute;left:184px;top:96px;font-size:28px;font-weight:700;color:${S.accent};letter-spacing:.04em}
-.main{position:absolute;left:305px;width:670px;top:130px;height:270px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
-.ln{color:#fff;font-weight:900;line-height:1.2;white-space:nowrap;font-size:var(--fs)}
-.ln em{font-style:normal;color:${S.accent};background:linear-gradient(transparent 86%, ${S.accent}99 86%, ${S.accent}99 92%, transparent 92%)}
-.ln em b{font-size:1.4em}.ln em .u{font-size:.8em}
-.sub{position:absolute;left:160px;width:960px;top:412px;text-align:center;font-size:40px;font-weight:700;color:#CBD5E1;white-space:nowrap}
-.acc{position:absolute;right:184px;bottom:104px;font-size:24px;font-weight:700;color:#CBD5E1;letter-spacing:.06em}
-</style></head><body><div class="bg"></div><div class="frame"></div><div class="corner c1"></div><div class="corner c2"></div><div class="corner c4"></div>
-<div class="wm">${icon(S.icon, S.accent, '210px', 1.6)}</div>
-<div class="lab"><span class="chip">${icon(S.icon, '#0B1F3A', '26px', 2.6)}</span><span>${esc(S.label)}</span></div>
-<div class="main" style="--fs:96px">${copy.lines.map(l => `<div class="ln">${mark(l)}</div>`).join('')}</div>
-${copy.sub ? `<div class="sub">${esc(copy.sub)}</div>` : ''}
-<div class="acc">NAGI CAREER</div>
-</body></html>`;
-}
-
-// H-rules: main copy ≥80px (min 64 with a warning) inside the centre square, everything inside the 75% area,
-// bottom-left kept clear, contrast ≥7 for the main copy and ≥4.5 for the rest, no hype symbols/words.
-async function renderCover(page, coverPath) {
-  const copy = coverCopy();
-  const S = { icon: SERIES_ICON[art.series] || 'briefcase', ...(SERIES[art.series] || { label: '転職・キャリア', accent: '#E8D48B' }), ...(art.cover?.icon ? { icon: art.cover.icon } : {}), ...(art.seriesLabel ? { label: art.seriesLabel } : {}) };
-  await page.setContent(coverHtml(copy, S));
-  await page.evaluate(() => document.fonts.ready);
-  await sleep(300);
-  const res = await page.evaluate(helpers => {
-    const { bgOf, ratio, leaves } = new Function(helpers)();
-    const main = document.querySelector('.main');
-    let fs = 96;
-    const fits = () => [...main.children].every(l => l.scrollWidth <= 670) && main.scrollHeight <= 270;
-    while (fs > 56 && (main.style.setProperty('--fs', fs + 'px'), !fits())) fs -= 2;
-    const errors = [], warnings = [];
-    const inside = (r, x0, y0, x1, y1) => r.left >= x0 - 1 && r.right <= x1 + 1 && r.top >= y0 - 1 && r.bottom <= y1 + 1;
-    for (const e of leaves) {
-      const r = e.getBoundingClientRect(), txt = e.textContent.trim(), cs = getComputedStyle(e);
-      if (!inside(r, 160, 80, 1120, 590)) errors.push(`outside safe area: "${txt.slice(0, 10)}"`);
-      if (r.left < 460 && r.right > 160 && r.bottom > 490 && r.top < 590) errors.push(`in X domain corner: "${txt.slice(0, 10)}"`);
-      const need = e.closest('.main') ? 7 : 4.5, cr = ratio(cs.color, bgOf(e));
-      if (cr < need) errors.push(`contrast ${cr.toFixed(1)} < ${need}: "${txt.slice(0, 10)}"`);
-    }
-    for (const l of main.children) if (!inside(l.getBoundingClientRect(), 305, 80, 975, 590)) errors.push('main copy leaves the centre square');
-    if (fs < 80) warnings.push(`main copy shrunk to ${fs}px (shorten cover.main to ≤ 8 chars per line)`);
-    if (fs < 64) errors.push(`main copy ${fs}px < 64px`);
-    return { fs, errors, warnings };
-  }, PAGE_HELPERS);
-  const text = copy.lines.join('') + copy.sub;
-  const len = copy.lines.join('').length;
-  if (len < 6 || len > 16) res.warnings.push(`main copy is ${len} chars (target 8-16)`);
-  if (/[【】●★！!]|最強|必ず|絶対|ヤバい|オワコン|手遅れ/.test(text)) res.errors.push('hype symbol/word in cover copy');
-  const body = (art.title || '') + (art.body || '');
-  for (const n of text.match(/[0-9０-９][0-9０-９,.]*/g) || []) if (!body.includes(n)) res.warnings.push(`number "${n}" on cover not found in title/body`);
-  await page.screenshot({ path: coverPath });
-  return { copy, ...res };
-}
+// ---------- cover (1280×670): see cover.js ----------
+const { renderCover } = require('./cover');
 
 const sections = art.sections || [];
 
@@ -580,8 +487,9 @@ async function main() {
 
   // === COVER ===
   const coverPath = path.join(outputDir, `cover_article${art.id || 'x'}.png`);
-  const cv = await renderCover(coverPage, coverPath);
-  console.log(`  Cover: ${coverPath}  "${cv.copy.lines.join(' / ')}" ${cv.fs}px`);
+  const cv = await renderCover(coverPage, art, coverPath);
+  art.cover = { ...(art.cover || {}), style: cv.style };
+  console.log(`  Cover [${cv.style}]: ${coverPath}  "${cv.copy.lines.join(' / ')}" ${cv.fs}px`);
   cv.warnings.forEach(w => console.log(`    warn: ${w}`));
   cv.errors.forEach(e => { console.log(`    ERROR: ${e}`); failures.push(`cover: ${e}`); });
 
