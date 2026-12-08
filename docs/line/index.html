@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#0f3a6e">
 <title>介護・看護の派遣求人｜ファーストスタッフィング関西</title>
+<meta name="description" content="大阪・兵庫・京都・奈良の介護・看護の派遣求人。エリア・駅・現在地から探せて、見学の前に電話で相談できます。ご相談は無料です。">
+<meta property="og:type" content="website">
+<meta property="og:title" content="介護・看護の派遣求人をさがす｜ファーストスタッフィング関西">
+<meta property="og:description" content="エリア・駅・現在地から探せる。見学の前に電話で相談OK、ご相談は無料です。">
+<meta name="format-detection" content="telephone=no">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f3a6e'/%3E%3Ctext x='32' y='42' font-size='28' font-weight='900' text-anchor='middle' fill='%23fff' font-family='Arial'%3EFS%3C/text%3E%3C/svg%3E">
 <style>
   :root {
     --green: #06c755;
@@ -525,6 +531,21 @@
   .near-msg.err { color: var(--red); background: var(--red-bg); }
   .near-privacy { font-size: 11.5px; color: var(--faint); margin-top: 6px; }
   .dist-badge { display: inline-block; margin-top: 3px; font-size: 12px; font-weight: 800; color: var(--green-deep); background: var(--green-soft); border-radius: 4px; padding: 1px 7px; }
+  /* ===== こだわり条件・見出し ===== */
+  .filter-bar { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 4px 0 12px; }
+  .fb-row { display: flex; gap: 8px; align-items: flex-start; padding: 4px 0; }
+  .fb-row + .fb-row { border-top: 1px dashed var(--line); padding-top: 8px; margin-top: 4px; }
+  .fb-label { flex: 0 0 44px; font-size: 12px; font-weight: 800; color: var(--sub); padding-top: 8px; }
+  .fb-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .fb-pills .pill { min-height: 34px; padding: 3px 12px; font-size: 13px; }
+  .fb-pills .pill.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .fb-clear { margin-top: 6px; background: none; border: none; color: var(--green-deep); font-size: 12.5px; font-weight: 800; text-decoration: underline; padding: 4px 0; }
+  .cards-head { display: flex; align-items: center; gap: 8px; font-size: 15.5px; font-weight: 900; }
+  .cards-head .head-change { margin-left: auto; flex: none; min-height: 34px; padding: 4px 12px; border: 1.5px solid var(--line); background: #fff; border-radius: 999px; font-size: 12.5px; font-weight: 800; color: var(--green-deep); }
+  .jc-id { display: flex; justify-content: space-between; gap: 8px; }
+  .crumb { cursor: pointer; }
+  .segment button .cnt:empty { display: none; }
+  .empty .empty-btn { margin: 6px 4px 0; }
 </style>
 </head>
 <body>
@@ -626,6 +647,11 @@
       <div class="segment" role="tablist">
         <button type="button" id="tabCare" role="tab" aria-selected="true">介護<span class="cnt" id="cntCare"></span></button>
         <button type="button" id="tabNurse" role="tab" aria-selected="false">看護<span class="cnt" id="cntNurse"></span></button>
+      </div>
+      <div class="filter-bar hidden" id="filterBar">
+        <div class="fb-row"><span class="fb-label">シフト</span><div class="fb-pills" id="fbShift"></div></div>
+        <div class="fb-row"><span class="fb-label">施設</span><div class="fb-pills" id="fbType"></div></div>
+        <button type="button" class="fb-clear hidden" id="fbClear">こだわり条件をクリア</button>
       </div>
       <div class="cards-head hidden" id="cardsHead"></div>
       <div class="cards" id="cardList"></div>
@@ -1141,12 +1167,22 @@ cityViewBtn.classList.toggle("hidden", selCities.length === 0);
 cityBlock.classList.remove("hidden");
 }
 
-function groupList(job) {
-if (searchMode !== "area") return nearList(job);
+// こだわり条件（シフト・施設形態）
+let fShift = [], fType = [];
+function passFilter_(c) {
+if (fType.length && fType.indexOf(c.type) === -1) return false;
+if (fShift.length) {
+const s = caseShifts_(c);
+if (!fShift.some(function (x) { return s.indexOf(x) !== -1; })) return false;
+}
+return true;
+}
+function groupList(job, noFilter) {
+if (searchMode !== "area") return nearList(job, noFilter);
 let out = [];
 selCities.forEach(function (city) {
 const part = visibleCases()
-.filter(function (c) { return c.pref === selPref && c.city === city && c.job === job; })
+.filter(function (c) { return c.pref === selPref && c.city === city && c.job === job && (noFilter || passFilter_(c)); })
 .sort(function (a, b) { return a.order - b.order; })
 .slice(0, MAX_PER_GROUP);
 out = out.concat(part);
@@ -1197,13 +1233,13 @@ L[3].forEach(function (p) { m[k].prefs[p] = 1; });
 return m;
 })();
 
-function nearList(job) {
+function nearList(job, noFilter) {
 const origins = searchMode === "station" ? selStations : (nearOrigin ? [nearOrigin] : []);
 if (!origins.length) return [];
 const radius = searchMode === "station" ? stRadius : nearRadius;
 const hits = [];
 visibleCases().forEach(function (c) {
-if (c.job !== job || c.lat == null || c.lon == null) return;
+if (c.job !== job || c.lat == null || c.lon == null || (!noFilter && !passFilter_(c))) return;
 let best = Infinity, from = "";
 origins.forEach(function (o) {
 if (Math.abs(o.lat - c.lat) * 111 > radius + 0.6) return;
@@ -1412,6 +1448,8 @@ if (e.key === "Enter") { const f = $("stSuggest").querySelector("button"); if (f
 });
 document.addEventListener("click", function (e) { if (!e.target.closest(".st-search")) $("stSuggest").classList.add("hidden"); });
 $("stGo").addEventListener("click", function () { scrollToEl(jobBlock); });
+$("fbClear").addEventListener("click", function () { fShift = []; fType = []; renderCards(); });
+crumbBar.addEventListener("click", function () { if (selectedLabel()) scrollToEl($("steps")); });
 $("addrForm").addEventListener("submit", function (e) {
 e.preventDefault();
 const q = $("addrQ").value.trim();
@@ -1428,6 +1466,28 @@ nearMsg_("現在地を取得できませんでした。位置情報を許可す�
 });
 })();
 
+function renderFilterBar_() {
+const bar = $("filterBar");
+const base = groupList(selJob, true);
+// 施設形態は今の結果にあるものだけ出す（選択中のものは残す）
+const types = [];
+base.forEach(function (c) { if (c.type && types.indexOf(c.type) === -1) types.push(c.type); });
+fType.forEach(function (t) { if (types.indexOf(t) === -1) types.push(t); });
+const sh = $("fbShift"), ty = $("fbType");
+sh.innerHTML = ""; ty.innerHTML = "";
+["早出", "日勤", "遅出", "夜勤"].forEach(function (s) {
+const on = fShift.indexOf(s) !== -1;
+sh.appendChild(pill_(s, on, function () { if (on) fShift.splice(fShift.indexOf(s), 1); else fShift.push(s); renderCards(); }));
+});
+types.forEach(function (t) {
+const on = fType.indexOf(t) !== -1;
+ty.appendChild(pill_(typeLabel_(t), on, function () { if (on) fType.splice(fType.indexOf(t), 1); else fType.push(t); renderCards(); }));
+});
+ty.parentNode.classList.toggle("hidden", types.length < 2 && !fType.length);
+$("fbClear").classList.toggle("hidden", !(fShift.length + fType.length));
+bar.classList.toggle("hidden", base.length === 0 && !(fShift.length + fType.length));
+}
+
 function otherPageUrl() {
 const p = new URLSearchParams();
 if (selPref) p.set("pref", selPref);
@@ -1441,23 +1501,28 @@ tabCare.classList.toggle("active", selJob === "介護");
 tabNurse.classList.toggle("active", selJob === "看護");
 tabCare.setAttribute("aria-selected", selJob === "介護"? "true": "false");
 tabNurse.setAttribute("aria-selected", selJob === "看護"? "true": "false");
-const careCnt = groupList("介護").length;
-const nurseCnt = groupList("看護").length;
-cntCare.textContent = "（" + careCnt + "）";
-cntNurse.textContent = "（" + nurseCnt + "）";
+const careCnt = groupList("介護", true).length;
+const nurseCnt = groupList("看護", true).length;
+cntCare.textContent = "";
+cntNurse.textContent = "";
+renderFilterBar_();
 
 const list = selJob === "介護"? groupList("介護"): groupList("看護");
 cardList.innerHTML = "";
 
 if (list.length > 0) {
 cardsHead.textContent = "";
-const headText = document.createTextNode(selectedLabel() + "のおすすめ案件");
+const headText = document.createTextNode(selectedLabel() + (searchMode === "area" ? "" : "周辺") + "の" + selJob + "求人");
 const headCnt = document.createElement("span");
 headCnt.className = "cnt";
 const total = groupTotal(selJob);
 headCnt.textContent = "";
 cardsHead.appendChild(headText);
 cardsHead.appendChild(headCnt);
+const chg = el_("button", "head-change", "条件を変更");
+chg.type = "button";
+chg.addEventListener("click", function () { scrollToEl($("steps")); });
+cardsHead.appendChild(chg);
 cardsHead.classList.remove("hidden");
 } else {
 cardsHead.classList.add("hidden");
@@ -1470,14 +1535,35 @@ const title = document.createElement("div");
 title.className = "empty-title";
 title.textContent = "この条件の案件は、ただいま募集中ではありません";
 const msg = document.createElement("div");
-msg.textContent = selectedLabel() + "の" + selJob + "の案件は現在ご用意がありません。新しい案件が入ることもありますので、よければ担当者にご相談ください。近くの市区町村の案件もあわせてご案内します。";
+const filtered = fShift.length + fType.length > 0;
+msg.textContent = filtered
+? "こだわり条件に合う案件が見つかりませんでした。条件を外すと表示される案件があります。"
+: selectedLabel() + (searchMode === "area" ? "" : "周辺") + "の" + selJob + "の案件は現在ご用意がありません。新しい案件が入ることもありますので、よければ担当者にご相談ください。近くの案件もあわせてご案内します。";
 empty.appendChild(title);
 empty.appendChild(msg);
+if (filtered) {
+const bf = el_("button", "empty-btn", "こだわり条件をクリア");
+bf.type = "button";
+bf.addEventListener("click", function () { fShift = []; fType = []; renderCards(); });
+empty.appendChild(bf);
+}
+const radii = searchMode === "station" ? ST_RADII : NEAR_RADII;
+const curR = searchMode === "station" ? stRadius : nearRadius;
+const nextR = radii.map(function (r) { return r[0]; }).filter(function (r) { return r > curR; })[0];
+if (searchMode !== "area" && nextR) {
+const bw = el_("button", "empty-btn", nextR + "kmまで広げる");
+bw.type = "button";
+bw.addEventListener("click", function () {
+if (searchMode === "station") { stRadius = nextR; renderStationPane(); } else { nearRadius = nextR; renderNearPane(); if (nearOrigin) nearMsg_("「" + nearOrigin.label + "」から" + nearRadius + "km以内の案件を表示しています"); }
+renderCards(); updateCrumb();
+});
+empty.appendChild(bw);
+}
 const b2 = document.createElement("button");
 b2.type = "button";
 b2.className = "empty-btn";
-b2.textContent = "他の市区町村を選ぶ";
-b2.addEventListener("click", function () { scrollToEl(cityBlock);});
+b2.textContent = searchMode === "area" ? "他の市区町村を選ぶ" : (searchMode === "station" ? "駅を選び直す" : "場所を変える");
+b2.addEventListener("click", function () { scrollToEl(searchMode === "area" ? cityBlock : $("steps"));});
 empty.appendChild(b2);
 const bOther = document.createElement("a");
 bOther.className = "empty-btn";
@@ -1532,9 +1618,45 @@ const t = Date.parse(String(c.date).replace(/\//g, "-"));
 return isFinite(t) && (Date.now() - t) < 8 * 86400000;
 }
 const NO_NIGHT_TYPES = ["デイ", "デイサービス", "訪問介護", "居宅"];
+const TYPE_FULL = {
+"特養": "特別養護老人ホーム", "老健": "介護老人保健施設", "有料": "有料老人ホーム", "GH": "グループホーム",
+"サ高住": "サービス付き高齢者向け住宅", "デイ": "デイサービス", "ショート": "ショートステイ", "小多機": "小規模多機能",
+"訪問介護": "訪問介護", "訪問看護": "訪問看護ステーション", "居宅": "居宅介護支援", "病院": "病院", "ケアハウス": "ケアハウス"
+};
+function typeFull_(t) { return TYPE_FULL[t] || t || ""; }
+// バッジ・絞り込みに出す名前（短すぎて伝わりにくいものだけ言い換える）
+const TYPE_LABEL = { "有料": "有料老人ホーム", "小多機": "小規模多機能", "GH": "グループホーム", "デイ": "デイサービス", "ショート": "ショートステイ", "居宅": "居宅介護支援" };
+function typeLabel_(t) { return TYPE_LABEL[t] || t || ""; }
+// シートの正式名称（例：有料老人ホーム）をアプリの短い名前（有料）にそろえる
+function canonType_(t) {
+t = String(t || "").trim();
+if (TYPE_FULL[t] !== undefined) return t;
+for (const k in TYPE_FULL) { if (TYPE_FULL[k] === t || TYPE_LABEL[k] === t) return k; }
+if (/有料老人ホーム/.test(t)) return "有料";
+if (/特別養護|特養/.test(t)) return "特養";
+if (/老人保健|老健/.test(t)) return "老健";
+if (/グループホーム/.test(t)) return "GH";
+if (/サービス付き|サ高住/.test(t)) return "サ高住";
+if (/デイ/.test(t)) return "デイ";
+return t;
+}
+function normHours_(s) {
+return String(s || "").normalize("NFKC").replace(/(\d{1,2}:\d{2})\s*[-‐－−]\s*(\d{1,2}:\d{2})/g, "$1〜$2").replace(/[～〜~]/g, "〜").replace(/\s*〜\s*/g, "〜").replace(/\s*\/\s*/g, " / ").trim();
+}
+function caseShifts_(c) {
+// 案件のシフト（アプリ案件は shift、シート案件は勤務時間から推定）
+if (c.shift) return c.shift.split("・");
+const t = normHours_(c.hours), out = [];
+const m = /(\d{1,2}):\d{2}〜(\d{1,2}):\d{2}/g; let x;
+while ((x = m.exec(t))) {
+const a = +x[1], b = +x[2];
+if (b < a || a >= 15) out.push("夜勤"); else if (a <= 7) out.push("早出"); else if (b >= 19) out.push("遅出"); else out.push("日勤");
+}
+return out;
+}
 function jobTitle_(c) {
 const role = c.job === "看護" ? "看護師" : "介護スタッフ";
-return "【" + c.city + "】" + (c.type ? c.type + "の" : "") + role;
+return "【" + c.city + "】" + (c.type ? typeFull_(c.type) + "の" : "") + role;
 }
 
 function buildCard(c) {
@@ -1543,7 +1665,7 @@ const div = el_("article", "card");
 const tags = el_("div", "badges");
 if (isNew_(c)) tags.appendChild(el_("span", "badge new-badge", "NEW"));
 tags.appendChild(el_("span", "badge " + (c.job === "看護" ? "job-nurse" : "job-care"), c.job));
-if (c.type) tags.appendChild(el_("span", "badge type-badge", c.type));
+if (c.type) tags.appendChild(el_("span", "badge type-badge", typeLabel_(c.type)));
 tags.appendChild(el_("span", "badge emp-badge", "派遣"));
 div.appendChild(tags);
 
@@ -1580,7 +1702,7 @@ dd.appendChild(el_("span", "dist-badge", c._from + "から約" + fmtKm_(c._dist)
 }
 });
 row("勤務時間", function (dd) {
-dd.appendChild(el_("span", "h-val", c.hours));
+dd.appendChild(el_("span", "h-val", normHours_(c.hours)));
 // 夜勤のない施設形態（デイ・訪問介護・居宅）には夜勤専従の案内を出さない
 if (c.job === "介護") dd.appendChild(el_("span", "h-note", NO_NIGHT_TYPES.indexOf(c.type) !== -1 || /デイ|通所/.test(c.type || "")
 ? "※勤務時間はあくまで一例です。時間・曜日はご相談いただけます。"
@@ -1632,7 +1754,13 @@ updateMultiBar_();
 });
 div.appendChild(selBtn);
 }
-if (c.id && !isFallback) div.appendChild(el_("div", "jc-id", "求人番号：" + c.id));
+if (c.id && !isFallback) {
+const foot = el_("div", "jc-id");
+foot.appendChild(el_("span", "", "求人番号：" + c.id));
+const dm = /^\d{4}\/(\d{2})\/(\d{2})$/.exec(c.date || "");
+if (dm) foot.appendChild(el_("span", "", "掲載日：" + Number(dm[1]) + "/" + Number(dm[2])));
+div.appendChild(foot);
+}
 
 return div;
 }
@@ -2114,6 +2242,7 @@ if (hd && m) hd.textContent = Number(m[1]) + "/" + Number(m[2]);
 function finishLoading(source) {
 if (dataReady) return;
 dataReady = true;
+CASES.forEach(function (c) { c.type = canonType_(c.type); });
 if (source !== "fallback") updateHero_();
 skeleton.classList.add("hidden");
 steps.classList.remove("hidden");
@@ -2211,7 +2340,7 @@ out.push({
 id: String(r[ix.id] || ""), pref: String(r[ix.pref] || ""), city: String(r[ix.city] || ""),
 job: job, wage: wg[0], wageMax: wg[1],
 hours: String(r[ix.hours] || "") || shift || "相談できます",
-pr: pr, type: type, on: true, order: 100 + i,
+pr: pr, type: type, shift: shift, on: true, order: 100 + i,
 wageNote: job === "介護" ? "資格・勤務日数により変わります" : "",
 town: ix.town !== undefined ? String(r[ix.town] || "") : "",
 lat: ix.lat !== undefined && r[ix.lat] != null ? Number(r[ix.lat]) : null,
