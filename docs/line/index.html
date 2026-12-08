@@ -529,6 +529,7 @@
   .addr-form button { flex: none; min-width: 72px; border: none; border-radius: 10px; background: var(--accent); color: #fff; font-size: 15px; font-weight: 800; }
   .near-msg { margin-top: 10px; font-size: 13.5px; font-weight: 700; color: var(--green-deep); background: var(--green-soft); border-radius: 8px; padding: 8px 12px; }
   .near-msg.err { color: var(--red); background: var(--red-bg); }
+  .near-ext { display: inline-block; margin-top: 8px; padding: 8px 14px; border-radius: 999px; background: var(--blue-tx); color: #fff; text-decoration: none; font-size: 13px; }
   .near-privacy { font-size: 11.5px; color: var(--faint); margin-top: 6px; }
   .dist-badge { display: inline-block; margin-top: 3px; font-size: 12px; font-weight: 800; color: var(--green-deep); background: var(--green-soft); border-radius: 4px; padding: 1px 7px; }
   /* ===== こだわり条件・見出し ===== */
@@ -1409,6 +1410,48 @@ const rr = $("nearRadius");
 rr.innerHTML = "";
 NEAR_RADII.forEach(function (r) { rr.appendChild(pill_(r[1], nearRadius === r[0], function () { nearRadius = r[0]; renderNearPane(); if (nearOrigin) nearMsg_("「" + nearOrigin.label + "」から" + nearRadius + "km以内の案件を表示しています"); refreshResults_(); })); });
 }
+// 現在地の取得。LINEなどのアプリ内ブラウザは位置情報が使えないことが多いので、
+// 失敗理由ごとに案内を出し分け、外部ブラウザで開き直す導線も出す。
+const IN_APP_ = /\bLine\/|FBAN|FBAV|Instagram/i.test(navigator.userAgent);
+const IS_IOS_ = /iPhone|iPad|iPod/.test(navigator.userAgent);
+function externalUrl_() {
+const u = new URL(location.href);
+u.searchParams.set("openExternalBrowser", "1");
+return u.toString();
+}
+function geoHelp_(text) {
+const m = $("nearMsg");
+nearMsg_(text, true);
+if (IN_APP_) {
+const a = document.createElement("a");
+a.href = externalUrl_();
+a.className = "near-ext";
+a.textContent = (IS_IOS_ ? "Safari" : "ブラウザ") + "で開いて現在地を使う";
+m.appendChild(document.createElement("br"));
+m.appendChild(a);
+}
+$("addrQ").focus({ preventScroll: true });
+}
+function locate_(retried) {
+if (!navigator.geolocation || !window.isSecureContext) { geoHelp_("この画面では現在地を使えません。住所か駅名を入力してください。"); return; }
+nearMsg_("現在地を確認しています…");
+navigator.geolocation.getCurrentPosition(function (pos) {
+setNearOrigin_(pos.coords.latitude, pos.coords.longitude, "現在地");
+}, function (err) {
+if (err && err.code === 1) {
+geoHelp_(IN_APP_
+? "LINEの画面では位置情報が許可されていません。下のボタンからブラウザで開くか、住所・駅名を入力してください。"
+: (IS_IOS_
+? "位置情報がオフになっています。「設定 → プライバシーとセキュリティ → 位置情報サービス」でブラウザを「使用中のみ」にするか、住所・駅名を入力してください。"
+: "位置情報がブロックされています。アドレスバーの鍵マークから位置情報を許可するか、住所・駅名を入力してください。"));
+} else if (!retried) {
+// 電波・GPSの都合で失敗したときは精度を上げてもう一度だけ試す
+locate_(true);
+} else {
+geoHelp_("現在地をうまく取得できませんでした。住所か駅名を入力してください。");
+}
+}, { enableHighAccuracy: !!retried, timeout: retried ? 20000 : 12000, maximumAge: 600000 });
+}
 function nearMsg_(text, isErr) {
 const m = $("nearMsg");
 m.textContent = text;
@@ -1455,15 +1498,7 @@ e.preventDefault();
 const q = $("addrQ").value.trim();
 if (q) geocode_(q);
 });
-$("geoBtn").addEventListener("click", function () {
-if (!navigator.geolocation) { nearMsg_("この端末では現在地を使えません。住所を入力してください。", true); return; }
-nearMsg_("現在地を確認しています…");
-navigator.geolocation.getCurrentPosition(function (pos) {
-setNearOrigin_(pos.coords.latitude, pos.coords.longitude, "現在地");
-}, function () {
-nearMsg_("現在地を取得できませんでした。位置情報を許可するか、住所を入力してください。", true);
-}, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
-});
+$("geoBtn").addEventListener("click", function () { locate_(false); });
 })();
 
 function renderFilterBar_() {
