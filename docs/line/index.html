@@ -1809,7 +1809,15 @@ return out;
 // 施設名・番地・担当者・オーダー本文は含まれない（id は匿名ID）。
 // 時給は職種ごとの一律レンジ（介護は資格・勤務日数により変動）。
 const APP_CASES_URL = "https://takuya258222-droid.github.io/AI/line_cases.json";
-const APP_WAGE = { "介護": [1500, 1700], "看護": [2200, 2400] };
+// 時給レンジ（大阪を基準に地域指数をかけたもの。介護は大阪の1,700円が上限）
+// 地域指数は最低賃金（大阪1,177・兵庫1,116・京都1,122・奈良1,051円）の差をもとに、
+// 奈良を大阪の−100円として兵庫・京都はその間（−50円）に置いている。
+const APP_WAGE = {
+"大阪府": { "介護": [1500, 1700], "看護": [2200, 2400] },
+"兵庫県": { "介護": [1450, 1650], "看護": [2150, 2350] },
+"京都府": { "介護": [1450, 1650], "看護": [2150, 2350] },
+"奈良県": { "介護": [1400, 1600], "看護": [2100, 2300] }
+};
 function appToCases_(j) {
 if (!j || !Array.isArray(j.fields) || !Array.isArray(j.rows)) return [];
 const ix = {};
@@ -1817,7 +1825,7 @@ j.fields.forEach(function (f, i) { ix[f] = i; });
 const out = [];
 j.rows.forEach(function (r, i) {
 const job = r[ix.job];
-const wg = APP_WAGE[job];
+const wg = (APP_WAGE[r[ix.pref]] || {})[job];
 if (!wg) return;
 const shift = String(r[ix.shift] || "");
 const type = String(r[ix.type] || "");
