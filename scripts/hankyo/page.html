@@ -67,7 +67,8 @@ input[type=search]{flex:1;min-width:140px}
  header{padding:8px 10px;gap:6px}
  header h1{font-size:15px}header .sub,#loaded{display:none}
  .seg button{white-space:nowrap;padding:6px 8px}
- #reload{white-space:nowrap;padding:7px 10px}
+ #reload,#digBtn{white-space:nowrap;padding:7px 10px}
+ #digBtn{font-size:12px}
  .bar{position:static;padding:8px 10px 6px}
  .bar .row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
  .bar .row::-webkit-scrollbar,.stats::-webkit-scrollbar{display:none}
@@ -131,6 +132,7 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
   <h1>反響管理<span class="sub">掘り起こし｜アンケート・案件サイト</span></h1>
   <span id="loaded" style="font-size:11px;opacity:.7"></span>
   <span class="seg"><button class="on" data-view="board">カンバン</button><button data-view="sum">配信効果</button></span>
+  <a class="btn pri" id="digBtn" target="_blank" style="text-decoration:none">Duoで掘り起こし</a>
   <a class="btn ghost" id="reload" target="_top" style="text-decoration:none">更新</a>
 </header>
 <div class="bar">
@@ -328,6 +330,7 @@ let view='board';
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));
   const sum=view==='sum';$('sum').style.display=sum?'block':'none';['board','stats'].forEach(id=>$(id).style.display=sum?'none':'');document.querySelector('.bar').style.display=sum?'none':'';if(sum)loadSum()});
 $('reload').href=BOOT.url;
+$('digBtn').href='https:/'+'/first-staffing.duo.arrove.jp/intake#fs_dig=1';
 load();
 </script>
 </body>
