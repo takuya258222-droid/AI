@@ -239,7 +239,7 @@
     {
       "id": 116,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【27卒】学歴フィルターは本当にある？就活経験者の44.3%が「感じた」｜大卒・院卒は45.5%、3年で3.9ポイント増",
       "template": "C",
@@ -262,7 +262,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-09",
+      "publishedTitle": "【27卒】学歴フィルターは「ある」と感じた人44.3%。でも求人74.8万人のうち大手は5.5万人｜早見表とチェックリスト",
+      "url": "https://note.com/wise_ivy1277/n/n481cf8bbea37",
+      "coverStyle": "impact"
     },
     {
       "id": 117,
