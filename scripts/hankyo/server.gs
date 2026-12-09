@@ -1,0 +1,519 @@
+/**
+ * 反響管理（掘り起こし）— アンケート回答と案件サイトの申し込みを1つのカンバンで管理する Web アプリ
+ *
+ * 読むもの
+ *  - LINE配信（アンケート）「回答者一覧」：ステータス・担当者・メモはこのシートに直接書き戻す（KPIダッシュボードと連動）
+ *  - LINE配信「配信NGリスト」：人物NG・譲渡の判定
+ *  - FS関西 おすすめ案件 エントリー（回答）：案件サイトからの申し込み
+ *  - LINE案件登録「エントリー」・案件検索アプリの公開データ：申し込んだ案件の府県・市区町村
+ * 書くもの
+ *  - 案件サイトの申し込みのステータス・担当者・メモは、このプロジェクトが作る「反響管理データ」シートに保存
+ */
+
+const SURVEY_ID = '1sTuM5UVzj4gIs_5Nh2XxkUjXQD6EvbGVFuHZ-7rPxzk';
+const SURVEY_TAB = '回答者一覧';
+const NG_TAB = '配信NGリスト';
+const ENTRY_ID = '1lO3Kp5b5caZ0iRuojdstjZQLugNFR1as77_-WEBm5h0';
+const CASE_BOOK_ID = '1rX01IULA4p8gdECSDw-TzDxm4yhn1bVP_iRd7XygsVI';
+const APP_CASES_URL = 'https://takuya258222-droid.github.io/AI/line_cases.json';
+const STAFF_BASE = ['杉本', '菅沼', '石原', '横山', '鶴田', '馬場', '和田', '中村'];
+const AGE_LIMIT = 65;
+
+const MAIN_STATUSES = ['未接触', '接触済', 'アテンド', 'FIX', '実施', '内定', '入職'];
+const OUT_STATUSES = ['対象外', 'アテンドNG', '過去譲渡済み'];
+
+const DOMAIN = 'kikari.co.jp';
+
+function doGet(e) {
+  const p = (e && e.parameter) || {};
+  if (p.action === 'stop') return stopPage_(p);
+  if (p.action) return api_(p, null);
+  if (!isStaff_()) {
+    return HtmlService.createHtmlOutput('<p style="font-family:sans-serif;padding:24px">社内アカウント（@' + DOMAIN + '）でログインして、社内用のURLから開いてください。</p>');
+  }
+  return HtmlService.createHtmlOutput(PAGE_HTML)
+    .setTitle('反響管理（掘り起こし）')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+
+function doPost(e) {
+  const p = (e && e.parameter) || {};
+  let body = null;
+  try { body = JSON.parse((e.postData && e.postData.contents) || 'null'); } catch (err) { body = null; }
+  if (p.action === 'stop') return stopPost_(p, body);
+  return api_(p, body);
+}
+
+function isStaff_() {
+  const m = String(Session.getActiveUser().getEmail() || '');
+  return m.slice(-DOMAIN.length - 1) === '@' + DOMAIN;
+}
+function requireStaff_() { if (!isStaff_()) throw new Error('社内アカウントでログインしてください'); }
+
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+
+/* ---------- 掘り起こしSMSボタン用の窓口 ---------- */
+function api_(p, body) {
+  const key = PropertiesService.getScriptProperties().getProperty('API_KEY');
+  if (!key || p.key !== key) return json_({ ok: false, error: 'bad key' });
+  try {
+    if (p.action === 'ng') return json_(stopPhones_());
+    if (p.action === 'entries') return json_(entriesSince_(p.since));
+    if (p.action === 'sent') return json_(recordSent_(body));
+    if (p.action === 'summary') return json_(summary_());
+    return json_({ ok: false, error: 'unknown action' });
+  } catch (err) {
+    return json_({ ok: false, error: String(err && err.message || err) });
+  }
+}
+
+function tab_(name, head) {
+  const ss = store_().getParent();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, head.length).setValues([head]);
+    sh.setFrozenRows(1);
+  }
+  return sh;
+}
+function stopTab_() { return tab_('配信停止', ['受付日時', '電話番号', 'src', '経路']); }
+function sentTab_() { return tab_('送信記録', ['送信日', '電話番号', 'src', 'エリア', '層', '受信日時']); }
+
+function phone11_(s) {
+  let d = digits_(s);
+  if (d.indexOf('81') === 0 && d.length === 12) d = '0' + d.slice(2);
+  if (d && d[0] !== '0' && d.length === 10) d = '0' + d;
+  return d;
+}
+
+function stopPhones_() {
+  const v = stopTab_().getDataRange().getValues();
+  const seen = {};
+  for (let i = 1; i < v.length; i++) { const d = phone11_(v[i][1]); if (d.length >= 10) seen[d] = 1; }
+  return Object.keys(seen);
+}
+
+function entriesSince_(since) {
+  const from = since ? new Date(String(since) + 'T00:00:00+09:00') : new Date(Date.now() - 30 * 864e5);
+  const v = SpreadsheetApp.openById(ENTRY_ID).getSheets()[0].getDataRange().getValues();
+  const h = v[0].map(String);
+  const ix = function (re) { for (let i = 0; i < h.length; i++) if (re.test(h[i])) return i; return -1; };
+  const iAt = ix(/タイムスタンプ/), iN = ix(/名前/), iT = ix(/電話/), iS = ix(/流入/);
+  const out = [];
+  for (let i = 1; i < v.length; i++) {
+    const at = v[i][iAt];
+    if (!(at instanceof Date) || at < from) continue;
+    out.push({ date: Utilities.formatDate(at, 'Asia/Tokyo', 'yyyy-MM-dd HH:mm'), phone: phone11_(v[i][iT]), name: String(v[i][iN] || ''), src: iS >= 0 ? String(v[i][iS] || '') : '' });
+  }
+  return out;
+}
+
+function recordSent_(list) {
+  if (!Array.isArray(list)) throw new Error('送信記録は配列で送ってください');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm:ss');
+    const rows = list.slice(0, 5000).map(function (r) {
+      return [String(r.date || '').slice(0, 10), phone11_(r.phone), String(r.src || ''), String(r.area || ''), String(r.seg || ''), now];
+    }).filter(function (r) { return r[1].length >= 10; });
+    if (rows.length) {
+      const sh = sentTab_();
+      sh.getRange(sh.getLastRow() + 1, 1, rows.length, 6).setNumberFormat('@').setValues(rows);
+    }
+    return { ok: true, saved: rows.length };
+  } finally { lock.releaseLock(); }
+}
+
+/* src＝d＋エリア(k/o/h)＋層(1〜6)＋A/B */
+const AREA_ = { k: '京都・奈良', o: '大阪', h: '兵庫' };
+const SEG_ = { 1: '就業経験', 2: '選考経験', 3: '面談済み', 4: '接触済み', 5: '未接触', 6: '休眠' };
+function parseSrc_(src) {
+  const m = /^d([koh])([1-6])([ab])$/i.exec(String(src || '').trim());
+  if (!m) return null;
+  return { area: AREA_[m[1].toLowerCase()], seg: m[2] + ' ' + SEG_[m[2]], ab: m[3].toUpperCase() };
+}
+
+function summary_() {
+  const by = {};
+  const get = function (src) {
+    const k = String(src || '').trim().toLowerCase();
+    if (!by[k]) by[k] = { src: k, sent: 0, entries: 0, entryPeople: {}, stops: 0, info: parseSrc_(k) };
+    return by[k];
+  };
+  const sv = sentTab_().getDataRange().getValues();
+  const sentPhones = {};
+  for (let i = 1; i < sv.length; i++) { if (!sv[i][2]) continue; get(sv[i][2]).sent++; sentPhones[phone11_(sv[i][1])] = String(sv[i][2]).toLowerCase(); }
+  entriesSince_('2000-01-01').forEach(function (e) {
+    if (!parseSrc_(e.src)) return;
+    const o = get(e.src);
+    if (!o.entryPeople[e.phone]) { o.entryPeople[e.phone] = 1; o.entries++; }
+  });
+  const st = stopTab_().getDataRange().getValues();
+  for (let i = 1; i < st.length; i++) {
+    const src = String(st[i][2] || '') || sentPhones[phone11_(st[i][1])] || '';
+    if (parseSrc_(src)) get(src).stops++;
+  }
+  return Object.keys(by).map(function (k) { const o = by[k]; delete o.entryPeople; return o; })
+    .filter(function (o) { return o.info; })
+    .sort(function (a, b) { return a.src < b.src ? -1 : 1; });
+}
+
+function getSummary() { requireStaff_(); return summary_(); }
+
+/* ---------- 配信停止ページ ---------- */
+function stopPage_(p) {
+  const url = ScriptApp.getService().getUrl();
+  const html = STOP_HTML.replace('__URL__', JSON.stringify(url)).replace('__SRC__', JSON.stringify(String(p.src || '').slice(0, 20)));
+  return HtmlService.createHtmlOutput(html).setTitle('配信停止の手続き｜ファーストスタッフィング')
+    .addMetaTag('viewport', 'width=device-width, initial-scale=1');
+}
+function stopPost_(p, body) {
+  const tel = phone11_((body && body.tel) || p.tel);
+  if (tel.length < 10 || tel.length > 11) return json_({ ok: false, error: '電話番号を確認してください' });
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    stopTab_().appendRow([Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm:ss'), "'" + tel, String((body && body.src) || p.src || '').slice(0, 20), '停止ページ']);
+  } finally { lock.releaseLock(); }
+  return json_({ ok: true });
+}
+
+function submitStop(tel, src) {
+  const r = stopPost_({}, { tel: tel, src: src });
+  return JSON.parse(r.getContent());
+}
+
+/* 初回だけ実行：合言葉を作ってログに出す */
+function setup() {
+  const props = PropertiesService.getScriptProperties();
+  if (!props.getProperty('API_KEY')) props.setProperty('API_KEY', Utilities.getUuid().replace(/-/g, '').slice(0, 24));
+  store_(); stopTab_(); sentTab_();
+  Logger.log('合言葉(key): ' + props.getProperty('API_KEY'));
+  Logger.log('保存先シート: ' + store_().getParent().getUrl());
+}
+
+/* ---------- 保存用シート ---------- */
+function store_() {
+  const props = PropertiesService.getScriptProperties();
+  let id = props.getProperty('STORE_ID');
+  let ss = null;
+  if (id) { try { ss = SpreadsheetApp.openById(id); } catch (e) { ss = null; } }
+  if (!ss) {
+    ss = SpreadsheetApp.create('反響管理データ（案件サイト）');
+    const sh = ss.getSheets()[0];
+    sh.setName('状態');
+    sh.getRange(1, 1, 1, 6).setValues([['キー', 'ステータス', '担当者', 'メモ', '更新日時', '更新者']]);
+    sh.setFrozenRows(1);
+    props.setProperty('STORE_ID', ss.getId());
+  }
+  return ss.getSheetByName('状態');
+}
+
+/* ---------- 共通 ---------- */
+function norm_(s) { return String(s == null ? '' : s).normalize('NFKC').replace(/[\s　]/g, ''); }
+function digits_(s) { return String(s == null ? '' : s).replace(/[^0-9]/g, ''); }
+function telFmt_(s) {
+  let d = digits_(s);
+  if (d && d[0] !== '0' && d.length === 10) d = '0' + d;
+  if (d.length === 11) return d.slice(0, 3) + '-' + d.slice(3, 7) + '-' + d.slice(7);
+  if (d.length === 10) return d.slice(0, 2) + '-' + d.slice(2, 6) + '-' + d.slice(6);
+  return d;
+}
+function fmtDate_(v) {
+  if (v instanceof Date) return Utilities.formatDate(v, 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
+  return String(v || '');
+}
+function ageFrom_(dob) {
+  if (!dob) return '';
+  let d = dob instanceof Date ? dob : new Date(String(dob).replace(/\./g, '-').replace(/\//g, '-'));
+  if (isNaN(d)) return '';
+  const now = new Date();
+  let a = now.getFullYear() - d.getFullYear();
+  const m = now.getMonth() - d.getMonth();
+  if (m < 0 || (m === 0 && now.getDate() < d.getDate())) a--;
+  return (a > 0 && a < 110) ? a : '';
+}
+
+/* 住所の文字から支店を決める（京都＝京都・奈良・滋賀など／兵庫／大阪北／大阪南） */
+const SOUTH_ = ['大正区', '天王寺区', '浪速区', '東成区', '生野区', '阿倍野区', '住吉区', '東住吉区', '西成区', '住之江区', '平野区',
+  '堺', '富田林', '河内長野', '松原', '羽曳野', '大阪狭山', '八尾', '柏原', '藤井寺', '東大阪', '四條畷', '四条畷', '高石',
+  '太子町', '河南町', '千早赤阪', '岸和田', '泉大津', '貝塚', '泉佐野', '和泉', '泉南', '阪南', '忠岡', '熊取', '田尻', '岬町', '南河内'];
+const NORTH_ = ['福島区', '此花区', '西区', '港区', '旭区', '城東区', '鶴見区', '北区', '中央区', '東淀川', '西淀川', '淀川区', '都島',
+  '吹田', '高槻', '茨木', '摂津', '守口', '枚方', '寝屋川', '大東', '門真', '豊中', '池田', '箕面', '交野', '島本', '豊能', '能勢', '梅田', '新大阪', '江坂', '千里'];
+const HYOGO_ = ['兵庫', '神戸', '尼崎', '西宮', '芦屋', '伊丹', '宝塚', '川西', '明石', '姫路', '加古川', '三田', '猪名川', '高砂'];
+const KYOTO_ = ['京都', '奈良', '滋賀', '和歌山', '宇治', '長岡京', '向日', '亀岡', '城陽', '八幡', '京田辺', '木津', '生駒', '橿原', '大和', '天理', '香芝', '大津', '草津'];
+
+function branch_(text) {
+  const t = norm_(text);
+  if (!t) return '不明';
+  const posOf = function (list) {
+    let p = Infinity;
+    list.forEach(function (w) { const i = t.indexOf(w); if (i >= 0 && i < p) p = i; });
+    return p;
+  };
+  // 一番先に出てくる地域を採用（「兵庫県・中央区」は兵庫、「大阪府, 兵庫県…」は先頭側）
+  const cands = [['兵庫', posOf(HYOGO_)], ['京都', posOf(KYOTO_)], ['大阪南', posOf(SOUTH_)], ['大阪北', posOf(NORTH_)]];
+  const osakaPos = t.indexOf('大阪');
+  cands.sort(function (a, b) { return a[1] - b[1]; });
+  const top = cands[0];
+  if (top[1] === Infinity) return osakaPos >= 0 ? '大阪北' : '不明';
+  // 「大阪府」が地域名より先に書かれていて、先頭が兵庫・京都なら大阪側を見直す
+  if (osakaPos >= 0 && osakaPos < top[1] && (top[0] === '兵庫' || top[0] === '京都')) {
+    const s = posOf(SOUTH_), n = posOf(NORTH_);
+    if (s < Infinity || n < Infinity) return s < n ? '大阪南' : '大阪北';
+    return '大阪北';
+  }
+  return top[0];
+}
+
+/* ---------- 読み込み ---------- */
+function readNg_() {
+  const sh = SpreadsheetApp.openById(SURVEY_ID).getSheetByName(NG_TAB);
+  const v = sh.getDataRange().getValues();
+  const map = {};
+  for (let i = 1; i < v.length; i++) {
+    const k = norm_(v[i][0]);
+    if (k) map[k] = { kind: String(v[i][2] || '').normalize('NFKC'), why: String(v[i][3] || '') };
+  }
+  return map;
+}
+
+function ngKind_(kind) {
+  if (/譲渡/.test(kind)) return '譲渡';
+  return '人物NG';
+}
+
+function readSurvey_(ng) {
+  const sh = SpreadsheetApp.openById(SURVEY_ID).getSheetByName(SURVEY_TAB);
+  const v = sh.getDataRange().getValues();
+  const out = [];
+  const staff = {};
+  for (let i = 1; i < v.length; i++) {
+    const r = v[i];
+    if (r[15]) staff[String(r[15]).trim()] = 1;
+    if (!r[1] && !r[8]) continue;
+    const name = String(r[1] || '');
+    if (/テスト/.test(name) || name === '杉本' || name === '杉本卓也') continue;
+    const reasonRaw = String(r[12] || '').normalize('NFKC');
+    const reasons = [];
+    if (/人物/.test(reasonRaw)) reasons.push('人物NG');
+    if (/譲渡/.test(reasonRaw)) reasons.push('譲渡');
+    if (/年齢/.test(reasonRaw)) reasons.push('年齢NG');
+    if (/週/.test(reasonRaw)) reasons.push('週2以下');
+    const ngHit = ng[norm_(name)];
+    if (ngHit && reasons.indexOf(ngKind_(ngHit.kind)) < 0) reasons.unshift(ngKind_(ngHit.kind));
+    if (reasonRaw && !reasons.length) reasons.push(reasonRaw);
+    const area = String(r[3] || '');
+    out.push({
+      key: 'S|' + fmtDate_(r[0]) + '|' + digits_(r[8]),
+      src: 'アンケート',
+      at: fmtDate_(r[0]),
+      name: name,
+      tel: telFmt_(r[8]),
+      job: String(r[2] || ''),
+      area: area,
+      branch: branch_(area),
+      days: String(r[4] || ''),
+      age: r[9] || ageFrom_(r[13]),
+      status: String(r[5] || '未接触'),
+      staff: String(r[6] || ''),
+      memo: String(r[7] || ''),
+      reasons: reasons,
+      ngWhy: ngHit ? ngHit.why : '',
+      detail: [
+        ['希望施設', r[10]], ['電話対応可能時刻', r[11]], ['経験年数', r[14]], ['生年月日', fmtDate_(r[13]).slice(0, 10)],
+      ].filter(function (p) { return p[1]; }).map(function (p) { return [p[0], String(p[1])]; }),
+    });
+  }
+  return { rows: out, staff: Object.keys(staff) };
+}
+
+function appCaseMap_(ids) {
+  const found = {};
+  if (!ids.length) return found;
+  const cache = CacheService.getScriptCache();
+  const need = [];
+  ids.forEach(function (id) {
+    const c = cache.get('case_' + id);
+    if (c) found[id] = JSON.parse(c); else need.push(id);
+  });
+  if (!need.length) return found;
+  try {
+    const j = JSON.parse(UrlFetchApp.fetch(APP_CASES_URL, { muteHttpExceptions: true }).getContentText('UTF-8'));
+    const f = j.fields;
+    const iId = f.indexOf('id'), iP = f.indexOf('pref'), iC = f.indexOf('city'), iT = f.indexOf('town'), iJ = f.indexOf('job'), iY = f.indexOf('type');
+    const want = {};
+    need.forEach(function (id) { want[id] = 1; });
+    j.rows.forEach(function (r) {
+      const id = r[iId];
+      if (want[id]) {
+        const o = { pref: r[iP] || '', city: (r[iC] || '') + (r[iT] || ''), job: r[iJ] || '', type: r[iY] || '' };
+        found[id] = o;
+        cache.put('case_' + id, JSON.stringify(o), 21600);
+      }
+    });
+  } catch (e) { /* 取れなくても一覧は出す */ }
+  return found;
+}
+
+function readSheetCases_() {
+  // LINE案件登録「エントリー」タブ：a〜 の案件の府県・市区町村・施設名（案件ID＋電話で引く）
+  const map = {};
+  try {
+    const v = SpreadsheetApp.openById(CASE_BOOK_ID).getSheetByName('エントリー').getDataRange().getValues();
+    for (let i = 1; i < v.length; i++) {
+      const id = String(v[i][1] || '').split(',')[0].trim();
+      if (!id) continue;
+      const o = { facility: v[i][2], pref: v[i][3], city: v[i][4], job: v[i][5] };
+      map[id + '|' + digits_(v[i][12]).replace(/^0/, '')] = o;
+      if (!map[id]) map[id] = o;
+    }
+  } catch (e) { }
+  return map;
+}
+
+function readEntries_(ng, saved) {
+  const sh = SpreadsheetApp.openById(ENTRY_ID).getSheets()[0];
+  const v = sh.getDataRange().getValues();
+  const head = v[0].map(String);
+  const col = function (re) { for (let i = 0; i < head.length; i++) if (re.test(head[i])) return i; return -1; };
+  const c = {
+    at: col(/タイムスタンプ/), id: col(/案件ID/), name: col(/名前/), tel: col(/電話/), tour: col(/見学/), start: col(/入職/),
+    days: col(/週/), hours: col(/勤務時間/), dob: col(/生年月日/), contact: col(/連絡/), src: col(/流入/), comment: col(/コメント/),
+  };
+  const g = function (r, k) { return c[k] >= 0 ? r[c[k]] : ''; };
+  const rows = [];
+  const boIds = {};
+  for (let i = 1; i < v.length; i++) {
+    const r = v[i];
+    const name = String(g(r, 'name') || '');
+    const src = String(g(r, 'src') || '');
+    if (!name || /テスト/.test(name) || /TEST|テスト/i.test(src)) continue;
+    String(g(r, 'id') || '').toUpperCase().split(/[,\s]+/).forEach(function (id) { if (/^BO/.test(id)) boIds[id] = 1; });
+    rows.push(r);
+  }
+  const app = appCaseMap_(Object.keys(boIds));
+  const sheetCases = readSheetCases_();
+  return rows.map(function (r) {
+    const name = String(g(r, 'name'));
+    const telD = digits_(g(r, 'tel'));
+    const ids = String(g(r, 'id') || '').split(/[,\s]+/).filter(String);
+    const cases = ids.map(function (id) {
+      const up = id.toUpperCase();
+      const a = /^BO/.test(up) ? app[up] : (sheetCases[id + '|' + telD.replace(/^0/, '')] || sheetCases[id]);
+      return a ? { id: id, pref: a.pref || '', city: a.city || '', job: a.job || '', facility: a.facility || a.type || '' } : { id: id, pref: '', city: '', job: '', facility: '' };
+    });
+    const area = cases.map(function (x) { return String(x.pref) + String(x.city); }).filter(String).join('／');
+    const age = ageFrom_(g(r, 'dob'));
+    const days = String(g(r, 'days') || '');
+    const reasons = [];
+    const ngHit = ng[norm_(name)];
+    if (ngHit) reasons.push(ngKind_(ngHit.kind));
+    if (age !== '' && age >= AGE_LIMIT) reasons.push('年齢NG');
+    if (/週\s*[12]\s*日|^[12]$/.test(days.normalize('NFKC'))) reasons.push('週2以下');
+    const key = 'E|' + fmtDate_(g(r, 'at')) + '|' + telD;
+    const sv = saved[key] || {};
+    const autoStatus = reasons.length ? '対象外' : '未接触';
+    return {
+      key: key,
+      src: '案件サイト',
+      via: (function (v) { const i = parseSrc_(v); return i ? i.area + '・層' + i.seg.split(' ')[0] + '・' + i.ab + '案' : v; })(String(g(r, 'src') || '')),
+      srcCode: String(g(r, 'src') || ''),
+      at: fmtDate_(g(r, 'at')),
+      name: name,
+      tel: telFmt_(telD),
+      job: cases.map(function (x) { return x.job; }).filter(String)[0] || '',
+      area: area,
+      branch: branch_(area),
+      days: days,
+      age: age,
+      status: sv.status || autoStatus,
+      staff: sv.staff || '',
+      memo: sv.memo || '',
+      reasons: reasons,
+      ngWhy: ngHit ? ngHit.why : '',
+      cases: cases,
+      detail: [
+        ['見学希望日', g(r, 'tour')], ['入職希望日', g(r, 'start')], ['希望の勤務時間', g(r, 'hours')],
+        ['連絡希望時間帯', g(r, 'contact')], ['生年月日', fmtDate_(g(r, 'dob')).slice(0, 10)], ['コメント', g(r, 'comment')],
+      ].filter(function (p) { return p[1]; }).map(function (p) { return [p[0], String(p[1])]; }),
+    };
+  });
+}
+
+function readSaved_() {
+  const v = store_().getDataRange().getValues();
+  const m = {};
+  for (let i = 1; i < v.length; i++) if (v[i][0]) m[v[i][0]] = { status: v[i][1], staff: v[i][2], memo: v[i][3], row: i + 1 };
+  return m;
+}
+
+/* ---------- 画面から呼ぶ ---------- */
+function getBoard() {
+  requireStaff_();
+  const ng = readNg_();
+  const saved = readSaved_();
+  const s = readSurvey_(ng);
+  const e = readEntries_(ng, saved);
+  const staff = {};
+  STAFF_BASE.concat(s.staff).forEach(function (x) { if (x) staff[x] = 1; });
+  s.rows.concat(e).forEach(function (x) { if (x.staff) staff[x.staff] = 1; });
+  const items = s.rows.concat(e).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  return {
+    items: items,
+    staff: Object.keys(staff),
+    main: MAIN_STATUSES,
+    out: OUT_STATUSES,
+    me: Session.getActiveUser().getEmail(),
+    loadedAt: Utilities.formatDate(new Date(), 'Asia/Tokyo', 'MM/dd HH:mm'),
+  };
+}
+
+function saveItem(key, patch) {
+  requireStaff_();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    const who = Session.getActiveUser().getEmail();
+    if (key.indexOf('S|') === 0) return saveSurvey_(key, patch);
+    const sh = store_();
+    const saved = readSaved_();
+    const cur = saved[key];
+    const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
+    const rowVals = [key,
+      patch.status != null ? patch.status : (cur ? cur.status : ''),
+      patch.staff != null ? patch.staff : (cur ? cur.staff : ''),
+      patch.memo != null ? patch.memo : (cur ? cur.memo : ''),
+      now, who];
+    if (cur) sh.getRange(cur.row, 1, 1, 6).setValues([rowVals]);
+    else sh.appendRow(rowVals);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+
+function saveSurvey_(key, patch) {
+  const sh = SpreadsheetApp.openById(SURVEY_ID).getSheetByName(SURVEY_TAB);
+  const v = sh.getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) {
+    if ('S|' + fmtDate_(v[i][0]) + '|' + digits_(v[i][8]) === key) {
+      if (patch.status != null) sh.getRange(i + 1, 6).setValue(patch.status);
+      if (patch.staff != null) sh.getRange(i + 1, 7).setValue(patch.staff);
+      if (patch.memo != null) sh.getRange(i + 1, 8).setValue(patch.memo);
+      return { ok: true };
+    }
+  }
+  throw new Error('回答者一覧でこの人が見つかりませんでした。並び替え・削除されていないか確認してください。');
+}
+
+/* 動作確認用：件数と支店の振り分けをログに出す */
+function checkBoard() {
+  const b = getBoard();
+  const cnt = {};
+  b.items.forEach(function (x) { const k = x.src + '/' + x.branch + '/' + x.status; cnt[k] = (cnt[k] || 0) + 1; });
+  Logger.log(JSON.stringify({ total: b.items.length, cnt: cnt }, null, 1));
+  ['大阪市阿倍野区', '大阪府吹田市', '兵庫県・中央区', '大阪府, 兵庫県・池田市　川西市', '京都府京都市伏見区', '奈良県生駒市', '堺市北区']
+    .forEach(function (t) { Logger.log(t + ' → ' + branch_(t)); });
+}
