@@ -559,6 +559,90 @@ function readEntries_(ng, saved) {
   });
 }
 
+/* ---------- 応募者SMS・Gmail配信アプリ（kansai-sms-app）のフォーム回答 ---------- */
+const SMS_DELIVERY_BOOK_ID = '1KXEPCEkR_Zfgmc8tUQQk1DBa3b3-Ca5w_yUEeksBFGI';
+const SMS_APPLICANT_BOOK_ID = '1fh2Ch8IlMX1hHIe6uSJUDKaOSCp7eUdt_VcwvsN62_Q';
+const SENDER_NAME = { 't-sugimoto': '杉本', 'h-suganuma': '菅沼', 'k-ishihara': '石原', 'a-yokoyama': '横山', 'y-tsuruta': '鶴田', 'r-bamba': '馬場' };
+
+function table_(bookId, sheetName) {
+  const sh = SpreadsheetApp.openById(bookId).getSheetByName(sheetName);
+  const v = sh.getDataRange().getValues();
+  const head = v[0].map(String), ix = {};
+  head.forEach(function (h, i) { ix[h] = i; });
+  return { rows: v.slice(1), ix: ix };
+}
+
+/* 回答した人の情報だけを求職者一覧から引く（一度引いた人は6時間控える） */
+function smsApplicants_(ids) {
+  const cache = CacheService.getScriptCache();
+  const found = {}, need = {};
+  let miss = 0;
+  const got = ids.length ? cache.getAll(ids.map(function (id) { return 'ap_' + id; })) : {};
+  ids.forEach(function (id) { const c = got['ap_' + id]; if (c) found[id] = JSON.parse(c); else { need[id] = 1; miss++; } });
+  if (!miss) return found;
+  const t = table_(SMS_APPLICANT_BOOK_ID, 'applicants'), x = t.ix, put = {};
+  t.rows.forEach(function (r) {
+    const id = String(r[x.applicant_id] || '');
+    if (!need[id]) return;
+    const o = {
+      name: String(r[x.name] || r[x.name_raw] || ''), phone: String(r[x.phone] || ''),
+      pref: String(r[x.prefecture] || ''), city: String(r[x.municipality] || ''),
+      job: String(r[x.job_type] || ''), dob: fmtDate_(r[x.birth_date]).slice(0, 10),
+      from: String(r[x.source_company] || ''), test: r[x.is_test] === true || String(r[x.is_test]).toLowerCase() === 'true',
+    };
+    found[id] = o; put['ap_' + id] = JSON.stringify(o);
+  });
+  try { cache.putAll(put, 21600); } catch (e) { }
+  return found;
+}
+
+function readSmsForm_(ng, saved) {
+  let t;
+  try { t = table_(SMS_DELIVERY_BOOK_ID, 'responses'); } catch (e) { return []; }
+  const x = t.ix;
+  const rows = t.rows.filter(function (r) { return r[x.response_id] && r[x.applicant_id]; });
+  const ids = {};
+  rows.forEach(function (r) { ids[String(r[x.applicant_id])] = 1; });
+  const ap = smsApplicants_(Object.keys(ids));
+  const out = [];
+  rows.forEach(function (r) {
+    const a = ap[String(r[x.applicant_id])];
+    if (!a || a.test || /テスト/.test(a.name)) return;
+    const name = a.name.replace(/^\*?[A-Z]_/, '').replace(/^\*/, '').replace(/\/住所仮入力$/, '');
+    const at = fmtDate_(r[x.created_at] instanceof Date ? r[x.created_at] : new Date(String(r[x.created_at])));
+    const area = a.pref + a.city;
+    const age = ageFrom_(a.dob);
+    const reasons = [];
+    const ngHit = ng[norm_(name)];
+    if (ngHit) reasons.push(ngKind_(ngHit.kind));
+    if (age !== '' && age >= AGE_LIMIT) reasons.push('年齢NG');
+    const key = 'M|' + String(r[x.response_id]);
+    const sv = saved[key] || {};
+    const their = String(r[x.status] || (String(r[x.handled]).toLowerCase() === 'true' ? 'handled' : 'unhandled'));
+    const sender = String(r[x.sender_email] || '').split('@')[0];
+    const ch = String(r[x.source_channel] || '');
+    out.push({
+      key: key, src: 'SMSフォーム',
+      via: ch === 'mail' ? 'メール' : ch === 'sms' ? 'SMS' : '',
+      from: '応募者SMS・Gmail配信アプリの' + (ch === 'mail' ? 'メール' : 'SMS') + ' → 案件フォームに回答' + (SENDER_NAME[sender] ? '（送信：' + SENDER_NAME[sender] + '）' : ''),
+      at: at, name: name, tel: telFmt_(a.phone),
+      job: a.job === 'kango' ? '看護' : a.job === 'kaigo' ? '介護' : a.job,
+      area: area, branch: branch_(area), days: '', age: age,
+      status: sv.status || (reasons.length ? '対象外' : their === 'unhandled' ? '未接触' : '接触済'),
+      staff: sv.staff != null && sv.staff !== '' ? sv.staff : (SENDER_NAME[sender] || ''),
+      memo: sv.memo || '',
+      reasons: reasons, ngWhy: ngHit ? ngHit.why : '',
+      detail: [
+        ['電話の希望', r[x.phone_consult_datetime]], ['見学希望日', r[x.desired_tour_date]], ['入職希望日', r[x.desired_start_date]],
+        ['選んだ案件', r[x.selected_case_ids]], ['経験', r[x.experience_band] || r[x.experience_years]], ['希望時給', r[x.desired_rate_band]],
+        ['資格', r[x.qualifications]], ['自由記入', r[x.free_text]], ['登録元', a.from],
+        ['SMSアプリでの状態', their === 'handled' ? '対応済み' : their === 'in_progress' ? '対応中' : '未対応'],
+      ].filter(function (p) { return p[1] !== '' && p[1] != null; }).map(function (p) { return [p[0], p[1] instanceof Date ? fmtDate_(p[1]) : String(p[1])]; }),
+    });
+  });
+  return out;
+}
+
 function readSaved_() {
   const v = store_().getDataRange().getValues();
   const m = {};
@@ -573,7 +657,7 @@ function board_() {
   const ng = readNg_();
   const saved = readSaved_();
   const s = readSurvey_(ng);
-  const e = readEntries_(ng, saved);
+  const e = readEntries_(ng, saved).concat(readSmsForm_(ng, saved));
   const staff = {};
   STAFF_BASE.concat(s.staff).forEach(function (x) { if (x) staff[x] = 1; });
   s.rows.concat(e).forEach(function (x) { if (x.staff) staff[x.staff] = 1; });

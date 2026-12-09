@@ -46,6 +46,7 @@ input[type=search]{flex:1;min-width:140px}
 .tag{font-size:11px;border-radius:6px;padding:2px 7px;font-weight:700;white-space:nowrap}
 .t-sv{background:#e6f0ff;color:#2453a8}
 .t-site{background:#fff0e6;color:#b4521d}
+.t-sms{background:#e7f6ee;color:#17734f}
 .t-br{background:#eef1f6;color:#3a4560}
 .t-new{background:var(--green);color:#fff}
 .t-duo{background:#1f3a68;color:#fff}
@@ -131,7 +132,7 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
 </head>
 <body>
 <header>
-  <h1>反響管理<span class="sub">掘り起こし｜アンケート・案件サイト</span></h1>
+  <h1>反響管理<span class="sub">掘り起こし｜アンケート・案件サイト・SMSフォーム</span></h1>
   <span id="loaded" style="font-size:11px;opacity:.7"></span>
   <span class="seg"><button class="on" data-view="board">カンバン</button><button data-view="sum">ダッシュボード</button></span>
   <a class="btn pri" id="digBtn" target="_blank" style="text-decoration:none">Duoで掘り起こし</a>
@@ -179,6 +180,7 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
 const S={data:null,src:'',br:'',q:'',staff:'',showOut:false,cur:null,sel:null};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const SRC_CLS={'アンケート':'t-sv','案件サイト':'t-site','SMSフォーム':'t-sms'};
 const BR=['京都','大阪北','大阪南','兵庫','不明'];
 const RC=r=>/人物/.test(r)?'red':/譲渡/.test(r)?'pur':'gray';
 const RLABEL={'年齢NG':'対象外（年齢NG）','週2以下':'対象外（週2以下）','人物NG':'人物NG','譲渡':'譲渡関連'};
@@ -197,7 +199,7 @@ function load(){
 function buildStatic(){
   const d=S.data;
   const cnt=(f)=>d.items.filter(f).length;
-  $('srcChips').innerHTML='<span class="lbl">反響元</span>'+[['','すべて'],['アンケート','アンケート'],['案件サイト','案件サイト']]
+  $('srcChips').innerHTML='<span class="lbl">反響元</span>'+[['','すべて'],['アンケート','アンケート'],['案件サイト','案件サイト'],['SMSフォーム','SMSフォーム']]
     .map(([v,l])=>`<span class="chip ${S.src===v?'on':''}" data-src="${v}">${l}<span class="n">${cnt(x=>!v||x.src===v)}</span></span>`).join('');
   $('brChips').innerHTML='<span class="lbl">支店</span>'+[['','すべて']].concat(BR.map(b=>[b,b]))
     .map(([v,l])=>`<span class="chip ${S.br===v?'on':''}" data-br="${v}">${l}<span class="n">${cnt(x=>!v||x.branch===v)}</span></span>`).join('');
@@ -214,7 +216,7 @@ function filtered(){
 }
 function cardHtml(x){
   const kind=x.reasons.length?RC(x.reasons[0]):'';
-  const tags=[`<span class="tag ${x.src==='アンケート'?'t-sv':'t-site'}">${x.src==='アンケート'?'アンケート':'案件サイト'}${x.via&&x.src!=='アンケート'?'・'+esc(x.via):''}</span>`,
+  const tags=[`<span class="tag ${SRC_CLS[x.src]||'t-site'}">${esc(x.src)}${x.via&&x.src!=='アンケート'?'・'+esc(x.via):''}</span>`,
     `<span class="tag t-br">${esc(x.branch)}</span>`];
   if(x.duo)tags.push('<span class="tag t-duo">Duo掘り起こし</span>');
   if(isNew(x.at))tags.unshift('<span class="tag t-new">NEW</span>');
@@ -254,7 +256,7 @@ function colHtml(c,list,isOut){
 function find(key){return S.data.items.find(x=>x.key===key)}
 function openCard(key){
   const x=find(key);if(!x)return;S.cur=x;S.sel=x.status;
-  $('dTags').innerHTML=`<span class="tag ${x.src==='アンケート'?'t-sv':'t-site'}">${x.src}${x.via?'・'+esc(x.via):''}</span><span class="tag t-br">${esc(x.branch)}支店</span>`;
+  $('dTags').innerHTML=`<span class="tag ${SRC_CLS[x.src]||'t-site'}">${x.src}${x.via?'・'+esc(x.via):''}</span><span class="tag t-br">${esc(x.branch)}支店</span>`;
   $('dName').textContent=x.name;
   $('dSub').textContent=[x.at,x.age?x.age+'歳':'',x.job,x.days].filter(Boolean).join('　');
   $('dAlerts').innerHTML=x.reasons.map(r=>`<div class="alert a-${RC(r)}">${esc(RLABEL[r]||r)}${r==='年齢NG'?'：65歳以上':''}${r==='週2以下'?'：週1・週2日の希望':''}${(r==='人物NG'||r==='譲渡')&&x.ngWhy?'：'+esc(x.ngWhy):''}</div>`).join('');
@@ -342,11 +344,11 @@ function kpiHtml(){
     groups.map(([name,l,tot])=>{const g=funnel(l);return `<tr class="${tot?'tot':''}"><td>${name}</td><td>${g.all}</td><td>${g.valid}</td>`+g.reach.map(n=>`<td>${pct(n,g.valid)}</td>`).join('')+'</tr>'}).join('')+'</table></div>';
   const bySrc=K.src?all.filter(x=>x.src===K.src):all, byBr=K.br?all.filter(x=>x.branch===K.br):all;
   return `<h2>反響のKPI</h2><div class="note">率はすべて「有効対象（反響 − 対象外）」を分母にしています。アテンドNG・キャンセル・辞退は、そこまで進んだ人として数えます（例：実施キャンセルはFIXまで）。カード1枚＝1件で、同じ人が2回申し込むと2件です。</div>
-   ${chips('支店','br',[['','すべて']].concat(BR.map(b=>[b,b])))}${chips('反響元','src',[['','すべて'],['アンケート','アンケート'],['案件サイト','案件サイト']])}
+   ${chips('支店','br',[['','すべて']].concat(BR.map(b=>[b,b])))}${chips('反響元','src',[['','すべて'],['アンケート','アンケート'],['案件サイト','案件サイト'],['SMSフォーム','SMSフォーム']])}
    <div class="stats" style="padding:0 0 12px">${[['反響',f.all],['有効対象',f.valid],['接触率',pct(f.reach[0],f.valid)],['FIX率',pct(f.reach[2],f.valid)],['実施率',pct(f.reach[3],f.valid)],['内定率',pct(f.reach[4],f.valid)],['入職率',pct(f.reach[5],f.valid)]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
    ${funnelTbl}<h2>離脱の内訳</h2>${dropTbl}
    ${cmp('支店ごと',BR.map(b=>[b,bySrc.filter(x=>x.branch===b)]).filter(g=>g[1].length).concat([['合計',bySrc,true]]))}
-   ${cmp('反響元ごと',['アンケート','案件サイト'].map(n=>[n,byBr.filter(x=>x.src===n)]).concat([['合計',byBr,true]]))}`;
+   ${cmp('反響元ごと',['アンケート','案件サイト','SMSフォーム'].map(n=>[n,byBr.filter(x=>x.src===n)]).concat([['合計',byBr,true]]))}`;
 }
 function loadSum(){renderSum(BOOT.summary||[])}
 function renderSum(rows){
