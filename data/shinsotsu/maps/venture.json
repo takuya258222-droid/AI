@@ -1,0 +1,267 @@
+{
+  "industry": "ベンチャー・次世代企業（J-Startup選定企業ベース）",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "AI",
+      "features": [
+        "深層学習などのAI技術を自社で研究開発し、製造・物流・小売・医療など他業界の企業に導入・活用支援する事業が中心（Preferred Networks、ABEJA、エクサウィザーズの紹介文より）",
+        "Sakana AIのように、限られた資源で高性能なAIを構築する研究開発型スタートアップもある",
+        "研究開発職・エンジニアに加え、顧客企業へのAI導入を支援する職種がある"
+      ],
+      "companies": [
+        {
+          "name": "Preferred Networks",
+          "url": "https://www.j-startup.go.jp/startups/174-preferred.html"
+        },
+        {
+          "name": "Sakana AI",
+          "url": "https://www.j-startup.go.jp/startups/081a-sakana.html"
+        },
+        {
+          "name": "PKSHA Technology",
+          "url": "https://www.j-startup.go.jp/startups/146-pksha.html"
+        },
+        {
+          "name": "ABEJA",
+          "url": "https://www.j-startup.go.jp/startups/018-abeja.html"
+        },
+        {
+          "name": "エクサウィザーズ",
+          "url": "https://www.j-startup.go.jp/startups/043-exawizards.html"
+        }
+      ]
+    },
+    {
+      "label": "宇宙",
+      "features": [
+        "小型衛星（光学・SAR）を開発・運用し、取得した地球観測データの販売や、それを使った政府・企業向けソリューションで収益化するモデル（Synspective、QPS研究所、アクセルスペース）",
+        "月面資源開発（ispace）、スペースデブリ除去・軌道上サービス（アストロスケール）など、新しい宇宙ビジネスに挑む企業もある",
+        "衛星・機体のハードウェア開発、データ解析、事業開発など理系・文系双方の職種がある"
+      ],
+      "companies": [
+        {
+          "name": "ispace",
+          "url": "https://www.j-startup.go.jp/startups/002-ispace.html"
+        },
+        {
+          "name": "アストロスケール",
+          "url": "https://www.j-startup.go.jp/startups/013-astroscale.html"
+        },
+        {
+          "name": "アクセルスペース",
+          "url": "https://www.j-startup.go.jp/startups/009-axelspace.html"
+        },
+        {
+          "name": "Synspective",
+          "url": "https://www.j-startup.go.jp/startups/092-synspective.html"
+        },
+        {
+          "name": "QPS研究所",
+          "url": "https://www.j-startup.go.jp/startups/059-qps.html"
+        }
+      ]
+    },
+    {
+      "label": "気候テック・エネルギー",
+      "features": [
+        "核融合（京都フュージョニアリング、Helical Fusion）のような長期の研究開発型と、再エネ発電所開発・保守運用（自然電力）、CO2排出量の見える化クラウド（アスエネ）のような事業運営型がある",
+        "水の再生・循環システム（WOTA）など、インフラ課題に取り組む企業も含まれる",
+        "J-Startupでは「環境/エネルギー/社会」カテゴリとして分類されている"
+      ],
+      "companies": [
+        {
+          "name": "京都フュージョニアリング",
+          "url": "https://www.j-startup.go.jp/startups/061-kyotofusioneering.html"
+        },
+        {
+          "name": "Helical Fusion",
+          "url": "https://www.j-startup.go.jp/startups/183b-helical.html"
+        },
+        {
+          "name": "自然電力",
+          "url": "https://www.j-startup.go.jp/startups/089-shizenenergy.html"
+        },
+        {
+          "name": "アスエネ",
+          "url": "https://www.j-startup.go.jp/startups/012-asuene.html"
+        },
+        {
+          "name": "WOTA",
+          "url": "https://www.j-startup.go.jp/startups/033-wota.html"
+        }
+      ]
+    },
+    {
+      "label": "ヘルスケア・医療",
+      "features": [
+        "AIで症状から適切な医療へ案内するサービス（Ubie）、治療アプリ（キュア・アップ）、AI診断支援医療機器（アイリス）、薬局向けクラウド（カケハシ）など、医療×テクノロジーの領域",
+        "医療機器・治療アプリは薬事承認などの規制対応が事業の前提になる（アイリスは第一種医療機器製造販売業許可を取得と紹介）",
+        "医師・薬剤師などの専門職とエンジニアが共同で開発する体制の企業がある（Ubie・キュア・アップは医師が創業と紹介）"
+      ],
+      "companies": [
+        {
+          "name": "Ubie",
+          "url": "https://www.j-startup.go.jp/startups/212-ubie.html"
+        },
+        {
+          "name": "キュア・アップ（CureApp）",
+          "url": "https://www.j-startup.go.jp/startups/058-cureapp.html"
+        },
+        {
+          "name": "カケハシ",
+          "url": "https://www.j-startup.go.jp/startups/054-kakehashi.html"
+        },
+        {
+          "name": "アイリス",
+          "url": "https://www.j-startup.go.jp/startups/003-aillis.html"
+        }
+      ]
+    },
+    {
+      "label": "SaaS・フィンテック",
+      "features": [
+        "企業向けクラウドサービスを月額などの利用料で提供するモデル。人事労務（SmartHR）、名刺・請求書・契約（Sansan）、建築・建設業向け（アンドパッド）など業務・業界ごとに分かれる",
+        "マネーフォワードは家計簿・資産管理サービスとビジネス向けクラウドを提供するFintech企業として紹介されている",
+        "ラクスルはデジタル化が進んでいない伝統的産業にインターネットを持ち込むことを掲げる",
+        "営業・カスタマーサクセス・エンジニア・プロダクトマネージャーなどの職種がある"
+      ],
+      "companies": [
+        {
+          "name": "SmartHR",
+          "url": "https://www.j-startup.go.jp/startups/115-smarthr.html"
+        },
+        {
+          "name": "Sansan",
+          "url": "https://www.j-startup.go.jp/startups/085-sansan.html"
+        },
+        {
+          "name": "マネーフォワード",
+          "url": "https://www.j-startup.go.jp/startups/190-moneyforward.html"
+        },
+        {
+          "name": "アンドパッド",
+          "url": "https://www.j-startup.go.jp/startups/023-andpad.html"
+        },
+        {
+          "name": "ラクスル",
+          "url": "https://www.j-startup.go.jp/startups/217-raksul.html"
+        }
+      ]
+    },
+    {
+      "label": "ロボティクス・モビリティ",
+      "features": [
+        "産業用ロボットの知能化コントローラ（Mujin）、遠隔操作・AIロボット（テレイグジスタンス）、オープンソースの自動運転OS「Autoware」（ティアフォー）など、ハードとソフトを組み合わせる領域",
+        "物流・製造現場の自動化や無人物流・旅客サービスなど、顧客現場への導入が事業の中心"
+      ],
+      "companies": [
+        {
+          "name": "Mujin",
+          "url": "https://www.j-startup.go.jp/startups/196-mujin.html"
+        },
+        {
+          "name": "テレイグジスタンス",
+          "url": "https://www.j-startup.go.jp/startups/138-telexistence.html"
+        },
+        {
+          "name": "ティアフォー",
+          "url": "https://www.j-startup.go.jp/startups/132-tier4.html"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "東京証券取引所（JPX）",
+      "metric": "グロース市場の上場会社数",
+      "value": "597社（プライム1,546社、スタンダード1,552社）",
+      "asOf": "2026-12-09",
+      "url": "https://www.jpx.co.jp/listing/co/index.html"
+    },
+    {
+      "company": "国内スタートアップ全体（INITIAL）",
+      "metric": "2025年の資金調達額（負債性資金除く）",
+      "value": "7,613億円（2025年1月集計時の前年値7,793億円からほぼ横ばい）",
+      "asOf": "2026-06-10公開",
+      "url": "https://initial.inc/articles/japan-startup-finance-2025-en"
+    },
+    {
+      "company": "国内スタートアップ全体（INITIAL）",
+      "metric": "2025年に資金調達した社数（金額非公開含む）",
+      "value": "2,700社（前年2,869社から6％減）",
+      "asOf": "2026-06-10公開",
+      "url": "https://initial.inc/articles/japan-startup-finance-2025-en"
+    }
+  ],
+  "newGradNotes": [
+    {
+      "text": "J-Startupは経済産業省が2018年に開始したスタートアップ育成支援プログラムで、JETRO・NEDOと連携し、選定企業に海外展開支援・研究開発支援・規制改革対応・入札機会拡大などの支援を行う。",
+      "url": "https://www.j-startup.go.jp/news/jstartup-6th-koubo.html"
+    },
+    {
+      "text": "J-Startup企業は、トップベンチャーキャピタリストやアクセラレーター、大企業のイノベーション担当などの推薦をもとに外部審査委員会が審査して選定される（推薦基準：ミッション・独創性・成長性など）。",
+      "url": "https://www.j-startup.go.jp/about/"
+    },
+    {
+      "text": "東証の上場会社3,891社のうちグロース市場は597社（2026年12月9日時点）。J-Startup選定企業には上場済みの企業（例：マネーフォワードはJ-Startup紹介文で2017年に東証マザーズ上場と記載）と未上場の企業が混在する。",
+      "url": "https://www.jpx.co.jp/listing/co/index.html"
+    },
+    {
+      "text": "INITIALによると2025年の国内スタートアップ資金調達額は7,613億円でほぼ横ばいだが、調達社数は6％減、1社あたり調達額の中央値は低下しており、投資先の選別が進んでいる。",
+      "url": "https://initial.inc/articles/japan-startup-finance-2025-en"
+    }
+  ],
+  "signals": [
+    {
+      "text": "経済産業省は2026年10月23日に「J-Startup」第6次選定の募集開始を告知しており、選定企業リストは今後更新される見込み。",
+      "url": "https://www.j-startup.go.jp/news/jstartup-6th-koubo.html"
+    },
+    {
+      "text": "本マップ掲載企業はすべて経済産業省J-Startupの選定企業一覧（Startupsページ）に掲載されていることを確認済み。",
+      "url": "https://www.j-startup.go.jp/startups/"
+    }
+  ],
+  "sources": [
+    {
+      "name": "J-Startup トップ（経済産業省）",
+      "url": "https://www.j-startup.go.jp/"
+    },
+    {
+      "name": "J-Startup About",
+      "url": "https://www.j-startup.go.jp/about/"
+    },
+    {
+      "name": "J-Startup 選定企業一覧",
+      "url": "https://www.j-startup.go.jp/startups/"
+    },
+    {
+      "name": "J-Startup 第6次選定の募集開始（2026-10-23）",
+      "url": "https://www.j-startup.go.jp/news/jstartup-6th-koubo.html"
+    },
+    {
+      "name": "JPX 上場会社数・上場株式数",
+      "url": "https://www.jpx.co.jp/listing/co/index.html"
+    },
+    {
+      "name": "INITIAL Japan Startup Finance 2025",
+      "url": "https://initial.inc/articles/japan-startup-finance-2025-en"
+    },
+    {
+      "name": "アンドパッド 公式サイト",
+      "url": "https://andpad.co.jp/"
+    },
+    {
+      "name": "PKSHA Technology 公式サイト",
+      "url": "https://www.pkshatech.com/"
+    }
+  ],
+  "cautions": [
+    "各社の事業紹介はJ-Startup個別ページの紹介文に基づく。紹介文は選定時（2018年以降）の記載のままのものが多く、資金調達額・衛星数などの数値は古い可能性があるため記事には使っていない。最新の事業は各社公式サイトで確認すること。",
+    "アンドパッドとPKSHA TechnologyはJ-Startup個別ページに紹介文がなかったため、事業内容は各社公式サイトで確認した（アンドパッド：建築・建設業向け、PKSHA：AIソリューション／AI SaaS）。",
+    "J-Startupは経産省による選定であり、就職先としての優劣や待遇を示すものではない。選定企業は見直しが行われることがある（J-Startupの「選定企業の見直しについて」告知あり）。",
+    "J-Startup選定企業の中にフィンテック専業の有名企業は少なく、本マップではマネーフォワードを「SaaS・フィンテック」に含めた。分類（AI・宇宙等）は記事上の整理で、J-Startup公式カテゴリ（AI/制御、航空/宇宙、環境/エネルギー/社会、医工/バイオ等）とは一部異なる。",
+    "INITIALは民間のスタートアップ情報サービスによる集計であり、政府統計ではない。",
+    "新卒採用の有無・人数・年収は確認していない。"
+  ]
+}

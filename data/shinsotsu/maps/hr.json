@@ -1,0 +1,287 @@
+{
+  "industry": "人材",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "総合人材（大手グループ）",
+      "features": [
+        "求人メディア・人材紹介・人材派遣・アウトソーシング（BPO）など複数の人材サービスをグループで展開している（例：パソナグループの事業内容はBPO、人材派遣、人材紹介・再就職支援、海外人材サービス等）",
+        "リクルートはHRテクノロジー（Indeed・Glassdoor等、60以上の国と地域）と人材派遣などを戦略ビジネスユニットとして持つなど、国内外で事業を行うグループがある",
+        "グループ内に派遣会社・紹介会社など複数の事業会社があるため、どの事業会社で採用されるかで仕事内容が変わる（応募時に採用企業名と事業内容を確認）"
+      ],
+      "companies": [
+        {
+          "name": "リクルートホールディングス",
+          "url": "https://recruit-holdings.com/ja/about/business/"
+        },
+        {
+          "name": "パーソルホールディングス（パーソルグループ）",
+          "url": "https://www.persol-group.co.jp/"
+        },
+        {
+          "name": "パソナグループ",
+          "url": "https://www.pasonagroup.co.jp/company/outline.html"
+        },
+        {
+          "name": "ランスタッド",
+          "url": "https://www.randstad.co.jp/about/"
+        }
+      ]
+    },
+    {
+      "label": "人材紹介（転職エージェント・スカウト）",
+      "features": [
+        "転職希望者と求人企業をマッチングし、採用が決まると企業側から紹介手数料を受け取るモデル。厚生労働省の集計では令和6年度の民営職業紹介の手数料収入は約9,835億円、常用就職1件あたり手数料は約103万円",
+        "ハイクラス・専門職特化（JAC）、即戦力向けスカウト型の会員制転職サイト（ビズリーチ）、幅広い職種の総合型（doda）など、対象層とマッチング方式で分かれる",
+        "企業側の求人を受ける役割と転職希望者を支援する役割（コンサルタント／アドバイザー）がある。新卒の配属先は各社の新卒採用ページで確認が必要"
+      ],
+      "companies": [
+        {
+          "name": "JACリクルートメント（ジェイ エイ シー リクルートメント）",
+          "url": "https://www.jacgroup.com/jp/index.html"
+        },
+        {
+          "name": "ビズリーチ（Visional）",
+          "url": "https://www.visional.inc/ja/service.html"
+        },
+        {
+          "name": "doda（パーソルキャリア）",
+          "url": "https://www.persol-group.co.jp/"
+        },
+        {
+          "name": "エンエージェント（エン）",
+          "url": "https://corp.en-japan.com/"
+        }
+      ]
+    },
+    {
+      "label": "人材派遣",
+      "features": [
+        "派遣会社（派遣元）が雇用したスタッフを企業（派遣先）に派遣し、派遣先から「派遣料金」を受け取る。厚生労働省集計（令和6年度）では年間売上高9兆9,005億円、8時間換算の平均派遣料金26,257円、派遣労働者の平均賃金16,735円",
+        "事務系・IT・製造など職種別のサービスがあり、紹介予定派遣や無期雇用派遣などの働き方も扱う（テンプスタッフ・アデコ等のサイトで確認）",
+        "派遣先企業の開拓・調整と、登録スタッフの就業支援・フォローの両面の業務がある"
+      ],
+      "companies": [
+        {
+          "name": "テンプスタッフ（パーソルテンプスタッフ）",
+          "url": "https://www.tempstaff.co.jp/"
+        },
+        {
+          "name": "リクルートスタッフィング",
+          "url": "https://recruit-holdings.com/ja/about/group/"
+        },
+        {
+          "name": "スタッフサービス",
+          "url": "https://recruit-holdings.com/ja/about/group/"
+        },
+        {
+          "name": "アデコ",
+          "url": "https://www.adeccogroup.com/ja-jp/about/business"
+        }
+      ]
+    },
+    {
+      "label": "求人メディア・プラットフォーム",
+      "features": [
+        "求人サイト・アプリを運営し、主に求人を載せる企業からの掲載料・利用料で収益を得る（求人検索エンジンのIndeedなどプラットフォーム型もある）",
+        "アルバイト（バイトル、マイナビバイト）、派遣（はたらこねっと）、正社員転職（エン転職）、新卒就活など対象ごとにサービスが分かれる",
+        "掲載企業への提案営業、求人原稿・コンテンツ制作、サイト／アプリの企画・開発といった業務がある。ディップのように採用・労務などの業務支援ツール（コボットシリーズ等）を提供する会社もある"
+      ],
+      "companies": [
+        {
+          "name": "ディップ",
+          "url": "https://www.dip-net.co.jp/company"
+        },
+        {
+          "name": "エン（エン・ジャパン）",
+          "url": "https://corp.en-japan.com/"
+        },
+        {
+          "name": "マイナビ",
+          "url": "https://www.mynavi.jp/service/"
+        },
+        {
+          "name": "Indeed（リクルートHRテクノロジーSBU）",
+          "url": "https://recruit-holdings.com/ja/about/business/"
+        }
+      ]
+    },
+    {
+      "label": "HRテック（人事・労務SaaS）",
+      "features": [
+        "人事労務手続き、タレントマネジメント、人事評価、採用管理などをクラウドソフト（SaaS）で提供し、利用企業からの月額などの利用料で収益を得る",
+        "SmartHRは労務管理とタレントマネジメント、カオナビはタレントマネジメントシステム、HRBrainは人事評価クラウドから始まったシリーズ、HRMOSは採用管理・勤怠・給与などのシリーズを提供",
+        "製品の企画・開発（エンジニア）、導入企業への営業、導入・活用支援（カスタマーサクセス）などの職種がある"
+      ],
+      "companies": [
+        {
+          "name": "SmartHR",
+          "url": "https://smarthr.co.jp/company/"
+        },
+        {
+          "name": "カオナビ",
+          "url": "https://corp.kaonavi.jp/company/"
+        },
+        {
+          "name": "HRBrain",
+          "url": "https://www.hrbrain.co.jp/company/"
+        },
+        {
+          "name": "HRMOS（ビズリーチ／Visional）",
+          "url": "https://hrmos.co/"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "リクルートホールディングス",
+      "metric": "売上収益",
+      "value": "3.69兆円",
+      "asOf": "FY2025（同社企業情報ページ記載）",
+      "url": "https://recruit-holdings.com/ja/about/"
+    },
+    {
+      "company": "リクルートホールディングス",
+      "metric": "サービスを展開する国と地域",
+      "value": "60+",
+      "asOf": "2026-12-09閲覧",
+      "url": "https://recruit-holdings.com/ja/about/"
+    },
+    {
+      "company": "パソナグループ",
+      "metric": "連結売上高",
+      "value": "3,085億円",
+      "asOf": "2026年5月期実績",
+      "url": "https://www.pasonagroup.co.jp/company/outline.html"
+    },
+    {
+      "company": "業界全体（厚生労働省）",
+      "metric": "民営職業紹介の手数料収入",
+      "value": "約9,835億円（対前年度比17.6％増）",
+      "asOf": "令和6年度（速報、2026年3月31日公表）",
+      "url": "https://www.mhlw.go.jp/content/11600000/001683019.pdf"
+    },
+    {
+      "company": "業界全体（厚生労働省）",
+      "metric": "労働者派遣事業の年間売上高",
+      "value": "9兆9,005億円（対前年度比9.4％増）",
+      "asOf": "令和6年度（速報、2026年3月31日公表）",
+      "url": "https://www.mhlw.go.jp/content/001684019.pdf"
+    },
+    {
+      "company": "業界全体（厚生労働省）",
+      "metric": "派遣労働者数",
+      "value": "約201万人（対前年比5.0％増）",
+      "asOf": "令和7年6月1日現在（速報）",
+      "url": "https://www.mhlw.go.jp/content/001683042.pdf"
+    }
+  ],
+  "signals": [
+    {
+      "text": "厚生労働省「令和6年度職業紹介事業報告書の集計結果（速報）」で、民営職業紹介の手数料収入は約9,835億円（対前年度比17.6％増）、常用就職件数は約92万件（同4.8％増）。",
+      "url": "https://www.mhlw.go.jp/content/11600000/001683019.pdf"
+    },
+    {
+      "text": "厚生労働省「令和6年度労働者派遣事業報告書の集計結果（速報）」で、派遣事業の年間売上高は9兆9,005億円（対前年度比9.4％増）、派遣労働者数は約220万人（同3.9％増）。",
+      "url": "https://www.mhlw.go.jp/content/001684019.pdf"
+    },
+    {
+      "text": "厚生労働省「労働者派遣事業の令和7年6月1日現在の状況（速報）」で、派遣労働者数は約201万人（対前年比5.0％増）、うち無期雇用派遣は874,747人（同7.0％増）。",
+      "url": "https://www.mhlw.go.jp/content/001683042.pdf"
+    }
+  ],
+  "sources": [
+    {
+      "name": "リクルートホールディングス 事業紹介",
+      "url": "https://recruit-holdings.com/ja/about/business/"
+    },
+    {
+      "name": "リクルートホールディングス グループ企業一覧",
+      "url": "https://recruit-holdings.com/ja/about/group/"
+    },
+    {
+      "name": "リクルートホールディングス 企業情報",
+      "url": "https://recruit-holdings.com/ja/about/"
+    },
+    {
+      "name": "パーソルグループ 公式サイト",
+      "url": "https://www.persol-group.co.jp/"
+    },
+    {
+      "name": "パソナグループ 会社概要",
+      "url": "https://www.pasonagroup.co.jp/company/outline.html"
+    },
+    {
+      "name": "ランスタッド ランスタッドについて",
+      "url": "https://www.randstad.co.jp/about/"
+    },
+    {
+      "name": "JAC Group 公式サイト",
+      "url": "https://www.jacgroup.com/jp/index.html"
+    },
+    {
+      "name": "Visional サービス",
+      "url": "https://www.visional.inc/ja/service.html"
+    },
+    {
+      "name": "テンプスタッフ 公式サイト",
+      "url": "https://www.tempstaff.co.jp/"
+    },
+    {
+      "name": "Adecco Group Japan 日本における事業概要",
+      "url": "https://www.adeccogroup.com/ja-jp/about/business"
+    },
+    {
+      "name": "ディップ 会社情報",
+      "url": "https://www.dip-net.co.jp/company"
+    },
+    {
+      "name": "エン 公式サイト",
+      "url": "https://corp.en-japan.com/"
+    },
+    {
+      "name": "マイナビ サービス",
+      "url": "https://www.mynavi.jp/service/"
+    },
+    {
+      "name": "SmartHR 会社情報",
+      "url": "https://smarthr.co.jp/company/"
+    },
+    {
+      "name": "SmartHR サービスサイト",
+      "url": "https://smarthr.jp/"
+    },
+    {
+      "name": "カオナビ 会社概要",
+      "url": "https://corp.kaonavi.jp/company/"
+    },
+    {
+      "name": "HRBrain 企業情報",
+      "url": "https://www.hrbrain.co.jp/company/"
+    },
+    {
+      "name": "HRMOSシリーズ",
+      "url": "https://hrmos.co/"
+    },
+    {
+      "name": "厚生労働省 令和6年度職業紹介事業報告書の集計結果（速報）",
+      "url": "https://www.mhlw.go.jp/content/11600000/001683019.pdf"
+    },
+    {
+      "name": "厚生労働省 令和6年度労働者派遣事業報告書の集計結果（速報）",
+      "url": "https://www.mhlw.go.jp/content/001684019.pdf"
+    },
+    {
+      "name": "厚生労働省 労働者派遣事業の令和7年6月1日現在の状況（速報）",
+      "url": "https://www.mhlw.go.jp/content/001683042.pdf"
+    }
+  ],
+  "cautions": [
+    "厚生労働省の数値はいずれも「速報」。職業紹介の求人数・求職申込件数は複数事業者利用による重複計上がある（同資料の注記）。",
+    "大手は同じグループが複数セグメントにまたがる（例：リクルートは求人メディア・人材紹介・派遣、パーソルは派遣＋doda）。分類は記事上の整理であり、公式の業界区分ではない。",
+    "スタッフサービス、エン、ディップの一部ページは取得時に403で閲覧できず、スタッフサービスの事業内容はリクルートHDのグループ企業一覧の記載で確認した。",
+    "新卒の配属・職種、年収は本データでは確認していない。各社の新卒採用ページで確認すること。",
+    "ランキング・待遇の良し悪しの評価は含めていない。"
+  ]
+}
