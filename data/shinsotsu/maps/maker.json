@@ -1,0 +1,392 @@
+{
+  "industry": "メーカー",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "自動車・自動車部品",
+      "features": [
+        "完成車メーカー（トヨタ自動車・ホンダ・スズキ）は個人向けに車やバイクを販売するBtoC色が強い一方、アイシンは自社サイトで「自動車部品のグローバルサプライヤー」と説明しており、完成車メーカーに部品を納めるBtoB企業。",
+        "ブリヂストン（タイヤ・ゴム製品）や矢崎グループ（ワイヤーハーネス等）のように、特定部品に強い企業も多く、完成車メーカー以外にも選択肢が広い。",
+        "新卒の入口は、開発・設計・生産技術などの技術職と、営業・調達・経理・人事などの事務系総合職に分けて募集されることが多い（応募前に各社の採用ページで職種区分を確認）。"
+      ],
+      "companies": [
+        {
+          "name": "トヨタ自動車",
+          "url": "https://global.toyota/jp/company/profile/"
+        },
+        {
+          "name": "本田技研工業（Honda）",
+          "url": "https://www.honda.co.jp/"
+        },
+        {
+          "name": "スズキ",
+          "url": "https://www.suzuki.co.jp/"
+        },
+        {
+          "name": "アイシン",
+          "url": "https://www.aisin.com/jp/"
+        },
+        {
+          "name": "ブリヂストン",
+          "url": "https://www.bridgestone.co.jp/"
+        },
+        {
+          "name": "矢崎総業（矢崎グループ）",
+          "url": "https://www.yazaki-group.com/"
+        }
+      ]
+    },
+    {
+      "label": "電機・電子部品",
+      "features": [
+        "総合電機（日立製作所・三菱電機・東芝）は、社会インフラ・エネルギー・産業機器など企業や自治体向けのBtoB事業の比重が大きい（各社公式サイトの事業説明より）。三菱電機は家電から宇宙システムまで扱うと説明している。",
+        "ソニーはエンタテインメントやエレクトロニクス製品など消費者に身近な事業を持つ。",
+        "村田製作所（積層セラミックコンデンサ等の電子部品）やニデック（各種モーター）は、完成品メーカーに部品を供給するBtoB型。社名を一般消費者が知らなくても世界的な事業規模を持つ企業がある。",
+        "新卒の入口は、電気・電子・情報・機械系の技術職（研究開発・設計・生産技術・品質保証など）と事務系総合職（営業・資材・経理など）が中心。"
+      ],
+      "companies": [
+        {
+          "name": "日立製作所",
+          "url": "https://www.hitachi.co.jp/"
+        },
+        {
+          "name": "ソニー",
+          "url": "https://www.sony.co.jp/"
+        },
+        {
+          "name": "三菱電機",
+          "url": "https://www.mitsubishielectric.co.jp/"
+        },
+        {
+          "name": "東芝",
+          "url": "https://www.toshiba.co.jp/"
+        },
+        {
+          "name": "村田製作所",
+          "url": "https://www.murata.com/ja-jp"
+        },
+        {
+          "name": "ニデック",
+          "url": "https://www.nidec.com/jp/"
+        }
+      ]
+    },
+    {
+      "label": "精密・機械・重工",
+      "features": [
+        "重工（三菱重工業・IHI）は、エネルギー、社会インフラ、産業機械、航空・宇宙など大型の製品・プラントを扱い、顧客は企業や官公庁が中心のBtoB。",
+        "コマツ（建設・鉱山機械）、ファナック（NC・サーボのFA事業と産業用ロボット）、キーエンス（センサ・画像処理・計測器など）は工場や現場の生産性を上げる機械・機器を企業に販売するBtoB型。",
+        "ダイキン工業は空調専業で、ルームエアコンなど家庭向けと業務用の両方を扱う。",
+        "新卒の入口は機械・電気系を中心とした技術職と、営業・企画・管理部門の事務系職。企業によっては営業職でも技術的な提案力が求められる。"
+      ],
+      "companies": [
+        {
+          "name": "三菱重工業",
+          "url": "https://www.mhi.com/jp"
+        },
+        {
+          "name": "IHI",
+          "url": "https://www.ihi.co.jp/"
+        },
+        {
+          "name": "コマツ",
+          "url": "https://www.komatsu.jp/ja"
+        },
+        {
+          "name": "ファナック",
+          "url": "https://www.fanuc.co.jp/ja/profile/index.html"
+        },
+        {
+          "name": "キーエンス",
+          "url": "https://www.keyence.co.jp/"
+        },
+        {
+          "name": "ダイキン工業",
+          "url": "https://www.daikin.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "素材（化学・鉄鋼・非鉄）",
+      "features": [
+        "日本製鉄・JFEスチール（鉄鋼）、住友金属鉱山（資源開発・非鉄金属・高機能材料）、信越化学工業（シリコーン・半導体シリコン・塩化ビニル等）、三菱ケミカル（基礎化学品から機能商品まで）、東レ（繊維などの素材）が代表例。",
+        "製品は自動車・電機・建設・医療などの他業界のメーカーが使う材料で、ほぼBtoB。最終製品には社名が出にくいが、多くの産業の土台になる。",
+        "新卒の入口は化学・材料・機械・電気系の技術職（研究開発・製造プロセス・設備など）と事務系総合職（営業・購買・経理など）。製鉄所や工場など地方拠点での勤務が含まれる場合がある（各社採用ページで確認）。"
+      ],
+      "companies": [
+        {
+          "name": "日本製鉄",
+          "url": "https://www.nipponsteel.com/"
+        },
+        {
+          "name": "JFEスチール",
+          "url": "https://www.jfe-steel.co.jp/"
+        },
+        {
+          "name": "住友金属鉱山",
+          "url": "https://www.smm.co.jp/"
+        },
+        {
+          "name": "信越化学工業",
+          "url": "https://www.shinetsu.co.jp/jp/"
+        },
+        {
+          "name": "三菱ケミカル",
+          "url": "https://www.m-chemical.co.jp/"
+        },
+        {
+          "name": "東レ",
+          "url": "https://www.toray.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "食品・飲料",
+      "features": [
+        "味の素、キリンホールディングス（酒類・飲料・医薬・ヘルスサイエンス）、明治ホールディングス（食品・医薬品）、日清食品ホールディングス（チキンラーメン・カップヌードル等）、キッコーマンなど、消費者向け商品を持つBtoC企業が中心。",
+        "商品は主にスーパー・コンビニなどの小売や外食を通じて販売されるため、営業職は小売・卸への提案（棚割・販促）を担うことが多い。",
+        "新卒の入口は営業・マーケティング等の事務系職と、研究開発・生産管理・品質保証などの技術系職（農学・化学・生物系など）。",
+        "知名度が高い企業が多いため、応募者が集中しやすい点に注意。"
+      ],
+      "companies": [
+        {
+          "name": "味の素",
+          "url": "https://www.ajinomoto.co.jp/company/jp/"
+        },
+        {
+          "name": "キリンホールディングス",
+          "url": "https://www.kirinholdings.com/jp/"
+        },
+        {
+          "name": "明治ホールディングス",
+          "url": "https://www.meiji.com/"
+        },
+        {
+          "name": "日清食品ホールディングス",
+          "url": "https://www.nissin.com/jp/"
+        },
+        {
+          "name": "キッコーマン",
+          "url": "https://www.kikkoman.com/jp/"
+        }
+      ]
+    },
+    {
+      "label": "日用品・化粧品・医薬品",
+      "features": [
+        "日用品・化粧品（花王・資生堂・ユニ・チャーム）は家庭品や化粧品、紙おむつなど消費者向け商品を扱うBtoC型。資生堂は自社を「世界約120の国と地域で展開する、日本発のグローバルビューティーカンパニー」と説明している。",
+        "医薬品（武田薬品工業・第一三共・中外製薬）は研究開発型の製薬企業で、新薬の研究開発と医療機関への情報提供が事業の中心。",
+        "新卒の入口は、日用品・化粧品では営業・マーケティング・研究開発・生産技術など、製薬では研究職・開発職・MR（医薬情報担当者）・生産技術などが代表的。研究職は修士・博士の募集が中心となる場合がある（各社採用ページで確認）。"
+      ],
+      "companies": [
+        {
+          "name": "花王",
+          "url": "https://www.kao.co.jp/"
+        },
+        {
+          "name": "資生堂",
+          "url": "https://corp.shiseido.com/jp/"
+        },
+        {
+          "name": "ユニ・チャーム",
+          "url": "https://www.unicharm.co.jp/ja/home.html"
+        },
+        {
+          "name": "武田薬品工業",
+          "url": "https://www.takeda.com/ja-jp/"
+        },
+        {
+          "name": "第一三共",
+          "url": "https://www.daiichisankyo.co.jp/"
+        },
+        {
+          "name": "中外製薬",
+          "url": "https://www.chugai-pharm.co.jp/"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "（業界全体）製造業",
+      "metric": "2027年卒 大卒求人数（ワークス大卒求人倍率調査）",
+      "value": "26.2万人（前年比1.7万人減、▲6.1％）",
+      "asOf": "2026-04-23公表",
+      "url": "https://www.works-i.com/surveys/item/260423_recruitment_saiyo_ratio.pdf"
+    },
+    {
+      "company": "（業界全体）全業種",
+      "metric": "2027年卒 大卒求人倍率",
+      "value": "1.62倍（2026年卒1.66倍から低下）",
+      "asOf": "2026-04-23公表",
+      "url": "https://www.works-i.com/surveys/item/260423_recruitment_saiyo_ratio.pdf"
+    }
+  ],
+  "signals": [
+    {
+      "text": "リクルートワークス研究所の第43回ワークス大卒求人倍率調査（2027年卒）によると、製造業の求人数は26.2万人で前年から減少したものの、流通業（26.4万人）と並ぶ最大規模の受け皿であり、建設業12.8万人・情報通信業3.6万人などを大きく上回る。",
+      "url": "https://www.works-i.com/surveys/item/260423_recruitment_saiyo_ratio.pdf"
+    },
+    {
+      "text": "同調査では2027年卒の大卒求人倍率は1.62倍で、従業員5,000人以上の企業では求人数が前年から増加した。",
+      "url": "https://www.works-i.com/surveys/item/260423_recruitment_saiyo_ratio.pdf"
+    },
+    {
+      "text": "同調査で、2026年4月入社の大卒初任給の対前年増減率は機械器具製造業が+5.7％と、金融・保険業（+7.4％）に次いで相対的に高い伸びだった。",
+      "url": "https://www.works-i.com/surveys/item/260423_recruitment_saiyo_ratio.pdf"
+    }
+  ],
+  "sources": [
+    {
+      "name": "リクルートワークス研究所「第43回 ワークス大卒求人倍率調査（2027年卒）」",
+      "url": "https://www.works-i.com/surveys/item/260423_recruitment_saiyo_ratio.pdf"
+    },
+    {
+      "name": "トヨタ自動車 公式サイト",
+      "url": "https://global.toyota/jp/company/profile/"
+    },
+    {
+      "name": "本田技研工業（Honda） 公式サイト",
+      "url": "https://www.honda.co.jp/"
+    },
+    {
+      "name": "スズキ 公式サイト",
+      "url": "https://www.suzuki.co.jp/"
+    },
+    {
+      "name": "アイシン 公式サイト",
+      "url": "https://www.aisin.com/jp/"
+    },
+    {
+      "name": "ブリヂストン 公式サイト",
+      "url": "https://www.bridgestone.co.jp/"
+    },
+    {
+      "name": "矢崎総業（矢崎グループ） 公式サイト",
+      "url": "https://www.yazaki-group.com/"
+    },
+    {
+      "name": "日立製作所 公式サイト",
+      "url": "https://www.hitachi.co.jp/"
+    },
+    {
+      "name": "ソニー 公式サイト",
+      "url": "https://www.sony.co.jp/"
+    },
+    {
+      "name": "三菱電機 公式サイト",
+      "url": "https://www.mitsubishielectric.co.jp/"
+    },
+    {
+      "name": "東芝 公式サイト",
+      "url": "https://www.toshiba.co.jp/"
+    },
+    {
+      "name": "村田製作所 公式サイト",
+      "url": "https://www.murata.com/ja-jp"
+    },
+    {
+      "name": "ニデック 公式サイト",
+      "url": "https://www.nidec.com/jp/"
+    },
+    {
+      "name": "三菱重工業 公式サイト",
+      "url": "https://www.mhi.com/jp"
+    },
+    {
+      "name": "IHI 公式サイト",
+      "url": "https://www.ihi.co.jp/"
+    },
+    {
+      "name": "コマツ 公式サイト",
+      "url": "https://www.komatsu.jp/ja"
+    },
+    {
+      "name": "ファナック 公式サイト",
+      "url": "https://www.fanuc.co.jp/ja/profile/index.html"
+    },
+    {
+      "name": "キーエンス 公式サイト",
+      "url": "https://www.keyence.co.jp/"
+    },
+    {
+      "name": "ダイキン工業 公式サイト",
+      "url": "https://www.daikin.co.jp/"
+    },
+    {
+      "name": "日本製鉄 公式サイト",
+      "url": "https://www.nipponsteel.com/"
+    },
+    {
+      "name": "JFEスチール 公式サイト",
+      "url": "https://www.jfe-steel.co.jp/"
+    },
+    {
+      "name": "住友金属鉱山 公式サイト",
+      "url": "https://www.smm.co.jp/"
+    },
+    {
+      "name": "信越化学工業 公式サイト",
+      "url": "https://www.shinetsu.co.jp/jp/"
+    },
+    {
+      "name": "三菱ケミカル 公式サイト",
+      "url": "https://www.m-chemical.co.jp/"
+    },
+    {
+      "name": "東レ 公式サイト",
+      "url": "https://www.toray.co.jp/"
+    },
+    {
+      "name": "味の素 公式サイト",
+      "url": "https://www.ajinomoto.co.jp/company/jp/"
+    },
+    {
+      "name": "キリンホールディングス 公式サイト",
+      "url": "https://www.kirinholdings.com/jp/"
+    },
+    {
+      "name": "明治ホールディングス 公式サイト",
+      "url": "https://www.meiji.com/"
+    },
+    {
+      "name": "日清食品ホールディングス 公式サイト",
+      "url": "https://www.nissin.com/jp/"
+    },
+    {
+      "name": "キッコーマン 公式サイト",
+      "url": "https://www.kikkoman.com/jp/"
+    },
+    {
+      "name": "花王 公式サイト",
+      "url": "https://www.kao.co.jp/"
+    },
+    {
+      "name": "資生堂 公式サイト",
+      "url": "https://corp.shiseido.com/jp/"
+    },
+    {
+      "name": "ユニ・チャーム 公式サイト",
+      "url": "https://www.unicharm.co.jp/ja/home.html"
+    },
+    {
+      "name": "武田薬品工業 公式サイト",
+      "url": "https://www.takeda.com/ja-jp/"
+    },
+    {
+      "name": "第一三共 公式サイト",
+      "url": "https://www.daiichisankyo.co.jp/"
+    },
+    {
+      "name": "中外製薬 公式サイト",
+      "url": "https://www.chugai-pharm.co.jp/"
+    }
+  ],
+  "cautions": [
+    "掲載企業は各セグメントの代表例であり、売上・人気などのランキングではない。",
+    "BtoB／BtoCの区分は各社公式サイトの事業説明に基づく大まかな整理で、多くの企業は両方の事業を持つ。",
+    "職種区分（技術職・事務系総合職など）や勤務地、研究職の学歴要件は企業ごとに異なるため、必ず各社の27卒向け採用ページで確認すること。",
+    "求人数・求人倍率はリクルートワークス研究所の推計値で、個別企業の採用人数ではない。",
+    "年収・初任給・採用人数など個社の数値は本データに含めていない（一次情報で未確認のため）。"
+  ]
+}

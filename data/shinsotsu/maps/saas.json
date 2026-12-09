@@ -1,0 +1,305 @@
+{
+  "industry": "SaaS",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "ホリゾンタルSaaS：会計・経費・請求（バックオフィス）",
+      "features": [
+        "業種を問わず企業の経理・財務業務をクラウドで支える領域。freee（会計・人事労務・電子契約など）、マネーフォワード（法人向けバックオフィスSaaS『マネーフォワード クラウド』）、ラクス（楽楽精算など）、インフォマート（企業間の帳票を送受信するBtoBプラットフォーム）が代表例。",
+        "収益は月額・年額の利用料（サブスクリプション）が中心で、IRではARR（年間経常収益）を重要指標として開示する企業がある（例：マネーフォワードの『SaaS ARR』）。",
+        "新卒の入口は、インサイドセールス／フィールドセールス、カスタマーサクセス、エンジニア（Web開発）などが代表的。会計・税務の知識は入社後に学ぶ前提の職種も多い。"
+      ],
+      "companies": [
+        {
+          "name": "freee",
+          "url": "https://www.freee.co.jp/"
+        },
+        {
+          "name": "マネーフォワード",
+          "url": "https://corp.moneyforward.com/"
+        },
+        {
+          "name": "ラクス",
+          "url": "https://www.rakus.co.jp/"
+        },
+        {
+          "name": "インフォマート",
+          "url": "https://www.infomart.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "ホリゾンタルSaaS：人事労務・タレントマネジメント",
+      "features": [
+        "従業員情報の管理、労務手続き、評価・人材配置などをクラウド化する領域。SmartHR（人と組織のためのバックオフィスシステム）、カオナビ（タレントマネジメントシステム）、HRBrain（人事課題を可視化・分析するHRBrainシリーズ）が代表例。",
+        "顧客は企業の人事部門で、従業員数などに応じたサブスクリプション課金が基本。",
+        "新卒の入口は営業（インサイドセールス含む）、カスタマーサクセス、エンジニア・デザイナーなど。"
+      ],
+      "companies": [
+        {
+          "name": "SmartHR",
+          "url": "https://smarthr.co.jp/"
+        },
+        {
+          "name": "カオナビ",
+          "url": "https://corp.kaonavi.jp/"
+        },
+        {
+          "name": "HRBrain",
+          "url": "https://www.hrbrain.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "ホリゾンタルSaaS：契約・法務・営業／顧客接点",
+      "features": [
+        "Sansan（ビジネスデータベース『Sansan』、名刺アプリ『Eight』、経理DX『Bill One』など）、弁護士ドットコム（電子契約サービス『クラウドサイン』）、LegalOn Technologies（法務特化型AI）、プレイド（CXプラットフォーム『KARTE』）など、営業・法務・マーケティング部門の業務を支える領域。",
+        "Sansanは『AXサービス』、LegalOn Technologiesは『法務特化型AIエージェント』を公式サイトで掲げるなど、AI機能を打ち出す動きがある。",
+        "新卒の入口は法人営業・カスタマーサクセス・エンジニアが中心。法務・営業など顧客部門の業務理解が求められる。"
+      ],
+      "companies": [
+        {
+          "name": "Sansan",
+          "url": "https://jp.corp-sansan.com/"
+        },
+        {
+          "name": "弁護士ドットコム（クラウドサイン）",
+          "url": "https://www.bengo4.com/corporate/"
+        },
+        {
+          "name": "LegalOn Technologies",
+          "url": "https://legalontech.jp/"
+        },
+        {
+          "name": "プレイド",
+          "url": "https://plaid.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "ホリゾンタルSaaS：コミュニケーション・業務基盤",
+      "features": [
+        "サイボウズ（kintoneなど）、kubell（旧Chatwork。ビジネスチャットChatworkの運営、BPaaS事業）、カミナシ（ノンデスクワーカー向けの現場オペレーションHub）など、社内の情報共有や業務改善の土台となる領域。",
+        "kubellのように、ソフトウェア提供に業務代行を組み合わせた『BPaaS』を掲げる企業もある。",
+        "新卒の入口は営業・カスタマーサクセス・エンジニアなど。中小企業や現場部門が顧客になることも多い。"
+      ],
+      "companies": [
+        {
+          "name": "サイボウズ",
+          "url": "https://cybozu.co.jp/"
+        },
+        {
+          "name": "kubell（旧Chatwork）",
+          "url": "https://www.kubell.com/"
+        },
+        {
+          "name": "カミナシ",
+          "url": "https://kaminashi.jp/"
+        }
+      ]
+    },
+    {
+      "label": "バーティカルSaaS（建設・飲食・医療・物流・不動産など業界特化）",
+      "features": [
+        "特定業界の業務に特化したSaaS。建設（アンドパッド『ANDPAD』、スパイダープラス『SPIDER+』）、飲食（トレタ：飲食店向け予約／顧客台帳）、医療（メドレー：クラウド電子カルテ等）、物流（Hacobu：物流DXツール『MOVO』）、不動産（いい生活：不動産クラウドSaaS）が代表例。",
+        "業界の商習慣や現場業務への理解が価値になり、顧客の現場に近い営業・導入支援（オンボーディング）・カスタマーサクセスの役割が大きい。",
+        "収益はサブスクリプションが基本だが、メドレーのように人材サービスなど他事業と組み合わせる企業もある。"
+      ],
+      "companies": [
+        {
+          "name": "アンドパッド",
+          "url": "https://andpad.co.jp/"
+        },
+        {
+          "name": "スパイダープラス（SPIDER+）",
+          "url": "https://spider-plus.com/"
+        },
+        {
+          "name": "トレタ",
+          "url": "https://corp.toreta.in/"
+        },
+        {
+          "name": "メドレー",
+          "url": "https://www.medley.jp/"
+        },
+        {
+          "name": "Hacobu",
+          "url": "https://hacobu.jp/"
+        },
+        {
+          "name": "いい生活",
+          "url": "https://www.e-seikatsu.info/"
+        }
+      ]
+    },
+    {
+      "label": "外資SaaSの日本法人",
+      "features": [
+        "セールスフォース・ジャパン（CRM・SFA）、HubSpot Japan（マーケティング・営業・カスタマーサービス向けCRMプラットフォーム）、Workday（人事・財務向けプラットフォーム）など、海外本社のSaaSを日本で販売・導入支援する。",
+        "日本法人は営業・カスタマーサクセス・ソリューションエンジニアなど顧客向け機能が中心で、プロダクト開発は海外本社主導のケースが多い。",
+        "新卒採用の有無や人数は年度・企業により異なるため、各社の日本の採用ページで27卒募集の有無を確認する必要がある。"
+      ],
+      "companies": [
+        {
+          "name": "セールスフォース・ジャパン",
+          "url": "https://www.salesforce.com/jp/company/"
+        },
+        {
+          "name": "HubSpot Japan",
+          "url": "https://www.hubspot.jp/company-news"
+        },
+        {
+          "name": "Workday（日本）",
+          "url": "https://www.workday.com/ja-jp/homepage.html"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "マネーフォワード",
+      "metric": "SaaS ARR",
+      "value": "408.8億円（前年比+36％）",
+      "asOf": "2025年11月期 通期決算",
+      "url": "https://corp.moneyforward.com/ir/"
+    },
+    {
+      "company": "マネーフォワード",
+      "metric": "売上高",
+      "value": "503.5億円（前年比+25％）",
+      "asOf": "2025年11月期 通期決算",
+      "url": "https://corp.moneyforward.com/ir/"
+    },
+    {
+      "company": "（市場全体）企業向けソフトウェア52品目のうちSaaS／PaaS",
+      "metric": "国内市場規模（富士キメラ総研）",
+      "value": "2026年度見込 2兆6,072億円（2025年度比116.0％）→2030年度予測 3兆7,357億円（同166.2％）",
+      "asOf": "2026-10-01発表",
+      "url": "https://www.fcr.co.jp/pr/26106.htm"
+    }
+  ],
+  "signals": [
+    {
+      "text": "富士キメラ総研（2026年10月1日発表）によると、企業向けソフトウェア52品目の国内市場は2025年度に3兆23億円、2030年度に4兆4,768億円へ拡大する予測で、SaaS／PaaSがけん引し2030年度には市場の8割強を占めると予想されている。",
+      "url": "https://www.fcr.co.jp/pr/26106.htm"
+    },
+    {
+      "text": "同調査ではSaaS／PaaSについて、AIエージェント関連機能の搭載で高付加価値化・高単価化の傾向が強いと分析されている。",
+      "url": "https://www.fcr.co.jp/pr/26106.htm"
+    }
+  ],
+  "sources": [
+    {
+      "name": "富士キメラ総研 プレスリリース第26106号『ソフトウェアビジネス新市場 2026年版』",
+      "url": "https://www.fcr.co.jp/pr/26106.htm"
+    },
+    {
+      "name": "マネーフォワード IR情報",
+      "url": "https://corp.moneyforward.com/ir/"
+    },
+    {
+      "name": "リクルートワークス研究所「第43回 ワークス大卒求人倍率調査（2027年卒）」",
+      "url": "https://www.works-i.com/surveys/item/260423_recruitment_saiyo_ratio.pdf"
+    },
+    {
+      "name": "freee 公式サイト",
+      "url": "https://www.freee.co.jp/"
+    },
+    {
+      "name": "マネーフォワード 公式サイト",
+      "url": "https://corp.moneyforward.com/"
+    },
+    {
+      "name": "ラクス 公式サイト",
+      "url": "https://www.rakus.co.jp/"
+    },
+    {
+      "name": "インフォマート 公式サイト",
+      "url": "https://www.infomart.co.jp/"
+    },
+    {
+      "name": "SmartHR 公式サイト",
+      "url": "https://smarthr.co.jp/"
+    },
+    {
+      "name": "カオナビ 公式サイト",
+      "url": "https://corp.kaonavi.jp/"
+    },
+    {
+      "name": "HRBrain 公式サイト",
+      "url": "https://www.hrbrain.co.jp/"
+    },
+    {
+      "name": "Sansan 公式サイト",
+      "url": "https://jp.corp-sansan.com/"
+    },
+    {
+      "name": "弁護士ドットコム（クラウドサイン） 公式サイト",
+      "url": "https://www.bengo4.com/corporate/"
+    },
+    {
+      "name": "LegalOn Technologies 公式サイト",
+      "url": "https://legalontech.jp/"
+    },
+    {
+      "name": "プレイド 公式サイト",
+      "url": "https://plaid.co.jp/"
+    },
+    {
+      "name": "サイボウズ 公式サイト",
+      "url": "https://cybozu.co.jp/"
+    },
+    {
+      "name": "kubell（旧Chatwork） 公式サイト",
+      "url": "https://www.kubell.com/"
+    },
+    {
+      "name": "カミナシ 公式サイト",
+      "url": "https://kaminashi.jp/"
+    },
+    {
+      "name": "アンドパッド 公式サイト",
+      "url": "https://andpad.co.jp/"
+    },
+    {
+      "name": "スパイダープラス（SPIDER+） 公式サイト",
+      "url": "https://spider-plus.com/"
+    },
+    {
+      "name": "トレタ 公式サイト",
+      "url": "https://corp.toreta.in/"
+    },
+    {
+      "name": "メドレー 公式サイト",
+      "url": "https://www.medley.jp/"
+    },
+    {
+      "name": "Hacobu 公式サイト",
+      "url": "https://hacobu.jp/"
+    },
+    {
+      "name": "いい生活 公式サイト",
+      "url": "https://www.e-seikatsu.info/"
+    },
+    {
+      "name": "セールスフォース・ジャパン 公式サイト",
+      "url": "https://www.salesforce.com/jp/company/"
+    },
+    {
+      "name": "HubSpot Japan 公式サイト",
+      "url": "https://www.hubspot.jp/company-news"
+    },
+    {
+      "name": "Workday（日本） 公式サイト",
+      "url": "https://www.workday.com/ja-jp/homepage.html"
+    }
+  ],
+  "cautions": [
+    "掲載企業は各セグメントの代表例であり、シェアや人気のランキングではない。上場・非上場の別は本データでは確認・記載していない。",
+    "各社公式サイトの『シェアNo.1』等の表現は各社の自己表示であり、本データでは採用していない。",
+    "SaaS各社は事業領域を広げており、複数セグメントにまたがる企業が多い（例：freee・マネーフォワードは会計に加え人事労務なども提供）。",
+    "市場規模は富士キメラ総研の調査範囲（企業向けソフトウェア52品目、SaaS／PaaS）の数値で、他社調査とは定義が異なる。",
+    "リクルートワークス研究所の2027年卒調査では、情報通信業の求人数は3.6万人（前年比▲2.5％）と前年から減少しており、業界全体の採用が一律に拡大しているわけではない。",
+    "年収・採用人数など個社の数値は一次情報で未確認のため含めていない。"
+  ]
+}
