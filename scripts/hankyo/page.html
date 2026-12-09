@@ -266,7 +266,7 @@ function openCard(key){
   $('dSts').innerHTML=all.map(s=>`<span class="chip ${S.data.out.includes(s)?'o':''} ${s===x.status?'on':''}" data-st="${esc(s)}">${esc(s)}</span>`).join('');
   $('dStaff').value=x.staff||'';
   $('dMemo').value=x.memo||'';
-  $('dCases').innerHTML=x.cases&&x.cases.length?'<h3>申し込んだ案件</h3>'+x.cases.map(c=>`<div class="case"><b>${esc(c.id)}</b>${esc([c.pref+c.city,c.job,c.facility].filter(Boolean).join('｜'))||'案件情報なし'}</div>`).join(''):(x.area?'<h3>希望エリア</h3><div class="case">'+esc(x.area)+'</div>':'');
+  $('dCases').innerHTML=x.cases&&x.cases.length?'<h3>'+(x.src==='SMSフォーム'?'選んだ案件':'申し込んだ案件')+'</h3>'+(x.area&&x.src==='SMSフォーム'?'<div class="case"><b>住所</b>'+esc(x.area)+'</div>':'')+x.cases.map(c=>`<div class="case"><b>${esc(c.id)}</b>${esc([c.pref+c.city,c.job,c.facility].filter(Boolean).join('｜'))||'案件情報なし'}</div>`).join(''):(x.area?'<h3>希望エリア</h3><div class="case">'+esc(x.area)+'</div>':'');
   $('dKv').innerHTML=x.detail.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')||'<tr><td colspan=2>なし</td></tr>';
   $('dFrom').textContent=x.from||x.src;
   const dl=$('dDel');dl.className='';dl.textContent='この人を一覧から削除（テストなど）';

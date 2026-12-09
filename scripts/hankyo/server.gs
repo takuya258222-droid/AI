@@ -596,6 +596,33 @@ function smsApplicants_(ids) {
   return found;
 }
 
+const SMS_CASE_BOOK_ID = '1BPjoWqV1tQ8n_kPwcAp1bk4Ft198lXkjUUSGA58BOU0';
+/* 回答で選ばれた案件だけを案件一覧から引く（一度引いた案件は6時間控える） */
+function smsCases_(ids) {
+  const cache = CacheService.getScriptCache();
+  const found = {}, need = {};
+  let miss = 0;
+  const got = ids.length ? cache.getAll(ids.map(function (id) { return 'cs_' + id; })) : {};
+  ids.forEach(function (id) { const c = got['cs_' + id]; if (c) found[id] = JSON.parse(c); else { need[id] = 1; miss++; } });
+  if (!miss) return found;
+  try {
+    const t = table_(SMS_CASE_BOOK_ID, 'cases'), x = t.ix, put = {};
+    t.rows.forEach(function (r) {
+      const id = String(r[x.case_id] || '');
+      if (!need[id]) return;
+      const jt = String(r[x.job_type] || '');
+      const o = {
+        id: id, pref: String(r[x.prefecture] || ''), city: String(r[x.municipality] || ''),
+        job: jt === 'kango' ? '看護' : jt === 'kaigo' ? '介護' : jt,
+        facility: [String(r[x.facility_name] || ''), String(r[x.service_type] || ''), String(r[x.salary_text] || '').slice(0, 40)].filter(String).join('／'),
+      };
+      found[id] = o; put['cs_' + id] = JSON.stringify(o);
+    });
+    try { cache.putAll(put, 21600); } catch (e) { }
+  } catch (e) { }
+  return found;
+}
+
 function readSmsForm_(ng, saved) {
   let t;
   try { t = table_(SMS_DELIVERY_BOOK_ID, 'responses'); } catch (e) { return []; }
@@ -604,6 +631,9 @@ function readSmsForm_(ng, saved) {
   const ids = {};
   rows.forEach(function (r) { ids[String(r[x.applicant_id])] = 1; });
   const ap = smsApplicants_(Object.keys(ids));
+  const cids = {};
+  rows.forEach(function (r) { String(r[x.selected_case_ids] || '').split(/[,\s]+/).forEach(function (c) { if (c) cids[c] = 1; }); });
+  const cs = smsCases_(Object.keys(cids));
   const out = [];
   rows.forEach(function (r) {
     const a = ap[String(r[x.applicant_id])];
@@ -632,9 +662,10 @@ function readSmsForm_(ng, saved) {
       staff: sv.staff != null && sv.staff !== '' ? sv.staff : (SENDER_NAME[sender] || ''),
       memo: sv.memo || '',
       reasons: reasons, ngWhy: ngHit ? ngHit.why : '',
+      cases: String(r[x.selected_case_ids] || '').split(/[,\s]+/).filter(String).map(function (c) { return cs[c] || { id: c, pref: '', city: '', job: '', facility: '' }; }),
       detail: [
         ['電話の希望', r[x.phone_consult_datetime]], ['見学希望日', r[x.desired_tour_date]], ['入職希望日', r[x.desired_start_date]],
-        ['選んだ案件', r[x.selected_case_ids]], ['経験', r[x.experience_band] || r[x.experience_years]], ['希望時給', r[x.desired_rate_band]],
+        ['経験', r[x.experience_band] || r[x.experience_years]], ['希望時給', r[x.desired_rate_band]],
         ['資格', r[x.qualifications]], ['自由記入', r[x.free_text]], ['登録元', a.from],
         ['SMSアプリでの状態', their === 'handled' ? '対応済み' : their === 'in_progress' ? '対応中' : '未対応'],
       ].filter(function (p) { return p[1] !== '' && p[1] != null; }).map(function (p) { return [p[0], p[1] instanceof Date ? fmtDate_(p[1]) : String(p[1])]; }),
