@@ -1,7 +1,7 @@
 // pick-affiliates.js — choose affiliate programs for an article and write them into its JSON.
 // Usage: node pick-affiliates.js <article.json>
 // Reads article.stage (潜在 / 比較検討 / 行動直前), article.affiliateTags (from the topic), article.series.
-// score = reward × approval (0.3 when unknown) × match (tags overlap). Count per stage from affiliatePolicy.perStage
+// score = reward × approval (0.3 when unknown) × boost (series-config, default 1; set on programs to push) × match (tags overlap). Count per stage from affiliatePolicy.perStage
 // (a hub/comparison article may take up to 5). Writes affiliateLinks [{text, url, key, fitFor, notFor}].
 const fs = require('fs');
 const path = require('path');
@@ -13,12 +13,13 @@ const DEFAULT_TAGS = {
   'career-stories': ['young-agent', 'general-agent'],
   'ai-career': ['coaching', 'it-agent'],
   'industry-news': ['general-agent', 'highclass-agent'],
+  'shinsotsu-industry': ['shinsotsu', 'second-grad'],
 };
 const tags = art.affiliateTags?.length ? art.affiliateTags : (DEFAULT_TAGS[art.series] || ['general-agent']);
 const n = art.hub ? 5 : (cfg.affiliatePolicy?.perStage?.[art.stage] ?? 2);
 const ranked = Object.entries(cfg.affiliateLinks)
   .filter(([, p]) => p.noteDomainAllowed !== false && p.url)
-  .map(([key, p]) => ({ key, p, score: (p.reward || 0) * (p.approval ?? 0.3) * ((p.tags || []).some(t => tags.includes(t)) ? 1 : 0) }))
+  .map(([key, p]) => ({ key, p, score: (p.reward || 0) * (p.approval ?? 0.3) * (p.boost ?? 1) * ((p.tags || []).some(t => tags.includes(t)) ? 1 : 0) }))
   .filter(x => x.score > 0)
   .sort((a, b) => b.score - a.score)
   .slice(0, n);

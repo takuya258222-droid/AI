@@ -50,6 +50,7 @@ const SERIES = {
   'career-stories': { label: '転職ケーススタディ', accent: '#E8D48B' },
   'ai-career':      { label: 'AI×キャリア',       accent: '#22D3EE' },
   'industry-news':  { label: '業界研究',           accent: '#FFB86B' },
+  'shinsotsu-industry': { label: '新卒の業界研究', accent: '#7CF29A' },
 };
 
 const ic = (it, color, size = '1em') => it.icon === '' ? '' : icon(it.icon || iconFor(it.t, iconFor(it.d, 'circle-dot')), color, size);

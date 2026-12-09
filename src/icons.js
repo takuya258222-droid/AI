@@ -67,6 +67,6 @@ function iconFor(text, fallback = 'sparkles') {
   return fallback;
 }
 
-const SERIES_ICON = { 'career-stories': 'route', 'ai-career': 'bot', 'industry-news': 'building-2' };
+const SERIES_ICON = { 'career-stories': 'route', 'ai-career': 'bot', 'industry-news': 'building-2', 'shinsotsu-industry': 'graduation-cap' };
 
 module.exports = { icon, iconFor, has, SERIES_ICON, MAP };

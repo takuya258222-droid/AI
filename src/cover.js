@@ -17,6 +17,7 @@ const SERIES = {
   'career-stories': { label: '転職ケーススタディ', accent: '#FFD23F' },
   'ai-career':      { label: 'AI×キャリア',       accent: '#22D3EE' },
   'industry-news':  { label: '業界研究',           accent: '#FFB86B' },
+  'shinsotsu-industry': { label: '新卒の業界研究', accent: '#7CF29A' },
 };
 const STYLES = ['impact', 'light', 'split', 'numeral'];
 const NAVY = '#0B1F3A', INK = '#101828';

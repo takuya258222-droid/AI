@@ -131,6 +131,61 @@
         "給料",
         "日本経済"
       ]
+    },
+    {
+      "id": "shinsotsu-industry",
+      "name": "新卒の業界研究",
+      "prefix": "【27卒・業界研究】",
+      "description": "就活生・新卒1〜3年目向けに、業界ごとの初任給・20代の年収・3年以内離職率を公的統計で早見表にする連載。1記事1業界",
+      "tone": "先輩が後輩に教える落ち着いた口調。数字は必ず出典つき。業界を持ち上げも貶しもしない。『入ってから合わなかったら第二新卒で動ける』という逃げ道も示す",
+      "imageType": "compare",
+      "template": "C",
+      "prefixUsage": "毎回付ける（連載として認識させる）",
+      "dataFile": "data/shinsotsu/industry-data.json",
+      "affiliates": [
+        "uzuz",
+        "neo",
+        "jaic"
+      ],
+      "affiliatesNote": "UZUZを最優先（boost）。UZUZは第二新卒・既卒向けなので、紹介文は『卒業後も就活を続ける人／入社後に合わないと感じた人』向けと正直に書く。在学中の就活生に向けて『登録すれば内定』のように書かない",
+      "hashtags": [
+        "新卒",
+        "就活",
+        "業界研究",
+        "27卒"
+      ],
+      "hashtagPool": [
+        "新卒",
+        "就活",
+        "就職活動",
+        "業界研究",
+        "企業研究",
+        "27卒",
+        "28卒",
+        "就活生",
+        "初任給",
+        "離職率",
+        "早期離職",
+        "第二新卒",
+        "既卒",
+        "新社会人",
+        "社会人1年目",
+        "若手社員",
+        "20代",
+        "20代転職",
+        "キャリア",
+        "年収",
+        "給料",
+        "自己分析",
+        "ES",
+        "インターン",
+        "大学生",
+        "就活準備",
+        "業界地図",
+        "転職",
+        "仕事",
+        "働き方"
+      ]
     }
   ],
   "affiliateLinks": {
@@ -158,11 +213,14 @@
       "approval": 0.59,
       "tags": [
         "second-grad",
-        "young-agent"
+        "young-agent",
+        "shinsotsu"
       ],
-      "fitFor": "20代の第二新卒・既卒で初めて転職する人",
+      "fitFor": "卒業後も就活を続けている既卒、入社1〜3年目で辞めるか迷っている第二新卒",
       "notFor": "30代以上や、年収アップが主目的の人",
-      "noteDomainAllowed": true
+      "noteDomainAllowed": true,
+      "boost": 1.6,
+      "boostNote": "2026-12 単価アップのため新卒シリーズで優先。新しい報酬額はA8で要確認（rewardは旧値のまま）"
     },
     "onecareer": {
       "name": "ワンキャリア転職",
@@ -470,6 +528,7 @@
       "approval": null,
       "tags": [
         "second-grad",
+        "shinsotsu",
         "young-agent"
       ],
       "fitFor": "既卒・フリーター・第二新卒で正社員を目指す人",
@@ -484,7 +543,8 @@
       "cta": "第二新卒neoに無料相談する",
       "approval": 0.4721,
       "tags": [
-        "second-grad"
+        "second-grad",
+        "shinsotsu"
       ],
       "fitFor": "第二新卒・既卒で手厚いサポートを求める人",
       "notFor": "30代以上や経験者",

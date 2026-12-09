@@ -237,6 +237,607 @@
       "skipReason": "2026-12-09: id57（12/8公開）の■3が同じ1月の応募+27.3ptを扱っていて重複"
     },
     {
+      "id": 98,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・IT業界】初任給26.0万円、3年以内に辞める人25.5%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "IT・情報通信",
+      "dataKey": "IT・情報通信",
+      "hook": "大卒初任給260.4千円（全産業262.3千円）、3年以内離職率25.5%（全産業31.2%）、大卒の推計年収 20-24歳382万円→25-29歳494万円→30-34歳573万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『IT・情報通信』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。",
+      "affiliateTags": [
+        "shinsotsu",
+        "it-agent"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 112,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "S",
+      "title": "新卒3年以内に辞める人は31.2%｜1年目10.9%・会社の規模で24%〜58%まで差がつく早見表",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "checklist"
+      ],
+      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。1年目・2年目・3年目の離職率と事業所規模別。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 99,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・金融・保険業界】初任給26.7万円、3年以内に辞める人21.5%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "金融・保険",
+      "dataKey": "金融・保険",
+      "hook": "大卒初任給266.7千円（全産業262.3千円）、3年以内離職率21.5%（全産業31.2%）、大卒の推計年収 20-24歳400万円→25-29歳564万円→30-34歳704万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『金融・保険』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 113,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "S",
+      "title": "第二新卒の転職はいつ動く？入社1年目・2年目・3年目で変わる選択肢と準備チェックリスト",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "checklist"
+      ],
+      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。離職率の年次データ＋準備手順。体験談は書かない。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 100,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・メーカー業界】初任給25.8万円、3年以内に辞める人18.8%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "メーカー（製造）",
+      "dataKey": "メーカー（製造）",
+      "hook": "大卒初任給257.5千円（全産業262.3千円）、3年以内離職率18.8%（全産業31.2%）、大卒の推計年収 20-24歳375万円→25-29歳462万円→30-34歳528万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『メーカー（製造）』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。manufacturingSub に製造業の中分類別の離職率（食料品・化学・機械など）があるので表に使える。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 114,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "S",
+      "title": "既卒で就活を続ける人のための手順｜卒業後3年以内は新卒枠で応募できるルールと動き方",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "checklist"
+      ],
+      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。厚労省の青少年雇用機会確保指針（卒業後3年以内は新卒扱いの努力義務）を出典で確認してから書く。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 101,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・医療・福祉業界】初任給27.1万円、3年以内に辞める人39.1%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "医療・福祉",
+      "dataKey": "医療・福祉",
+      "hook": "大卒初任給270.9千円（全産業262.3千円）、3年以内離職率39.1%（全産業31.2%）、大卒の推計年収 20-24歳383万円→25-29歳458万円→30-34歳529万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『医療・福祉』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 115,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "S",
+      "title": "業界で離職率は5倍違う｜電気・ガス11.8%からホテル・飲食49.9%まで、大卒3年以内離職率を全業界で一覧",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "checklist"
+      ],
+      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。industry-data.json の全業界の y3 を bars で並べる。ハブ記事として各業界記事にリンク（公開済みのもの）。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": true,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 102,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・商社・卸売業界】初任給25.9万円、3年以内に辞める人26.4%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "商社・卸売",
+      "dataKey": "商社・卸売",
+      "hook": "大卒初任給259千円（全産業262.3千円）、3年以内離職率26.4%（全産業31.2%）、大卒の推計年収 20-24歳378万円→25-29歳481万円→30-34歳547万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『商社・卸売』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。初任給・年収の統計は「卸売業，小売業」の合算値。離職率だけ卸売と小売で別。記事でそう明記する。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 103,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・不動産業界】初任給27.1万円、3年以内に辞める人33.6%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "不動産",
+      "dataKey": "不動産",
+      "hook": "大卒初任給271.2千円（全産業262.3千円）、3年以内離職率33.6%（全産業31.2%）、大卒の推計年収 20-24歳414万円→25-29歳535万円→30-34歳644万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『不動産』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 104,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・建設業界】初任給27.0万円、3年以内に辞める人26.8%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "建設",
+      "dataKey": "建設",
+      "hook": "大卒初任給269.8千円（全産業262.3千円）、3年以内離職率26.8%（全産業31.2%）、大卒の推計年収 20-24歳425万円→25-29歳569万円→30-34歳626万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『建設』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 105,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・小売業界】初任給25.9万円、3年以内に辞める人38.1%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "小売",
+      "dataKey": "小売",
+      "hook": "大卒初任給259千円（全産業262.3千円）、3年以内離職率38.1%（全産業31.2%）、大卒の推計年収 20-24歳378万円→25-29歳481万円→30-34歳547万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『小売』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。初任給・年収の統計は「卸売業，小売業」の合算値。離職率だけ卸売と小売で別。記事でそう明記する。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 106,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・インフラ業界】初任給24.4万円、3年以内に辞める人11.8%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "インフラ（電気・ガス）",
+      "dataKey": "インフラ（電気・ガス）",
+      "hook": "大卒初任給244.2千円（全産業262.3千円）、3年以内離職率11.8%（全産業31.2%）、大卒の推計年収 20-24歳411万円→25-29歳538万円→30-34歳662万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『インフラ（電気・ガス）』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。分類は『電気・ガス・熱供給・水道業』。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 107,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・ホテル・飲食業界】初任給24.5万円、3年以内に辞める人49.9%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "ホテル・飲食",
+      "dataKey": "ホテル・飲食",
+      "hook": "大卒初任給245.4千円（全産業262.3千円）、3年以内離職率49.9%（全産業31.2%）、大卒の推計年収 20-24歳354万円→25-29歳406万円→30-34歳450万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『ホテル・飲食』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 108,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・専門サービス業界】初任給29.0万円、3年以内に辞める人30.6%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "コンサル・専門サービス",
+      "dataKey": "コンサル・専門サービス",
+      "hook": "大卒初任給290.1千円（全産業262.3千円）、3年以内離職率30.6%（全産業31.2%）、大卒の推計年収 20-24歳428万円→25-29歳550万円→30-34歳701万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『コンサル・専門サービス』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。この分類は統計上『学術研究，専門・技術サービス業』で、研究所・法律/会計事務所・設計・デザイン・広告・経営コンサルを含む。本文で説明し、コンサルだけの数字のように書かない。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 109,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・教育業界】初任給25.1万円、3年以内に辞める人42.3%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "教育",
+      "dataKey": "教育",
+      "hook": "大卒初任給250.6千円（全産業262.3千円）、3年以内離職率42.3%（全産業31.2%）、大卒の推計年収 20-24歳357万円→25-29歳435万円→30-34歳493万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『教育』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 110,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・運輸・物流業界】初任給25.0万円、3年以内に辞める人28.2%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "運輸・物流",
+      "dataKey": "運輸・物流",
+      "hook": "大卒初任給249.7千円（全産業262.3千円）、3年以内離職率28.2%（全産業31.2%）、大卒の推計年収 20-24歳375万円→25-29歳508万円→30-34歳566万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『運輸・物流』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 111,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・人材・サービス業界】初任給24.6万円、3年以内に辞める人36.8%｜20代の年収と離職率の早見表",
+      "template": "C",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "industry": "人材・サービス",
+      "dataKey": "人材・サービス",
+      "hook": "大卒初任給245.8千円（全産業262.3千円）、3年以内離職率36.8%（全産業31.2%）、大卒の推計年収 20-24歳359万円→25-29歳422万円→30-34歳474万円",
+      "basis": "UZUZ単価アップに合わせた新卒シリーズ。業界名入り＋早見表の約束（実測で職種入り約1.7倍・早見表約2.1倍）",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json の『人材・サービス』と全産業の値だけを使う（ファイル内 writingRules に従う）。構成：①結論の早見表（初任給・20代前半/後半・30代前半の推計年収・1年目/3年以内の離職率を全産業と並べた bars）②初任給の会社規模差（1000人以上/100-999人/10-99人）③年収の伸び方（column）④離職率の読み方（規模別の離職率 turnoverBySizeUniv も使う）⑤この業界が向く人・向かない人を数字から言える範囲で ⑥入社後に合わなかったときの選択肢（第二新卒）。UZUZの紹介は⑥で『卒業後も就活を続ける既卒・入社後に迷った第二新卒向け』と正直に書く。会社名・体験談・ランキングを作らない。この分類は統計上『サービス業（他に分類されないもの）』で、人材派遣・職業紹介のほかビルメンテナンス・警備・廃棄物処理なども含む。本文で必ず説明し、人材業界だけの数字のように書かない。",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
       "id": 87,
       "series": "industry-news",
       "status": "pending",
