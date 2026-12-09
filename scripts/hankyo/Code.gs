@@ -823,6 +823,89 @@ function hiddenKeys_() {
   return m;
 }
 
+/* ---------- 新しい反響の通知メール（5分おきに確認。3つの反響元を同じ形の1通にまとめる） ---------- */
+const NOTIFY_TO = ['r-bamba@kikari.co.jp', 'h-suganuma@kikari.co.jp', 't-sugimoto@kikari.co.jp', 'y-tsuruta@kikari.co.jp', 'a-yokoyama@kikari.co.jp', 'k-ishihara@kikari.co.jp'];
+function seenTab_() { return tab_('通知済み', ['キー', '記録日時']); }
+
+/* 1回だけ実行：通知を始める。今ある反響は「通知済み」にして、これから入る分だけ知らせる */
+function installNotify() {
+  ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'checkNewHankyo'; }).forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  const d = freshData_();
+  markSeen_(allKeys_(d.board.items));
+  ScriptApp.newTrigger('checkNewHankyo').timeBased().everyMinutes(5).create();
+  Logger.log('通知を開始しました。今ある ' + d.board.items.length + ' 人分は通知済みにしました。宛先: ' + NOTIFY_TO.join(', '));
+}
+function stopNotify() {
+  ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === 'checkNewHankyo'; }).forEach(function (t) { ScriptApp.deleteTrigger(t); });
+  Logger.log('通知を止めました');
+}
+function allKeys_(items) { const ks = []; items.forEach(function (x) { (x.keys || [x.key]).forEach(function (k) { ks.push(k); }); }); return ks; }
+function seenKeys_() {
+  const v = seenTab_().getDataRange().getValues(), m = {};
+  for (let i = 1; i < v.length; i++) if (v[i][0]) m[v[i][0]] = 1;
+  return m;
+}
+function markSeen_(keys) {
+  const seen = seenKeys_(), now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
+  const rows = keys.filter(function (k, i, a) { return !seen[k] && a.indexOf(k) === i; }).map(function (k) { return [k, now]; });
+  if (rows.length) { const sh = seenTab_(); sh.getRange(sh.getLastRow() + 1, 1, rows.length, 2).setValues(rows); }
+}
+
+function checkNewHankyo() {
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(1000)) return;
+  try {
+    const d = freshData_(); // 画面用の控えもここで最新になる
+    const seen = seenKeys_();
+    const fresh = [], newKeys = [];
+    d.board.items.forEach(function (x) {
+      const nk = (x.keys || [x.key]).filter(function (k) { return !seen[k]; });
+      if (!nk.length) return;
+      nk.forEach(function (k) { newKeys.push(k); });
+      if (x.status !== '対象外') fresh.push(x); // 対象外（年齢NG・週2以下・人物NGなど）は知らせない
+    });
+    if (!newKeys.length) return;
+    if (fresh.length) sendNotify_(fresh, NOTIFY_TO, false);
+    markSeen_(newKeys);
+  } finally { lock.releaseLock(); }
+}
+
+function sendNotify_(list, to, isTest) {
+  const esc = function (v) { return String(v == null ? '' : v).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  let url = '';
+  try { url = ScriptApp.getService().getUrl() || ''; } catch (e) { }
+  const color = { 'アンケート': '#2453a8', '案件サイト': '#b4521d', 'SMSフォーム': '#17734f' };
+  const blocks = list.map(function (x) {
+    const again = (x.keys || []).length > 1 ? '<span style="background:#fde9a8;color:#6b4e00;border-radius:6px;padding:2px 7px;font-size:12px;font-weight:700;margin-left:6px">反響' + x.keys.length + '回目</span>' : '';
+    const cases = (x.cases || []).map(function (c) { return '<div style="font-size:13px;color:#333;margin-top:3px">・' + esc([String(c.pref) + String(c.city), c.job, c.facility].filter(String).join('｜') || c.id) + '</div>'; }).join('');
+    const det = (x.detail || []).filter(function (p) { return !/SMSアプリでの状態|生年月日/.test(p[0]); }).slice(0, 8).map(function (p) { return '<tr><td style="color:#6b7486;padding:3px 10px 3px 0;white-space:nowrap;vertical-align:top">' + esc(p[0]) + '</td><td style="padding:3px 0">' + esc(p[1]) + '</td></tr>'; }).join('');
+    return '<div style="border:1px solid #e3e7ee;border-radius:12px;padding:14px 16px;margin:0 0 12px">'
+      + '<div><span style="background:' + (color[x.src] || '#555') + ';color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700">' + esc(x.src) + '</span>'
+      + '<span style="background:#eef1f6;color:#3a4560;border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;margin-left:6px">' + esc(x.branch) + '支店</span>' + again + '</div>'
+      + '<div style="font-size:18px;font-weight:800;margin:8px 0 2px">' + esc(x.name) + ' 様</div>'
+      + '<div style="font-size:13px;color:#6b7486">' + esc([x.age ? x.age + '歳' : '', x.job, x.days, x.area].filter(String).join('・')) + '</div>'
+      + '<div style="margin:8px 0"><a href="tel:' + esc(String(x.tel).replace(/-/g, '')) + '" style="font-size:17px;font-weight:800;color:#1f9d6b;text-decoration:none">' + esc(x.tel) + '</a></div>'
+      + '<div style="font-size:12px;color:#b4521d">' + esc(x.from || '') + '</div>' + cases
+      + (det ? '<table style="font-size:13px;border-collapse:collapse;margin-top:8px">' + det + '</table>' : '')
+      + '</div>';
+  }).join('');
+  const html = '<div style="font-family:-apple-system,Hiragino Sans,Noto Sans JP,sans-serif;max-width:560px;color:#1d2433">'
+    + '<div style="background:#1f3a68;color:#fff;border-radius:12px;padding:12px 16px;font-weight:700;margin-bottom:12px">反響管理｜新しい反響 ' + list.length + ' 件</div>'
+    + blocks
+    + (url ? '<a href="' + url + '" style="display:block;text-align:center;background:#e2733a;color:#fff;text-decoration:none;font-weight:700;border-radius:10px;padding:12px">反響管理を開く</a>' : '')
+    + '<div style="font-size:11px;color:#8a93a3;margin-top:10px">5分おきに新しい反響を確認して送っています。対象外（年齢NG・週2以下・人物NG）は通知しません。</div></div>';
+  const names = list.slice(0, 3).map(function (x) { return x.name + '様（' + x.branch + '・' + x.src + '）'; }).join('、') + (list.length > 3 ? ' ほか' + (list.length - 3) + '件' : '');
+  MailApp.sendEmail({ to: to.join(','), subject: (isTest ? '【テスト】' : '') + '【反響】新着' + list.length + '件：' + names, htmlBody: html, name: '反響管理' });
+}
+
+/* 見本を自分にだけ送る（最新の有効な反響2件を使う） */
+function testNotify() {
+  const d = bootData_(false);
+  const list = d.board.items.filter(function (x) { return x.status !== '対象外'; }).slice(0, 2);
+  sendNotify_(list, [Session.getActiveUser().getEmail()], true);
+  Logger.log('見本を送りました: ' + Session.getActiveUser().getEmail());
+}
+
 /* テストで入れた行を消す（電話番号 09000000000 / 09000000001 のテスト用データだけ） */
 function cleanupTest() {
   const T = { '09000000000': 1, '09000000001': 1 };
