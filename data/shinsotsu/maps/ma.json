@@ -1,0 +1,171 @@
+{
+  "industry": "M&A",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "上場M&A仲介",
+      "features": [
+        "後継者不在などで会社を譲渡したい企業（売り手）と買収したい企業（買い手）の間に立ち、候補先の探索・マッチング・条件交渉・成約までを支援する。中堅・中小企業の事業承継案件が中心。",
+        "収益は成約時の成功報酬が中心。M&Aキャピタルパートナーズは着手金無料・株価レーマン方式、M&A総合研究所は譲渡企業の完全成功報酬制、ストライクは着手金無料を公式サイトで掲げる。",
+        "日本M&Aセンター・M&Aキャピタルパートナーズ・ストライクは公式採用サイトで新卒採用を案内している。",
+        "4社とも親会社（持株会社）が東証プライム上場（日本M&AセンターHD:2127、MACP:6080、ストライクグループ:6196、クオンツ総研HD:9552）。"
+      ],
+      "companies": [
+        {
+          "name": "日本M&Aセンター（日本M&AセンターHD）",
+          "url": "https://www.nihon-ma.co.jp/ir/"
+        },
+        {
+          "name": "M&Aキャピタルパートナーズ",
+          "url": "https://www.ma-cp.com/about/"
+        },
+        {
+          "name": "ストライク（ストライクグループ）",
+          "url": "https://www.strike.co.jp/"
+        },
+        {
+          "name": "M&A総合研究所（クオンツ総研HD）",
+          "url": "https://masouken.com/"
+        }
+      ]
+    },
+    {
+      "label": "大手会計系FAS",
+      "features": [
+        "Big4会計事務所系のファイナンシャルアドバイザリー。M&Aのアドバイザリー、財務デューデリジェンス、バリュエーション、PMI、事業再生、不正調査（クライシスマネジメント）などを担う。",
+        "KPMG FASは「経営戦略の立案から、M&A／PMI・事業再生支援、企業内不正調査・防止策の策定まで」、EYストラテジー・アンド・コンサルティングは「ストラテジー・アンド・トランザクション」をサービスラインに掲げる。",
+        "デロイト トーマツのファイナンシャルアドバイザリーは「合同会社デロイト トーマツ」の一部門となっており、M&Aアドバイザリー・クライシスマネジメント・イノベーションの3軸で業務を説明している（同社採用向け資料）。",
+        "報酬はプロジェクト単位のフィー（アドバイザリー報酬）が中心。会計・財務の専門性が求められる。"
+      ],
+      "companies": [
+        {
+          "name": "デロイト トーマツ（ファイナンシャルアドバイザリー）",
+          "url": "https://www.deloitte.com/content/dam/assets-zone1/jp/ja/docs/careers/2026/pdf-043-interview-dtfa-leader-representativeexecutiveofficer.pdf"
+        },
+        {
+          "name": "KPMG FAS",
+          "url": "https://kpmg.com/jp/ja/home/about/fas.html"
+        },
+        {
+          "name": "EYストラテジー・アンド・コンサルティング",
+          "url": "https://www.ey.com/ja_jp/about-us/ey-strategy-and-consulting"
+        }
+      ]
+    },
+    {
+      "label": "証券系投資銀行",
+      "features": [
+        "証券会社の投資銀行部門は、株式・債券の引受（資金調達支援）、M&Aアドバイザリー、IPO支援などを行う（三菱UFJモルガン・スタンレー証券 投資銀行本部の説明）。",
+        "業務は企業との関係を担う「カバレッジ」と、M&A・DCM・ECM等の案件を実行する「プロダクツ」に分かれ、みずほ証券は新卒でも投資銀行コースとして募集している。",
+        "収益は主に引受手数料とM&A助言報酬。"
+      ],
+      "companies": [
+        {
+          "name": "野村證券",
+          "url": "https://www.nomura.co.jp/solution/business/"
+        },
+        {
+          "name": "大和証券",
+          "url": "https://www.daiwa-grp.jp/about/management/strategy/"
+        },
+        {
+          "name": "SMBC日興証券",
+          "url": "https://www.smbcnikko.co.jp/corporate/"
+        },
+        {
+          "name": "三菱UFJモルガン・スタンレー証券",
+          "url": "https://www.sc.mufg.jp/wholesale/ibb_index.html"
+        },
+        {
+          "name": "みずほ証券",
+          "url": "https://career.mizuho-sc.com/new_graduate/atfirst03/field02.html"
+        }
+      ]
+    },
+    {
+      "label": "PEファンド",
+      "features": [
+        "投資家から資金を集めてファンドを組成し、企業の株式を取得。経営に関与して企業価値を高めた後、売却や上場で回収する（買い手側としてM&Aに関わる）。",
+        "投資テーマは各社で異なり、日本産業パートナーズは大企業の事業再編に伴うカーブアウト、ポラリス・キャピタル・グループは事業再編・再構築の支援を掲げる。アドバンテッジパートナーズは日本初のプライベート・エクイティ・ファンド設立を公式サイトで掲げる。",
+        "収益はファンドの管理報酬と投資成果に応じた成功報酬。少人数組織で、新卒採用の有無は各社の採用ページで個別に確認が必要。"
+      ],
+      "companies": [
+        {
+          "name": "アドバンテッジパートナーズ",
+          "url": "https://www.advantagepartners.com/"
+        },
+        {
+          "name": "ポラリス・キャピタル・グループ",
+          "url": "https://www.polaris-cg.com/"
+        },
+        {
+          "name": "日本産業パートナーズ",
+          "url": "https://www.jipinc.com/"
+        },
+        {
+          "name": "インテグラル",
+          "url": "https://www.integralkk.com/"
+        },
+        {
+          "name": "ユニゾン・キャピタル",
+          "url": "https://www.unisoncap.com/"
+        }
+      ]
+    }
+  ],
+  "facts": [],
+  "signals": [
+    {
+      "text": "大和証券グループ「2026年度経営方針」で、グローバル・マーケッツ＆インベストメント・バンキング部門の重点施策に「未上場企業への更なるソリューションの提供及び国内外M&Aの強化」を掲げている。",
+      "url": "https://www.daiwa-grp.jp/about/management/strategy/"
+    },
+    {
+      "text": "日本M&Aセンターグループの採用サイトで28卒本選考プレエントリーの受付を告知しており、M&A仲介大手が新卒採用を継続している。",
+      "url": "https://www.nihon-ma.co.jp/recruit/"
+    }
+  ],
+  "sources": [
+    {
+      "name": "日本M&AセンターHD IR情報",
+      "url": "https://www.nihon-ma.co.jp/ir/"
+    },
+    {
+      "name": "M&Aキャピタルパートナーズ 選ばれる理由",
+      "url": "https://www.ma-cp.com/about/"
+    },
+    {
+      "name": "M&Aキャピタルパートナーズ 採用情報",
+      "url": "https://www.ma-cp.com/recruit/"
+    },
+    {
+      "name": "ストライクグループ IR",
+      "url": "https://www.strike.co.jp/ir/"
+    },
+    {
+      "name": "クオンツ総研HD IR情報",
+      "url": "https://masouken.com/ir"
+    },
+    {
+      "name": "三菱UFJモルガン・スタンレー証券 投資銀行部門（採用）",
+      "url": "https://www.sc.mufg.jp/company/recruit/basic/business/business02.html"
+    },
+    {
+      "name": "みずほ証券 募集コース・募集要項",
+      "url": "https://career.mizuho-sc.com/new_graduate/recruit/requirements.html"
+    },
+    {
+      "name": "日本証券業協会 会員名簿（東京地区）",
+      "url": "https://www.jsda.or.jp/kyoukaiin/kyoukaiin/meibo/02.html"
+    },
+    {
+      "name": "デロイト トーマツ Strategy & Transactions",
+      "url": "https://www.deloitte.com/jp/ja/services/financial-advisory.html"
+    }
+  ],
+  "cautions": [
+    "PwCアドバイザリーは公式サイトがアクセス拒否で一次確認できなかったため掲載していない（記事で扱う場合は別途確認が必要）。",
+    "社名変更に注意：M&A総合研究所の親会社は「クオンツ総研ホールディングス」、ストライクの親会社は「ストライクグループ」、デロイト トーマツ ファイナンシャルアドバイザリーは「合同会社デロイト トーマツ」の部門として採用資料に掲載（統合時期は一次資料で未確認）。",
+    "中小企業庁のM&A支援機関登録制度・中小M&Aガイドラインは仲介業界の重要な規制動向だが、経済産業省/中小企業庁サイトが取得できなかったため本データには含めていない。",
+    "各社サイトの「実績No.1」「ランキング1位」等は自社主張のため記事では使用しない。平均年収・採用人数は一次資料で確認できず未掲載。"
+  ]
+}

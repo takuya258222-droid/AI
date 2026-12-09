@@ -1,0 +1,244 @@
+{
+  "industry": "金融",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "メガバンク・信託銀行",
+      "features": [
+        "3メガバンクグループは銀行・信託・証券・カード等を傘下に持つ金融持株会社で、全国銀行協会では「銀行持株会社会員」として三菱UFJフィナンシャル・グループ、みずほフィナンシャルグループ、三井住友トラストグループが掲載されている（三井住友フィナンシャルグループは傘下の三井住友銀行が正会員）。",
+        "銀行の基本業務は預金・貸出・決済（為替）で、収益は貸出金利と調達コストの差（資金利益）と各種手数料が柱。",
+        "信託銀行は銀行業務に加え、信託業務（資産管理・年金・不動産・相続関連の信託等）を担う。信託協会の加盟会社一覧に三菱UFJ信託銀行・みずほ信託銀行・三井住友トラストグループ等が掲載。",
+        "新卒の配属・コース設定は各社で異なるため、採用ページの募集コースを必ず確認する。"
+      ],
+      "companies": [
+        {
+          "name": "三菱UFJフィナンシャル・グループ",
+          "url": "https://www.mufg.jp/"
+        },
+        {
+          "name": "三井住友フィナンシャルグループ",
+          "url": "https://www.smfg.co.jp/"
+        },
+        {
+          "name": "みずほフィナンシャルグループ",
+          "url": "https://www.zenginkyo.or.jp/abstract/outline/organization/member-01/"
+        },
+        {
+          "name": "三菱UFJ信託銀行",
+          "url": "https://www.tr.mufg.jp/"
+        },
+        {
+          "name": "三井住友信託銀行",
+          "url": "https://www.smtb.jp/"
+        },
+        {
+          "name": "みずほ信託銀行",
+          "url": "https://www.shintaku-kyokai.or.jp/profile/member_companies.html"
+        }
+      ]
+    },
+    {
+      "label": "証券（大手・ネット）",
+      "features": [
+        "大手証券は個人向けの資産運用（ウェルスマネジメント）、法人向けの株式・債券の引受やM&Aアドバイザリー（投資銀行業務）、機関投資家向けのセールス＆トレーディングなど複数部門で構成される。",
+        "収益源は株式等の委託手数料、引受手数料、M&A助言報酬、トレーディング損益、投資信託関連の手数料など。",
+        "ネット証券は店舗を持たずオンラインで株式・投資信託・NISA・iDeCo等を提供し、楽天証券のようにグループのポイント経済圏と連動するモデルもある。",
+        "みずほ証券の新卒募集要項には投資銀行コース（カバレッジ、M&Aアドバイザリー・DCM・ECM等のプロダクツ）など部門・コース別の募集がある。"
+      ],
+      "companies": [
+        {
+          "name": "野村證券",
+          "url": "https://www.nomura.co.jp/"
+        },
+        {
+          "name": "大和証券",
+          "url": "https://www.daiwa.jp/"
+        },
+        {
+          "name": "SMBC日興証券",
+          "url": "https://www.smbcnikko.co.jp/"
+        },
+        {
+          "name": "みずほ証券",
+          "url": "https://career.mizuho-sc.com/new_graduate/recruit/requirements.html"
+        },
+        {
+          "name": "SBI証券",
+          "url": "https://www.sbisec.co.jp/"
+        },
+        {
+          "name": "楽天証券",
+          "url": "https://www.rakuten-sec.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "生命保険",
+      "features": [
+        "契約者から保険料を受け取り、将来の保険金・給付金支払いに備えて長期で資産運用する。収益は保険関係の収支と資産運用収益が中心。",
+        "日本生命・明治安田生命・住友生命は「相互会社」、第一生命は「株式会社」形態（生命保険協会 会員会社一覧の社名表記）。",
+        "販売チャネルは営業職員と代理店が中心で、生命保険協会が営業職員・代理店向けの業界共通教育課程を運営している。",
+        "総合職は資産運用・商品開発・法人営業・営業職員の育成管理など幅広い業務に就く可能性がある（詳細は各社採用ページで確認）。"
+      ],
+      "companies": [
+        {
+          "name": "日本生命",
+          "url": "https://www.nissay.co.jp/"
+        },
+        {
+          "name": "第一生命",
+          "url": "https://www.dai-ichi-life.co.jp/"
+        },
+        {
+          "name": "明治安田生命",
+          "url": "https://www.meijiyasuda.co.jp/"
+        },
+        {
+          "name": "住友生命",
+          "url": "https://www.sumitomolife.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "損害保険",
+      "features": [
+        "自動車保険・火災保険・傷害保険などモノや事故・災害のリスクを補償する保険を提供する。",
+        "販売の多くは損害保険代理店経由で、日本損害保険協会は代理店の試験・研修制度を運営している。",
+        "新卒の主な仕事は代理店の営業支援・企業向けの保険設計、事故時の保険金支払い（損害サービス）、商品開発など（配属は各社で異なる）。"
+      ],
+      "companies": [
+        {
+          "name": "東京海上日動",
+          "url": "https://www.tokiomarine-nichido.co.jp/"
+        },
+        {
+          "name": "損保ジャパン",
+          "url": "https://www.sonpo.or.jp/member/link/member.html"
+        },
+        {
+          "name": "三井住友海上",
+          "url": "https://www.ms-ins.com/"
+        },
+        {
+          "name": "あいおいニッセイ同和損保",
+          "url": "https://www.aioinissaydowa.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "政府系・地銀",
+      "features": [
+        "政府系金融機関は政策目的の金融を担う。日本政策金融公庫は「民間金融機関の取組みを補完」する政策金融機関、日本政策投資銀行は「中立的な立場」で投融資を行う、と各社公式サイトで説明している。国際協力銀行（JBIC）も公式サイトで自らを「政策金融機関」と位置づけている。",
+        "地方銀行は特定地域の個人・中小企業向けに預金・貸出・資産運用・事業承継支援などを行い、地域経済との結び付きが強い。",
+        "地方銀行は勤務地が基本的に本拠地域とその周辺になる点がメガバンクとの違い（店舗網は各行サイトで確認）。"
+      ],
+      "companies": [
+        {
+          "name": "日本政策投資銀行",
+          "url": "https://www.dbj.jp/"
+        },
+        {
+          "name": "日本政策金融公庫",
+          "url": "https://www.jfc.go.jp/"
+        },
+        {
+          "name": "国際協力銀行（JBIC）",
+          "url": "https://www.jbic.go.jp/ja/"
+        },
+        {
+          "name": "横浜銀行",
+          "url": "https://www.boy.co.jp/"
+        },
+        {
+          "name": "千葉銀行",
+          "url": "https://www.chibabank.co.jp/"
+        },
+        {
+          "name": "ふくおかフィナンシャルグループ（福岡銀行）",
+          "url": "https://www.fukuoka-fg.com/"
+        }
+      ]
+    },
+    {
+      "label": "ネット銀行・フィンテック",
+      "features": [
+        "店舗を持たずアプリ・インターネットで預金・決済・ローン等を提供する銀行。全国銀行協会では準会員として掲載されている。",
+        "通信・ITグループとの連携が特徴：PayPay銀行はPayPayアプリとの連携、auじぶん銀行はKDDIグループのインターネット銀行、ドコモSMTBネット銀行はNTTドコモと三井住友信託銀行の共同経営体制（各社公式サイト・プレスリリース）。",
+        "メガバンクもデジタルバンクに参入しており（三菱UFJエムット銀行）、銀行×ITの職種（企画・データ・システム）の比重が高い領域。"
+      ],
+      "companies": [
+        {
+          "name": "楽天銀行",
+          "url": "https://www.zenginkyo.or.jp/abstract/outline/organization/member-01/"
+        },
+        {
+          "name": "ソニー銀行",
+          "url": "https://www.zenginkyo.or.jp/abstract/outline/organization/member-01/"
+        },
+        {
+          "name": "PayPay銀行",
+          "url": "https://www.paypay-bank.co.jp/"
+        },
+        {
+          "name": "auじぶん銀行",
+          "url": "https://www.jibunbank.co.jp/"
+        },
+        {
+          "name": "ドコモSMTBネット銀行",
+          "url": "https://www.netbk.co.jp/contents/company/press/2025/1219_004783.html"
+        }
+      ]
+    }
+  ],
+  "facts": [],
+  "signals": [
+    {
+      "text": "三菱UFJ銀行の子会社が2026年9月24日に銀行業の営業免許を取得し「三菱UFJエムット銀行」に商号変更。サービス名「エムットバンク」として2027年1〜3月頃のサービス開始を予定（MUFG・三菱UFJ銀行プレスリリース）。",
+      "url": "https://www.mufg.jp/dam/pressrelease/2026/pdf/news-20260924-001_ja.pdf"
+    },
+    {
+      "text": "住信SBIネット銀行は2025年10月1日にNTTドコモの連結子会社となり、2026年8月3日付で「ドコモSMTBネット銀行」に商号変更、個人向けブランドを「ドコモの銀行」に統合。通信キャリア系の金融事業拡大の動き。",
+      "url": "https://www.netbk.co.jp/contents/company/press/2025/1219_004783.html"
+    }
+  ],
+  "sources": [
+    {
+      "name": "全国銀行協会 会員一覧",
+      "url": "https://www.zenginkyo.or.jp/abstract/outline/organization/member-01/"
+    },
+    {
+      "name": "信託協会 加盟会社一覧",
+      "url": "https://www.shintaku-kyokai.or.jp/profile/member_companies.html"
+    },
+    {
+      "name": "生命保険協会 会員会社一覧",
+      "url": "https://www.seiho.or.jp/member/list/"
+    },
+    {
+      "name": "日本損害保険協会 会員会社一覧",
+      "url": "https://www.sonpo.or.jp/member/link/member.html"
+    },
+    {
+      "name": "日本証券業協会 会員名簿（東京地区）",
+      "url": "https://www.jsda.or.jp/kyoukaiin/kyoukaiin/meibo/02.html"
+    },
+    {
+      "name": "みずほ証券 新卒募集コース・募集要項",
+      "url": "https://career.mizuho-sc.com/new_graduate/recruit/requirements.html"
+    },
+    {
+      "name": "ドコモSMTBネット銀行 プレスリリース（ドコモの銀行）",
+      "url": "https://www.netbk.co.jp/contents/company/press/2026/0709_006011.html"
+    },
+    {
+      "name": "三菱UFJ銀行 ニュースリリース（エムット銀行）",
+      "url": "https://www.bk.mufg.jp/news/news2026/pdf/news0924.pdf"
+    }
+  ],
+  "cautions": [
+    "みずほフィナンシャルグループ・みずほ信託銀行・損保ジャパン・楽天銀行・ソニー銀行の公式サイトは取得できなかった（アクセス拒否/タイムアウト）ため、各業界団体の会員一覧で所属を確認し、そのURLを記載している。",
+    "旧社名に注意：住信SBIネット銀行→ドコモSMTBネット銀行（2026年8月3日）、三井住友トラスト・ホールディングス→三井住友トラストグループ（全銀協・信託協会の表記）、auカブコム証券→三菱UFJ eスマート証券（日本証券業協会名簿の表記）。",
+    "平均年間給与・採用人数などの数値は一次資料で確認できなかったため掲載していない。",
+    "みずほ証券の採用サイトには〈みずほ〉グループの「4社合同 新卒採用サイト」へのリンクがあるが、合同サイト（mizuho-fg.co.jp）は取得できなかったため詳細未確認。"
+  ]
+}

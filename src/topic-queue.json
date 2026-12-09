@@ -269,6 +269,55 @@
       "coverStyle": "impact"
     },
     {
+      "id": 125,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・金融業界】メガバンク・証券・保険・ネット銀行はどう違う？6つのグループのカオスマップ一覧と新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "金融",
+      "dataFile": "data/shinsotsu/maps/finance.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "全国銀行協会 会員一覧",
+          "url": "https://www.zenginkyo.or.jp/abstract/outline/organization/member-01/"
+        },
+        {
+          "name": "信託協会 加盟会社一覧",
+          "url": "https://www.shintaku-kyokai.or.jp/profile/member_companies.html"
+        },
+        {
+          "name": "生命保険協会 会員会社一覧",
+          "url": "https://www.seiho.or.jp/member/list/"
+        },
+        {
+          "name": "日本損害保険協会 会員会社一覧",
+          "url": "https://www.sonpo.or.jp/member/link/member.html"
+        },
+        {
+          "name": "日本証券業協会 会員名簿（東京地区）",
+          "url": "https://www.jsda.or.jp/kyoukaiin/kyoukaiin/meibo/02.html"
+        },
+        {
+          "name": "みずほ証券 新卒募集コース・募集要項",
+          "url": "https://career.mizuho-sc.com/new_graduate/recruit/requirements.html"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/finance.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
       "id": 123,
       "series": "shinsotsu-map",
       "status": "pending",
@@ -359,6 +408,55 @@
         }
       ],
       "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/venture.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 126,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・M&A業界】仲介・FAS・投資銀行・PEファンドの違いは？4つのグループのカオスマップ一覧と新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "M&A",
+      "dataFile": "data/shinsotsu/maps/ma.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "日本M&AセンターHD IR情報",
+          "url": "https://www.nihon-ma.co.jp/ir/"
+        },
+        {
+          "name": "M&Aキャピタルパートナーズ 選ばれる理由",
+          "url": "https://www.ma-cp.com/about/"
+        },
+        {
+          "name": "M&Aキャピタルパートナーズ 採用情報",
+          "url": "https://www.ma-cp.com/recruit/"
+        },
+        {
+          "name": "ストライクグループ IR",
+          "url": "https://www.strike.co.jp/ir/"
+        },
+        {
+          "name": "クオンツ総研HD IR情報",
+          "url": "https://masouken.com/ir"
+        },
+        {
+          "name": "三菱UFJモルガン・スタンレー証券 投資銀行部門（採用）",
+          "url": "https://www.sc.mufg.jp/company/recruit/basic/business/business02.html"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/ma.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる",
       "affiliateTags": [
         "shinsotsu"
       ],
