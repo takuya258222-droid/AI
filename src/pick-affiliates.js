@@ -18,12 +18,20 @@ const DEFAULT_TAGS = {
 };
 const tags = art.affiliateTags?.length ? art.affiliateTags : (DEFAULT_TAGS[art.series] || ['general-agent']);
 const n = art.hub ? 5 : (cfg.affiliatePolicy?.perStage?.[art.stage] ?? 2);
+// 新卒シリーズは在学生（UZUZ新卒）と既卒・第二新卒（UZUZ第二新卒）の両方を必ず載せる【指定 2026-12】
+const isShinsotsu = /^shinsotsu-/.test(art.series || '') || tags.includes('shinsotsu');
+const nn = isShinsotsu ? Math.max(n, 2) : n;
 const ranked = Object.entries(cfg.affiliateLinks)
   .filter(([, p]) => p.noteDomainAllowed !== false && p.url)
   .map(([key, p]) => ({ key, p, score: (p.reward || 0) * (p.approval ?? 0.3) * (p.boost ?? 1) * ((p.tags || []).some(t => tags.includes(t)) ? 1 : 0) }))
   .filter(x => x.score > 0)
   .sort((a, b) => b.score - a.score)
-  .slice(0, n);
+  .slice(0, nn);
+if (isShinsotsu) {
+  const must = ['uzuz-shinsotsu', 'uzuz'].filter(k => cfg.affiliateLinks[k]?.url).map(k => ({ key: k, p: cfg.affiliateLinks[k], score: 0 }));
+  const rest = ranked.filter(r => !must.some(m => m.key === r.key) && r.key !== 'uzuzit');
+  ranked.splice(0, ranked.length, ...must, ...rest.slice(0, Math.max(0, nn - must.length)));
+}
 art.affiliateLinks = ranked.map(({ key, p }) => ({ text: `${p.name}｜${p.cta || '無料で相談する'}`, url: p.url, key, fitFor: p.fitFor, notFor: p.notFor }));
 fs.writeFileSync(artPath, JSON.stringify(art, null, 2));
 for (const r of ranked) console.log(`${r.key.padEnd(12)} score ${Math.round(r.score)}  向く: ${r.p.fitFor} / 向かない: ${r.p.notFor}`);
