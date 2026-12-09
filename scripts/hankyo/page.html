@@ -113,6 +113,8 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
 .tbl td.win{color:var(--green);font-weight:800}
 .tbl tr.tot td{background:#f7f8fb;font-weight:700}
 .wrap{overflow-x:auto;margin-bottom:18px}
+.bar2{height:12px;border-radius:6px;background:var(--navy);opacity:.85}
+#sum .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#1d2433;color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;z-index:60;opacity:0;transition:.2s;pointer-events:none}
 .toast.show{opacity:1}
 .loading{padding:60px 0;text-align:center;color:var(--sub)}
@@ -131,7 +133,7 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
 <header>
   <h1>反響管理<span class="sub">掘り起こし｜アンケート・案件サイト</span></h1>
   <span id="loaded" style="font-size:11px;opacity:.7"></span>
-  <span class="seg"><button class="on" data-view="board">カンバン</button><button data-view="sum">配信効果</button></span>
+  <span class="seg"><button class="on" data-view="board">カンバン</button><button data-view="sum">ダッシュボード</button></span>
   <a class="btn pri" id="digBtn" target="_blank" style="text-decoration:none">Duoで掘り起こし</a>
   <a class="btn ghost" id="reload" target="_top" style="text-decoration:none">更新</a>
 </header>
@@ -238,11 +240,11 @@ function render(){
   const today=items.filter(x=>isNew(x.at)).length;
   $('stats').innerHTML=[
     ['反響',items.length,''],['有効',live.length,''],['未接触',(by['未接触']||[]).length,'warn'],['24時間以内',today,''],
-    ['アテンド以降',live.filter(x=>['アテンド','FIX','実施','内定','入職'].includes(x.status)).length,''],['対象外・NG',out.length,'']]
+    ['アテンド以降',live.filter(x=>['アテンド','FIX','実施','内定','入職'].includes(x.status)).length,''],['対象外・離脱',out.length,'']]
    .map(([l,n,c])=>`<div class="stat ${c}"><b>${n}</b><span>${l}</span></div>`).join('');
   let html=cols.map(c=>colHtml(c,by[c]||[],false)).join('');
   if(S.showOut) html+=outs.map(c=>colHtml(c,by[c]||[],true)).join('');
-  else html+=`<div class="col out" style="flex-basis:170px;cursor:pointer" id="openOut"><h2>対象外・NG <span class="cnt">${out.length}</span></h2><div class="empty">タップで表示<br>${outs.map(c=>esc(c)+' '+(by[c]||[]).length).join('<br>')}</div></div>`;
+  else html+=`<div class="col out" style="flex-basis:170px;cursor:pointer" id="openOut"><h2>対象外・離脱 <span class="cnt">${out.length}</span></h2><div class="empty">タップで表示<br>${outs.map(c=>esc(c)+' '+(by[c]||[]).length).join('<br>')}</div></div>`;
   $('board').innerHTML=html;
   $('outToggle').classList.toggle('on',S.showOut);
 }
@@ -282,6 +284,7 @@ function save(x,patch,msg){
   catch(e){clearTimeout(timer);viaForm()}
 }
 document.addEventListener('click',e=>{
+  const kc=e.target.closest('[data-k]');if(kc){K[kc.dataset.k]=kc.dataset.v;loadSum();return}
   const s=e.target.closest('[data-src]');if(s){S.src=s.dataset.src;buildStatic();render();return}
   const b=e.target.closest('[data-br]');if(b){S.br=b.dataset.br;buildStatic();render();return}
   if(e.target.closest('#openOut')||e.target.closest('#outToggle')){S.showOut=!S.showOut;render();if(S.showOut)setTimeout(()=>$('board').scrollTo({left:9e4,behavior:'smooth'}),50);return}
@@ -309,9 +312,46 @@ document.addEventListener('dragleave',e=>{const col=e.target.closest('[data-col]
 document.addEventListener('drop',e=>{const col=e.target.closest('[data-col]');document.querySelectorAll('.col.drop').forEach(x=>x.classList.remove('drop'));if(!col||!dragKey)return;e.preventDefault();
   const x=find(dragKey);dragKey=null;const to=col.dataset.col;if(x&&x.status!==to)save(x,{status:to},x.name+' → '+to)});
 const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
+const K={br:'',src:''};
+const REACH={'未接触':0,'過去譲渡済み':0,'接触済':1,'アテンドNG':1,'アテンド':2,'FIXキャンセル':3,'実施キャンセル':3,'FIX':3,'実施':4,'内定辞退':5,'入職キャンセル':5,'内定':5,'入職':6};
+const STAGES=['接触','アテンド','FIX','実施','内定','入職'];
+function funnel(list){
+  const valid=list.filter(x=>x.status!=='対象外');
+  const reach=STAGES.map((_,i)=>valid.filter(x=>(REACH[x.status]||0)>=i+1).length);
+  return {all:list.length,valid:valid.length,reach};
+}
+function kpiHtml(){
+  const all=S.data.items;
+  const list=all.filter(x=>(!K.br||x.branch===K.br)&&(!K.src||x.src===K.src));
+  const f=funnel(list);
+  const chips=(lbl,key,opts)=>'<div class="row" style="margin-bottom:8px"><span class="lbl">'+lbl+'</span>'+opts.map(([v,l])=>`<span class="chip ${K[key]===v?'on':''}" data-k="${key}" data-v="${v}">${l}</span>`).join('')+'</div>';
+  const rows=[['反響',f.all,'—','—'],['有効対象',f.valid,pct(f.valid,f.all),'100.0%']]
+    .concat(STAGES.map((n,i)=>[n,f.reach[i],pct(f.reach[i],i?f.reach[i-1]:f.valid),pct(f.reach[i],f.valid)]));
+  const max=Math.max(1,f.all);
+  const funnelTbl='<div class="wrap"><table class="tbl"><tr><th>段階</th><th style="text-align:left;width:38%"></th><th>件数</th><th>前の段階から</th><th>有効対象から</th></tr>'+
+    rows.map((r,i)=>`<tr class="${i===1?'tot':''}"><td>${r[0]}</td><td style="text-align:left"><div class="bar2" style="width:${Math.max(2,r[1]/max*100)}%"></div></td><td><b>${r[1]}</b></td><td>${r[2]}</td><td>${r[3]}</td></tr>`).join('')+'</table></div>';
+  const cnt=fn=>list.filter(fn).length;
+  const out=list.filter(x=>x.status==='対象外');
+  const drops=[['対象外（年齢NG）',out.filter(x=>x.reasons.includes('年齢NG')).length],['対象外（週2以下）',out.filter(x=>x.reasons.includes('週2以下')).length],
+    ['対象外（人物NG）',out.filter(x=>x.reasons.includes('人物NG')).length],['対象外（譲渡関連）',out.filter(x=>x.reasons.includes('譲渡')).length],
+    ['対象外（手動・その他）',out.filter(x=>!x.reasons.length).length],
+    ['アテンドNG',cnt(x=>x.status==='アテンドNG')],['FIXキャンセル',cnt(x=>x.status==='FIXキャンセル')],['実施キャンセル',cnt(x=>x.status==='実施キャンセル')],
+    ['内定辞退',cnt(x=>x.status==='内定辞退')],['入職キャンセル',cnt(x=>x.status==='入職キャンセル')],['過去譲渡済み',cnt(x=>x.status==='過去譲渡済み')],['未接触のまま',cnt(x=>x.status==='未接触')]];
+  const dropTbl='<div class="wrap"><table class="tbl"><tr><th>離脱・止まっているところ</th><th>件数</th><th>反響に対して</th></tr>'+drops.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td><td>${pct(d[1],f.all)}</td></tr>`).join('')+'</table></div>';
+  const cmp=(title,groups)=>'<h2>'+title+'</h2><div class="wrap"><table class="tbl"><tr><th>'+title.replace('ごと','')+'</th><th>反響</th><th>有効対象</th><th>接触率</th><th>アテンド率</th><th>FIX率</th><th>実施率</th><th>内定率</th><th>入職率</th></tr>'+
+    groups.map(([name,l,tot])=>{const g=funnel(l);return `<tr class="${tot?'tot':''}"><td>${name}</td><td>${g.all}</td><td>${g.valid}</td>`+g.reach.map(n=>`<td>${pct(n,g.valid)}</td>`).join('')+'</tr>'}).join('')+'</table></div>';
+  const bySrc=K.src?all.filter(x=>x.src===K.src):all, byBr=K.br?all.filter(x=>x.branch===K.br):all;
+  return `<h2>反響のKPI</h2><div class="note">率はすべて「有効対象（反響 − 対象外）」を分母にしています。アテンドNG・キャンセル・辞退は、そこまで進んだ人として数えます（例：実施キャンセルはFIXまで）。カード1枚＝1件で、同じ人が2回申し込むと2件です。</div>
+   ${chips('支店','br',[['','すべて']].concat(BR.map(b=>[b,b])))}${chips('反響元','src',[['','すべて'],['アンケート','アンケート'],['案件サイト','案件サイト']])}
+   <div class="stats" style="padding:0 0 12px">${[['反響',f.all],['有効対象',f.valid],['接触率',pct(f.reach[0],f.valid)],['FIX率',pct(f.reach[2],f.valid)],['実施率',pct(f.reach[3],f.valid)],['内定率',pct(f.reach[4],f.valid)],['入職率',pct(f.reach[5],f.valid)]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+   ${funnelTbl}<h2>離脱の内訳</h2>${dropTbl}
+   ${cmp('支店ごと',BR.map(b=>[b,bySrc.filter(x=>x.branch===b)]).filter(g=>g[1].length).concat([['合計',bySrc,true]]))}
+   ${cmp('反響元ごと',['アンケート','案件サイト'].map(n=>[n,byBr.filter(x=>x.src===n)]).concat([['合計',byBr,true]]))}`;
+}
 function loadSum(){renderSum(BOOT.summary||[])}
 function renderSum(rows){
-  if(!rows.length){$('sum').innerHTML='<h2>配信効果（掘り起こしSMS）</h2><div class="note">まだ送信記録がありません。掘り起こしSMSボタンで「送った」を押すと、ここに src ごとの送信数が出ます。</div>';return}
+  const kpi=kpiHtml()+'<div style="height:14px"></div>';
+  if(!rows.length){$('sum').innerHTML=kpi+'<h2>配信効果（掘り起こしSMS）</h2><div class="note">まだ送信記録がありません。掘り起こしSMSボタンで「送った」を押すと、ここに src ごとの送信数が出ます。</div>';return}
   const T=r=>r.reduce((a,x)=>({sent:a.sent+x.sent,entries:a.entries+x.entries,stops:a.stops+x.stops}),{sent:0,entries:0,stops:0});
   const line=(l1,l2,x,cls)=>`<tr class="${cls||''}"><td>${l1}</td><td>${l2}</td><td>${x.sent}</td><td>${x.entries}</td><td>${pct(x.entries,x.sent)}</td><td>${x.stops}</td><td>${pct(x.stops,x.sent)}</td></tr>`;
   const head='<tr><th>エリア</th><th>層</th><th>送信</th><th>エントリー</th><th>エントリー率</th><th>停止</th><th>停止率</th></tr>';
@@ -323,7 +363,7 @@ function renderSum(rows){
   const all=T(rows),A=T(rows.filter(r=>r.info.ab==='A')),B=T(rows.filter(r=>r.info.ab==='B'));
   const byArea={};rows.forEach(r=>(byArea[r.info.area]=byArea[r.info.area]||[]).push(r));
   const bySeg={};rows.forEach(r=>(bySeg[r.info.seg]=bySeg[r.info.seg]||[]).push(r));
-  $('sum').innerHTML=`<h2>配信効果（掘り起こしSMS）</h2>
+  $('sum').innerHTML=kpi+`<h2>配信効果（掘り起こしSMS）</h2>
    <div class="note">送信数は掘り起こしSMSボタンの「送った」の記録、エントリー数は案件サイトからの申し込み（同じ src・同じ電話番号は1件）、停止数は配信停止ページの受付です。緑の数字は A/B で率が高い方です。</div>
    <div class="stats" style="padding:0 0 12px">${[['送信',all.sent],['エントリー',all.entries],['エントリー率',pct(all.entries,all.sent)],['停止',all.stops],['A案 率',pct(A.entries,A.sent)],['B案 率',pct(B.entries,B.sent)]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
    <h2>A/B 比較</h2><div class="wrap"><table class="tbl"><tr><th>エリア</th><th>層</th><th>A 送信</th><th>A 率</th><th>B 送信</th><th>B 率</th><th>停止率 A/B</th></tr>${ab}</table></div>

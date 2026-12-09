@@ -20,7 +20,7 @@ const STAFF_BASE = ['杉本', '菅沼', '石原', '横山', '鶴田', '馬場', 
 const AGE_LIMIT = 65;
 
 const MAIN_STATUSES = ['未接触', '接触済', 'アテンド', 'FIX', '実施', '内定', '入職'];
-const OUT_STATUSES = ['対象外', 'アテンドNG', '過去譲渡済み'];
+const OUT_STATUSES = ['対象外', 'アテンドNG', 'FIXキャンセル', '実施キャンセル', '内定辞退', '入職キャンセル', '過去譲渡済み'];
 
 const DOMAIN = 'kikari.co.jp';
 
