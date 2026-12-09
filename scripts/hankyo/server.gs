@@ -469,6 +469,40 @@ function appCaseMap_(ids) {
   return found;
 }
 
+/* BO…の案件名：案件検索アプリの公開データから逆引き（アプリ・LPと同じ計算式）。引けた名前は6時間控える */
+const APP_DATA_URL = 'https://takuya258222-droid.github.io/AI/';
+function appCaseId_(name, cat) {
+  const bytes = Utilities.newBlob(String(name || '').normalize('NFKC').trim() + '|' + (cat || '')).getBytes();
+  const M = BigInt('0xFFFFFFFFFFFFFFFF'), P = BigInt('0x100000001B3');
+  let h = BigInt('0xCBF29CE484222325');
+  for (let i = 0; i < bytes.length; i++) { h ^= BigInt(bytes[i] & 255); h = (h * P) & M; }
+  return 'BO' + (h % (BigInt(36) ** BigInt(8))).toString(36).toUpperCase().padStart(8, '0');
+}
+function appCaseNames_(ids) {
+  const out = {};
+  if (!ids.length || typeof BigInt === 'undefined') return out;
+  const cache = CacheService.getScriptCache();
+  const got = cache.getAll(ids.map(function (id) { return 'bn_' + id; }));
+  const need = {}; let miss = 0;
+  ids.forEach(function (id) { const v = got['bn_' + id]; if (v != null) out[id] = v; else { need[id] = 1; miss++; } });
+  if (!miss) return out;
+  try {
+    const html = UrlFetchApp.fetch(APP_DATA_URL, { muteHttpExceptions: true }).getContentText('UTF-8');
+    const st = html.indexOf('const D_KANSAI=');
+    if (st < 0) return out;
+    const en = html.indexOf('}];\n', st);
+    const data = JSON.parse(html.slice(st + 'const D_KANSAI='.length, en + 2));
+    const put = {};
+    data.forEach(function (r) {
+      const id = appCaseId_(r.n, r.cat);
+      if (need[id] && out[id] == null) { out[id] = String(r.n || ''); put['bn_' + id] = out[id]; }
+    });
+    Object.keys(need).forEach(function (id) { if (out[id] == null) put['bn_' + id] = ''; });
+    cache.putAll(put, 21600);
+  } catch (e) { }
+  return out;
+}
+
 function readSheetCases_() {
   // LINE案件登録「エントリー」タブ：a〜 の案件の府県・市区町村・施設名（案件ID＋電話で引く）
   const map = {};
@@ -506,6 +540,7 @@ function readEntries_(ng, saved) {
     rows.push(r);
   }
   const app = appCaseMap_(Object.keys(boIds));
+  const appNames = appCaseNames_(Object.keys(boIds));
   const sheetCases = readSheetCases_();
   return rows.map(function (r) {
     const name = String(g(r, 'name'));
@@ -514,7 +549,9 @@ function readEntries_(ng, saved) {
     const cases = ids.map(function (id) {
       const up = id.toUpperCase();
       const a = /^BO/.test(up) ? app[up] : (sheetCases[id + '|' + telD.replace(/^0/, '')] || sheetCases[id]);
-      return a ? { id: id, pref: a.pref || '', city: a.city || '', job: a.job || '', facility: a.facility || a.type || '' } : { id: id, pref: '', city: '', job: '', facility: '' };
+      const nm = /^BO/.test(up) ? (appNames[up] || '') : '';
+      const fac = [nm || a && a.facility || '', a && !a.facility ? a.type : ''].filter(String).join('／');
+      return a ? { id: id, pref: a.pref || '', city: a.city || '', job: a.job || '', facility: fac } : { id: id, pref: '', city: '', job: '', facility: nm };
     });
     const area = cases.map(function (x) { return String(x.pref) + String(x.city); }).filter(String).join('／');
     const age = ageFrom_(g(r, 'dob'));
