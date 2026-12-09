@@ -65,7 +65,7 @@ input[type=search]{flex:1;min-width:140px}
 @media (max-width:759px){.drawer{left:0;right:0;bottom:0;max-height:92vh;border-radius:18px 18px 0 0}.col{flex-basis:84vw}}
 @media (max-width:759px){
  header{padding:8px 10px;gap:6px}
- header h1{font-size:15px}header .sub,#loaded{display:none}
+ header h1{font-size:15px}header .sub{display:none}#loaded{display:none}
  .seg button{white-space:nowrap;padding:6px 8px}
  #reload,#digBtn{white-space:nowrap;padding:7px 10px}
  #digBtn{font-size:12px}
@@ -183,8 +183,13 @@ const RLABEL={'年齢NG':'対象外（年齢NG）','週2以下':'対象外（週
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
 function isNew(at){const d=new Date(at.split('/').join('-').replace(' ','T')+':00+09:00');return Date.now()-d<864e5}
 const BOOT="__BOOT__";
+let pendingFresh=null;
+function applyFresh(d){BOOT.board=d.board;BOOT.summary=d.summary;S.data=d.board;$('loaded').textContent=d.board.loadedAt+' 時点';buildStatic();render();if(view==='sum')loadSum()}
 function load(){
-  if(BOOT&&BOOT.board){S.data=BOOT.board;$('loaded').textContent=S.data.loadedAt+' 時点';buildStatic();render()}
+  if(BOOT&&BOOT.board){S.data=BOOT.board;$('loaded').textContent=S.data.loadedAt+' 時点';buildStatic();render();
+    if(BOOT.cached){$('loaded').textContent=S.data.loadedAt+' 時点（最新を確認中…）';
+      try{google.script.run.withSuccessHandler(r=>{let d;try{d=JSON.parse(r)}catch(e){return}if(S.cur)pendingFresh=d;else applyFresh(d)})
+        .withFailureHandler(()=>{$('loaded').textContent=S.data.loadedAt+' 時点（「更新」で最新に）'}).getFresh()}catch(e){}}}
   else $('board').innerHTML='<div class="loading" style="width:100%">読み込めませんでした：'+esc(BOOT&&BOOT.error||'')+'<br>右上の「更新」を押してください。</div>';
 }
 function buildStatic(){
@@ -263,7 +268,7 @@ function openCard(key){
   const dl=$('dDel');dl.className='';dl.textContent='この人を一覧から削除（テストなど）';
   $('drawer').classList.add('open');$('shade').classList.add('open');
 }
-function closeD(){$('drawer').classList.remove('open');$('shade').classList.remove('open');S.cur=null}
+function closeD(){$('drawer').classList.remove('open');$('shade').classList.remove('open');S.cur=null;if(pendingFresh){const d=pendingFresh;pendingFresh=null;setTimeout(()=>applyFresh(d),50)}}
 function save(x,patch,msg){
   const prev={status:x.status,staff:x.staff,memo:x.memo};
   Object.assign(x,patch);render();
@@ -329,7 +334,7 @@ function renderSum(rows){
 let view='board';
 document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>{view=b.dataset.view;document.querySelectorAll('[data-view]').forEach(x=>x.classList.toggle('on',x===b));
   const sum=view==='sum';$('sum').style.display=sum?'block':'none';['board','stats'].forEach(id=>$(id).style.display=sum?'none':'');document.querySelector('.bar').style.display=sum?'none':'';if(sum)loadSum()});
-$('reload').href=BOOT.url;
+$('reload').href=BOOT.url+'?fresh=1';
 $('digBtn').href='https:/'+'/first-staffing.duo.arrove.jp/intake#fs_dig=1';
 load();
 </script>

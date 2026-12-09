@@ -34,7 +34,7 @@ function doGet(e) {
   }
   // 最初のデータはページに埋め込む（Googleアカウントを複数ログインしていても表示できるように）
   let boot;
-  try { boot = { board: board_(), summary: summary_(), url: ScriptApp.getService().getUrl() }; }
+  try { boot = bootData_(p.fresh === '1'); boot.url = ScriptApp.getService().getUrl(); }
   catch (err) { boot = { error: String(err && err.message || err), url: ScriptApp.getService().getUrl() }; }
   const html = PAGE_HTML.replace('"__BOOT__"', function () { return JSON.stringify(boot).replace(/</g, '\\u003c'); });
   return HtmlService.createHtmlOutput(html)
@@ -62,6 +62,38 @@ function doPost(e) {
     catch (err) { return HtmlService.createHtmlOutput('ng: ' + String(err && err.message || err)); }
   }
   return api_(p, body);
+}
+
+/* ---------- 表示を速くするための控え（前回の結果をすぐ出し、裏で最新に差し替える） ---------- */
+const CACHE_SEC = 21600;
+function cachePut_(obj) {
+  try {
+    const str = JSON.stringify(obj), c = CacheService.getScriptCache(), n = Math.ceil(str.length / 90000), m = { boot_n: String(n) };
+    for (let i = 0; i < n; i++) m['boot_' + i] = str.substr(i * 90000, 90000);
+    c.putAll(m, CACHE_SEC);
+  } catch (e) { }
+}
+function cacheGet_() {
+  try {
+    const c = CacheService.getScriptCache(), n = Number(c.get('boot_n') || 0);
+    if (!n) return null;
+    const keys = []; for (let i = 0; i < n; i++) keys.push('boot_' + i);
+    const got = c.getAll(keys); let str = '';
+    for (let i = 0; i < n; i++) { if (got['boot_' + i] == null) return null; str += got['boot_' + i]; }
+    return JSON.parse(str);
+  } catch (e) { return null; }
+}
+function freshData_() { const d = { board: board_(), summary: summary_() }; cachePut_(d); return d; }
+function bootData_(force) {
+  if (!force) { const c = cacheGet_(); if (c) { c.cached = true; return c; } }
+  return freshData_();
+}
+function getFresh() { requireStaff_(); return JSON.stringify(freshData_()); }
+function cachePatch_(key, patch, remove) {
+  const c = cacheGet_(); if (!c || !c.board) return;
+  if (remove) c.board.items = c.board.items.filter(function (x) { return x.key !== key; });
+  else c.board.items.forEach(function (x) { if (x.key === key) { ['status', 'staff', 'memo'].forEach(function (k) { if (patch[k] != null) x[k] = patch[k]; }); } });
+  delete c.cached; cachePut_(c);
 }
 
 function isStaff_() {
@@ -573,7 +605,7 @@ function saveItem(key, patch) {
   lock.waitLock(20000);
   try {
     const who = Session.getActiveUser().getEmail();
-    if (key.indexOf('S|') === 0) return saveSurvey_(key, patch);
+    if (key.indexOf('S|') === 0) { const r0 = saveSurvey_(key, patch); cachePatch_(key, patch, false); return r0; }
     const sh = store_();
     const saved = readSaved_();
     const cur = saved[key];
@@ -585,6 +617,7 @@ function saveItem(key, patch) {
       now, who];
     if (cur) sh.getRange(cur.row, 1, 1, 6).setValues([rowVals]);
     else sh.appendRow(rowVals);
+    cachePatch_(key, patch, false);
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
@@ -610,6 +643,7 @@ function hideItem(key, name) {
   lock.waitLock(20000);
   try {
     hiddenTab_().appendRow([key, String(name || ''), Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm'), Session.getActiveUser().getEmail()]);
+    cachePatch_(key, null, true);
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
