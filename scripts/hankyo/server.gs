@@ -31,7 +31,12 @@ function doGet(e) {
   if (!isStaff_()) {
     return HtmlService.createHtmlOutput('<p style="font-family:sans-serif;padding:24px">社内アカウント（@' + DOMAIN + '）でログインして、社内用のURLから開いてください。</p>');
   }
-  return HtmlService.createHtmlOutput(PAGE_HTML)
+  // 最初のデータはページに埋め込む（Googleアカウントを複数ログインしていても表示できるように）
+  let boot;
+  try { boot = { board: board_(), summary: summary_(), url: ScriptApp.getService().getUrl() }; }
+  catch (err) { boot = { error: String(err && err.message || err), url: ScriptApp.getService().getUrl() }; }
+  const html = PAGE_HTML.replace('"__BOOT__"', function () { return JSON.stringify(boot).replace(/</g, '\\u003c'); });
+  return HtmlService.createHtmlOutput(html)
     .setTitle('反響管理（掘り起こし）')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, viewport-fit=cover')
     .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
@@ -42,6 +47,11 @@ function doPost(e) {
   let body = null;
   try { body = JSON.parse((e.postData && e.postData.contents) || 'null'); } catch (err) { body = null; }
   if (p.action === 'stop') return stopPost_(p, body);
+  if (p.action === 'save') {
+    // 画面からの保存（フォーム送信の予備経路）
+    try { saveItem(p.key, JSON.parse(p.patch)); return HtmlService.createHtmlOutput('ok'); }
+    catch (err) { return HtmlService.createHtmlOutput('ng: ' + String(err && err.message || err)); }
+  }
   return api_(p, body);
 }
 
