@@ -687,6 +687,7 @@ function readSaved_() {
 /* 同じ電話番号の人を1枚にまとめる。表示は一番新しい反響、ステータスは一番進んでいるものを採用 */
 const REACH_ = { '未接触': 0, '過去譲渡済み': 0, '対象外': 0, '接触済': 1, 'アテンドNG': 1, 'アテンド': 2, 'FIX NG': 2, '実施キャンセル': 3, 'FIX': 3, '実施': 4, '内定NG': 4, '内定辞退': 5, '入職キャンセル': 5, '内定': 5, '入職': 6 };
 function mergePeople_(list) {
+  list.forEach(function (x) { if (x.status === 'FIXキャンセル') x.status = 'FIX NG'; }); // 旧名を読み替える
   list.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   const groups = {}, order = [];
   list.forEach(function (x, i) {
