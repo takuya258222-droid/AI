@@ -159,7 +159,7 @@ function summary_() {
     .sort(function (a, b) { return a.src < b.src ? -1 : 1; });
 }
 
-function getSummary() { requireStaff_(); return summary_(); }
+function getSummary() { requireStaff_(); return JSON.stringify(summary_()); }
 
 /* ---------- 配信停止ページ ---------- */
 function stopPage_(p) {
@@ -447,8 +447,9 @@ function readSaved_() {
 }
 
 /* ---------- 画面から呼ぶ ---------- */
-function getBoard() {
-  requireStaff_();
+function getBoard() { requireStaff_(); return JSON.stringify(board_()); }
+
+function board_() {
   const ng = readNg_();
   const saved = readSaved_();
   const s = readSurvey_(ng);
@@ -515,7 +516,7 @@ function saveSurvey_(key, patch) {
 
 /* 動作確認用：件数と支店の振り分けをログに出す */
 function checkBoard() {
-  const b = getBoard();
+  const b = board_();
   const cnt = {};
   b.items.forEach(function (x) { const k = x.src + '/' + x.branch + '/' + x.status; cnt[k] = (cnt[k] || 0) + 1; });
   Logger.log(JSON.stringify({ total: b.items.length, cnt: cnt }, null, 1));
