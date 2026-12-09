@@ -237,6 +237,90 @@
       "skipReason": "2026-12-09: id57（12/8公開）の■3が同じ1月の応募+27.3ptを扱っていて重複"
     },
     {
+      "id": 116,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒】学歴フィルターは本当にある？就活経験者の44.3%が「感じた」｜大卒・院卒は45.5%、3年で3.9ポイント増",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "basis": "新卒シリーズ『就活のリアル』：就活生の本音の関心（学歴・大手・面接・お金）。UZUZ単価アップに合わせて優先",
+      "sources": [
+        {
+          "name": "連合 就職差別に関する調査2026",
+          "url": "https://www.jtuc-rengo.or.jp/info/chousa/data/20260521.pdf"
+        }
+      ],
+      "dataKey": "gakurekiFilter",
+      "writeNote": "数字は data/shinsotsu/hot-topics.json の gakurekiFilter（と industry-data.json）からだけ使い、出典名を本文に書く。構成：①結論（あると感じた人は半分弱、増えている）②学歴別の数字（bars）③学歴フィルターの定義と、見分けるサイン（説明会の予約枠など一般論の範囲）④フィルターがあっても取れる手（OB・OG訪問、中堅企業・規模別の求人数＝jobOpenings27、既卒・第二新卒での再挑戦）。企業名・大学名のランキングや『◯◯大以下は無理』のような断定は書かない。最後の節で『入社後に合わなかったら第二新卒・既卒でも動ける』を示し、UZUZを第二新卒・既卒向けと正直に紹介する。体験談・会社名は作らない",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 117,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒】大手企業の求人は全体の7%だけ｜5,000人以上の企業5.5万人・300人未満38.5万人、規模で初任給は2.8万円違う",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "basis": "新卒シリーズ『就活のリアル』：就活生の本音の関心（学歴・大手・面接・お金）。UZUZ単価アップに合わせて優先",
+      "sources": [
+        {
+          "name": "リクルートワークス研究所 ワークス大卒求人倍率調査（2027年卒）",
+          "url": "https://www.works-i.com/surveys/item/260423_recruitment_saiyo_ratio.pdf"
+        }
+      ],
+      "dataKey": "jobOpenings27",
+      "writeNote": "数字は data/shinsotsu/hot-topics.json の jobOpenings27（と industry-data.json）からだけ使い、出典名を本文に書く。求人倍率の規模別は2027年卒から非公表なので書かない（caution）。求人数の規模別（bars）、初任給の規模別（column）、3年以内離職率の規模別（industry-data.json の turnoverBySizeUniv）を並べ、『大手だけを狙う』以外の選び方を示す。最後の節で『入社後に合わなかったら第二新卒・既卒でも動ける』を示し、UZUZを第二新卒・既卒向けと正直に紹介する。体験談・会社名は作らない",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 118,
+      "series": "shinsotsu-industry",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒】大学院に行くと得？初任給は院卒29.9万円・学部卒26.2万円、30代前半の年収は710万円と564万円",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "bars",
+        "column"
+      ],
+      "basis": "新卒シリーズ『就活のリアル』：就活生の本音の関心（学歴・大手・面接・お金）。UZUZ単価アップに合わせて優先",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        }
+      ],
+      "dataKey": "payByEducation",
+      "writeNote": "数字は data/shinsotsu/hot-topics.json の payByEducation（と industry-data.json）からだけ使い、出典名を本文に書く。高卒・専門・大卒・院卒の初任給（bars）と年齢別年収（line）。caution の通り因果は言わない。院進のコスト（学費・2年分の収入）は出典を確認できた数字だけ。最後の節で『入社後に合わなかったら第二新卒・既卒でも動ける』を示し、UZUZを第二新卒・既卒向けと正直に紹介する。体験談・会社名は作らない",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
       "id": 98,
       "series": "shinsotsu-industry",
       "status": "pending",
@@ -272,29 +356,30 @@
       "firstPersonAllowed": false
     },
     {
-      "id": 112,
-      "series": "career-stories",
+      "id": 119,
+      "series": "shinsotsu-industry",
       "status": "pending",
       "priority": "S",
-      "title": "新卒3年以内に辞める人は31.2%｜1年目10.9%・会社の規模で24%〜58%まで差がつく早見表",
-      "template": "B",
-      "stage": "比較検討",
+      "title": "【就活】面接で「転勤できる？」41.7%、戸籍謄本を求められた39.1%｜聞かれやすい“グレーな質問”と答え方",
+      "template": "C",
+      "stage": "潜在",
       "images": [
         "bars",
-        "checklist"
+        "column"
       ],
-      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "basis": "新卒シリーズ『就活のリアル』：就活生の本音の関心（学歴・大手・面接・お金）。UZUZ単価アップに合わせて優先",
       "sources": [
         {
-          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
-          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+          "name": "連合 就職差別に関する調査2026",
+          "url": "https://www.jtuc-rengo.or.jp/info/chousa/data/20260521.pdf"
         },
         {
-          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
-          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+          "name": "厚生労働省 公正な採用選考の基本",
+          "url": "https://www.mhlw.go.jp/www2/topics/topics/saiyo/saiyo1.htm"
         }
       ],
-      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。1年目・2年目・3年目の離職率と事業所規模別。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "dataKey": "interviewIssues",
+      "writeNote": "数字は data/shinsotsu/hot-topics.json の interviewIssues（と industry-data.json）からだけ使い、出典名を本文に書く。厚労省ページを開いて『本人に責任のない事項・本来自由であるべき事項』を確認してから書く。答え方は一般的な対応の範囲（相談先：ハローワーク・大学のキャリアセンター）。最後の節で『入社後に合わなかったら第二新卒・既卒でも動ける』を示し、UZUZを第二新卒・既卒向けと正直に紹介する。体験談・会社名は作らない",
       "affiliateTags": [
         "shinsotsu"
       ],
@@ -337,29 +422,26 @@
       "firstPersonAllowed": false
     },
     {
-      "id": 113,
-      "series": "career-stories",
+      "id": 120,
+      "series": "shinsotsu-industry",
       "status": "pending",
       "priority": "S",
-      "title": "第二新卒の転職はいつ動く？入社1年目・2年目・3年目で変わる選択肢と準備チェックリスト",
-      "template": "B",
-      "stage": "比較検討",
+      "title": "【就活】企業にSNSを調べられた人は21.8%、3年で11.1ポイント増｜AI面接の経験者は20.6%、就活の新しい常識",
+      "template": "C",
+      "stage": "潜在",
       "images": [
         "bars",
-        "checklist"
+        "column"
       ],
-      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "basis": "新卒シリーズ『就活のリアル』：就活生の本音の関心（学歴・大手・面接・お金）。UZUZ単価アップに合わせて優先",
       "sources": [
         {
-          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
-          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
-        },
-        {
-          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
-          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+          "name": "連合 就職差別に関する調査2026",
+          "url": "https://www.jtuc-rengo.or.jp/info/chousa/data/20260521.pdf"
         }
       ],
-      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。離職率の年次データ＋準備手順。体験談は書かない。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "dataKey": "interviewIssues",
+      "writeNote": "数字は data/shinsotsu/hot-topics.json の interviewIssues（と industry-data.json）からだけ使い、出典名を本文に書く。SNS調査とAI面接の数字（bars）。AI選考の印象はよい29.4%・よくない27.1%と拮抗。対策は一般論（公開範囲の見直し等）。煽らない。最後の節で『入社後に合わなかったら第二新卒・既卒でも動ける』を示し、UZUZを第二新卒・既卒向けと正直に紹介する。体験談・会社名は作らない",
       "affiliateTags": [
         "shinsotsu"
       ],
@@ -402,29 +484,30 @@
       "firstPersonAllowed": false
     },
     {
-      "id": 114,
-      "series": "career-stories",
+      "id": 121,
+      "series": "shinsotsu-industry",
       "status": "pending",
       "priority": "S",
-      "title": "既卒で就活を続ける人のための手順｜卒業後3年以内は新卒枠で応募できるルールと動き方",
-      "template": "B",
-      "stage": "比較検討",
+      "title": "【27卒】初任給の平均は23.7万円？26.2万円？調査で3万円違う理由と、規模・学歴・業界での差の早見表",
+      "template": "C",
+      "stage": "潜在",
       "images": [
         "bars",
-        "checklist"
+        "column"
       ],
-      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "basis": "新卒シリーズ『就活のリアル』：就活生の本音の関心（学歴・大手・面接・お金）。UZUZ単価アップに合わせて優先",
       "sources": [
         {
-          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
-          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+          "name": "リクルートワークス研究所 ワークス大卒求人倍率調査（2027年卒）",
+          "url": "https://www.works-i.com/surveys/item/260423_recruitment_saiyo_ratio.pdf"
         },
         {
-          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
-          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+          "name": "厚生労働省 令和7年賃金構造基本統計調査",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
         }
       ],
-      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。厚労省の青少年雇用機会確保指針（卒業後3年以内は新卒扱いの努力義務）を出典で確認してから書く。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "dataKey": "startingPayDefinitions",
+      "writeNote": "数字は data/shinsotsu/hot-topics.json の startingPayDefinitions（と industry-data.json）からだけ使い、出典名を本文に書く。2つの調査の違いを表で説明し、規模別（jobOpenings27）・学歴別（payByEducation）・業界別（industry-data.json）の初任給を早見表に。手取りの金額は社会保険料率などを出典で確認できた場合のみ。最後の節で『入社後に合わなかったら第二新卒・既卒でも動ける』を示し、UZUZを第二新卒・既卒向けと正直に紹介する。体験談・会社名は作らない",
       "affiliateTags": [
         "shinsotsu"
       ],
@@ -467,34 +550,31 @@
       "firstPersonAllowed": false
     },
     {
-      "id": 115,
-      "series": "career-stories",
+      "id": 122,
+      "series": "shinsotsu-industry",
       "status": "pending",
       "priority": "S",
-      "title": "業界で離職率は5倍違う｜電気・ガス11.8%からホテル・飲食49.9%まで、大卒3年以内離職率を全業界で一覧",
-      "template": "B",
-      "stage": "比較検討",
+      "title": "【27卒】大卒の初任給は男26.5万円・女26.0万円でほぼ同じ｜なのに30代前半の年収は608万円と496万円、差が開く理由",
+      "template": "C",
+      "stage": "潜在",
       "images": [
         "bars",
-        "checklist"
+        "column"
       ],
-      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "basis": "新卒シリーズ『就活のリアル』：就活生の本音の関心（学歴・大手・面接・お金）。UZUZ単価アップに合わせて優先",
       "sources": [
         {
-          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "name": "厚生労働省 令和7年賃金構造基本統計調査",
           "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
-        },
-        {
-          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
-          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
         }
       ],
-      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。industry-data.json の全業界の y3 を bars で並べる。ハブ記事として各業界記事にリンク（公開済みのもの）。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "dataKey": "payByEducation",
+      "writeNote": "数字は data/shinsotsu/hot-topics.json の payByEducation（と industry-data.json）からだけ使い、出典名を本文に書く。caution に従い、差の要因は統計から言える範囲（職種・勤続・働き方の違いを含む平均）に留める。決めつけない。女性向けの選択肢（両立支援が数字で見える会社の探し方：女性活躍推進企業データベースなど公的なもの）は出典を確認して書く。最後の節で『入社後に合わなかったら第二新卒・既卒でも動ける』を示し、UZUZを第二新卒・既卒向けと正直に紹介する。体験談・会社名は作らない",
       "affiliateTags": [
         "shinsotsu"
       ],
       "paidUpsell": null,
-      "hub": true,
+      "hub": false,
       "firstPersonAllowed": false
     },
     {
@@ -835,6 +915,130 @@
       ],
       "paidUpsell": null,
       "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 112,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "S",
+      "title": "新卒3年以内に辞める人は31.2%｜1年目10.9%・会社の規模で24%〜58%まで差がつく早見表",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "checklist"
+      ],
+      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。1年目・2年目・3年目の離職率と事業所規模別。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 113,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "S",
+      "title": "第二新卒の転職はいつ動く？入社1年目・2年目・3年目で変わる選択肢と準備チェックリスト",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "checklist"
+      ],
+      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。離職率の年次データ＋準備手順。体験談は書かない。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 114,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "S",
+      "title": "既卒で就活を続ける人のための手順｜卒業後3年以内は新卒枠で応募できるルールと動き方",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "checklist"
+      ],
+      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。厚労省の青少年雇用機会確保指針（卒業後3年以内は新卒扱いの努力義務）を出典で確認してから書く。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 115,
+      "series": "career-stories",
+      "status": "pending",
+      "priority": "S",
+      "title": "業界で離職率は5倍違う｜電気・ガス11.8%からホテル・飲食49.9%まで、大卒3年以内離職率を全業界で一覧",
+      "template": "B",
+      "stage": "比較検討",
+      "images": [
+        "bars",
+        "checklist"
+      ],
+      "basis": "新卒・第二新卒向け（UZUZ優先）。夜枠用",
+      "sources": [
+        {
+          "name": "厚生労働省 令和7年賃金構造基本統計調査（新規学卒者・産業大分類）",
+          "url": "https://www.e-stat.go.jp/stat-search/files?toukei=00450091&tstat=000001011429"
+        },
+        {
+          "name": "厚生労働省 新規学卒就職者の離職状況（令和5年3月卒業者）",
+          "url": "https://www.mhlw.go.jp/stf/houdou/0000177553_00011.html"
+        }
+      ],
+      "writeNote": "数字は data/shinsotsu/industry-data.json と出典ページで確認できたものだけ。架空の体験談・一人称は書かない。industry-data.json の全業界の y3 を bars で並べる。ハブ記事として各業界記事にリンク（公開済みのもの）。UZUZは第二新卒・既卒向けと正直に紹介する",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": true,
       "firstPersonAllowed": false
     },
     {
