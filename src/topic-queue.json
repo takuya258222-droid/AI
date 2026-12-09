@@ -207,7 +207,7 @@
     {
       "id": 60,
       "series": "career-stories",
-      "status": "pending",
+      "status": "skipped",
       "priority": "S",
       "months": [
         12,
@@ -233,7 +233,8 @@
       ],
       "paidUpsell": "P1",
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "skipReason": "2026-12-09: id57（12/8公開）の■3が同じ1月の応募+27.3ptを扱っていて重複"
     },
     {
       "id": 87,
@@ -1011,7 +1012,7 @@
     {
       "id": 77,
       "series": "ai-career",
-      "status": "pending",
+      "status": "published",
       "priority": "B",
       "months": [
         1,
@@ -1048,7 +1049,12 @@
       "affiliateTags": [],
       "paidUpsell": "P3",
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-09",
+      "publishedTitle": "【事務・エンジニア】AIに奪われると思う仕事の一覧。不安は65.8%なのに、対策している人は25.6%だけ｜別調査23.2%との違いも",
+      "url": "https://note.com/wise_ivy1277/n/n719c12de696d",
+      "coverStyle": "light",
+      "note": "P3の有料下書きは今週すでにP5を作ったので見送り（週1本まで）"
     },
     {
       "id": 78,

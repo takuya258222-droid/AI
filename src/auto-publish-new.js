@@ -376,6 +376,7 @@ async function main() {
   }
 
   // Publish
+  let published = true;
   console.log("\nPublishing...");
   const publishBtn = page.locator('button').filter({ hasText: /投稿する|更新する/ }).first();
   if (await publishBtn.count() > 0) {
@@ -394,8 +395,15 @@ async function main() {
         await sleep(10000);
         console.log("  Published!");
         console.log("  URL:", page.url());
-      }
-    }
+      } else published = false;
+    } else published = false;
+  }
+  if (!published) {
+    const draftKey = (page.url().match(/notes\/(n[0-9a-f]+)/) || [])[1] || '?';
+    fs.writeFileSync(AUTH, JSON.stringify(await ctx.storageState(), null, 2));
+    await browser.close();
+    console.error(`NOT PUBLISHED: the publish screen did not open. The draft is saved (${draftKey}). Finish it with: node src/publish-draft.js ${draftKey} <article.json>`);
+    process.exit(4);
   }
 
   fs.writeFileSync(AUTH, JSON.stringify(await ctx.storageState(), null, 2));

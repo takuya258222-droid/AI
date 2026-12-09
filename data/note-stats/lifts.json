@@ -1,97 +1,97 @@
 {
  "date": "2026-12-09",
- "n": 48,
+ "n": 55,
  "lifts": {
   "persona_age": {
-   "with": 13,
-   "without": 35,
-   "medWith": 20,
-   "medWithout": 29,
-   "lift": 0.69
+   "with": 15,
+   "without": 40,
+   "medWith": 18,
+   "medWithout": 26.5,
+   "lift": 0.68
   },
   "persona_job": {
    "with": 30,
-   "without": 18,
+   "without": 25,
    "medWith": 38.5,
-   "medWithout": 22.5,
-   "lift": 1.71
+   "medWithout": 17,
+   "lift": 2.26
   },
   "money": {
-   "with": 18,
-   "without": 30,
-   "medWith": 41,
-   "medWithout": 27.5,
-   "lift": 1.49
+   "with": 20,
+   "without": 35,
+   "medWith": 30,
+   "medWithout": 25,
+   "lift": 1.2
   },
   "change": {
-   "with": 6,
-   "without": 42,
-   "medWith": 48,
-   "medWithout": 27.5,
-   "lift": 1.75
+   "with": 7,
+   "without": 48,
+   "medWith": 42,
+   "medWithout": 23,
+   "lift": 1.83
   },
   "two_numbers": {
-   "with": 29,
-   "without": 19,
-   "medWith": 34,
-   "medWithout": 27,
-   "lift": 1.26
+   "with": 32,
+   "without": 23,
+   "medWith": 27.5,
+   "medWithout": 21,
+   "lift": 1.31
   },
   "promise": {
-   "with": 14,
-   "without": 34,
-   "medWith": 42.5,
-   "medWithout": 20,
-   "lift": 2.13
+   "with": 15,
+   "without": 40,
+   "medWith": 42,
+   "medWithout": 18,
+   "lift": 2.33
   },
   "label": {
-   "with": 22,
-   "without": 26,
-   "medWith": 37,
-   "medWithout": 26.5,
-   "lift": 1.4
+   "with": 25,
+   "without": 30,
+   "medWith": 33,
+   "medWithout": 23,
+   "lift": 1.43
   },
   "question": {
-   "with": 3,
-   "without": 45,
-   "medWith": 43,
-   "medWithout": 27,
-   "lift": null
+   "with": 4,
+   "without": 51,
+   "medWith": 35.5,
+   "medWithout": 20,
+   "lift": 1.77
   },
   "contrast": {
    "with": 7,
-   "without": 41,
+   "without": 48,
    "medWith": 40,
-   "medWithout": 27,
-   "lift": 1.48
+   "medWithout": 20.5,
+   "lift": 1.95
   },
   "source": {
    "with": 8,
-   "without": 40,
+   "without": 47,
    "medWith": 17,
-   "medWithout": 29.5,
-   "lift": 0.58
+   "medWithout": 26,
+   "lift": 0.65
   },
   "year": {
-   "with": 4,
-   "without": 44,
-   "medWith": 26,
-   "medWithout": 28.5,
-   "lift": 0.91
+   "with": 5,
+   "without": 50,
+   "medWith": 18,
+   "medWithout": 25.5,
+   "lift": 0.71
   },
   "long": {
-   "with": 43,
-   "without": 5,
-   "medWith": 29,
-   "medWithout": 20,
-   "lift": 1.45
+   "with": 45,
+   "without": 10,
+   "medWith": 28,
+   "medWithout": 17,
+   "lift": 1.65
   },
   "two_part": {
-   "with": 44,
-   "without": 4,
-   "medWith": 27.5,
-   "medWithout": 59.5,
-   "lift": 0.46
+   "with": 47,
+   "without": 8,
+   "medWith": 26,
+   "medWithout": 20.5,
+   "lift": 1.27
   }
  }
 }
