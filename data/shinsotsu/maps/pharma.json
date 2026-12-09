@@ -1,0 +1,210 @@
+{
+  "industry": "製薬・医療機器",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "国内大手製薬",
+      "features": [
+        "新薬（先発医薬品）を研究・開発し、国の承認を得て医療機関向けに販売することで稼ぐ。研究から承認まで長期間かかり、特許期間中の新薬の売上が収益の柱",
+        "日本製薬工業協会の会員会社（2026年10月1日現在68社）には武田薬品工業・アステラス製薬・第一三共・中外製薬・エーザイ・大塚製薬などが含まれる。グローバルに事業を展開する会社が多い",
+        "新卒の入口は研究職・開発職（臨床開発）・MR（医薬情報担当者）・生産技術・データサイエンスなど職種別採用が中心（例：第一三共は2028年度新卒採用で研究職・データサイエンス・開発職の早期エントリー情報を公開）"
+      ],
+      "companies": [
+        {
+          "name": "武田薬品工業",
+          "url": "https://www.takeda.com/ja-jp/"
+        },
+        {
+          "name": "アステラス製薬",
+          "url": "https://www.astellas.com/jp/about"
+        },
+        {
+          "name": "第一三共",
+          "url": "https://www.daiichisankyo.co.jp/"
+        },
+        {
+          "name": "中外製薬",
+          "url": "https://www.chugai-pharm.co.jp/profile/"
+        },
+        {
+          "name": "エーザイ",
+          "url": "https://www.eisai.co.jp/company/"
+        },
+        {
+          "name": "大塚製薬（大塚ホールディングス）",
+          "url": "https://www.otsuka.com/jp/company/"
+        }
+      ]
+    },
+    {
+      "label": "外資製薬の日本法人",
+      "features": [
+        "海外本社が開発した医薬品の日本での臨床開発・承認申請・販売を担う（ノバルティス ファーマは「ノバルティスの医薬品部門の日本法人」）",
+        "日本製薬工業協会の会員会社（2026年10月1日現在68社）には、ファイザー、MSD、ノバルティス ファーマ、アストラゼネカ、日本イーライリリー、サノフィなど外資系の日本法人も多く含まれる",
+        "新卒の入口はMR・営業が中心で、開発職などは募集が限られることが多い。新卒採用の有無・職種は年度ごとに各社の採用ページで確認"
+      ],
+      "companies": [
+        {
+          "name": "ファイザー",
+          "url": "https://www.pfizer.co.jp/"
+        },
+        {
+          "name": "MSD",
+          "url": "https://www.msd.co.jp/"
+        },
+        {
+          "name": "ノバルティス ファーマ",
+          "url": "https://www.novartis.com/jp-ja/"
+        },
+        {
+          "name": "アストラゼネカ",
+          "url": "https://www.jpma.or.jp/about/member/company/"
+        },
+        {
+          "name": "日本イーライリリー",
+          "url": "https://www.jpma.or.jp/about/member/company/"
+        },
+        {
+          "name": "サノフィ",
+          "url": "https://www.jpma.or.jp/about/member/company/"
+        }
+      ]
+    },
+    {
+      "label": "医療機器",
+      "features": [
+        "内視鏡・検体検査装置・生体情報モニター・注射器や透析関連製品など、医療機関で使う機器・消耗品を開発・製造・販売して稼ぐ（例：シスメックスは血液や尿などを調べる検体検査を事業の核とする）",
+        "装置の販売に加え、試薬・消耗品・保守サービスで継続的に収益を得るモデルが多い",
+        "新卒の入口は研究開発（機械・電気・ソフトウェア等のエンジニア）、生産技術、営業（医療機関向け）、品質保証・薬事など。理系・文系の両方に入口がある"
+      ],
+      "companies": [
+        {
+          "name": "オリンパス",
+          "url": "https://www.olympus.co.jp/"
+        },
+        {
+          "name": "シスメックス",
+          "url": "https://www.sysmex.co.jp/corporate/business/"
+        },
+        {
+          "name": "日本光電",
+          "url": "https://www.nihonkohden.co.jp/"
+        },
+        {
+          "name": "ニプロ",
+          "url": "https://www.nipro.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "CRO・CSO",
+      "features": [
+        "CRO（医薬品開発業務受託機関）は製薬会社から臨床試験などの業務を受託し、受託料で稼ぐ（リニカルは「臨床試験の初期段階から製造販売後試験まで一気通貫でサービスを提供する日本発のグローバルCRO」と説明）",
+        "CSO（医薬品販売業務受託機関）は製薬会社にMR等を派遣・提供する。SMO（治験施設支援）、CDMO（受託製造）まで含めて製薬会社のバリューチェーン全体を支援するグループもある（シミックはコンサルティング、Non-Clinical CRO、CRO、CDMO、SMO、CSOを網羅と説明）",
+        "新卒の入口はCRA（臨床開発モニター）、CRC（治験コーディネーター）、コントラクトMRなど。文系・理系とも採用がある会社が多い"
+      ],
+      "companies": [
+        {
+          "name": "シミック（シミックホールディングス）",
+          "url": "https://www.cmicgroup.com/"
+        },
+        {
+          "name": "EPSホールディングス",
+          "url": "https://www.eps-holdings.co.jp/"
+        },
+        {
+          "name": "リニカル",
+          "url": "https://www.linical.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "ジェネリック",
+      "features": [
+        "特許が切れた先発医薬品と同じ有効成分のジェネリック医薬品（後発医薬品）を開発・製造し、低価格で供給して稼ぐ。日本ジェネリック製薬協会の会員会社は29社（2026年4月時点）",
+        "国は後発医薬品の数量シェアを2029年度末までに全ての都道府県で80％以上とする主目標を掲げ、「安定供給の確保」を基本としたロードマップで取り組んでいる（厚生労働省）",
+        "新卒の入口は製剤研究・品質管理・生産技術・MR（営業）・安定供給（生産管理）など"
+      ],
+      "companies": [
+        {
+          "name": "沢井製薬",
+          "url": "https://www.sawai.co.jp/company/"
+        },
+        {
+          "name": "東和薬品",
+          "url": "https://www.towayakuhin.co.jp/company/"
+        },
+        {
+          "name": "日医工",
+          "url": "https://www.nichiiko.co.jp/company/"
+        },
+        {
+          "name": "日本ジェネリック",
+          "url": "https://www.jga.gr.jp/information/member.html"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "日本製薬工業協会",
+      "metric": "会員会社数",
+      "value": "68社",
+      "asOf": "2026年10月1日現在",
+      "url": "https://www.jpma.or.jp/about/member/company/"
+    },
+    {
+      "company": "日本ジェネリック製薬協会",
+      "metric": "会員会社数",
+      "value": "29社",
+      "asOf": "2026年4月時点",
+      "url": "https://www.jga.gr.jp/information/member.html"
+    },
+    {
+      "company": "厚生労働省",
+      "metric": "後発医薬品の数量シェア目標（主目標）",
+      "value": "2029年度末までに全ての都道府県で80％以上（副次目標：金額シェア65％以上）",
+      "asOf": "2026-12-09閲覧",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/index.html"
+    }
+  ],
+  "signals": [
+    {
+      "text": "厚生労働省はバイオ後続品（バイオシミラー）について、2029年度末までにバイオシミラーが80%以上を占める成分数を全体の60%以上とする副次目標を掲げている。バイオシミラーの開発・供給に関わる職種は注目領域",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/index.html"
+    },
+    {
+      "text": "CRO大手のシミックはコンサルティングからCRO・CDMO・SMO・CSOまで製薬バリューチェーンを網羅する体制を打ち出しており、製薬会社以外から新薬開発に関わる入口がある",
+      "url": "https://www.cmicgroup.com/"
+    }
+  ],
+  "sources": [
+    {
+      "name": "日本製薬工業協会 会員会社一覧",
+      "url": "https://www.jpma.or.jp/about/member/company/"
+    },
+    {
+      "name": "日本ジェネリック製薬協会 会員メーカー一覧",
+      "url": "https://www.jga.gr.jp/information/member.html"
+    },
+    {
+      "name": "厚生労働省 後発医薬品の使用促進",
+      "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/index.html"
+    },
+    {
+      "name": "第一三共 採用情報",
+      "url": "https://www.daiichisankyo.co.jp/recruit/"
+    },
+    {
+      "name": "シスメックス 事業紹介",
+      "url": "https://www.sysmex.co.jp/corporate/business/"
+    }
+  ],
+  "cautions": [
+    "アストラゼネカ・日本イーライリリー・サノフィは日本製薬工業協会の会員会社一覧で日本法人を確認（各社サイトは未取得）",
+    "テルモ（医療機器大手）とIQVIA（CRO/CSO大手）は公式サイトがアクセス拒否・取得不可だったため掲載していない",
+    "日本ジェネリックは日本ジェネリック製薬協会の会員一覧で確認（自社サイトは未取得）。ニプロは医療機器事業に加え医薬事業も持ち、同協会の会員でもある",
+    "大塚製薬は大塚ホールディングスの事業会社。新卒採用は事業会社単位のことがあるため応募先法人を確認",
+    "MRの採用数や職種は各社で年度ごとに変わるため、各社採用ページで最新情報を確認すること（本データに採用人数・年収の数値は含めていない）"
+  ]
+}

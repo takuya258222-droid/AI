@@ -1,0 +1,277 @@
+{
+  "industry": "コンサル",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "戦略系",
+      "features": [
+        "主に企業の経営層をクライアントとし、全社戦略・事業戦略・新規事業・M&A・組織改革など経営上の重要課題の解決を支援する（各社公式サイトのサービス領域より）。",
+        "収益はプロジェクト単位で受け取るコンサルティングフィーが中心。",
+        "新卒はコンサルタント職（職位名称は各社で異なる）として採用され、調査・分析・資料作成などを担いながらプロジェクトに参加するのが一般的。外資系が多く、グローバル拠点網を持つ。"
+      ],
+      "companies": [
+        {
+          "name": "ボストン コンサルティング グループ（BCG）",
+          "url": "https://www.bcg.com/ja-jp/about/overview"
+        },
+        {
+          "name": "ベイン・アンド・カンパニー",
+          "url": "https://www.bain.com/ja/offices/tokyo/"
+        },
+        {
+          "name": "ローランド・ベルガー",
+          "url": "https://www.rolandberger.com/ja/locations/japan/start"
+        },
+        {
+          "name": "アーサー・ディ・リトル",
+          "url": "https://www.adlittle.com/jp-ja"
+        }
+      ]
+    },
+    {
+      "label": "総合系（BIG4系等）",
+      "features": [
+        "戦略策定から業務改革、AI/DX推進、IT導入、リスクマネジメントまで幅広い領域を一体で支援する（KPMGコンサルティング公式サイトの説明より）。",
+        "BIG4系は、監査法人・税理士法人などと同じプロフェッショナルファームのネットワーク（デロイト、KPMG、EY、PwC）に属する。アクセンチュアは監査法人を持たない総合系の代表例。",
+        "収益はプロジェクト単位のフィーに加え、システム導入や運用（マネージドサービス）など長期の案件もある。新卒の採用区分（コンサルタント、テクノロジー系など）は各社・年度で異なる。"
+      ],
+      "companies": [
+        {
+          "name": "デロイト トーマツ（合同会社デロイト トーマツ／コンサルティング）",
+          "url": "https://www.deloitte.com/jp/ja/about/governance/network-brand-alliances/about-the-network.html"
+        },
+        {
+          "name": "KPMGコンサルティング",
+          "url": "https://kpmg.com/jp/ja/about/kc.html"
+        },
+        {
+          "name": "EYストラテジー・アンド・コンサルティング",
+          "url": "https://www.ey.com/ja_jp/about-us/ey-strategy-and-consulting"
+        },
+        {
+          "name": "アクセンチュア",
+          "url": "https://www.accenture.com/ja/about/company-index"
+        }
+      ]
+    },
+    {
+      "label": "IT・デジタル系／日系総合",
+      "features": [
+        "経営・業務の課題をITやデジタル技術の活用で解決するコンサルティングと、その実行（システム構築を含む）までを手がける日系ファーム。",
+        "例：フューチャーアーキテクトは『経営戦略・業務改革・システム改革』、ベイカレント・コンサルティングは『経営、オペレーション、ITに関するコンサルティング、および実行支援』、シグマクシスは『企業のトランスフォーメーションを支援するコンサルティングサービス』を事業内容としている（各社公式ページより）。",
+        "新卒はコンサルタント職やITアーキテクト／エンジニア系職種で採用されることが多い（職種名は各社で異なる）。"
+      ],
+      "companies": [
+        {
+          "name": "フューチャー（フューチャーアーキテクト）",
+          "url": "https://www.future.co.jp/company_profile/corporate_profile/"
+        },
+        {
+          "name": "ベイカレント",
+          "url": "https://www.baycurrent.co.jp/aboutus/overview/"
+        },
+        {
+          "name": "シグマクシス",
+          "url": "https://www.sigmaxyz.com/ja/group/companies.html"
+        }
+      ]
+    },
+    {
+      "label": "シンクタンク系",
+      "features": [
+        "経済・政策の調査研究（官公庁向けの政策研究を含む）、民間企業向けの経営コンサルティング、ITソリューションを併せて手がける研究所型の企業群。金融グループ等に属する会社が多い。",
+        "例：野村総合研究所の事業概要は『コンサルティング、金融ITソリューション、産業ITソリューション、IT基盤サービス』。日本総合研究所（株主：三井住友フィナンシャルグループ）は調査部・創発戦略センター・リサーチ・コンサルティング部門・ITソリューションなどで構成される（各社公式会社概要より）。",
+        "新卒は研究員・コンサルタント系とIT（システム）系で採用区分が分かれていることが多く、どちらの部門かで仕事内容が大きく異なる。"
+      ],
+      "companies": [
+        {
+          "name": "野村総合研究所（NRI）",
+          "url": "https://www.nri.com/jp/company/info.html"
+        },
+        {
+          "name": "三菱総合研究所",
+          "url": "https://www.mri.co.jp/company/index.html"
+        },
+        {
+          "name": "日本総合研究所",
+          "url": "https://www.jri.co.jp/company/profile/"
+        },
+        {
+          "name": "大和総研",
+          "url": "https://www.dir.co.jp/corporate/souken/index.html"
+        },
+        {
+          "name": "三菱UFJリサーチ&コンサルティング",
+          "url": "https://www.murc.jp/corporate/about/"
+        }
+      ]
+    },
+    {
+      "label": "日系独立系",
+      "features": [
+        "大手グループに属さない日系の経営コンサルティング会社。経営支援・事業創出・業種特化など、各社が得意領域を明確にしている。",
+        "例：経営共創基盤（IGPI）は『長期的・持続的な企業価値向上を目的とした経営支援』、ドリームインキュベータは『ビジネスプロデュース』を掲げ、船井総合研究所は業種別・経営課題別のコンサルティングや研究会を展開している（各社公式ページより）。",
+        "収益はコンサルティングフィーが中心だが、船井総合研究所の研究会のように、コンサルティング以外のサービスを持つ会社もある。新卒はコンサルタント職での採用が中心。"
+      ],
+      "companies": [
+        {
+          "name": "経営共創基盤（IGPI）",
+          "url": "https://www.igpi.co.jp/company"
+        },
+        {
+          "name": "ドリームインキュベータ",
+          "url": "https://www.dreamincubator.co.jp/company/"
+        },
+        {
+          "name": "船井総合研究所",
+          "url": "https://www.funaisoken.co.jp/info/company"
+        },
+        {
+          "name": "リブ・コンサルティング",
+          "url": "https://www.libcon.co.jp/company/company/"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "野村総合研究所",
+      "metric": "従業員数（単体／NRIグループ）",
+      "value": "7,982人／16,894人",
+      "asOf": "2026-03-31",
+      "url": "https://www.nri.com/jp/company/info.html"
+    },
+    {
+      "company": "日本総合研究所",
+      "metric": "従業員数",
+      "value": "6,324名",
+      "asOf": "2026-04-30",
+      "url": "https://www.jri.co.jp/company/profile/"
+    },
+    {
+      "company": "フューチャー",
+      "metric": "社員数（連結）",
+      "value": "3,624名",
+      "asOf": "2025-12-31",
+      "url": "https://www.future.co.jp/company_profile/corporate_profile/"
+    },
+    {
+      "company": "BCG",
+      "metric": "グローバル従業員数",
+      "value": "33,500人",
+      "asOf": "2026-12-09（公式ページの閲覧日）",
+      "url": "https://www.bcg.com/ja-jp/about/overview"
+    }
+  ],
+  "signals": [
+    {
+      "text": "IPA「DX動向2026」によると、DXを推進する人材の『量』が「やや不足」「大幅に不足」と答えた企業は合計85.5%（2025年度）。企業内のDX人材不足は、DX・IT系コンサルティングの需要の背景の一つになりうる。",
+      "url": "https://www.ipa.go.jp/digital/chousa/dx-trend/rcu1hd0000017uk8-att/dx-trend-2026.pdf"
+    },
+    {
+      "text": "同調査では、AI導入・運用上の課題として「専門人材が不足している」が50.1%で最多、「生成AIの効果やリスクに関する理解が不足している」が45.8%で続く。各ファームがAI/DX関連サービスを前面に出している（例：KPMGコンサルティングは『戦略策定から業務改革、AI/DX推進、リスクマネジメントまで』と説明）。",
+      "url": "https://www.ipa.go.jp/digital/chousa/dx-trend/rcu1hd0000017uk8-att/dx-trend-2026.pdf"
+    }
+  ],
+  "sources": [
+    {
+      "name": "BCG 会社概要（WebFetchで取得。curlはアクセス拒否）",
+      "url": "https://www.bcg.com/ja-jp/about/overview"
+    },
+    {
+      "name": "ベイン・アンド・カンパニー 東京オフィス",
+      "url": "https://www.bain.com/ja/offices/tokyo/"
+    },
+    {
+      "name": "ローランド・ベルガー 日本",
+      "url": "https://www.rolandberger.com/ja/locations/japan/start"
+    },
+    {
+      "name": "アーサー・ディ・リトル・ジャパン",
+      "url": "https://www.adlittle.com/jp-ja"
+    },
+    {
+      "name": "デロイト トーマツ グループの詳細",
+      "url": "https://www.deloitte.com/jp/ja/about/governance/network-brand-alliances/about-the-network.html"
+    },
+    {
+      "name": "合同会社デロイト トーマツ / コンサルティング（法人表記の確認）",
+      "url": "https://www.deloitte.com/jp/ja/legal/dtc-pseudonymization.html"
+    },
+    {
+      "name": "デロイト ニュースリリース（合同会社デロイト トーマツは2025年12月1日に3社合併で発足）",
+      "url": "https://www.deloitte.com/jp/ja/about/press-room/nr20260427.html"
+    },
+    {
+      "name": "KPMGコンサルティング",
+      "url": "https://kpmg.com/jp/ja/about/kc.html"
+    },
+    {
+      "name": "EYストラテジー・アンド・コンサルティング",
+      "url": "https://www.ey.com/ja_jp/about-us/ey-strategy-and-consulting"
+    },
+    {
+      "name": "アクセンチュア 会社情報",
+      "url": "https://www.accenture.com/ja/about/company-index"
+    },
+    {
+      "name": "フューチャー 会社概要",
+      "url": "https://www.future.co.jp/company_profile/corporate_profile/"
+    },
+    {
+      "name": "ベイカレント 会社概要",
+      "url": "https://www.baycurrent.co.jp/aboutus/overview/"
+    },
+    {
+      "name": "シグマクシス・グループ グループ企業一覧",
+      "url": "https://www.sigmaxyz.com/ja/group/companies.html"
+    },
+    {
+      "name": "野村総合研究所 会社概要",
+      "url": "https://www.nri.com/jp/company/info.html"
+    },
+    {
+      "name": "三菱総合研究所 企業情報",
+      "url": "https://www.mri.co.jp/company/index.html"
+    },
+    {
+      "name": "日本総合研究所 会社概要",
+      "url": "https://www.jri.co.jp/company/profile/"
+    },
+    {
+      "name": "大和総研 会社概要",
+      "url": "https://www.dir.co.jp/corporate/souken/index.html"
+    },
+    {
+      "name": "三菱UFJリサーチ&コンサルティング 会社概要",
+      "url": "https://www.murc.jp/corporate/about/"
+    },
+    {
+      "name": "経営共創基盤 会社概要",
+      "url": "https://www.igpi.co.jp/company"
+    },
+    {
+      "name": "ドリームインキュベータ 企業情報",
+      "url": "https://www.dreamincubator.co.jp/company/"
+    },
+    {
+      "name": "船井総合研究所 会社概要",
+      "url": "https://www.funaisoken.co.jp/info/company"
+    },
+    {
+      "name": "リブ・コンサルティング 会社案内",
+      "url": "https://www.libcon.co.jp/company/company/"
+    },
+    {
+      "name": "IPA「DX動向2026」",
+      "url": "https://www.ipa.go.jp/digital/chousa/dx-trend/rcu1hd0000017uk8-att/dx-trend-2026.pdf"
+    }
+  ],
+  "cautions": [
+    "「戦略系／総合系／IT系／シンクタンク系／独立系」は慣用的な分類で、公式な定義はない。ベイカレントやシグマクシスのように、戦略からITまで扱い『総合系』と紹介されることもある会社もある。",
+    "デロイト トーマツ コンサルティング合同会社は、2025年12月1日にデロイト トーマツ ファイナンシャルアドバイザリー、デロイト トーマツ リスクアドバイザリーと合併し『合同会社デロイト トーマツ』として発足した（デロイト公式ニュースリリース https://www.deloitte.com/jp/ja/about/press-room/nr20260427.html ）。旧社名で書かないよう注意。",
+    "マッキンゼー、A.T.カーニー、PwCコンサルティング、アビームコンサルティング、山田コンサルティンググループは、公式サイトがアクセス制限等で取得できなかったため掲載していない（業界の主要プレイヤーであることは変わらない）。",
+    "野村総合研究所などシンクタンク系はIT事業の比重も大きく、IT業界のSIerとしても扱われる。",
+    "掲載は代表例であり網羅ではない。並び順に優劣・ランキングの意味はない。新卒採用の職種・人数・待遇は年度で変わるため、必ず各社の新卒採用ページで最新情報を確認すること。"
+  ]
+}

@@ -1,0 +1,240 @@
+{
+  "industry": "食品・化粧品・日用品（BtoCメーカー）",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "食品",
+      "features": [
+        "調味料、即席麺、マヨネーズ・ドレッシング、ハム・ソーセージ、冷凍食品など得意カテゴリーごとに主要メーカーが分かれる（例：味の素はうま味調味料「味の素」が祖業、日清食品はカップヌードル・チキンラーメン、キユーピーはマヨネーズ、日本ハムはハム・ソーセージ・調理加工品、ニチレイは冷凍食品）",
+        "家庭向けの「市販用」と、外食・中食向けの「業務用」、さらに「海外」と販路が分かれる会社が多い（キユーピーのグループ事業区分：市販用・業務用・海外・フルーツ ソリューション・ファインケミカル）",
+        "新卒の職種は「ものづくり（生産）」「営業」「研究開発」などに分かれ、総合職と地域職のコースを設ける例もある（キユーピー採用情報）",
+        "味の素グループのように食品だけでなくアミノ酸研究を起点としたアミノサイエンス事業を持つ会社もあり、BtoCの裏で素材・医薬関連の事業を持つ場合がある"
+      ],
+      "companies": [
+        {
+          "name": "味の素",
+          "url": "https://www.ajinomoto.co.jp/company/jp/aboutus/"
+        },
+        {
+          "name": "日清食品ホールディングス",
+          "url": "https://www.nissin.com/jp/"
+        },
+        {
+          "name": "キユーピー",
+          "url": "https://www.kewpie.com/"
+        },
+        {
+          "name": "日本ハム",
+          "url": "https://www.nipponham.co.jp/"
+        },
+        {
+          "name": "ニチレイ",
+          "url": "https://www.nichirei.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "飲料・酒類",
+      "features": [
+        "ビール類などの酒類と、清涼飲料・お茶などのノンアルコール飲料が二本柱。キリングループは酒類、飲料・ヘルスサイエンス、医薬の領域を持ち、サッポロは国内事業（酒類・食品飲料）と海外事業を展開する",
+        "飲料の販売チャネルは自動販売機、スーパー、コンビニ、売店・飲食店（リテール・フードサービス）、オンラインなどに分かれ、営業はチャネルごとに売場づくりや企画提案を行う（コカ･コーラ ボトラーズジャパンの事業内容）",
+        "伊藤園のようにお茶など特定カテゴリーに強みを持ち、研究開発で健康価値を打ち出す会社もある"
+      ],
+      "companies": [
+        {
+          "name": "キリンホールディングス",
+          "url": "https://www.kirinholdings.com/jp/company/"
+        },
+        {
+          "name": "サッポロホールディングス（サッポロビール）",
+          "url": "https://www.sapporobreweries.com/who-we-are/business/japan/"
+        },
+        {
+          "name": "伊藤園",
+          "url": "https://www.itoen.co.jp/"
+        },
+        {
+          "name": "コカ･コーラ ボトラーズジャパン",
+          "url": "https://www.ccbji.co.jp/corporate/activity/"
+        }
+      ]
+    },
+    {
+      "label": "化粧品",
+      "features": [
+        "スキンケアなどの化粧品ブランドを企画・研究・生産して販売する。資生堂は約120の国と地域で事業を展開し、ポーラ・オルビスグループもTHREEなどのブランドで中国・韓国・タイ等へ進出するなど、海外展開を進める会社がある",
+        "複数ブランドをグループ会社ごとに運営する形が多く、ポーラ・オルビスホールディングスはポーラ、オルビスなど各グループ会社がそれぞれ採用を行っている（同社採用情報）",
+        "ファンケルのように無添加化粧品と健康食品・サプリメントを通販・店舗で販売する会社や、花王のように日用品メーカーの中に化粧品事業を持つ会社もある"
+      ],
+      "companies": [
+        {
+          "name": "資生堂",
+          "url": "https://corp.shiseido.com/jp/company/"
+        },
+        {
+          "name": "コーセー（コーセーホールディングス）",
+          "url": "https://koseholdings.co.jp/ja/"
+        },
+        {
+          "name": "ポーラ・オルビスホールディングス",
+          "url": "https://www.po-holdings.co.jp/"
+        },
+        {
+          "name": "ファンケル",
+          "url": "https://www.fancl.jp/"
+        }
+      ]
+    },
+    {
+      "label": "トイレタリー・日用品",
+      "features": [
+        "洗剤、ヘアケア、オーラルケア、紙おむつ・生理用品、医薬品などの日用消費財を扱う。花王はハイジーンリビングケア・ヘルスビューティケア・化粧品・ビジネスコネクティッドの4分野＋ケミカル事業、ライオンは一般用消費財（オーラルヘルスケア・ビューティケア・ファブリックケア・リビングケア・薬品など）・産業用品・海外事業で構成",
+        "新卒の職種は営業・スタッフ職（営業、マーケティング、経理・人事・サプライチェーン戦略など）、研究職、生産技術職に大きく分かれる例がある（ライオン 仕事ガイド）",
+        "外資系（P&Gジャパン：ベビーケア、ファブリックケア、ヘアケア、オーラルケア等）や、ユニ・チャーム（紙おむつ等）、小林製薬（医薬品・日用品）のように得意カテゴリーが明確な会社もある"
+      ],
+      "companies": [
+        {
+          "name": "花王",
+          "url": "https://www.kao.com/jp/corporate/fields/"
+        },
+        {
+          "name": "ライオン",
+          "url": "https://www.lion.co.jp/ja/company/business/"
+        },
+        {
+          "name": "ユニ・チャーム",
+          "url": "https://www.unicharm.co.jp/ja/home.html"
+        },
+        {
+          "name": "P&Gジャパン",
+          "url": "https://jp.pg.com/brands/"
+        },
+        {
+          "name": "小林製薬",
+          "url": "https://www.kobayashi.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "製菓・乳製品",
+      "features": [
+        "菓子メーカーはチョコレート、スナック、ビスケット、ガム、アイスなど、乳業メーカーは牛乳・ヨーグルト・チーズ・バター・育児用粉ミルクなどを扱う（江崎グリコ、カルビー、森永乳業、雪印メグミルクの商品カテゴリー）",
+        "明治ホールディングスは食品セグメント（株式会社 明治）と医薬品セグメント（Meiji Seika ファルマ）を持つなど、食と健康・医薬をまたぐ会社もある",
+        "森永製菓は菓子に加え食品・飲料、アイス、健康・美容、森永乳業は流動食・介護食や機能性表示食品など、健康分野にも商品を広げている"
+      ],
+      "companies": [
+        {
+          "name": "明治ホールディングス（明治）",
+          "url": "https://www.meiji.com/"
+        },
+        {
+          "name": "森永製菓",
+          "url": "https://www.morinaga.co.jp/"
+        },
+        {
+          "name": "江崎グリコ",
+          "url": "https://www.glico.com/jp/"
+        },
+        {
+          "name": "カルビー",
+          "url": "https://www.calbee.co.jp/"
+        },
+        {
+          "name": "森永乳業",
+          "url": "https://www.morinagamilk.co.jp/"
+        },
+        {
+          "name": "雪印メグミルク",
+          "url": "https://www.meg-snow.com/"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "業界全体（農林水産省）",
+      "metric": "農林水産物・食品の輸出額",
+      "value": "1兆7,004億円（前年比+12.8%、13年連続で過去最高）",
+      "asOf": "2025年（1-12月、確定値）",
+      "url": "https://www.maff.go.jp/j/shokusan/export/e_info/attach/pdf/zisseki-315.pdf"
+    }
+  ],
+  "signals": [
+    {
+      "text": "2025年の農林水産物・食品の輸出額は1兆7,004億円で13年連続の過去最高。農水省は日本食への関心やインバウンドによる認知度向上、健康志向を増加要因に挙げており、食品・飲料メーカーの海外展開は追い風",
+      "url": "https://www.maff.go.jp/j/shokusan/export/e_info/attach/pdf/zisseki-315.pdf"
+    },
+    {
+      "text": "改正物流効率化法で2026年4月から一定規模以上の荷主が「特定事業者」に指定され、中長期計画・定期報告と物流統括管理者の選任が義務化。大量の商品を出荷するBtoCメーカーではサプライチェーン・物流部門の重要度が上がっている",
+      "url": "https://www.mlit.go.jp/seisakutokatsu/freight/seisakutokatsu_freight_mn1_000034.html"
+    }
+  ],
+  "sources": [
+    {
+      "name": "味の素グループ 企業情報",
+      "url": "https://www.ajinomoto.co.jp/company/jp/aboutus/"
+    },
+    {
+      "name": "キユーピー 採用情報",
+      "url": "https://www.kewpie.com/recruit/"
+    },
+    {
+      "name": "キリングループについて",
+      "url": "https://www.kirinholdings.com/jp/company/"
+    },
+    {
+      "name": "サッポロビール 国内事業",
+      "url": "https://www.sapporobreweries.com/who-we-are/business/japan/"
+    },
+    {
+      "name": "コカ･コーラ ボトラーズジャパン 事業内容",
+      "url": "https://www.ccbji.co.jp/corporate/activity/"
+    },
+    {
+      "name": "資生堂 企業情報",
+      "url": "https://corp.shiseido.com/jp/company/"
+    },
+    {
+      "name": "ポーラ・オルビスホールディングス 採用情報",
+      "url": "https://www.po-holdings.co.jp/recruit/index.html"
+    },
+    {
+      "name": "花王 事業分野",
+      "url": "https://www.kao.com/jp/corporate/fields/"
+    },
+    {
+      "name": "ライオン 事業分野",
+      "url": "https://www.lion.co.jp/ja/company/business/"
+    },
+    {
+      "name": "ライオン 仕事ガイド",
+      "url": "https://www.lion.co.jp/ja/recruit/guide/"
+    },
+    {
+      "name": "P&Gジャパン ブランド",
+      "url": "https://jp.pg.com/brands/"
+    },
+    {
+      "name": "明治ホールディングス",
+      "url": "https://www.meiji.com/"
+    },
+    {
+      "name": "農林水産省 農林水産物・食品の輸出に関する統計情報",
+      "url": "https://www.maff.go.jp/j/shokusan/export/e_info/zisseki.html"
+    },
+    {
+      "name": "農林水産省 2025年 農林水産物・食品の輸出額（PDF）",
+      "url": "https://www.maff.go.jp/j/shokusan/export/e_info/attach/pdf/zisseki-315.pdf"
+    },
+    {
+      "name": "国土交通省 物流効率化法について",
+      "url": "https://www.mlit.go.jp/seisakutokatsu/freight/seisakutokatsu_freight_mn1_000034.html"
+    }
+  ],
+  "cautions": [
+    "サントリー、アサヒグループの公式サイトには今回アクセスできず（アクセス拒否）確認できなかったため掲載していない。飲料・酒類の主要企業であることに変わりはないので、記事では「掲載は確認できた企業のみ」と明記すること",
+    "花王は化粧品事業も持つが、ここではトイレタリー・日用品に分類。M&A等で資本関係が変わり区分が重なる会社もあるため、親会社・グループ関係は各社IRで要確認",
+    "持株会社（〇〇ホールディングス）と新卒採用を行う事業会社が異なる場合がある（例：ポーラ・オルビスHDはグループ各社で採用）。応募先を採用ページで確認すること",
+    "平均年収・採用人数などの企業別数値は今回一次資料で確認していないため記載していない。メーカー全体の比較はmaker.json側を参照"
+  ]
+}

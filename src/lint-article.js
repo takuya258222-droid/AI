@@ -30,10 +30,13 @@ for (const [re, why] of WARN) { const m = all.match(re); if (m) warns.push(`${wh
 if (/おすすめ/.test(art.body || '') && !/向いている|向いていない|向く人|向かない人/.test(art.body || '')) warns.push('「おすすめ」があるのに向き不向きの併記がない');
 if (!(art.sources || []).length) fails.push('sources が空');
 const body = art.body || '';
-const len = body.replace(/\[\[PR(:\d+)?\]\]/g, '').length;
+const len = body.replace(/\[\[PR(:\d+)?\]\]/g, '').replace(/\[\[LINK:\d+\|([^\]]+)\]\]/g, '$1').length;
+const inlineLinks = (body.match(/\[\[LINK:\d+\|[^\]]+\]\]/g) || []);
+for (const t of inlineLinks) { const n = +t.match(/LINK:(\d+)/)[1]; if (!(art.affiliateLinks || [])[n - 1]) fails.push(`テキストリンク ${t} の番号に対応する案件がない`); }
+if (inlineLinks.length > 2 && !art.hub) warns.push(`文中テキストリンクが ${inlineLinks.length} 個（2個まで）`);
 if (len < 3500) fails.push(`本文 ${len} 字（3,500字以上）`);
 const prMarks = (body.match(/^\[\[PR(:\d+)?\]\]$/gm) || []).length;
-const firstHead = body.indexOf('\n■'), firstPr = body.indexOf('[[PR');
+const firstHead = body.indexOf('\n■'), firstPr = [body.indexOf('[[PR'), body.indexOf('[[LINK')].filter(x => x >= 0).sort((a, b) => a - b)[0] ?? -1;
 if (firstPr >= 0 && firstHead >= 0 && firstPr < body.indexOf('\n■', firstHead + 1)) fails.push('リードや■1にPRリンクがある（■3以降に置く）');
 if ((art.affiliateLinks || []).length && prMarks > 2 && !art.hub) warns.push(`本文中のPRリンクが ${prMarks} 個（比較ハブ以外は2個まで）`);
 const tags = new Set((art.hashtags || []).map(t => String(t).replace(/^#/, '')));

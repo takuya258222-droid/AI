@@ -172,6 +172,37 @@ async function main() {
       else await page.keyboard.type(parts[k], { delay: 2 });
     }
   };
+
+  // Inline affiliate text link inside a sentence: "[[LINK:n|アンカー]]" (n = 1-based affiliateLinks index).
+  // The whole line is typed first, then the anchor is selected from the end and linked, so text typed
+  // after the link never inherits the link mark. "（PR）" is added right after each anchor.
+  const LINK_TOKEN = /\[\[LINK:(\d+)\|([^\]]+)\]\]/g;
+  const typeWithLinks = async text => {
+    const spans = []; let plain = '', last = 0, mm;
+    const vis = t => [...t.replace(/\*\*/g, '')].length;
+    LINK_TOKEN.lastIndex = 0;
+    while ((mm = LINK_TOKEN.exec(text))) {
+      plain += text.slice(last, mm.index);
+      const link = art.affiliateLinks?.[+mm[1] - 1];
+      const start = vis(plain);
+      plain += mm[2];
+      if (link) spans.push({ start, end: vis(plain), url: link.url });
+      if (link) plain += '（PR）';
+      last = LINK_TOKEN.lastIndex;
+    }
+    plain += text.slice(last);
+    await typeRich(plain);
+    const total = vis(plain);
+    for (const sp of spans.reverse()) {
+      for (let k = 0; k < total - sp.end; k++) await page.keyboard.press('ArrowLeft');
+      for (let k = 0; k < sp.end - sp.start; k++) await page.keyboard.press('Shift+ArrowLeft');
+      await sleep(200);
+      const ok = await page.evaluate(u => document.execCommand('createLink', false, u), sp.url);
+      console.log(`    Inline link ${ok ? 'OK' : 'FAILED'}: ${sp.url.substring(0, 50)}`);
+      // Ctrl+End, not End: End stops at the visual line end of a wrapped paragraph.
+      await page.keyboard.press('Control+End'); await sleep(100);
+    }
+  };
   let state = 'fresh';
   const ensureFresh = async () => {
     if (state === 'para' || state === 'ul' || state === 'ol' || state === 'cta') { await enter(); await enter(); }
@@ -245,7 +276,7 @@ async function main() {
       await typeRich("**" + line.replace(/^▶\s*/, '') + "**"); state = 'para';
     } else if ((m = line.match(/^(?:・|-\s|•\s?)\s*(.+)$/))) {
       if (state === 'ul') await enter(); else { await ensureFresh(); await page.keyboard.type("- ", { delay: 3 }); }
-      await typeRich(m[1]); state = 'ul';
+      await typeWithLinks(m[1]); state = 'ul';
     } else if ((m = line.match(/^(\d+)[.．]\s*(.+)$/)) && !isListNeighbour(i)) {
       // A numbered point followed by its own explanation: separate one-item lists all render as "1." on note.
       await ensureFresh();
@@ -255,7 +286,7 @@ async function main() {
       await typeRich(m[2]); state = 'ol';
     } else {
       if (state === 'para') await enter(); else if (state !== 'fresh') await ensureFresh();
-      await typeRich(line); state = 'para';
+      await typeWithLinks(line); state = 'para';
     }
   }
   await ensureFresh();

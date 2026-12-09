@@ -1,0 +1,203 @@
+{
+  "industry": "外資系企業（日本法人）",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "外資IT",
+      "features": [
+        "本社（主に米国）の製品・クラウドサービスを日本の企業・官公庁などに提供し、ライセンス・サブスクリプション・クラウド利用料・広告などで稼ぐ",
+        "日本法人の主な役割は営業・マーケティング・技術支援（プリセールス／カスタマーサクセス）・コンサルティングなど。研究開発拠点を持つ会社もある（例：マイクロソフトは日本に研究拠点を新設すると2024年4月に発表）",
+        "新卒の入口は営業職（法人営業）・エンジニア職・コンサルタント職など。新卒採用の有無・職種は年度や会社で異なるため、日本法人の採用ページで確認"
+      ],
+      "companies": [
+        {
+          "name": "日本マイクロソフト",
+          "url": "https://news.microsoft.com/ja-jp/"
+        },
+        {
+          "name": "Google（東京オフィス）",
+          "url": "https://about.google/intl/ja/locations/?region=asia-pacific"
+        },
+        {
+          "name": "アマゾンジャパン",
+          "url": "https://amazon-press.jp/"
+        },
+        {
+          "name": "日本IBM",
+          "url": "https://www.ibm.com/jp-ja/about/japan"
+        },
+        {
+          "name": "セールスフォース・ジャパン",
+          "url": "https://www.salesforce.com/jp/company/"
+        },
+        {
+          "name": "日本オラクル",
+          "url": "https://www.oracle.com/jp/corporate/"
+        }
+      ]
+    },
+    {
+      "label": "外資金融（投資銀行・運用）",
+      "features": [
+        "投資銀行は、企業のM&A助言、株式・債券の発行による資金調達（例：IPO）支援、トレーディングなどで手数料・収益を得る（ゴールドマン・サックスは東京メトロIPOでジョイント・グローバル・コーディネーターを務めたと紹介）",
+        "資産運用会社は、投資家から預かった資産を運用し、運用残高に応じた報酬で稼ぐ（ブラックロック・ジャパンは日本の投資家・資産運用業務に携わる顧客にプロダクトやソリューションを提供）",
+        "日本では証券会社・銀行支店・運用会社など複数の法人で事業を行う場合がある（例：JPモルガンは日本でJPモルガン証券、JPモルガン・チェース銀行東京支店など4社で事業展開）。新卒の入口は投資銀行部門・マーケッツ部門・オペレーションズ・テクノロジーなど部門別採用が一般的",
+        "モルガン・スタンレーは三菱UFJフィナンシャル・グループとの証券合弁事業（モルガン・スタンレーMUFG証券／三菱UFJモルガン・スタンレー証券）として日本で事業を行う"
+      ],
+      "companies": [
+        {
+          "name": "ゴールドマン・サックス証券",
+          "url": "https://www.goldmansachs.com/japan/"
+        },
+        {
+          "name": "モルガン・スタンレーMUFG証券",
+          "url": "https://www.morganstanley.co.jp/ja"
+        },
+        {
+          "name": "JPモルガン証券",
+          "url": "https://www.jpmorgan.co.jp/"
+        },
+        {
+          "name": "ブラックロック・ジャパン",
+          "url": "https://www.blackrock.com/jp/individual/ja/about-us"
+        }
+      ]
+    },
+    {
+      "label": "外資消費財",
+      "features": [
+        "日用品・化粧品・飲料などのグローバルブランドを日本で販売し、小売店向け販売を通じて稼ぐ。ブランドを軸にしたマーケティング（ブランドマネジメント）が事業の中心",
+        "日本に研究開発や製造の拠点を持つ会社もある（日本ロレアルは約3000名の社員を有し、リサーチ＆イノベーションセンターと製造工場の両方をもつと説明）",
+        "新卒の入口はマーケティング・営業（小売向け）・サプライチェーン・財務・人事などの職種別採用が一般的。募集職種は日本法人の採用ページで確認"
+      ],
+      "companies": [
+        {
+          "name": "P&Gジャパン",
+          "url": "https://jp.pg.com/"
+        },
+        {
+          "name": "日本ロレアル",
+          "url": "https://www.loreal.com/ja-jp/japan/"
+        },
+        {
+          "name": "日本コカ・コーラ",
+          "url": "https://www.cocacola.co.jp/company-information"
+        }
+      ]
+    },
+    {
+      "label": "外資医薬・医療機器",
+      "features": [
+        "本社が開発した医薬品・医療機器を日本で承認取得・販売し、医療機関への販売で稼ぐ（ノバルティス ファーマは「ノバルティスの医薬品部門の日本法人」と説明）",
+        "医薬品はMR（医薬情報担当者）による医療関係者への情報提供、医療機器は営業・臨床サポートが主な顧客接点",
+        "新卒の入口はMR・営業職、開発（臨床開発）職、メディカル、マーケティングなど。製薬の詳細は『製薬・医療機器』マップを参照"
+      ],
+      "companies": [
+        {
+          "name": "ファイザー",
+          "url": "https://www.pfizer.co.jp/"
+        },
+        {
+          "name": "MSD",
+          "url": "https://www.msd.co.jp/"
+        },
+        {
+          "name": "ノバルティス ファーマ",
+          "url": "https://www.novartis.com/jp-ja/"
+        },
+        {
+          "name": "ジョンソン・エンド・ジョンソン",
+          "url": "https://www.jnj.co.jp/"
+        },
+        {
+          "name": "GEヘルスケア・ジャパン",
+          "url": "https://www.gehealthcare.co.jp/about-us"
+        },
+        {
+          "name": "ボストン・サイエンティフィック ジャパン",
+          "url": "https://www.bostonscientific.com/jp-JP/home.html"
+        }
+      ]
+    },
+    {
+      "label": "外資コンサル（概要）",
+      "features": [
+        "企業の経営課題（戦略・業務改革・IT/デジタル導入・M&Aなど）を支援し、プロジェクト単位のフィー（報酬）で稼ぐ（アクセンチュアはストラテジー&コンサルティング、テクノロジー、オペレーションズ等の領域でサービスを提供）",
+        "戦略系（例：ベイン・アンド・カンパニー）と、IT・実行支援まで行う総合系（例：アクセンチュア、Big4系）に大別される。新卒の入口はコンサルタント／アナリスト職。詳細はコンサル業界マップを参照"
+      ],
+      "companies": [
+        {
+          "name": "アクセンチュア",
+          "url": "https://www.accenture.com/jp-ja/about/company-index"
+        },
+        {
+          "name": "ベイン・アンド・カンパニー（東京オフィス）",
+          "url": "https://www.bain.com/ja/offices/tokyo/"
+        },
+        {
+          "name": "EYストラテジー・アンド・コンサルティング",
+          "url": "https://www.ey.com/ja_jp/about-us/ey-strategy-and-consulting"
+        },
+        {
+          "name": "KPMGコンサルティング",
+          "url": "https://kpmg.com/jp/ja/home/about/kc.html"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "日本ロレアル",
+      "metric": "社員数",
+      "value": "約3000名",
+      "asOf": "2026-12-09閲覧時点の公式サイト記載",
+      "url": "https://www.loreal.com/ja-jp/japan/"
+    },
+    {
+      "company": "アクセンチュア（アクセンチュア株式会社）",
+      "metric": "設立",
+      "value": "1995年12月（1962年に事務所開設）",
+      "asOf": "2026-12-09閲覧",
+      "url": "https://www.accenture.com/jp-ja/about/company-index"
+    }
+  ],
+  "signals": [
+    {
+      "text": "マイクロソフトは2026年4月3日、2026年から2029年までに日本に100億ドル（約1兆6000億円）を投資する計画を発表。インフラ増強や2030年までに100万人のエンジニア・開発者育成などを含む",
+      "url": "https://news.microsoft.com/source/asia/features/microsoft-commitment-to-japan10-billion-investment-in-ai-infrastructure-cybersecurity-and-workforce-in-japan/?lang=ja"
+    },
+    {
+      "text": "モルガン・スタンレーMUFG証券と三菱UFJモルガン・スタンレー証券は2026年12月3日、エクイティビジネスにおけるさらなる協働について基本合意書を締結したと発表",
+      "url": "https://www.morganstanley.co.jp/ja"
+    }
+  ],
+  "sources": [
+    {
+      "name": "Microsoft News Center Japan",
+      "url": "https://news.microsoft.com/ja-jp/"
+    },
+    {
+      "name": "マイクロソフト 国内AI・クラウド基盤 4,400億円投資（2024年4月10日）",
+      "url": "https://news.microsoft.com/ja-jp/2024/04/10/240410-microsoft-to-invest-us2-9-billion-in-ai-and-cloud-infrastructure-in-japan-while-boosting-the-nations-skills-research-and-cybersecurity/"
+    },
+    {
+      "name": "ゴールドマン・サックス 日本",
+      "url": "https://www.goldmansachs.com/japan/"
+    },
+    {
+      "name": "JPモルガン 日本",
+      "url": "https://www.jpmorgan.co.jp/"
+    },
+    {
+      "name": "経済産業省 外資系企業動向調査（令和2年調査で中止）",
+      "url": "https://www.meti.go.jp/statistics/tyo/gaisikei/index.html"
+    }
+  ],
+  "cautions": [
+    "Googleは東京オフィス（渋谷ストリーム）を公式サイトで確認したが、日本法人の正式な法人名は今回取得したページでは確認できなかったため『Google（東京オフィス）』と表記",
+    "ユニリーバ・ジャパン、ネスレ日本、BCG、マッキンゼー、PwCコンサルティング、BofA証券、日本メドトロニックは公式サイトがアクセス拒否・取得不可だったため掲載していない（存在しないという意味ではない）",
+    "外資系企業は日本法人ごとに新卒採用の有無・人数が年度で変わる。本社のブランド名と、実際に雇用契約を結ぶ日本法人名が異なることがある",
+    "EY・KPMG等のBig4系コンサルはグローバルネットワークのメンバーファームという形態のため、『外資』として扱うかは記事内で注記するのが望ましい",
+    "経済産業省の外資系企業動向調査は令和2年調査をもって中止されており、外資系企業全体の最新統計としては使えない"
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "industry": "ゲーム・エンタメ",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "ゲーム（家庭用・スマホ）",
+      "features": [
+        "ゲーム機・ゲームソフト・スマホ向けゲームなどを企画・開発・販売し、ソフト販売やアイテム課金などで収益を上げる（例：任天堂の事業内容は「家庭用レジャー機器の製造・販売」）",
+        "大手は持株会社の下にゲーム以外の事業も持つことが多い（例：スクウェア・エニックスHDはデジタルエンタテインメント・アミューズメント・出版・ライツ・プロパティ等、セガサミーはエンタテインメントコンテンツ・遊技機・ゲーミングの3セグメント）",
+        "新卒の入口はプログラマー・デザイナー・プランナーなどの開発職と、営業・マーケティング・管理部門などの総合職系に分かれるのが一般的。職種区分と募集の有無は各社の新卒採用ページで要確認"
+      ],
+      "companies": [
+        {
+          "name": "任天堂",
+          "url": "https://www.nintendo.co.jp/corporate/outline/index.html"
+        },
+        {
+          "name": "スクウェア・エニックス（スクウェア・エニックス・ホールディングス）",
+          "url": "https://www.hd.square-enix.com/jpn/company/"
+        },
+        {
+          "name": "バンダイナムコ（バンダイナムコホールディングス）",
+          "url": "https://www.bandainamco.co.jp/about/"
+        },
+        {
+          "name": "カプコン",
+          "url": "https://www.capcom-games.com/ja-jp/"
+        },
+        {
+          "name": "コナミ（コナミグループ）",
+          "url": "https://www.konami.com/ja/"
+        },
+        {
+          "name": "セガ（セガサミーホールディングス）",
+          "url": "https://www.segasammy.co.jp/ja/corporate/business/"
+        }
+      ]
+    },
+    {
+      "label": "アニメ制作・配給",
+      "features": [
+        "アニメを企画・製作し、放送・配信・映画などへの映像販売と、キャラクターの版権（ライセンス）で稼ぐ（東映アニメーションの事業内容は「アニメーションを製作し、その映像を各種メディアに販売、また同時にその著作権をもとに、版権事業、関連事業を営んでいます」）",
+        "作品の企画・出資・ビジネス展開を担う会社（例：アニプレックスは「アニメ・ゲーム・音楽などの企画製作・事業展開」）と、実際の制作を担うスタジオ（例：MAPPAの制作局は全工程と素材の管理を担当）で役割が異なる",
+        "新卒の入口は制作進行・プロデューサー候補などの制作系と、ライツ（版権）営業・海外事業などのビジネス系に分かれることが多い。募集職種は各社採用ページで確認"
+      ],
+      "companies": [
+        {
+          "name": "東映アニメーション",
+          "url": "https://corp.toei-anim.co.jp/ja/company/outline.html"
+        },
+        {
+          "name": "アニプレックス",
+          "url": "https://www.aniplex.co.jp/company/"
+        },
+        {
+          "name": "トムス・エンタテインメント",
+          "url": "https://www.tms-e.co.jp/company/"
+        },
+        {
+          "name": "サンライズ",
+          "url": "https://www.sunrise-inc.co.jp/"
+        },
+        {
+          "name": "Production I.G（IGポートグループ）",
+          "url": "https://www.production-ig.co.jp/company/"
+        },
+        {
+          "name": "MAPPA",
+          "url": "https://www.mappa.co.jp/company/"
+        }
+      ]
+    },
+    {
+      "label": "音楽",
+      "features": [
+        "アーティストの発掘・育成、音源の制作・販売・配信、ライブ・イベント、マネジメントなどで収益を上げる（エイベックスのVoiceでは音楽・ライヴ・イベント・マネジメント・新人発掘・アニメ・映像などの領域を紹介）",
+        "レコード会社とアーティストマネジメント（芸能プロダクション）が中心で、アニメ・映像事業を併営する会社も多い（例：ソニーミュージックグループは約20社のグループ会社を横断して事業展開、ポニーキャニオンは音楽と映像・映画を扱う）",
+        "新卒の入口はA&R（制作）・宣伝・マネージャー・ライブ制作・デジタル・管理部門など。配属は入社後に決まる会社が多いため、各社の採用ページで確認"
+      ],
+      "companies": [
+        {
+          "name": "ソニー・ミュージックエンタテインメント",
+          "url": "https://www.sme.co.jp/company/"
+        },
+        {
+          "name": "エイベックス",
+          "url": "https://avex.com/jp/ja/corp/"
+        },
+        {
+          "name": "ポニーキャニオン",
+          "url": "https://www.ponycanyon.co.jp/"
+        },
+        {
+          "name": "アミューズ",
+          "url": "https://www.amuse.co.jp/company/"
+        }
+      ]
+    },
+    {
+      "label": "出版・マンガ",
+      "features": [
+        "雑誌・書籍・コミックスの編集・発行と電子書籍に加え、作品のアニメ化・映像化・商品化などのライセンス収入でも稼ぐ（KADOKAWAは「出版、映画、アニメ、ゲーム、およびUGCなど、多彩なIPを安定的に創出」と説明）",
+        "大手出版社（講談社・集英社・小学館）は非上場のため、有価証券報告書ベースの数字は公開されていない。KADOKAWAは上場企業でIR情報が公開されている",
+        "新卒の入口は編集・営業（書店営業・宣伝）・ライツ（版権）・デジタル事業・管理部門など。採用人数は少数の傾向があるため、各社の採用ページで募集職種と人数を確認"
+      ],
+      "companies": [
+        {
+          "name": "講談社",
+          "url": "https://www.kodansha.co.jp/company/"
+        },
+        {
+          "name": "集英社",
+          "url": "https://www.shueisha.co.jp/company/"
+        },
+        {
+          "name": "小学館",
+          "url": "https://www.shogakukan.co.jp/company/"
+        },
+        {
+          "name": "KADOKAWA",
+          "url": "https://group.kadokawa.co.jp/company/"
+        }
+      ]
+    },
+    {
+      "label": "映画・ライブ",
+      "features": [
+        "映画の製作・配給・興行（映画館運営）に加え、演劇・アニメ・不動産などを併営する会社が多い（東宝のサイト区分は映画・IP・アニメ・演劇・不動産、松竹は歌舞伎・演劇と映画・アニメ）",
+        "ライブ・イベント分野では、チケット販売システム、イベントの企画・主催、会場（アリーナ・ホール）運営などで稼ぐ会社がある（ぴあはコンテンツ制作・チケット流通・メディア・ヴェニュー運営を事業の基本フレームとして説明）",
+        "新卒の入口は総合職（映画の宣伝・配給・興行、演劇、不動産、事業開発など）が中心。どの事業に配属されるかで仕事が大きく変わる"
+      ],
+      "companies": [
+        {
+          "name": "東宝",
+          "url": "https://www.toho.co.jp/company/"
+        },
+        {
+          "name": "松竹",
+          "url": "https://www.shochiku.co.jp/company/"
+        },
+        {
+          "name": "東映",
+          "url": "https://www.toei.co.jp/company/"
+        },
+        {
+          "name": "ぴあ",
+          "url": "https://corporate.pia.jp/"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "東映アニメーション",
+      "metric": "従業員数",
+      "value": "連結1,048名／単体758名",
+      "asOf": "2026年3月末",
+      "url": "https://corp.toei-anim.co.jp/ja/company/outline.html"
+    },
+    {
+      "company": "東映アニメーション",
+      "metric": "売上高（連結）",
+      "value": "93,669百万円",
+      "asOf": "2026年3月期",
+      "url": "https://corp.toei-anim.co.jp/ja/company/outline.html"
+    }
+  ],
+  "signals": [
+    {
+      "text": "政府は2024年11月に「2033年までに日本発コンテンツの海外市場規模を20兆円に拡大する」目標を掲げ、経済産業省が2025年6月に「エンタメ・クリエイティブ産業戦略及びアクションプラン5ヵ年計画」を取りまとめた。海外展開・ライツ（版権）ビジネスの人材ニーズに注目",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/contents/index.html"
+    },
+    {
+      "text": "経済産業省はゲーム・アニメ・マンガ・音楽・実写等のコンテンツ産業向け支援メニュー（IP360補助金など）を公募している",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/contents/index.html"
+    }
+  ],
+  "sources": [
+    {
+      "name": "経済産業省 コンテンツ産業",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/contents/index.html"
+    },
+    {
+      "name": "内閣府 クールジャパン戦略",
+      "url": "https://www.cao.go.jp/cool_japan/"
+    },
+    {
+      "name": "東映アニメーション 会社概要",
+      "url": "https://corp.toei-anim.co.jp/ja/company/outline.html"
+    },
+    {
+      "name": "セガサミーホールディングス 事業",
+      "url": "https://www.segasammy.co.jp/ja/corporate/business/"
+    },
+    {
+      "name": "スクウェア・エニックス・ホールディングス 企業情報",
+      "url": "https://www.hd.square-enix.com/jpn/company/"
+    },
+    {
+      "name": "KADOKAWAグループ 会社情報",
+      "url": "https://group.kadokawa.co.jp/company/"
+    },
+    {
+      "name": "ぴあ コーポレートサイト",
+      "url": "https://corporate.pia.jp/"
+    }
+  ],
+  "cautions": [
+    "ソニー・インタラクティブエンタテインメント（PlayStation）、バンダイナムコフィルムワークス、ユニバーサル ミュージック、ローソンエンタテインメントは公式ページを取得できなかった（エラー/アクセス拒否）ため掲載していない",
+    "カプコンのIRページはボット対策で取得できず、製品・サービス情報サイト（capcom-games.com）で確認した",
+    "バンダイナムコ・コナミ・セガ・ソニーミュージック等はグループ企業で、新卒採用は事業会社ごと（例：株式会社コナミデジタルエンタテインメント、株式会社セガ）の場合がある。応募先の法人名を確認すること",
+    "講談社・集英社・小学館は非上場で有価証券報告書がないため、平均年収などの数値は掲載していない",
+    "各セグメントの『新卒の入口』は業界の一般的な職種区分であり、各社の今年度の募集職種は採用ページで確認が必要"
+  ]
+}

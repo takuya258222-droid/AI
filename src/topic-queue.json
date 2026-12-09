@@ -563,6 +563,341 @@
       "firstPersonAllowed": false
     },
     {
+      "id": 129,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・IT業界】SIer・通信・Web・外資ITはどう違う？6つのグループのカオスマップ一覧と新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "IT",
+      "dataFile": "data/shinsotsu/maps/it.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "日本電信電話「株式会社NTTデータグループ株式に対する公開買付けの結果に関するお知らせ」（2025年6月20日）",
+          "url": "https://www2.jpx.co.jp/disc/94320/140120250620594683.pdf"
+        },
+        {
+          "name": "NTTデータ プロフィール",
+          "url": "https://www.nttdata.com/jp/ja/about-us/profile/"
+        },
+        {
+          "name": "SCSK 沿革（2026年3月 住友商事子会社による公開買付け等で上場廃止）",
+          "url": "https://www.scsk.jp/corp/history.html"
+        },
+        {
+          "name": "SCSK 企業情報",
+          "url": "https://www.scsk.jp/corp/"
+        },
+        {
+          "name": "CTC 会社概要",
+          "url": "https://www.ctc-g.co.jp/company/profile.html"
+        },
+        {
+          "name": "日鉄ソリューションズ 会社概要",
+          "url": "https://www.nssol.nipponsteel.com/corporate/overview.html"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/it.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 130,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・コンサル業界】戦略・総合・IT・シンクタンク・独立系の5グループをカオスマップで一覧に｜新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "コンサル",
+      "dataFile": "data/shinsotsu/maps/consulting.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "BCG 会社概要（WebFetchで取得。curlはアクセス拒否）",
+          "url": "https://www.bcg.com/ja-jp/about/overview"
+        },
+        {
+          "name": "ベイン・アンド・カンパニー 東京オフィス",
+          "url": "https://www.bain.com/ja/offices/tokyo/"
+        },
+        {
+          "name": "ローランド・ベルガー 日本",
+          "url": "https://www.rolandberger.com/ja/locations/japan/start"
+        },
+        {
+          "name": "アーサー・ディ・リトル・ジャパン",
+          "url": "https://www.adlittle.com/jp-ja"
+        },
+        {
+          "name": "デロイト トーマツ グループの詳細",
+          "url": "https://www.deloitte.com/jp/ja/about/governance/network-brand-alliances/about-the-network.html"
+        },
+        {
+          "name": "合同会社デロイト トーマツ / コンサルティング（法人表記の確認）",
+          "url": "https://www.deloitte.com/jp/ja/legal/dtc-pseudonymization.html"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/consulting.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 131,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・外資系】IT・金融・消費財・医薬の日本法人をカオスマップで一覧に｜5つのグループと新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "外資系企業（日本法人）",
+      "dataFile": "data/shinsotsu/maps/foreign.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "Microsoft News Center Japan",
+          "url": "https://news.microsoft.com/ja-jp/"
+        },
+        {
+          "name": "マイクロソフト 国内AI・クラウド基盤 4,400億円投資（2024年4月10日）",
+          "url": "https://news.microsoft.com/ja-jp/2024/04/10/240410-microsoft-to-invest-us2-9-billion-in-ai-and-cloud-infrastructure-in-japan-while-boosting-the-nations-skills-research-and-cybersecurity/"
+        },
+        {
+          "name": "ゴールドマン・サックス 日本",
+          "url": "https://www.goldmansachs.com/japan/"
+        },
+        {
+          "name": "JPモルガン 日本",
+          "url": "https://www.jpmorgan.co.jp/"
+        },
+        {
+          "name": "経済産業省 外資系企業動向調査（令和2年調査で中止）",
+          "url": "https://www.meti.go.jp/statistics/tyo/gaisikei/index.html"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/foreign.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 132,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・ゲーム・エンタメ】ゲーム・アニメ・音楽・出版・映画の5グループをカオスマップで一覧に｜新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "ゲーム・エンタメ",
+      "dataFile": "data/shinsotsu/maps/entertainment.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "経済産業省 コンテンツ産業",
+          "url": "https://www.meti.go.jp/policy/mono_info_service/contents/index.html"
+        },
+        {
+          "name": "内閣府 クールジャパン戦略",
+          "url": "https://www.cao.go.jp/cool_japan/"
+        },
+        {
+          "name": "東映アニメーション 会社概要",
+          "url": "https://corp.toei-anim.co.jp/ja/company/outline.html"
+        },
+        {
+          "name": "セガサミーホールディングス 事業",
+          "url": "https://www.segasammy.co.jp/ja/corporate/business/"
+        },
+        {
+          "name": "スクウェア・エニックス・ホールディングス 企業情報",
+          "url": "https://www.hd.square-enix.com/jpn/company/"
+        },
+        {
+          "name": "KADOKAWAグループ 会社情報",
+          "url": "https://group.kadokawa.co.jp/company/"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/entertainment.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 133,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・製薬業界】国内大手・外資・医療機器・CRO・ジェネリックはどう違う？カオスマップ一覧と新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "製薬・医療機器",
+      "dataFile": "data/shinsotsu/maps/pharma.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "日本製薬工業協会 会員会社一覧",
+          "url": "https://www.jpma.or.jp/about/member/company/"
+        },
+        {
+          "name": "日本ジェネリック製薬協会 会員メーカー一覧",
+          "url": "https://www.jga.gr.jp/information/member.html"
+        },
+        {
+          "name": "厚生労働省 後発医薬品の使用促進",
+          "url": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/kenkou_iryou/iryou/kouhatu-iyaku/index.html"
+        },
+        {
+          "name": "第一三共 採用情報",
+          "url": "https://www.daiichisankyo.co.jp/recruit/"
+        },
+        {
+          "name": "シスメックス 事業紹介",
+          "url": "https://www.sysmex.co.jp/corporate/business/"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/pharma.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 134,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・物流業界】海運・空運・宅配・3PL・倉庫の5グループをカオスマップで一覧に｜2024年問題と新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "物流・運輸",
+      "dataFile": "data/shinsotsu/maps/logistics.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "日本郵船 企業情報",
+          "url": "https://www.nyk.com/profile/"
+        },
+        {
+          "name": "日本郵船 新卒採用情報（職種紹介）",
+          "url": "https://www.nyk.com/recruit/newgraduate/"
+        },
+        {
+          "name": "商船三井 企業情報（事業紹介）",
+          "url": "https://www.mol.co.jp/corporate/"
+        },
+        {
+          "name": "川崎汽船 トップ（サービス一覧）",
+          "url": "https://www.kline.co.jp/ja/index.html"
+        },
+        {
+          "name": "ANAグループ 採用情報（事業一覧）",
+          "url": "https://www.ana.co.jp/group/recruit/"
+        },
+        {
+          "name": "ANAグループ企業一覧",
+          "url": "https://www.ana.co.jp/group/company/"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/logistics.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 135,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・食品・化粧品】食品・飲料・化粧品・日用品・お菓子の5グループをカオスマップで一覧に｜新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "食品・化粧品・日用品（BtoCメーカー）",
+      "dataFile": "data/shinsotsu/maps/consumer.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "味の素グループ 企業情報",
+          "url": "https://www.ajinomoto.co.jp/company/jp/aboutus/"
+        },
+        {
+          "name": "キユーピー 採用情報",
+          "url": "https://www.kewpie.com/recruit/"
+        },
+        {
+          "name": "キリングループについて",
+          "url": "https://www.kirinholdings.com/jp/company/"
+        },
+        {
+          "name": "サッポロビール 国内事業",
+          "url": "https://www.sapporobreweries.com/who-we-are/business/japan/"
+        },
+        {
+          "name": "コカ･コーラ ボトラーズジャパン 事業内容",
+          "url": "https://www.ccbji.co.jp/corporate/activity/"
+        },
+        {
+          "name": "資生堂 企業情報",
+          "url": "https://corp.shiseido.com/jp/company/"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/consumer.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
       "id": 117,
       "series": "shinsotsu-industry",
       "status": "pending",

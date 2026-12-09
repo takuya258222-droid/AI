@@ -1,0 +1,241 @@
+{
+  "industry": "物流・運輸",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "海運",
+      "features": [
+        "外航海運大手は船種別に事業を持つ。例：日本郵船の事業案内は定期船・物流・自動車・ドライバルク・エネルギー事業、商船三井はドライバルク船・タンカー・LNG船・コンテナ船・自動車船・フェリー等、川崎汽船はコンテナ船・自動車船・ドライバルク・LNG・原油/LPG等のサービスを掲げる",
+        "海上輸送だけでなく、ターミナル、ロジスティクス、洋上風力関連、不動産、海事コンサルティングなどにも事業を広げている（商船三井の事業紹介、川崎汽船のサービス一覧）",
+        "新卒採用は陸上職（事務系・技術系）と、船に乗る海上職に分かれる例がある（日本郵船の新卒採用サイトの職種紹介）。どの職種で応募するかで仕事内容が大きく変わる"
+      ],
+      "companies": [
+        {
+          "name": "日本郵船",
+          "url": "https://www.nyk.com/profile/"
+        },
+        {
+          "name": "商船三井",
+          "url": "https://www.mol.co.jp/corporate/"
+        },
+        {
+          "name": "川崎汽船",
+          "url": "https://www.kline.co.jp/ja/index.html"
+        }
+      ]
+    },
+    {
+      "label": "空運",
+      "features": [
+        "ANAグループは航空運送（全日本空輸、エアージャパン、ANAウイングス、Peach Aviation、日本貨物航空）に加え、航空機整備、空港地上支援、フライトケータリング、コンタクトセンター、商社、貨物・物流など多くの事業会社で構成される（ANAグループ採用情報の事業一覧）",
+        "旅客を運ぶ航空会社のほか、LCC（Peach Aviation）や貨物専用の航空会社（日本貨物航空）など、ビジネスモデルの違う会社がある",
+        "整備・空港地上業務・ケータリング等はグループの別会社が担う構造のため、志望職種ごとに採用企業（事業会社）を確認する必要がある"
+      ],
+      "companies": [
+        {
+          "name": "ANAホールディングス（ANAグループ）",
+          "url": "https://www.ana.co.jp/group/recruit/"
+        },
+        {
+          "name": "Peach Aviation（ANAグループ）",
+          "url": "https://www.ana.co.jp/group/company/"
+        },
+        {
+          "name": "日本貨物航空（NCA、ANAグループ）",
+          "url": "https://www.ana.co.jp/group/company/"
+        }
+      ]
+    },
+    {
+      "label": "陸運・宅配",
+      "features": [
+        "宅配便（ヤマト運輸、佐川急便＝SGホールディングスのデリバリー事業、日本郵便のゆうパック）、企業間の特別積合せ・貸切輸送（セイノーホールディングスの特積み・貸切など）、鉄道コンテナ輸送（JR貨物）など運び方で分かれる",
+        "宅配大手は配送だけでなく、ロジスティクス・グローバル物流・不動産などの事業も持つ（SGホールディングスの事業内容：デリバリー、ロジスティクス、グローバル物流、不動産、トータルサポート）",
+        "国土交通省によると宅配便の取扱個数は平成22年度の約32.2億個から令和5年度に約50.7億個へ増加し、再配達率は約1割。EC拡大による荷物増と担い手不足が業界共通の課題",
+        "福山通運のように、チャーター便・宅配便・引越・流通センター（保管）まで一社で手がける会社もある"
+      ],
+      "companies": [
+        {
+          "name": "ヤマトホールディングス（ヤマト運輸）",
+          "url": "https://www.yamato-hd.co.jp/company/"
+        },
+        {
+          "name": "SGホールディングス（佐川急便）",
+          "url": "https://www.sg-hldgs.co.jp/company/"
+        },
+        {
+          "name": "日本郵便",
+          "url": "https://www.post.japanpost.jp/about/"
+        },
+        {
+          "name": "セイノーホールディングス（西濃運輸）",
+          "url": "https://www.seino.co.jp/seino/shd/company/"
+        },
+        {
+          "name": "福山通運",
+          "url": "https://corp.fukutsu.co.jp/"
+        },
+        {
+          "name": "JR貨物（日本貨物鉄道）",
+          "url": "https://www.jrfreight.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "総合物流・3PL",
+      "features": [
+        "荷主企業の物流をまとめて請け負う3PL（調達物流・生産物流・販売物流・静脈物流など。ロジスティードのサービス区分）と、航空・海上輸送や通関を手配するフォワーディング（近鉄エクスプレス、ロジスティード）が中心",
+        "NIPPON EXPRESSホールディングス（NXグループ）は輸送、ロジスティクスソリューション、専門輸送、警備輸送、重量品建設、物流サポートなど幅広い事業領域を持つ",
+        "センター運営、EC支援、低温物流、国際物流など得意分野を組み合わせて提案する会社が多い（SBSグループのソリューション区分）。鴻池運輸のように物流に加えて製造・医療・空港業務を担うグループもある",
+        "新卒は総合職での採用が中心の会社が多い（例：鴻池運輸は総合職の採用区分を掲載）。NXグループのようにグループ各社で採用を行うケースもある"
+      ],
+      "companies": [
+        {
+          "name": "NIPPON EXPRESSホールディングス（日本通運）",
+          "url": "https://www.nipponexpress-holdings.com/ja/business/"
+        },
+        {
+          "name": "近鉄エクスプレス",
+          "url": "https://www.kwe.com/jp/"
+        },
+        {
+          "name": "ロジスティード（旧日立物流）",
+          "url": "https://www.logisteed.com/jp/"
+        },
+        {
+          "name": "鴻池運輸",
+          "url": "https://www.konoike.net/"
+        },
+        {
+          "name": "SBSホールディングス",
+          "url": "https://www.sbs-group.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "倉庫・物流不動産／物流テック",
+      "features": [
+        "倉庫大手は倉庫を核に国際輸送・港湾運送も行い、不動産賃貸も収益源とする（三菱倉庫：倉庫・国際輸送・港湾運送に加え6大都市でオフィス・商業施設・住宅の賃貸。住友倉庫：国内物流、アーカイブズ・トランクルーム、国際物流、港湾運送、不動産開発・賃貸）",
+        "三井倉庫ホールディングスは倉庫・港湾運送、航空貨物フォワーディング、3PL、陸上貨物運送を事業会社ごとに分けて展開している",
+        "物流不動産デベロッパーは物流施設を開発・運営する（日本GLPの事業紹介：物流施設事業、データセンター事業、再生可能エネルギー事業）",
+        "物流テックはトラック予約受付・動態管理などのクラウドサービスやコンサルで物流の効率化を支援する（HacobuのMOVO、Hacobu Strategy）"
+      ],
+      "companies": [
+        {
+          "name": "三菱倉庫",
+          "url": "https://www.mitsubishi-logistics.co.jp/"
+        },
+        {
+          "name": "住友倉庫",
+          "url": "https://www.sumitomo-soko.co.jp/"
+        },
+        {
+          "name": "三井倉庫ホールディングス",
+          "url": "https://www.mitsui-soko.com/"
+        },
+        {
+          "name": "日本GLP",
+          "url": "https://www.glpjp.com/"
+        },
+        {
+          "name": "Hacobu",
+          "url": "https://hacobu.jp/"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "業界全体（国土交通省）",
+      "metric": "宅配便取扱個数",
+      "value": "約50.7億個（平成22年度は約32.2億個）",
+      "asOf": "令和5年度",
+      "url": "https://www.mlit.go.jp/seisakutokatsu/freight/re_delivery_reduce.html"
+    },
+    {
+      "company": "業界全体（国土交通省）",
+      "metric": "宅配便の再配達率（サンプル調査）",
+      "value": "約10.2%",
+      "asOf": "令和6年10月期",
+      "url": "https://www.mlit.go.jp/seisakutokatsu/freight/re_delivery_reduce.html"
+    }
+  ],
+  "signals": [
+    {
+      "text": "改正物流効率化法により、2026年4月から一定規模以上の荷主・物流事業者が「特定事業者」に指定され、中長期計画・定期報告が義務化（特定荷主には物流統括管理者の選任義務）。トラック運送では実運送体制管理簿や書面交付も義務化され、荷待ち削減・多重下請是正など「2024年問題」への対応が業界全体で進む",
+      "url": "https://www.mlit.go.jp/seisakutokatsu/freight/seisakutokatsu_freight_mn1_000034.html"
+    },
+    {
+      "text": "政府は「総合物流施策大綱（2026年度～2030年度）」を策定し、2030年度に向けた物流政策を進めている",
+      "url": "https://www.mlit.go.jp/seisakutokatsu/freight/butsuryu03100.html"
+    },
+    {
+      "text": "EC拡大で宅配便は約50.7億個（令和5年度）まで増加。国は置き配・宅配ロッカー等による再配達削減（約1割＝ドライバー約6万人分の労働力に相当と試算）を推進しており、配送網の効率化・DXの需要がある",
+      "url": "https://www.mlit.go.jp/seisakutokatsu/freight/re_delivery_reduce.html"
+    }
+  ],
+  "sources": [
+    {
+      "name": "日本郵船 企業情報",
+      "url": "https://www.nyk.com/profile/"
+    },
+    {
+      "name": "日本郵船 新卒採用情報（職種紹介）",
+      "url": "https://www.nyk.com/recruit/newgraduate/"
+    },
+    {
+      "name": "商船三井 企業情報（事業紹介）",
+      "url": "https://www.mol.co.jp/corporate/"
+    },
+    {
+      "name": "川崎汽船 トップ（サービス一覧）",
+      "url": "https://www.kline.co.jp/ja/index.html"
+    },
+    {
+      "name": "ANAグループ 採用情報（事業一覧）",
+      "url": "https://www.ana.co.jp/group/recruit/"
+    },
+    {
+      "name": "ANAグループ企業一覧",
+      "url": "https://www.ana.co.jp/group/company/"
+    },
+    {
+      "name": "SGホールディングス 企業情報",
+      "url": "https://www.sg-hldgs.co.jp/company/"
+    },
+    {
+      "name": "NIPPON EXPRESSホールディングス 事業領域",
+      "url": "https://www.nipponexpress-holdings.com/ja/business/"
+    },
+    {
+      "name": "NIPPON EXPRESSホールディングス グループ採用情報",
+      "url": "https://www.nipponexpress-holdings.com/ja/recruit/"
+    },
+    {
+      "name": "ロジスティード サービス（3PL・フォワーディング）",
+      "url": "https://www.logisteed.com/jp/"
+    },
+    {
+      "name": "国土交通省 物流トップ",
+      "url": "https://www.mlit.go.jp/seisakutokatsu/freight/"
+    },
+    {
+      "name": "国土交通省 物流効率化法について",
+      "url": "https://www.mlit.go.jp/seisakutokatsu/freight/seisakutokatsu_freight_mn1_000034.html"
+    },
+    {
+      "name": "国土交通省 宅配便の再配達削減に向けて",
+      "url": "https://www.mlit.go.jp/seisakutokatsu/freight/re_delivery_reduce.html"
+    },
+    {
+      "name": "国土交通省 総合物流施策大綱（2026年度～2030年度）",
+      "url": "https://www.mlit.go.jp/seisakutokatsu/freight/butsuryu03100.html"
+    }
+  ],
+  "cautions": [
+    "日本航空（JAL）、スカイマーク、センコーグループホールディングス、プロロジスは公式サイトに今回アクセスできず（アクセス拒否・名前解決不可）確認できなかったため掲載していない。業界の主要企業であることに変わりはないので、記事では「掲載は確認できた企業のみ」と明記すること",
+    "持株会社（〇〇ホールディングス）と実際に新卒を採用する事業会社（例：ヤマト運輸、佐川急便、日本通運）は異なる場合がある。応募先の会社名を必ず採用ページで確認すること",
+    "宅配便の個数・再配達率は国土交通省ページ記載の時点の数値。最新値は国交省の公表資料で再確認すること",
+    "平均年収・採用人数などの企業別数値は今回一次資料で確認していないため記載していない"
+  ]
+}
