@@ -63,6 +63,22 @@ input[type=search]{flex:1;min-width:140px}
 .drawer{position:fixed;z-index:50;background:#fff;display:none;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.25)}
 @media (min-width:760px){.drawer{top:0;right:0;bottom:0;width:440px}}
 @media (max-width:759px){.drawer{left:0;right:0;bottom:0;max-height:92vh;border-radius:18px 18px 0 0}.col{flex-basis:84vw}}
+@media (max-width:759px){
+ header{padding:8px 10px;gap:6px}
+ header h1{font-size:15px}header .sub,#loaded{display:none}
+ .seg button{white-space:nowrap;padding:6px 8px}
+ #reload{white-space:nowrap;padding:7px 10px}
+ .bar{position:static;padding:8px 10px 6px}
+ .bar .row{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+ .bar .row::-webkit-scrollbar,.stats::-webkit-scrollbar{display:none}
+ .stats{padding:8px 10px 0;scrollbar-width:none}
+ .stat{min-width:78px;padding:6px 10px}.stat b{font-size:18px}
+ .board{padding:10px 10px 30px;gap:10px}
+ .col{max-height:none}
+ .col .list{overflow:visible}
+ input[type=search]{min-width:150px}
+}
+.seg button,.btn,.chip{white-space:nowrap}
 .drawer.open,.shade.open{display:flex}
 .dh{padding:16px 18px 10px;border-bottom:1px solid var(--line)}
 .dh .nm{font-size:19px;font-weight:800}
