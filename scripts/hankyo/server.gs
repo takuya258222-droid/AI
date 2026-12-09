@@ -106,11 +106,49 @@ function phone11_(s) {
   return d;
 }
 
-function stopPhones_() {
-  const v = stopTab_().getDataRange().getValues();
+/* 配信停止の一覧：[電話番号, src]。配信停止フォーム（社外の人が回答できるGoogleフォーム）の回答タブと「配信停止」タブの両方を読む */
+function stopRows_() {
+  const out = [];
   const seen = {};
-  for (let i = 1; i < v.length; i++) { const d = phone11_(v[i][1]); if (d.length >= 10) seen[d] = 1; }
-  return Object.keys(seen);
+  const add = function (tel, src) { const d = phone11_(tel); if (d.length >= 10 && d.length <= 11 && !seen[d]) { seen[d] = 1; out.push([d, String(src || '')]); } };
+  const v = stopTab_().getDataRange().getValues();
+  for (let i = 1; i < v.length; i++) add(v[i][1], v[i][2]);
+  store_().getParent().getSheets().forEach(function (sh) {
+    if (sh.getName().indexOf('フォームの回答') !== 0) return;
+    const f = sh.getDataRange().getValues();
+    if (!f.length) return;
+    let c = -1;
+    f[0].forEach(function (h, i) { if (/電話/.test(String(h))) c = i; });
+    if (c < 0) return;
+    for (let i = 1; i < f.length; i++) add(f[i][c], '');
+  });
+  return out;
+}
+function stopPhones_() { return stopRows_().map(function (r) { return r[0]; }); }
+
+/* 1回だけ実行：配信停止フォームを仕上げて、回答をこのサイトの保存先シートにつなぐ */
+const STOP_FORM_ID = '1uLVBm-rtteDcQdcgA6wTLXQezK64oSDkzs47-fzRP2s';
+function setupStopForm() {
+  const form = FormApp.openById(STOP_FORM_ID);
+  form.setTitle('お仕事情報の配信停止｜ファーストスタッフィング');
+  form.setDescription('今後、SMS・メールでのお仕事のご案内を停止します。ご登録の電話番号を入力して送信してください。\n※反映まで数日かかる場合があります。\n※お仕事のご相談は、これまで通りいつでも受け付けています。');
+  form.getItems().forEach(function (it) { form.deleteItem(it); });
+  const q = form.addTextItem().setTitle('電話番号（ハイフンなし）').setRequired(true);
+  q.setValidation(FormApp.createTextValidation().requireTextMatchesPattern('^0[0-9]{9,10}$').setHelpText('数字だけで入力してください（例：09012345678）').build());
+  form.setConfirmationMessage('配信停止を受け付けました。これまでご覧いただきありがとうございました。');
+  form.setCollectEmail(false);
+  try { form.setRequireLogin(false); } catch (e) { Logger.log('ログイン不要の設定: ' + e.message); }
+  try { form.setLimitOneResponsePerUser(false); } catch (e) { }
+  try { form.setShowLinkToRespondAgain(false); } catch (e) { }
+  form.setDestination(FormApp.DestinationType.SPREADSHEET, store_().getParent().getId());
+  try { if (form.setPublished) form.setPublished(true); } catch (e) { Logger.log('公開の設定: ' + e.message); }
+  try { form.setAcceptingResponses(true); } catch (e) { }
+  const url = form.getPublishedUrl();
+  let shortUrl = '';
+  try { shortUrl = form.shortenFormUrl(url); } catch (e) { }
+  PropertiesService.getScriptProperties().setProperty('STOP_FORM_URL', shortUrl || url);
+  Logger.log('配信停止フォーム: ' + url);
+  Logger.log('短縮URL: ' + shortUrl);
 }
 
 function entriesSince_(since) {
@@ -169,11 +207,10 @@ function summary_() {
     const o = get(e.src);
     if (!o.entryPeople[e.phone]) { o.entryPeople[e.phone] = 1; o.entries++; }
   });
-  const st = stopTab_().getDataRange().getValues();
-  for (let i = 1; i < st.length; i++) {
-    const src = String(st[i][2] || '') || sentPhones[phone11_(st[i][1])] || '';
+  stopRows_().forEach(function (r) {
+    const src = r[1] || sentPhones[r[0]] || '';
     if (parseSrc_(src)) get(src).stops++;
-  }
+  });
   return Object.keys(by).map(function (k) { const o = by[k]; delete o.entryPeople; return o; })
     .filter(function (o) { return o.info; })
     .sort(function (a, b) { return a.src < b.src ? -1 : 1; });
