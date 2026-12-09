@@ -258,7 +258,7 @@ document.addEventListener('click',e=>{
 $('dSave').onclick=()=>{const x=S.cur;if(!x)return;save(x,{status:S.sel,staff:$('dStaff').value,memo:$('dMemo').value});closeD()};
 $('dDuo').onclick=()=>{const x=S.cur;if(!x)return;const t=x.tel.replace(/-/g,'');
   try{navigator.clipboard.writeText(t)}catch(e){}
-  window.open('https://first-staffing.duo.arrove.jp/intake#fs_tel='+t,'_blank');toast('電話番号をコピーしました：'+t)};
+  window.open('https:/'+'/first-staffing.duo.arrove.jp/intake#fs_tel='+t,'_blank');toast('電話番号をコピーしました：'+t)};
 $('dx').onclick=$('dCancel').onclick=$('shade').onclick=closeD;
 $('q').oninput=e=>{S.q=e.target.value;render()};
 $('staffSel').onchange=e=>{S.staff=e.target.value;render()};
