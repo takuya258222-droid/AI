@@ -52,6 +52,10 @@ function doPost(e) {
     try { requireStaff_(); const r = recordSent_(JSON.parse(p.rows)); return HtmlService.createHtmlOutput('ok ' + r.saved); }
     catch (err) { return HtmlService.createHtmlOutput('ng: ' + String(err && err.message || err)); }
   }
+  if (p.action === 'hide') {
+    try { hideItem(p.key, p.name); return HtmlService.createHtmlOutput('ok'); }
+    catch (err) { return HtmlService.createHtmlOutput('ng: ' + String(err && err.message || err)); }
+  }
   if (p.action === 'save') {
     // 画面からの保存（フォーム送信の予備経路）
     try { saveItem(p.key, JSON.parse(p.patch)); return HtmlService.createHtmlOutput('ok'); }
@@ -91,6 +95,7 @@ function tab_(name, head) {
   }
   return sh;
 }
+function hiddenTab_() { return tab_('非表示', ['キー', '名前', '削除日時', '削除した人']); }
 function stopTab_() { return tab_('配信停止', ['受付日時', '電話番号', 'src', '経路']); }
 function sentTab_() { return tab_('送信記録', ['送信日', '電話番号', 'src', 'エリア', '層', '受信日時']); }
 
@@ -337,6 +342,7 @@ function readSurvey_(ng) {
     out.push({
       key: 'S|' + fmtDate_(r[0]) + '|' + digits_(r[8]),
       src: 'アンケート',
+      from: 'アンケートフォーム（LINE配信）への回答',
       at: fmtDate_(r[0]),
       name: name,
       tel: telFmt_(r[8]),
@@ -449,6 +455,14 @@ function readEntries_(ng, saved) {
       src: '案件サイト',
       via: (function (v) { const i = parseSrc_(v); return i ? i.area + '・層' + i.seg.split(' ')[0] + '・' + i.ab + '案' : v; })(String(g(r, 'src') || '')),
       srcCode: String(g(r, 'src') || ''),
+      from: (function (v) {
+        const i = parseSrc_(v);
+        if (i) return '掘り起こしSMS（' + i.area + '／層' + i.seg + '／' + i.ab + '案）→ 案件サイトから申し込み';
+        if (/^sms$/i.test(v)) return 'SMS・メール配信のリンク → 案件サイトから申し込み';
+        if (/mail/i.test(v)) return 'メール配信のリンク → 案件サイトから申し込み';
+        if (/line/i.test(v)) return 'LINE → 案件サイトから申し込み';
+        return (v ? v + ' → ' : '流入元の記録なし → ') + '案件サイトから申し込み';
+      })(String(g(r, 'src') || '')),
       at: fmtDate_(g(r, 'at')),
       name: name,
       tel: telFmt_(telD),
@@ -499,7 +513,8 @@ function board_() {
     x.duo = !!(sentMap[d] || (x.srcCode && parseSrc_(x.srcCode)));
     x.sentAt = sentMap[d] ? fmtDate_(sentMap[d]).slice(0, 10) : '';
   });
-  const items = s.rows.concat(e).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  const hidden = hiddenKeys_();
+  const items = s.rows.concat(e).filter(function (x) { return !hidden[x.key]; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   return {
     items: items,
     staff: Object.keys(staff),
@@ -544,6 +559,23 @@ function saveSurvey_(key, patch) {
     }
   }
   throw new Error('回答者一覧でこの人が見つかりませんでした。並び替え・削除されていないか確認してください。');
+}
+
+/* 一覧から削除（元のシートの行は消さず、このサイトで出さないようにするだけ。「非表示」タブの行を消せば戻る） */
+function hideItem(key, name) {
+  requireStaff_();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    hiddenTab_().appendRow([key, String(name || ''), Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm'), Session.getActiveUser().getEmail()]);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function hiddenKeys_() {
+  const v = hiddenTab_().getDataRange().getValues();
+  const m = {};
+  for (let i = 1; i < v.length; i++) if (v[i][0]) m[v[i][0]] = 1;
+  return m;
 }
 
 /* 動作確認用：件数と支店の振り分けをログに出す */
