@@ -617,7 +617,7 @@
     },
     "uzuz-shinsotsu": {
       "name": "UZUZ新卒",
-      "url": null,
+      "url": "https://px.a8.net/svt/ejp?a8mat=4BC9F9+740EWI+33T0+1ZMG2P&a8sns=note",
       "reward": 22000,
       "rewardNote": "28卒：新規無料面談実施で22,000円（2026-12 UZUZからのお知らせ。旧18,000円）",
       "description": "新卒の就活を個別にサポート（UZUZ 新卒）",
@@ -630,7 +630,7 @@
       "fitFor": "28卒で、就活の進め方や企業選びを個別に相談したい大学生",
       "notFor": "既卒・社会人（→UZUZ第二新卒）",
       "noteDomainAllowed": true,
-      "todo": "A8の広告リンク（a8mat）未取得。A8管理画面で【UZUZ 新卒】(s00000014490012) の広告リンクを取得して url に入れる"
+      "programId": "s00000014490012"
     }
   },
   "agentListPage": "https://takuya258222-droid.github.io/AI/agents/",
