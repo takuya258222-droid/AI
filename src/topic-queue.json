@@ -269,6 +269,104 @@
       "coverStyle": "impact"
     },
     {
+      "id": 123,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・人材業界】リクルート・パーソル・パソナはどう違う？5つのグループのカオスマップ一覧と新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "人材",
+      "dataFile": "data/shinsotsu/maps/hr.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "リクルートホールディングス 事業紹介",
+          "url": "https://recruit-holdings.com/ja/about/business/"
+        },
+        {
+          "name": "リクルートホールディングス グループ企業一覧",
+          "url": "https://recruit-holdings.com/ja/about/group/"
+        },
+        {
+          "name": "リクルートホールディングス 企業情報",
+          "url": "https://recruit-holdings.com/ja/about/"
+        },
+        {
+          "name": "パーソルグループ 公式サイト",
+          "url": "https://www.persol-group.co.jp/"
+        },
+        {
+          "name": "パソナグループ 会社概要",
+          "url": "https://www.pasonagroup.co.jp/company/outline.html"
+        },
+        {
+          "name": "ランスタッド ランスタッドについて",
+          "url": "https://www.randstad.co.jp/about/"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/hr.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 124,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【27卒・ベンチャー】グロース上場は597社。次世代企業27社を6分野のカオスマップで一覧に｜新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "ベンチャー・次世代企業（J-Startup選定企業ベース）",
+      "dataFile": "data/shinsotsu/maps/venture.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "J-Startup トップ（経済産業省）",
+          "url": "https://www.j-startup.go.jp/"
+        },
+        {
+          "name": "J-Startup About",
+          "url": "https://www.j-startup.go.jp/about/"
+        },
+        {
+          "name": "J-Startup 選定企業一覧",
+          "url": "https://www.j-startup.go.jp/startups/"
+        },
+        {
+          "name": "J-Startup 第6次選定の募集開始（2026-10-23）",
+          "url": "https://www.j-startup.go.jp/news/jstartup-6th-koubo.html"
+        },
+        {
+          "name": "JPX 上場会社数・上場株式数",
+          "url": "https://www.jpx.co.jp/listing/co/index.html"
+        },
+        {
+          "name": "INITIAL Japan Startup Finance 2025",
+          "url": "https://initial.inc/articles/japan-startup-finance-2025-en"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/venture.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
       "id": 117,
       "series": "shinsotsu-industry",
       "status": "pending",
