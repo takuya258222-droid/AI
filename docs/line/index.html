@@ -1878,9 +1878,16 @@ let sending = false; // 送信中フラグ（二重送信防止）
 
 // 流入元の控え（リッチメニューの ?src= パラメータ）。計測用にそのまま送る。
 function entrySource_() {
-try { return new URLSearchParams(window.location.search).get("src") || "";}
-catch (e) { return "";}
+// URL の src を優先し、無ければこのタブで最初に受け取った src を使う（ページ内を移動しても消えないように）
+let s = "";
+try { s = new URLSearchParams(window.location.search).get("src") || "";} catch (e) {}
+try {
+if (s) window.sessionStorage.setItem("fs_src", s);
+else s = window.sessionStorage.getItem("fs_src") || "";
+} catch (e) {}
+return s;
 }
+entrySource_();
 
 // 申し込みの控えをこの端末にだけ残す（完了画面を閉じても証跡が残るように）。
 // 保存先は端末内のみで、サーバーには送らない。失敗しても本処理は止めない。

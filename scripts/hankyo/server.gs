@@ -55,8 +55,6 @@ function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).se
 
 /* ---------- 掘り起こしSMSボタン用の窓口 ---------- */
 function api_(p, body) {
-  const key = PropertiesService.getScriptProperties().getProperty('API_KEY');
-  if (!key || p.key !== key) return json_({ ok: false, error: 'bad key' });
   try {
     if (p.action === 'ng') return json_(stopPhones_());
     if (p.action === 'entries') return json_(entriesSince_(p.since));
@@ -186,12 +184,9 @@ function submitStop(tel, src) {
   return JSON.parse(r.getContent());
 }
 
-/* 初回だけ実行：合言葉を作ってログに出す */
+/* 初回だけ実行：保存先のシートを作る */
 function setup() {
-  const props = PropertiesService.getScriptProperties();
-  if (!props.getProperty('API_KEY')) props.setProperty('API_KEY', Utilities.getUuid().replace(/-/g, '').slice(0, 24));
   store_(); stopTab_(); sentTab_();
-  Logger.log('合言葉(key): ' + props.getProperty('API_KEY'));
   Logger.log('保存先シート: ' + store_().getParent().getUrl());
 }
 
@@ -461,6 +456,16 @@ function getBoard() {
   const staff = {};
   STAFF_BASE.concat(s.staff).forEach(function (x) { if (x) staff[x] = 1; });
   s.rows.concat(e).forEach(function (x) { if (x.staff) staff[x.staff] = 1; });
+  const sentMap = {};
+  try {
+    const sv = sentTab_().getDataRange().getValues();
+    for (let i = 1; i < sv.length; i++) sentMap[phone11_(sv[i][1])] = String(sv[i][0] || '');
+  } catch (err) { }
+  s.rows.concat(e).forEach(function (x) {
+    const d = phone11_(x.tel);
+    x.duo = !!(sentMap[d] || (x.srcCode && parseSrc_(x.srcCode)));
+    x.sentAt = sentMap[d] ? fmtDate_(sentMap[d]).slice(0, 10) : '';
+  });
   const items = s.rows.concat(e).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
   return {
     items: items,

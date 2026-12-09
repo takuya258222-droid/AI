@@ -48,6 +48,7 @@ input[type=search]{flex:1;min-width:140px}
 .t-site{background:#fff0e6;color:#b4521d}
 .t-br{background:#eef1f6;color:#3a4560}
 .t-new{background:var(--green);color:#fff}
+.t-duo{background:#1f3a68;color:#fff}
 .r-red{background:var(--red);color:#fff}
 .r-pur{background:var(--pur);color:#fff}
 .r-gray{background:#5f6775;color:#fff}
@@ -130,6 +131,8 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
   <div class="db">
     <div id="dAlerts"></div>
     <a class="tel" id="dTel" href="#">📞 <span></span></a>
+    <button class="btn line" id="dDuo" style="width:100%;margin-top:8px;padding:11px">Duoでこの人を開く（電話番号で絞り込み）</button>
+    <div id="dDuoNote" style="font-size:11px;color:var(--sub);margin-top:4px"></div>
     <h3>ステータス</h3>
     <div class="sts" id="dSts"></div>
     <h3>担当者</h3>
@@ -180,6 +183,7 @@ function cardHtml(x){
   const kind=x.reasons.length?RC(x.reasons[0]):'';
   const tags=[`<span class="tag ${x.src==='アンケート'?'t-sv':'t-site'}">${x.src==='アンケート'?'アンケート':'案件サイト'}${x.via&&x.src!=='アンケート'?'・'+esc(x.via):''}</span>`,
     `<span class="tag t-br">${esc(x.branch)}</span>`];
+  if(x.duo)tags.push('<span class="tag t-duo">Duo掘り起こし</span>');
   if(isNew(x.at))tags.unshift('<span class="tag t-new">NEW</span>');
   const meta=[x.age?x.age+'歳':'',x.job,x.days].filter(Boolean).join('・');
   return `<div class="card ${kind?'k-'+kind:''}" draggable="true" data-key="${esc(x.key)}">
@@ -221,6 +225,7 @@ function openCard(key){
   $('dSub').textContent=[x.at,x.age?x.age+'歳':'',x.job,x.days].filter(Boolean).join('　');
   $('dAlerts').innerHTML=x.reasons.map(r=>`<div class="alert a-${RC(r)}">${esc(RLABEL[r]||r)}${r==='年齢NG'?'：65歳以上':''}${r==='週2以下'?'：週1・週2日の希望':''}${(r==='人物NG'||r==='譲渡')&&x.ngWhy?'：'+esc(x.ngWhy):''}</div>`).join('');
   const t=$('dTel');t.href='tel:'+x.tel.replace(/-/g,'');t.querySelector('span').textContent=x.tel||'電話番号なし';
+  $('dDuoNote').textContent=x.duo?('掘り起こしSMSの対象者です'+(x.sentAt?'（送信日 '+x.sentAt+'）':'')):'電話番号をコピーしてDuoの応募対応を開きます';
   const all=S.data.main.concat(S.data.out);if(!all.includes(x.status))all.push(x.status);
   $('dSts').innerHTML=all.map(s=>`<span class="chip ${S.data.out.includes(s)?'o':''} ${s===x.status?'on':''}" data-st="${esc(s)}">${esc(s)}</span>`).join('');
   $('dStaff').value=x.staff||'';
@@ -244,6 +249,9 @@ document.addEventListener('click',e=>{
   const c=e.target.closest('.card');if(c){openCard(c.dataset.key);return}
 });
 $('dSave').onclick=()=>{const x=S.cur;if(!x)return;save(x,{status:S.sel,staff:$('dStaff').value,memo:$('dMemo').value});closeD()};
+$('dDuo').onclick=()=>{const x=S.cur;if(!x)return;const t=x.tel.replace(/-/g,'');
+  try{navigator.clipboard.writeText(t)}catch(e){}
+  window.open('https://first-staffing.duo.arrove.jp/intake#fs_tel='+t,'_blank');toast('電話番号をコピーしました：'+t)};
 $('dx').onclick=$('dCancel').onclick=$('shade').onclick=closeD;
 $('q').oninput=e=>{S.q=e.target.value;render()};
 $('staffSel').onchange=e=>{S.staff=e.target.value;render()};
