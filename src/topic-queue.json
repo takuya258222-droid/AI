@@ -137,7 +137,7 @@
     {
       "id": 59,
       "series": "industry-news",
-      "status": "pending",
+      "status": "skipped",
       "priority": "S",
       "months": [
         12
@@ -163,12 +163,13 @@
       "affiliateTags": [],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "skipReason": "2026-12-09: 前日のid58と同じ有効求人倍率1.19倍が中心で重複。dodaのページは503で数値を確認できない"
     },
     {
       "id": 86,
       "series": "industry-news",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "看護師の年収は職場で変わる｜病院・クリニック・訪問看護・施設を公的データで並べた早見表",
       "template": "B",
@@ -188,14 +189,20 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
-        "general-agent"
+        "nursing",
+        "coaching"
       ],
       "paidUpsell": null,
       "hub": false,
       "firstPersonAllowed": false,
-      "jobSpecific": "看護師"
+      "jobSpecific": "看護師",
+      "publishedAt": "2026-12-09",
+      "publishedTitle": "【看護師の年収】20代後半は501.5万円。なのに30代前半は490.5万円に下がる｜勤め先の規模・年齢・経験の早見表",
+      "url": "https://note.com/wise_ivy1277/n/n3d43e4855e0d",
+      "coverStyle": "split",
+      "note": "病院・クリニック等の施設種類別は公的データで確認できず、企業規模・年齢・経験年数で構成"
     },
     {
       "id": 60,
@@ -251,9 +258,10 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
-        "general-agent"
+        "care",
+        "coaching"
       ],
       "paidUpsell": null,
       "hub": false,
@@ -305,7 +313,7 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
         "it-agent"
       ],
@@ -366,7 +374,7 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
         "young-agent",
         "highclass-agent"
@@ -429,7 +437,7 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
         "general-agent"
       ],
@@ -484,7 +492,7 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
         "general-agent"
       ],
@@ -539,7 +547,7 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
         "general-agent"
       ],
@@ -596,7 +604,7 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
         "general-agent"
       ],
@@ -658,7 +666,7 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
         "young-agent"
       ],
@@ -713,7 +721,7 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
         "general-agent",
         "coaching"
@@ -771,7 +779,7 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
         "general-agent"
       ],
@@ -829,7 +837,7 @@
           "url": "https://www.mhlw.go.jp/toukei/list/chinginkouzou.html"
         }
       ],
-      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ",
+      "writeNote": "数値は書く前に出典ページで確認する。確認できた数値だけで早見表（bars か表の図解）を必ず入れる。確認できなければ skipped にして次へ。職種別の年収は e-Stat「賃金構造基本統計調査 令和7年 職種」の第1表（規模別）・第5表（年齢別）・第14表（経験年数別）のExcelから取れる（https://www.e-stat.go.jp/stat-search/file-download?statInfId=000040421116&fileKind=4 ほか ...0421120, ...0421129）。施設の種類別の数字は無いので、タイトルで約束しない",
       "affiliateTags": [
         "general-agent"
       ],
