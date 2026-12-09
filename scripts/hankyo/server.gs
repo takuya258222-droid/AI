@@ -127,9 +127,12 @@ function stopRows_() {
 function stopPhones_() { return stopRows_().map(function (r) { return r[0]; }); }
 
 /* 1回だけ実行：配信停止フォームを仕上げて、回答をこのサイトの保存先シートにつなぐ */
-const STOP_FORM_ID = '1uLVBm-rtteDcQdcgA6wTLXQezK64oSDkzs47-fzRP2s';
 function setupStopForm() {
-  const form = FormApp.openById(STOP_FORM_ID);
+  const props = PropertiesService.getScriptProperties();
+  let form = null;
+  const fid = props.getProperty('STOP_FORM_ID');
+  if (fid) { try { form = FormApp.openById(fid); } catch (e) { form = null; } }
+  if (!form) { form = FormApp.create('配信停止フォーム（反響管理）'); props.setProperty('STOP_FORM_ID', form.getId()); }
   form.setTitle('お仕事情報の配信停止｜ファーストスタッフィング');
   form.setDescription('今後、SMS・メールでのお仕事のご案内を停止します。ご登録の電話番号を入力して送信してください。\n※反映まで数日かかる場合があります。\n※お仕事のご相談は、これまで通りいつでも受け付けています。');
   form.getItems().forEach(function (it) { form.deleteItem(it); });
@@ -140,13 +143,14 @@ function setupStopForm() {
   try { form.setRequireLogin(false); } catch (e) { Logger.log('ログイン不要の設定: ' + e.message); }
   try { form.setLimitOneResponsePerUser(false); } catch (e) { }
   try { form.setShowLinkToRespondAgain(false); } catch (e) { }
-  form.setDestination(FormApp.DestinationType.SPREADSHEET, store_().getParent().getId());
+  try { form.setDestination(FormApp.DestinationType.SPREADSHEET, store_().getParent().getId()); } catch (e) { Logger.log('回答先の設定: ' + e.message); }
   try { if (form.setPublished) form.setPublished(true); } catch (e) { Logger.log('公開の設定: ' + e.message); }
   try { form.setAcceptingResponses(true); } catch (e) { }
   const url = form.getPublishedUrl();
   let shortUrl = '';
   try { shortUrl = form.shortenFormUrl(url); } catch (e) { }
-  PropertiesService.getScriptProperties().setProperty('STOP_FORM_URL', shortUrl || url);
+  props.setProperty('STOP_FORM_URL', shortUrl || url);
+  Logger.log('編集URL: ' + form.getEditUrl());
   Logger.log('配信停止フォーム: ' + url);
   Logger.log('短縮URL: ' + shortUrl);
 }
