@@ -156,7 +156,7 @@ const BR=['京都','大阪北','大阪南','兵庫','不明'];
 const RC=r=>/人物/.test(r)?'red':/譲渡/.test(r)?'pur':'gray';
 const RLABEL={'年齢NG':'対象外（年齢NG）','週2以下':'対象外（週2以下）','人物NG':'人物NG','譲渡':'譲渡関連'};
 function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),1800)}
-function isNew(at){const d=new Date(at.replace(/\//g,'-').replace(' ','T')+':00+09:00');return Date.now()-d<864e5}
+function isNew(at){const d=new Date(at.split('/').join('-').replace(' ','T')+':00+09:00');return Date.now()-d<864e5}
 const BOOT="__BOOT__";
 function load(){
   if(BOOT&&BOOT.board){S.data=BOOT.board;$('loaded').textContent=S.data.loadedAt+' 時点';buildStatic();render()}
