@@ -248,7 +248,8 @@ function apoInfo(x){
   const w=wishDate(x);
   if(w&&ACTIVE.includes(x.status)){const n=dayDiff(w);if(n<-1)return null;
     const tail=String(x.wish).replace(/^.*?\d{1,2}\/\d{1,2}[^\s）)]*[）)]?\s*/,'').split(/[／・]/)[0].slice(0,14);
-    return {d:w,cls:n<0?'wi-late':n===0?'ap-today':n===1?'ap-tmr':'wi-later',txt:'☎ 電話希望 '+md(w)+(tail?' '+tail:'')+(n===0?'（今日）':n===1?'（明日）':n<0?'（昨日）':''),kind:'wish'}}
+    const ws=String(x.wish),mi=ws.search(/\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}/),tour=mi>=0&&ws.slice(0,mi).includes('見学');
+    return {d:w,cls:n<0?'wi-late':n===0?'ap-today':n===1?'ap-tmr':'wi-later',txt:(tour?'🏠 見学希望 ':'☎ 電話希望 ')+md(w)+(tail?' '+tail:'')+(n===0?'（今日）':n===1?'（明日）':n<0?'（昨日）':''),kind:'wish'}}
   return null}
 function cardHtml(x){
   const kind=x.reasons.length?RC(x.reasons[0]):'';
