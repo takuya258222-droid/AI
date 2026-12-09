@@ -1,0 +1,240 @@
+{
+  "industry": "広告・マスコミ",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "総合広告代理店",
+      "features": [
+        "広告主（企業）のマーケティング課題に対し、戦略立案・クリエイティブ制作・メディア（テレビ・新聞・ネット等）の枠の手配・プロモーションなどを統合して提供する。電通は「広告やマーケティングにとどまらない広い領域」で顧客の成長を支援すると説明",
+        "博報堂DYグループは広告メディアビジネスの次世代型モデル「AaaS」を提唱するなど、データ・デジタルを組み合わせた運用型のビジネスにも取り組む",
+        "新卒の仕事はマーケティング、メディア＆コンテンツ、ビジネスプロデュース（営業）、クリエイティブなどの職種に分かれる（電通の新卒向けプログラム説明で挙げられている職種）"
+      ],
+      "companies": [
+        {
+          "name": "電通（電通グループ）",
+          "url": "https://www.dentsu.co.jp/business/"
+        },
+        {
+          "name": "博報堂（博報堂DYホールディングス）",
+          "url": "https://www.hakuhodo.co.jp/"
+        },
+        {
+          "name": "ADK（ADKホールディングス）",
+          "url": "https://www.adk.jp/"
+        },
+        {
+          "name": "東急エージェンシー",
+          "url": "https://www.tokyu-agc.co.jp/company/"
+        },
+        {
+          "name": "大広",
+          "url": "https://www.daiko.co.jp/company/"
+        }
+      ]
+    },
+    {
+      "label": "ネット広告・デジタルマーケ",
+      "features": [
+        "検索・SNS・動画などのデジタル広告の運用、データ/CRM活用、サイト・アプリ改善などを通じて広告主の売上向上を支援する（例：オプトはデジタル広告運用・CRM/データ活用などを掲げる）",
+        "電通「2025年 日本の広告費」ではインターネット広告費が4兆459億円（前年比110.8%）となり、総広告費に占める構成比が50.2%と初めて過半数に達した",
+        "サイバーエージェントはインターネット広告事業のほかメディア&IP・ゲーム事業を持ち、新卒採用はビジネス・エンジニア・クリエイターのコース別"
+      ],
+      "companies": [
+        {
+          "name": "サイバーエージェント",
+          "url": "https://www.cyberagent.co.jp/corporate/"
+        },
+        {
+          "name": "電通デジタル",
+          "url": "https://www.dentsudigital.co.jp/"
+        },
+        {
+          "name": "セプテーニ・ホールディングス",
+          "url": "https://www.septeni-holdings.co.jp/business/"
+        },
+        {
+          "name": "CARTA HOLDINGS",
+          "url": "https://cartaholdings.co.jp/"
+        },
+        {
+          "name": "オプト",
+          "url": "https://www.opt.ne.jp/"
+        }
+      ]
+    },
+    {
+      "label": "テレビ（キー局）",
+      "features": [
+        "番組を制作・編成して放送し、主に広告主からの広告収入を得る。番組・IPの配信や販売など放送外の収益も持つ（例：日本テレビHDは「メディア・コンテンツ事業」等のセグメント）",
+        "電通「2025年 日本の広告費」ではテレビメディア広告費（地上波＋衛星メディア関連）が1兆7,556億円。うちテレビメディア関連動画広告費は805億円（前年比123.3%）と伸びている",
+        "採用は総合職・技術職・アナウンサー職などに分かれる（例：フジテレビの採用サイトの告知）。持株会社と放送事業会社（例：TBSホールディングスとTBSテレビ）で採用主体が異なる場合がある"
+      ],
+      "companies": [
+        {
+          "name": "日本テレビ（日本テレビ放送網）",
+          "url": "https://www.ntv.co.jp/info/"
+        },
+        {
+          "name": "テレビ朝日",
+          "url": "https://company.tv-asahi.co.jp/"
+        },
+        {
+          "name": "TBSテレビ（TBSホールディングス）",
+          "url": "https://www.tbsholdings.co.jp/"
+        },
+        {
+          "name": "テレビ東京",
+          "url": "https://www.tv-tokyo.co.jp/kaisha/"
+        },
+        {
+          "name": "フジテレビ（フジテレビジョン）",
+          "url": "https://www.fujitv.co.jp/company/"
+        }
+      ]
+    },
+    {
+      "label": "新聞・出版",
+      "features": [
+        "新聞社は取材・編集した記事を紙とデジタルで配信し、購読料と広告料で稼ぐ。出版社は書籍・雑誌・コミックを編集・発行し、販売収入に加えてIP（作品）の映像化・海外展開・ライセンスでも収益を得る",
+        "電通「2025年 日本の広告費」では新聞広告費3,136億円（前年比91.8%）、雑誌広告費1,135億円（前年比96.3%）と紙媒体の広告費は減少",
+        "出版大手はIP展開を強化（例：集英社は自社海外出版100冊を目指す「SHUEISHA100」、KADOKAWAは出版・IP創出、アニメ・実写映像、ゲーム等を展開）"
+      ],
+      "companies": [
+        {
+          "name": "朝日新聞社",
+          "url": "https://www.asahi.com/corporate/"
+        },
+        {
+          "name": "日本経済新聞社",
+          "url": "https://www.nikkei.co.jp/nikkeiinfo/"
+        },
+        {
+          "name": "読売新聞",
+          "url": "https://info.yomiuri.co.jp/"
+        },
+        {
+          "name": "講談社",
+          "url": "https://www.kodansha.co.jp/"
+        },
+        {
+          "name": "集英社",
+          "url": "https://www.shueisha.co.jp/"
+        },
+        {
+          "name": "KADOKAWA",
+          "url": "https://group.kadokawa.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "映像・制作",
+      "features": [
+        "映画会社は映画の製作・配給・興行（映画館）を手がけ、アニメ・IP、演劇、不動産などの事業も持つ（東宝は映画・IP/アニメ・演劇・不動産、松竹は歌舞伎・演劇と映画・アニメ）",
+        "制作会社は広告主・広告会社から受注してCMやプロモーション映像を企画・制作する（東北新社はCM企画・制作、プロモーション企画・制作などを事業とする）",
+        "IMAGICA GROUPは映像エンタメのほか映像伝送サービスなど映像技術系の事業も展開している"
+      ],
+      "companies": [
+        {
+          "name": "東宝",
+          "url": "https://www.toho.co.jp/company"
+        },
+        {
+          "name": "東映",
+          "url": "https://www.toei.co.jp/company/"
+        },
+        {
+          "name": "松竹",
+          "url": "https://www.shochiku.co.jp/company/"
+        },
+        {
+          "name": "東北新社",
+          "url": "https://www.tfc.co.jp/"
+        },
+        {
+          "name": "IMAGICA GROUP",
+          "url": "https://www.imagicagroup.co.jp/"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "電通（日本の広告費・推定）",
+      "metric": "2025年 総広告費",
+      "value": "8兆623億円（前年比105.1%）",
+      "asOf": "2026-03-05",
+      "url": "https://www.dentsu.co.jp/news/release/2026/0305-011003.html"
+    },
+    {
+      "company": "電通（日本の広告費・推定）",
+      "metric": "2025年 インターネット広告費",
+      "value": "4兆459億円（前年比110.8%、総広告費の50.2%）",
+      "asOf": "2026-03-05",
+      "url": "https://www.dentsu.co.jp/news/release/2026/0305-011003.html"
+    },
+    {
+      "company": "電通（日本の広告費・推定）",
+      "metric": "2025年 マスコミ四媒体広告費",
+      "value": "2兆2,980億円（前年比98.4%）",
+      "asOf": "2026-03-05",
+      "url": "https://www.dentsu.co.jp/news/release/2026/0305-011003.html"
+    },
+    {
+      "company": "電通（日本の広告費・推定）",
+      "metric": "2025年 テレビメディア広告費（地上波＋衛星メディア関連）",
+      "value": "1兆7,556億円",
+      "asOf": "2026-03-05",
+      "url": "https://www.dentsu.co.jp/news/release/2026/0305-011003.html"
+    },
+    {
+      "company": "電通（日本の広告費・推定）",
+      "metric": "2025年 新聞広告費／雑誌広告費",
+      "value": "3,136億円（前年比91.8%）／1,135億円（前年比96.3%）",
+      "asOf": "2026-03-05",
+      "url": "https://www.dentsu.co.jp/news/release/2026/0305-011003.html"
+    }
+  ],
+  "signals": [
+    {
+      "text": "2025年のインターネット広告費は4兆459億円で総広告費の50.2%と初めて過半数に。市場の伸びが続く領域",
+      "url": "https://www.dentsu.co.jp/news/release/2026/0305-011003.html"
+    },
+    {
+      "text": "テレビ局もネット配信に広告の伸びがあり、テレビメディア関連動画広告費は805億円（前年比123.3%）。放送局にとっても配信が成長領域になっている",
+      "url": "https://www.dentsu.co.jp/news/release/2026/0305-011003.html"
+    },
+    {
+      "text": "出版社はIPの海外展開を強化しており、集英社は自社海外出版100冊を目指す「SHUEISHA100」を掲げる。海外展開も出版社の成長テーマの一つ",
+      "url": "https://www.shueisha.co.jp/"
+    }
+  ],
+  "sources": [
+    {
+      "name": "電通 2025年 日本の広告費（ニュースリリース 2026年3月5日）",
+      "url": "https://www.dentsu.co.jp/news/release/2026/0305-011003.html"
+    },
+    {
+      "name": "電通 採用情報（新卒向けプログラムの職種）",
+      "url": "https://www.dentsu.co.jp/recruit/"
+    },
+    {
+      "name": "サイバーエージェント 採用情報",
+      "url": "https://www.cyberagent.co.jp/careers/"
+    },
+    {
+      "name": "フジテレビ 採用サイト",
+      "url": "https://www.fujitv.co.jp/recruit/"
+    },
+    {
+      "name": "デジタルホールディングス コーポレートサイト閉鎖のお知らせ（オプトとの吸収合併）",
+      "url": "https://www.digital-holdings.co.jp/company/"
+    }
+  ],
+  "cautions": [
+    "デジタルホールディングスは株式会社オプトとの吸収合併に伴い、2026年10月22日にコーポレートサイトを閉鎖している（同社告知）。本マップではオプトとして掲載",
+    "電通の採用職種は新卒向けプログラムの説明に挙がっていた職種名で、正式な募集職種は各年度の募集要項で要確認",
+    "広告費の数値はいずれも電通による推定値",
+    "小学館の公式サイトは本文を取得できず、内容を確認できなかったため掲載を見送った",
+    "平均年収・採用人数などの数値は一次情報で確認できなかったため掲載していない"
+  ]
+}

@@ -898,6 +898,149 @@
       "firstPersonAllowed": false
     },
     {
+      "id": 136,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・商社】総合商社6社と専門商社・メーカー系商社はどう違う？6つのグループのカオスマップ一覧と新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "商社",
+      "dataFile": "data/shinsotsu/maps/trading.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "日本貿易会 会員名簿（2026年12月1日）",
+          "url": "https://www.jftc.or.jp/about/pdf/03members.pdf"
+        },
+        {
+          "name": "日本貿易会 概要（会員数）",
+          "url": "https://www.jftc.or.jp/about/profile.html"
+        },
+        {
+          "name": "日本貿易会 商社のビジネスモデルと社会的役割",
+          "url": "https://www.jftc.or.jp/shosha/businessmodel.html"
+        },
+        {
+          "name": "日本貿易会 商社の強み",
+          "url": "https://www.jftc.or.jp/shosha/about.html"
+        },
+        {
+          "name": "日本貿易会 グローバルサウスにおける商社の取り組み",
+          "url": "https://www.jftc.or.jp/shosha/global_south.html"
+        },
+        {
+          "name": "長瀬産業 新卒採用サイト",
+          "url": "https://www.nagase.co.jp/recruit/"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/trading.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 137,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・半導体】国が2030年に売上15兆円をめざす業界。装置・素材・デバイスなど5グループのカオスマップ一覧と新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "半導体",
+      "dataFile": "data/shinsotsu/maps/semiconductor.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "経済産業省 半導体・デジタル産業戦略検討会議",
+          "url": "https://www.meti.go.jp/policy/mono_info_service/joho/conference/semicon_digital.html"
+        },
+        {
+          "name": "経済産業省 半導体・デジタル産業戦略（2026年6月改訂）PDF",
+          "url": "https://www.meti.go.jp/policy/mono_info_service/joho/conference/semicon_digital/semiconductors_and_digital3.pdf"
+        },
+        {
+          "name": "経済産業省 特定半導体生産施設整備等計画の概要（JASM）",
+          "url": "https://www.meti.go.jp/policy/mono_info_service/joho/laws/semiconductor/semiconductor_plan/nintei_tokuteihandoutai_keikaku01.pdf"
+        },
+        {
+          "name": "経済産業省 Rapidus社への追加支援の決定",
+          "url": "https://www.meti.go.jp/policy/mono_info_service/joho/post5g/pdf/260411_results_stagegate.pdf"
+        },
+        {
+          "name": "経済産業省 Rapidus株式会社の実施計画の概要",
+          "url": "https://www.meti.go.jp/policy/mono_info_service/joho/laws/josokuho/josokuho_jisshikeikaku.pdf"
+        },
+        {
+          "name": "経済産業省 Rapidus株式会社の事業の進捗状況について（2026年7月）",
+          "url": "https://www.meti.go.jp/policy/mono_info_service/joho/laws/josokuho/josokuho_futaiketsugi_R8-7.pdf"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/semiconductor.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 138,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・広告・マスコミ】ネット広告が初めて50%超。代理店・テレビ・新聞・制作の5グループをカオスマップで一覧に｜新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "広告・マスコミ",
+      "dataFile": "data/shinsotsu/maps/media.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "電通 2025年 日本の広告費（ニュースリリース 2026年3月5日）",
+          "url": "https://www.dentsu.co.jp/news/release/2026/0305-011003.html"
+        },
+        {
+          "name": "電通 採用情報（新卒向けプログラムの職種）",
+          "url": "https://www.dentsu.co.jp/recruit/"
+        },
+        {
+          "name": "サイバーエージェント 採用情報",
+          "url": "https://www.cyberagent.co.jp/careers/"
+        },
+        {
+          "name": "フジテレビ 採用サイト",
+          "url": "https://www.fujitv.co.jp/recruit/"
+        },
+        {
+          "name": "デジタルホールディングス コーポレートサイト閉鎖のお知らせ（オプトとの吸収合併）",
+          "url": "https://www.digital-holdings.co.jp/company/"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/media.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
       "id": 117,
       "series": "shinsotsu-industry",
       "status": "pending",

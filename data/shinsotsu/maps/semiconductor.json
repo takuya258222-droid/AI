@@ -1,0 +1,237 @@
+{
+  "industry": "半導体",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "製造装置",
+      "features": [
+        "半導体工場（ファブ）向けに、成膜や精密加工（切断・研削）などの製造工程で使う装置を開発・製造し、半導体メーカーに販売する（東京エレクトロンは自社を「半導体製造装置メーカー」と説明）",
+        "装置ごとに得意工程が分かれる（例：KOKUSAI ELECTRICは成膜プロセス等、ディスコはKiru（切る）・Kezuru（削る）・Migaku（磨く）の精密加工装置）",
+        "職種は研究開発・生産・フィールド（顧客工場での立ち上げ・保守）・ビジネス（営業・マーケティング）などに分かれる（東京エレクトロンの採用サイトの職種区分）"
+      ],
+      "companies": [
+        {
+          "name": "東京エレクトロン",
+          "url": "https://www.tel.co.jp/"
+        },
+        {
+          "name": "SCREENホールディングス",
+          "url": "https://www.screen.co.jp/"
+        },
+        {
+          "name": "ディスコ",
+          "url": "https://www.disco.co.jp/jp/"
+        },
+        {
+          "name": "KOKUSAI ELECTRIC",
+          "url": "https://www.kokusai-electric.com/company/"
+        },
+        {
+          "name": "東京精密",
+          "url": "https://www.accretech.com/jp/"
+        }
+      ]
+    },
+    {
+      "label": "素材・部材",
+      "features": [
+        "シリコンウェーハ、フォトレジスト等の材料を製造し、半導体メーカーに供給する（SUMCOは半導体用シリコンウェーハ、東京応化工業は半導体製造前工程・後工程向け材料を展開）",
+        "信越化学工業は半導体シリコンで世界トップシェアを占めると説明している",
+        "化学メーカーの一事業として半導体材料を手がける企業も多い（例：レゾナック）。応募先の事業部・職種で担当分野が変わる"
+      ],
+      "companies": [
+        {
+          "name": "信越化学工業",
+          "url": "https://www.shinetsu.co.jp/jp/company/"
+        },
+        {
+          "name": "SUMCO",
+          "url": "https://www.sumcosi.com/"
+        },
+        {
+          "name": "東京応化工業",
+          "url": "https://www.tok.co.jp/"
+        },
+        {
+          "name": "レゾナック",
+          "url": "https://www.resonac.com/jp/corporate/"
+        }
+      ]
+    },
+    {
+      "label": "デバイス・ファウンドリ（国内拠点のある企業含む）",
+      "features": [
+        "半導体チップそのものを開発・製造して販売する。製品はメモリ（キオクシアのフラッシュメモリ）、マイコン等（ルネサスのマイクロコントローラ・マイクロプロセッサ・アナログ）、イメージセンサー（ソニーセミコンダクタソリューションズ）など",
+        "ファウンドリは顧客から受託して製造する。JASM（TSMCが過半数株主、ソニーセミコンダクタソリューションズ・デンソーも出資）は熊本県菊陽町でロジック半導体（22/28nm・12/16nm）を生産する計画で経産省の認定を受けた",
+        "Rapidusは北海道千歳市の拠点で2nm GAAプロセスによるロジック半導体の開発・製造を目指し、2027年度後半の量産開始を計画している"
+      ],
+      "companies": [
+        {
+          "name": "キオクシア",
+          "url": "https://www.kioxia-holdings.com/ja-jp/about.html"
+        },
+        {
+          "name": "ルネサスエレクトロニクス",
+          "url": "https://www.renesas.com/ja/about"
+        },
+        {
+          "name": "ソニーセミコンダクタソリューションズ",
+          "url": "https://www.sony-semicon.com/ja/company/"
+        },
+        {
+          "name": "Rapidus",
+          "url": "https://www.rapidus.inc/"
+        },
+        {
+          "name": "JASM（Japan Advanced Semiconductor Manufacturing）",
+          "url": "https://www.meti.go.jp/policy/mono_info_service/joho/laws/semiconductor/semiconductor_plan/nintei_tokuteihandoutai_keikaku01.pdf"
+        }
+      ]
+    },
+    {
+      "label": "設計・検査",
+      "features": [
+        "設計：工場を持たないファブレスとしてLSIを設計・開発し、製造は外部に委託するモデルがある（メガチップスは「グローバルファブレス（工場を持たない）半導体メーカー」と説明）。ソシオネクストは顧客向けカスタムSoCの開発を手がける",
+        "検査：完成したチップの電気的特性を調べるテストシステム（アドバンテスト）や、EUVマスクの欠陥検査装置（レーザーテック）など、品質保証に必要な装置を提供する",
+        "経産省の半導体・デジタル産業戦略（2026年6月改訂）は、システムと半導体の両方の知見を持つ人材や設計能力の強化を課題に挙げている"
+      ],
+      "companies": [
+        {
+          "name": "アドバンテスト",
+          "url": "https://www.advantest.com/ja/"
+        },
+        {
+          "name": "レーザーテック",
+          "url": "https://www.lasertec.co.jp/products/semiconductor/"
+        },
+        {
+          "name": "ソシオネクスト",
+          "url": "https://www.socionext.com/jp/"
+        },
+        {
+          "name": "メガチップス",
+          "url": "https://www.megachips.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "商社",
+      "features": [
+        "国内外の半導体・電子部品メーカーから製品を仕入れ、電機・自動車などの顧客に販売する。技術サポートを組み合わせる（東京エレクトロン デバイスは「最先端の半導体、ソフトウェア、電子部品の仕入れ・販売、技術…」を事業領域とする）",
+        "取扱いは半導体に加え、ネットワーク・セキュリティ・組み込み機器など周辺領域に広がる会社もある（マクニカ、リョーサン菱洋）",
+        "丸文、加賀電子はエレクトロニクス商社として半導体・電子部品を扱う"
+      ],
+      "companies": [
+        {
+          "name": "マクニカ",
+          "url": "https://www.macnica.co.jp/company/"
+        },
+        {
+          "name": "東京エレクトロン デバイス",
+          "url": "https://www.teldevice.co.jp/"
+        },
+        {
+          "name": "リョーサン菱洋",
+          "url": "https://www.ryoyo.co.jp/"
+        },
+        {
+          "name": "丸文",
+          "url": "https://www.marubun.co.jp/"
+        },
+        {
+          "name": "加賀電子",
+          "url": "https://www.taxan.co.jp/"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "経済産業省（国内半導体企業全体）",
+      "metric": "国内半導体企業の売上高目標（日本成長戦略会議で決定）",
+      "value": "2030年に15兆円、2040年に40兆円",
+      "asOf": "2026-06",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/conference/semicon_digital/semiconductors_and_digital3.pdf"
+    },
+    {
+      "company": "JASM",
+      "metric": "特定半導体生産施設整備等計画の認定日（熊本・第1工場）",
+      "value": "2022年6月17日（令和4年6月17日）",
+      "asOf": "2022-06-17",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/laws/semiconductor/semiconductor_plan/nintei_tokuteihandoutai_keikaku01.pdf"
+    },
+    {
+      "company": "JASM",
+      "metric": "計画上の必要人材と採用予定",
+      "value": "1,700名（台湾から300名、ソニーから200名、地域から1,200名を雇用予定。日本の大卒・高専卒も積極的に雇用）",
+      "asOf": "2022-06-17",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/laws/semiconductor/semiconductor_plan/nintei_tokuteihandoutai_keikaku01.pdf"
+    },
+    {
+      "company": "Rapidus",
+      "metric": "2026年度の計画・予算承認（ポスト5G基金・支援上限）",
+      "value": "6,315億円（前工程5,141億円、後工程1,174億円）",
+      "asOf": "2026-04",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/post5g/pdf/260411_results_stagegate.pdf"
+    },
+    {
+      "company": "Rapidus",
+      "metric": "量産開始・上場目標（実施計画の概要）",
+      "value": "2027年度後半に2nm半導体の量産開始、2031年度頃の上場を目指す",
+      "asOf": "2026",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/laws/josokuho/josokuho_jisshikeikaku.pdf"
+    }
+  ],
+  "signals": [
+    {
+      "text": "経済産業省は「半導体・デジタル産業戦略」を2026年6月に再改訂。国内半導体企業の売上高目標を2030年15兆円・2040年40兆円とし、人材確保・育成を「極めて重要」と位置づけ、国内7地域の産官学コンソーシアム等の取り組みを進めている",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/conference/semicon_digital/semiconductors_and_digital3.pdf"
+    },
+    {
+      "text": "Rapidusは2022年11月にポスト5G基金事業に採択され、経産省は2026年4月に同社の2026年度計画・予算（支援上限6,315億円）を承認。2026年7月の進捗資料では情報処理推進機構（IPA）が1,500億円の出資を実行したと公表",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/post5g/pdf/260411_results_stagegate.pdf"
+    },
+    {
+      "text": "JASM（熊本）の経産省認定計画では、必要人材1,700名のうち地域から1,200名を雇用予定とし、日本の大卒・高専卒も積極的に雇用するとしている",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/laws/semiconductor/semiconductor_plan/nintei_tokuteihandoutai_keikaku01.pdf"
+    }
+  ],
+  "sources": [
+    {
+      "name": "経済産業省 半導体・デジタル産業戦略検討会議",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/conference/semicon_digital.html"
+    },
+    {
+      "name": "経済産業省 半導体・デジタル産業戦略（2026年6月改訂）PDF",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/conference/semicon_digital/semiconductors_and_digital3.pdf"
+    },
+    {
+      "name": "経済産業省 特定半導体生産施設整備等計画の概要（JASM）",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/laws/semiconductor/semiconductor_plan/nintei_tokuteihandoutai_keikaku01.pdf"
+    },
+    {
+      "name": "経済産業省 Rapidus社への追加支援の決定",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/post5g/pdf/260411_results_stagegate.pdf"
+    },
+    {
+      "name": "経済産業省 Rapidus株式会社の実施計画の概要",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/laws/josokuho/josokuho_jisshikeikaku.pdf"
+    },
+    {
+      "name": "経済産業省 Rapidus株式会社の事業の進捗状況について（2026年7月）",
+      "url": "https://www.meti.go.jp/policy/mono_info_service/joho/laws/josokuho/josokuho_futaiketsugi_R8-7.pdf"
+    },
+    {
+      "name": "東京エレクトロン キャリア採用サイト（職種区分）",
+      "url": "https://careers-tel.jp/"
+    }
+  ],
+  "cautions": [
+    "JASMの公式サイト（jasm.co.jp）は取得できなかったため、経済産業省の認定計画概要PDFで事業内容を確認した",
+    "日立ハイテク・ロームの公式サイトは取得時にアクセス拒否（403）となったため掲載を見送った",
+    "東京エレクトロンの職種区分はキャリア採用サイトのもの。新卒採用の職種は新卒採用ページで要確認",
+    "東京精密は「半導体製造装置」を扱うことは確認したが、個別装置の詳細は未確認",
+    "平均年収・新卒採用人数などの数値は一次情報で確認できなかったため掲載していない",
+    "政府支援額や計画は今後変更されうるため、記事公開時に経産省の最新資料を確認すること"
+  ]
+}
