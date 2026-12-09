@@ -1,0 +1,233 @@
+{
+  "industry": "インフラ",
+  "asOf": "2026-12-09",
+  "segments": [
+    {
+      "label": "電力（大手電力・送配電）",
+      "features": [
+        "電気事業連合会（電事連）の会員は北海道・東北・東京（東京電力ホールディングス）・中部・北陸・関西・中国・四国・九州・沖縄の10電力。1952年に9電力会社で設立され、2000年に沖縄電力が正式会員となった",
+        "電力システム改革により『小売および発電の全面自由化』『法的分離の方式による送配電部門の中立性確保』が進められ、送配電部門は別会社化されている（例：東京電力パワーグリッド、関西電力送配電、中部電力パワーグリッド、九州電力送配電など一般送配電事業者10社）",
+        "発電・送配電・小売のどの会社／部門で働くかで仕事が変わる。送配電は送電線・配電線・変電所の設備保守や系統運用、発電は発電所の運転・保守、小売は法人・個人向け営業や料金サービスなど（応募時はグループ内の採用会社を確認）"
+      ],
+      "companies": [
+        {
+          "name": "東京電力ホールディングス（東京電力パワーグリッド等）",
+          "url": "https://www.fepc.or.jp/about_us/soshiki/"
+        },
+        {
+          "name": "関西電力（関西電力送配電等）",
+          "url": "https://www.fepc.or.jp/about_us/soshiki/"
+        },
+        {
+          "name": "中部電力（中部電力パワーグリッド等）",
+          "url": "https://www.chuden.co.jp/"
+        },
+        {
+          "name": "東北電力（東北電力ネットワーク等）",
+          "url": "https://www.fepc.or.jp/about_us/soshiki/"
+        },
+        {
+          "name": "九州電力（九州電力送配電等）",
+          "url": "https://www.fepc.or.jp/about_us/soshiki/"
+        }
+      ]
+    },
+    {
+      "label": "都市ガス",
+      "features": [
+        "都市ガス事業は、主に都市部に敷設した導管でガスを供給する事業。都市ガス事業者（一般ガス導管事業者）は全国に約200事業者あり、普及エリアは国土面積の約6%（日本ガス協会）",
+        "原料の大部分は海外から輸入するLNG（液化天然ガス）で、港湾部のLNG受入基地を起点に導管網が整備されている。2017年4月に家庭用を含むガス小売が全面自由化された",
+        "大手は導管部門を別会社化している（日本ガス協会の正会員名簿に東京ガスネットワーク・大阪ガスネットワーク・東邦ガスネットワークが掲載）。仕事はLNG基地・導管の保安/建設、法人向けエネルギー営業、電気を含む小売サービスなど"
+      ],
+      "companies": [
+        {
+          "name": "東京ガス",
+          "url": "https://www.tokyo-gas.co.jp/"
+        },
+        {
+          "name": "大阪ガス",
+          "url": "https://www.gas.or.jp/pdf/about/seikaiintou.pdf"
+        },
+        {
+          "name": "東邦ガス",
+          "url": "https://www.gas.or.jp/pdf/about/seikaiintou.pdf"
+        },
+        {
+          "name": "西部ガス",
+          "url": "https://www.saibugas.co.jp/"
+        },
+        {
+          "name": "北海道ガス",
+          "url": "https://www.gas.or.jp/pdf/about/seikaiintou.pdf"
+        }
+      ]
+    },
+    {
+      "label": "鉄道（JR・大手私鉄）",
+      "features": [
+        "日本民営鉄道協会は会員72社で、うち『大手16社』として東武・西武・京成・京王・小田急・東急・京急・東京メトロ・相鉄・名鉄・近鉄・南海・京阪・阪急・阪神・西鉄を掲げている",
+        "運賃収入の鉄道事業に加え、沿線での不動産（賃貸・分譲）、流通、ホテル・レジャーなどを組み合わせるグループ経営が一般的（例：近鉄グループは運輸・不動産・国際物流・流通・ホテル・レジャー事業、小田急電鉄は鉄道部門と生活サービス部門〈不動産賃貸業・開発事業等〉）",
+        "新卒の入口は大きく、駅・乗務などの現業職、電気・土木・車両などの技術職、事業企画・開発を担う総合職などに分かれることが多い（各社の採用区分は要確認）"
+      ],
+      "companies": [
+        {
+          "name": "JR西日本",
+          "url": "https://www.westjr.co.jp/company/"
+        },
+        {
+          "name": "東急電鉄",
+          "url": "https://www.mintetsu.or.jp/corporates/index.html"
+        },
+        {
+          "name": "小田急電鉄",
+          "url": "https://www.odakyu.jp/company/"
+        },
+        {
+          "name": "近畿日本鉄道（近鉄グループホールディングス）",
+          "url": "https://www.kintetsu-g-hd.co.jp/"
+        },
+        {
+          "name": "阪急電鉄（阪急阪神ホールディングス）",
+          "url": "https://www.hankyu-hanshin.co.jp/"
+        },
+        {
+          "name": "東京メトロ（東京地下鉄）",
+          "url": "https://www.mintetsu.or.jp/corporates/index.html"
+        }
+      ]
+    },
+    {
+      "label": "通信キャリア",
+      "features": [
+        "携帯電話・固定通信などの電気通信事業が中核（KDDIの会社概要の事業内容は『電気通信事業』）。通信料金などの継続課金が主な収益源",
+        "NTTグループは総合ICT事業・グローバル・ソリューション事業・地域通信事業などのセグメントを持ち、通信インフラに加えて法人向けICTソリューションも大きい",
+        "新卒は技術系（ネットワーク・システム開発・研究）と事務系（法人営業・企画・マーケティング等）の両方で募集されることが多い（各社の募集コースは要確認）"
+      ],
+      "companies": [
+        {
+          "name": "NTT",
+          "url": "https://group.ntt/jp/"
+        },
+        {
+          "name": "KDDI",
+          "url": "https://www.kddi.com/corporate/"
+        },
+        {
+          "name": "ソフトバンク",
+          "url": "https://www.softbank.jp/corp/"
+        },
+        {
+          "name": "楽天モバイル",
+          "url": "https://corp.mobile.rakuten.co.jp/"
+        }
+      ]
+    },
+    {
+      "label": "高速道路・空港",
+      "features": [
+        "高速道路会社（NEXCO）は日本高速道路保有・債務返済機構との協定に基づき高速道路を管理し、道路の管理・修繕、交通管理、料金収受、交通情報提供などの道路管理運営事業を行う（NEXCO東日本の会社情報）",
+        "空港会社には空港そのものの運営会社（成田国際空港）と、旅客ターミナルビルの会社がある。日本空港ビルデングは羽田空港旅客ターミナルを中心に『施設管理運営』『物品販売』『飲食』の3事業を展開",
+        "仕事は道路・施設の保全や建設を担う技術系と、事業企画・商業（SA/PA、空港店舗）・管理部門などの事務系に大別される"
+      ],
+      "companies": [
+        {
+          "name": "NEXCO東日本（東日本高速道路）",
+          "url": "https://www.e-nexco.co.jp/company/"
+        },
+        {
+          "name": "NEXCO中日本（中日本高速道路）",
+          "url": "https://www.c-nexco.co.jp/"
+        },
+        {
+          "name": "NEXCO西日本（西日本高速道路）",
+          "url": "https://www.w-nexco.co.jp/"
+        },
+        {
+          "name": "成田国際空港",
+          "url": "https://www.narita-airport.jp/ja/company/"
+        },
+        {
+          "name": "日本空港ビルデング（羽田空港旅客ターミナル）",
+          "url": "https://www.tokyo-airport-bldg.co.jp/company/business/"
+        }
+      ]
+    }
+  ],
+  "facts": [
+    {
+      "company": "電気事業連合会",
+      "metric": "会員数",
+      "value": "10社（北海道・東北・東京電力HD・中部・北陸・関西・中国・四国・九州・沖縄）",
+      "asOf": "2026-12-09閲覧",
+      "url": "https://www.fepc.or.jp/about_us/soshiki/"
+    },
+    {
+      "company": "日本ガス協会",
+      "metric": "正会員事業者数",
+      "value": "193事業者",
+      "asOf": "2025年4月現在（名簿記載）",
+      "url": "https://www.gas.or.jp/pdf/about/seikaiintou.pdf"
+    },
+    {
+      "company": "日本民営鉄道協会",
+      "metric": "会員数",
+      "value": "72社（うち大手16社）",
+      "asOf": "2026-12-09閲覧",
+      "url": "https://www.mintetsu.or.jp/association/info.html"
+    }
+  ],
+  "signals": [
+    {
+      "text": "電力広域的運営推進機関が公表した2026年度の供給区域需要想定（参考資料）では、一般送配電事業者各社が『データセンター・半導体工場の新増設』に該当する案件を個別に織り込んで需要を想定している",
+      "url": "https://www.occto.or.jp/assets/news/juyousoutei/260121_sanko_juyousoutei_r1.pdf"
+    },
+    {
+      "text": "電力・ガスとも小売全面自由化と送配電／導管部門の分社化が進み、同じグループでも発電・送配電・小売などで採用会社が分かれている（志望先の会社単位での確認が必要）",
+      "url": "https://www.fepc.or.jp/enterprise/kaikaku/"
+    }
+  ],
+  "sources": [
+    {
+      "name": "電気事業連合会 組織概要（会員）",
+      "url": "https://www.fepc.or.jp/about_us/soshiki/"
+    },
+    {
+      "name": "電気事業連合会 電力システム改革",
+      "url": "https://www.fepc.or.jp/enterprise/kaikaku/"
+    },
+    {
+      "name": "電力広域的運営推進機関 2026年度需要想定 参考資料",
+      "url": "https://www.occto.or.jp/assets/news/juyousoutei/260121_sanko_juyousoutei_r1.pdf"
+    },
+    {
+      "name": "日本ガス協会 都市ガス事業について",
+      "url": "https://www.gas.or.jp/about/"
+    },
+    {
+      "name": "日本ガス協会 正会員名簿",
+      "url": "https://www.gas.or.jp/pdf/about/seikaiintou.pdf"
+    },
+    {
+      "name": "日本民営鉄道協会 民鉄各社紹介（大手16社）",
+      "url": "https://www.mintetsu.or.jp/corporates/index.html"
+    },
+    {
+      "name": "日本民営鉄道協会 協会概要",
+      "url": "https://www.mintetsu.or.jp/association/info.html"
+    },
+    {
+      "name": "NEXCO東日本 会社情報",
+      "url": "https://www.e-nexco.co.jp/company/"
+    },
+    {
+      "name": "日本空港ビルデング 事業内容",
+      "url": "https://www.tokyo-airport-bldg.co.jp/company/business/"
+    }
+  ],
+  "cautions": [
+    "東京電力HD・関西電力・東北電力・九州電力・大阪ガス・JR東日本・JR東海・JR九州・関西エアポート・首都高速道路の公式サイトはこの環境から取得できなかった（403/接続不可）。電力・ガス各社は業界団体の会員名簿・一次資料で存在と区分を確認しURLは名簿を記載。JR東日本・JR東海は未掲載",
+    "東急電鉄・東京メトロは日本民営鉄道協会の大手16社一覧で確認（公式サイト本体は未取得）",
+    "年収・採用人数などの数値は一次資料で確認できなかったため掲載していない",
+    "需要想定は将来見通しであり、特定企業の採用増を示すものではない"
+  ]
+}

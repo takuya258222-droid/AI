@@ -1041,6 +1041,145 @@
       "firstPersonAllowed": false
     },
     {
+      "id": 139,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・不動産業界】地価は5年連続上昇。デベロッパー・鉄道系・住宅・仲介など5グループのカオスマップ一覧と新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "不動産",
+      "dataFile": "data/shinsotsu/maps/realestate.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "国土交通省 令和8年都道府県地価調査",
+          "url": "https://www.mlit.go.jp/report/press/tochi_fudousan_kensetsugyo04_hh_000001_00084.html"
+        },
+        {
+          "name": "国土交通省 令和8年地価公示",
+          "url": "https://www.mlit.go.jp/report/press/tochi_fudousan_kensetsugyo04_hh_000001_00074.html"
+        },
+        {
+          "name": "日本取引所グループ REIT概要",
+          "url": "https://www.jpx.co.jp/equities/products/reits/outline/index.html"
+        },
+        {
+          "name": "国土交通省 建設工事受注動態統計調査（大手50社）令和7年度",
+          "url": "https://www.mlit.go.jp/report/press/content/001999143.pdf"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/realestate.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 140,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・インフラ】3年以内の離職率11.8%は全業界で最低。電力・ガス・鉄道・通信・高速道路のカオスマップ一覧と新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "インフラ",
+      "dataFile": "data/shinsotsu/maps/infra.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "電気事業連合会 組織概要（会員）",
+          "url": "https://www.fepc.or.jp/about_us/soshiki/"
+        },
+        {
+          "name": "電気事業連合会 電力システム改革",
+          "url": "https://www.fepc.or.jp/enterprise/kaikaku/"
+        },
+        {
+          "name": "電力広域的運営推進機関 2026年度需要想定 参考資料",
+          "url": "https://www.occto.or.jp/assets/news/juyousoutei/260121_sanko_juyousoutei_r1.pdf"
+        },
+        {
+          "name": "日本ガス協会 都市ガス事業について",
+          "url": "https://www.gas.or.jp/about/"
+        },
+        {
+          "name": "日本ガス協会 正会員名簿",
+          "url": "https://www.gas.or.jp/pdf/about/seikaiintou.pdf"
+        },
+        {
+          "name": "日本民営鉄道協会 民鉄各社紹介（大手16社）",
+          "url": "https://www.mintetsu.or.jp/corporates/index.html"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/infra.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 141,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・建設業界】大手50社の受注は21.2兆円で5年連続増。ゼネコン・設備・ハウスメーカーなど6グループのカオスマップ一覧",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "建設",
+      "dataFile": "data/shinsotsu/maps/construction.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "日本建設業連合会 会員名簿",
+          "url": "https://www.nikkenren.com/about/kaiin.html"
+        },
+        {
+          "name": "JACリクルートメント「大手ゼネコン（スーパーゼネコン）とは」（通称の用例）",
+          "url": "https://www.jac-recruitment.jp/market/construction/major-general-contractors/"
+        },
+        {
+          "name": "清水建設 新卒採用募集要項",
+          "url": "https://www.shimz.co.jp/saiyou/recruitment/requirements/"
+        },
+        {
+          "name": "建設技術研究所「建設コンサルタントとは？」",
+          "url": "https://www.ctie.co.jp/company/consultant/"
+        },
+        {
+          "name": "国土交通省 令和7年度 建設工事受注動態統計調査（大手50社調査）結果",
+          "url": "https://www.mlit.go.jp/report/press/content/001999143.pdf"
+        },
+        {
+          "name": "関電工 事業紹介",
+          "url": "https://www.kandenko.co.jp/company/business.html"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/construction.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
       "id": 117,
       "series": "shinsotsu-industry",
       "status": "pending",
