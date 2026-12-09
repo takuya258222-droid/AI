@@ -369,7 +369,7 @@ document.addEventListener('drop',e=>{const col=e.target.closest('[data-col]');do
   const x=find(dragKey);dragKey=null;const to=col.dataset.col;if(x&&x.status!==to)save(x,{status:to},x.name+' → '+to)});
 const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
 const K={br:'',src:''};
-const REACH={'未接触':0,'過去譲渡済み':0,'接触済':1,'アテンドNG':1,'アテンド':2,'FIX NG':2,'実施キャンセル':3,'FIX':3,'実施':4,'内定NG':4,'内定辞退':5,'入職キャンセル':5,'内定':5,'入職':6};
+const REACH={'未接触':0,'過去譲渡済み':0,'接触済':1,'アテンドNG':1,'他社決定':1,'アテンド':2,'FIX NG':2,'実施キャンセル':3,'FIX':3,'実施':4,'内定NG':4,'内定辞退':5,'入職キャンセル':5,'内定':5,'入職':6};
 const STAGES=['接触','アテンド','FIX','実施','内定','入職'];
 function funnel(list){
   const valid=list.filter(x=>x.status!=='対象外');
@@ -393,12 +393,12 @@ function kpiHtml(){
     ['対象外（人物NG）',out.filter(x=>x.reasons.includes('人物NG')).length],['対象外（譲渡関連）',out.filter(x=>x.reasons.includes('譲渡')).length],
     ['対象外（手動・その他）',out.filter(x=>!x.reasons.length).length],
     ['アテンドNG',cnt(x=>x.status==='アテンドNG')],['FIX NG',cnt(x=>x.status==='FIX NG')],['実施キャンセル',cnt(x=>x.status==='実施キャンセル')],['内定NG',cnt(x=>x.status==='内定NG')],
-    ['内定辞退',cnt(x=>x.status==='内定辞退')],['入職キャンセル',cnt(x=>x.status==='入職キャンセル')],['過去譲渡済み',cnt(x=>x.status==='過去譲渡済み')],['未接触のまま',cnt(x=>x.status==='未接触')]];
+    ['内定辞退',cnt(x=>x.status==='内定辞退')],['入職キャンセル',cnt(x=>x.status==='入職キャンセル')],['他社決定',cnt(x=>x.status==='他社決定')],['過去譲渡済み',cnt(x=>x.status==='過去譲渡済み')],['未接触のまま',cnt(x=>x.status==='未接触')]];
   const dropTbl='<div class="wrap"><table class="tbl"><tr><th>離脱・止まっているところ</th><th>件数</th><th>反響に対して</th></tr>'+drops.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td><td>${pct(d[1],f.all)}</td></tr>`).join('')+'</table></div>';
   const cmp=(title,groups)=>'<h2>'+title+'</h2><div class="wrap"><table class="tbl"><tr><th>'+title.replace('ごと','')+'</th><th>反響</th><th>有効対象</th><th>接触率</th><th>アテンド率</th><th>FIX率</th><th>実施率</th><th>内定率</th><th>入職率</th></tr>'+
     groups.map(([name,l,tot])=>{const g=funnel(l);return `<tr class="${tot?'tot':''}"><td>${name}</td><td>${g.all}</td><td>${g.valid}</td>`+g.reach.map(n=>`<td>${pct(n,g.valid)}</td>`).join('')+'</tr>'}).join('')+'</table></div>';
   const bySrc=K.src?all.filter(x=>inSrc(x,K.src)):all, byBr=K.br?all.filter(x=>x.branch===K.br):all;
-  return `<h2>反響のKPI</h2><div class="note">率はすべて「有効対象（反響 − 対象外）」を分母にしています。NG・キャンセル・辞退は、その手前まで進んだ人として数えます（例：FIX NGはアテンドまで、実施キャンセルはFIXまで）。同じ電話番号の人は1人にまとめて数えます。複数の反響元から来た人は、反響元ごとの表ではそれぞれに入ります。</div>
+  return `<h2>反響のKPI</h2><div class="note">率はすべて「有効対象（反響 − 対象外）」を分母にしています。NG・キャンセル・辞退は、その手前まで進んだ人として数えます（例：FIX NGはアテンドまで、実施キャンセルはFIXまで）。他社決定は接触までとして数えます。同じ電話番号の人は1人にまとめて数えます。複数の反響元から来た人は、反響元ごとの表ではそれぞれに入ります。</div>
    ${chips('支店','br',[['','すべて']].concat(BR.map(b=>[b,b])))}${chips('反響元','src',[['','すべて'],['アンケート','アンケート'],['案件サイト','案件サイト'],['SMSフォーム','SMSフォーム']])}
    <div class="stats" style="padding:0 0 12px">${[['反響',f.all],['有効対象',f.valid],['接触率',pct(f.reach[0],f.valid)],['FIX率',pct(f.reach[2],f.valid)],['実施率',pct(f.reach[3],f.valid)],['内定率',pct(f.reach[4],f.valid)],['入職率',pct(f.reach[5],f.valid)]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
    ${funnelTbl}<h2>離脱の内訳</h2>${dropTbl}
