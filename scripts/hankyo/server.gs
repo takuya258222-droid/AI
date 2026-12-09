@@ -27,6 +27,7 @@ const DOMAIN = 'kikari.co.jp';
 function doGet(e) {
   const p = (e && e.parameter) || {};
   if (p.action === 'stop') return stopPage_(p);
+  if (p.action === 'bridge') return bridgePage_(p);
   if (p.action) return api_(p, null);
   if (!isStaff_()) {
     return HtmlService.createHtmlOutput('<p style="font-family:sans-serif;padding:24px">社内アカウント（@' + DOMAIN + '）でログインして、社内用のURLから開いてください。</p>');
@@ -47,6 +48,10 @@ function doPost(e) {
   let body = null;
   try { body = JSON.parse((e.postData && e.postData.contents) || 'null'); } catch (err) { body = null; }
   if (p.action === 'stop') return stopPost_(p, body);
+  if (p.action === 'sentform') {
+    try { requireStaff_(); const r = recordSent_(JSON.parse(p.rows)); return HtmlService.createHtmlOutput('ok ' + r.saved); }
+    catch (err) { return HtmlService.createHtmlOutput('ng: ' + String(err && err.message || err)); }
+  }
   if (p.action === 'save') {
     // 画面からの保存（フォーム送信の予備経路）
     try { saveItem(p.key, JSON.parse(p.patch)); return HtmlService.createHtmlOutput('ok'); }
@@ -104,7 +109,7 @@ function stopPhones_() {
 }
 
 function entriesSince_(since) {
-  const from = since ? new Date(String(since) + 'T00:00:00+09:00') : new Date(Date.now() - 30 * 864e5);
+  const from = since ? new Date(String(since) + 'T00:00:00+09:00') : new Date(Date.now() - 90 * 864e5);
   const v = SpreadsheetApp.openById(ENTRY_ID).getSheets()[0].getDataRange().getValues();
   const h = v[0].map(String);
   const ix = function (re) { for (let i = 0; i < h.length; i++) if (re.test(h[i])) return i; return -1; };
@@ -170,6 +175,23 @@ function summary_() {
 }
 
 function getSummary() { requireStaff_(); return JSON.stringify(summary_()); }
+
+/* ---------- Duoの掘り起こしSMSボタンとの橋渡し（社内ログインのまま、別ウィンドウ経由で受け渡す） ---------- */
+const DUO_ORIGIN = 'https://first-staffing.duo.arrove.jp';
+function bridgePage_(p) {
+  if (!isStaff_()) return HtmlService.createHtmlOutput('<p style="font-family:sans-serif;padding:24px">社内アカウント（@' + DOMAIN + '）でログインしてから、もう一度ボタンを押してください。</p>');
+  const data = {
+    origin: DUO_ORIGIN,
+    url: ScriptApp.getService().getUrl(),
+    ng: stopPhones_(),
+    entries: entriesSince_(/^\d{4}-\d{2}-\d{2}$/.test(String(p.since || '')) ? p.since : ''),
+    at: Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy-MM-dd HH:mm'),
+  };
+  const html = BRIDGE_HTML.replace('"__DATA__"', function () { return JSON.stringify(data).replace(/</g, '\\u003c'); });
+  return HtmlService.createHtmlOutput(html).setTitle('反響管理 ⇄ 掘り起こしSMSボタン')
+    .setXFrameOptionsMode(HtmlService.XFrameOptionsMode.ALLOWALL);
+}
+function bridgeSent(rows) { requireStaff_(); return recordSent_(rows); }
 
 /* ---------- 配信停止ページ ---------- */
 function stopPage_(p) {

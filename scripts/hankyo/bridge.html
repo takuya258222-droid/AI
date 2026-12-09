@@ -1,0 +1,30 @@
+<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8">
+<style>body{margin:0;font-family:-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;background:#f3f5f8;color:#1d2433;display:flex;align-items:center;justify-content:center;height:100vh}
+.b{background:#fff;border-radius:14px;padding:22px 26px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.08);max-width:320px}
+h1{font-size:16px;margin:0 0 8px}p{font-size:13px;color:#6b7486;margin:0;line-height:1.7}</style></head><body>
+<div class="b"><h1>反響管理 ⇄ 掘り起こしSMSボタン</h1><p id="m">つないでいます…</p></div>
+<form id="f" method="post" target="fr" style="display:none"><input name="rows"></form><iframe name="fr" style="display:none"></iframe>
+<script>
+const DATA="__DATA__";
+const ORIGIN=DATA.origin;
+const m=document.getElementById('m');
+let op=null;
+try{op=window.top.opener}catch(e){}
+function post(w,o){try{w.postMessage(Object.assign({fs:'hankyo'},o),ORIGIN)}catch(e){}}
+if(!op){m.textContent='この画面は、Duoの掘り起こしSMSボタンから開いたときだけ使います。閉じて大丈夫です。'}
+else{
+  post(op,{type:'data',ng:DATA.ng,entries:DATA.entries,at:DATA.at});
+  m.textContent='配信停止 '+DATA.ng.length+' 件・エントリー '+DATA.entries.length+' 件を渡しました。';
+  window.addEventListener('message',function(e){
+    if(e.origin!==ORIGIN||!e.data||e.data.fs!=='hankyo')return;
+    if(e.data.type==='close'){window.top.close();return}
+    if(e.data.type!=='sent'||!Array.isArray(e.data.rows))return;
+    const rows=e.data.rows,src=e.source;let done=false;
+    m.textContent='送信記録 '+rows.length+' 件を保存しています…';
+    const ok=function(n,how){if(done)return;done=true;m.textContent='送信記録 '+n+' 件を保存しました。';post(src,{type:'sent-ok',saved:n,via:how})};
+    const viaForm=function(){if(done)return;const f=document.getElementById('f');f.action=DATA.url+'?action=sentform';f.rows.value=JSON.stringify(rows);f.submit();setTimeout(function(){ok(rows.length,'form')},2500)};
+    const t=setTimeout(viaForm,7000);
+    try{google.script.run.withSuccessHandler(function(r){clearTimeout(t);ok(r.saved,'run')}).withFailureHandler(function(){clearTimeout(t);viaForm()}).bridgeSent(rows)}catch(err){clearTimeout(t);viaForm()}
+  });
+}
+</script></body></html>
