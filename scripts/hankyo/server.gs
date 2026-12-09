@@ -165,6 +165,7 @@ function entriesSince_(since) {
   for (let i = 1; i < v.length; i++) {
     const at = v[i][iAt];
     if (!(at instanceof Date) || at < from) continue;
+    if (/テスト/.test(String(v[i][iN] || '')) || /TEST|テスト/i.test(iS >= 0 ? String(v[i][iS] || '') : '')) continue;
     out.push({ date: Utilities.formatDate(at, 'Asia/Tokyo', 'yyyy-MM-dd HH:mm'), phone: phone11_(v[i][iT]), name: String(v[i][iN] || ''), src: iS >= 0 ? String(v[i][iS] || '') : '' });
   }
   return out;
@@ -617,6 +618,35 @@ function hiddenKeys_() {
   const m = {};
   for (let i = 1; i < v.length; i++) if (v[i][0]) m[v[i][0]] = 1;
   return m;
+}
+
+/* テストで入れた行を消す（電話番号 09000000000 / 09000000001 のテスト用データだけ） */
+function cleanupTest() {
+  const T = { '09000000000': 1, '09000000001': 1 };
+  const log = [];
+  const sweep = function (sh, telCol, extra) {
+    const v = sh.getDataRange().getValues();
+    let n = 0;
+    for (let i = v.length - 1; i >= 1; i--) {
+      if (T[phone11_(v[i][telCol])] && (!extra || extra(v[i]))) { sh.deleteRow(i + 1); n++; }
+    }
+    log.push(sh.getName() + ': ' + n + '行');
+  };
+  sweep(sentTab_(), 1);
+  sweep(stopTab_(), 1);
+  store_().getParent().getSheets().forEach(function (sh) {
+    if (sh.getName().indexOf('フォームの回答') !== 0) return;
+    const h = sh.getRange(1, 1, 1, Math.max(1, sh.getLastColumn())).getValues()[0];
+    let c = -1; h.forEach(function (x, i) { if (/電話/.test(String(x))) c = i; });
+    if (c >= 0) sweep(sh, c);
+  });
+  const hv = hiddenTab_().getDataRange().getValues();
+  for (let i = hv.length - 1; i >= 1; i--) if (String(hv[i][0]).indexOf('TEST|') === 0) hiddenTab_().deleteRow(i + 1);
+  const es = SpreadsheetApp.openById(ENTRY_ID).getSheets()[0];
+  const eh = es.getRange(1, 1, 1, es.getLastColumn()).getValues()[0].map(String);
+  const tc = eh.findIndex(function (x) { return /電話/.test(x); }), sc = eh.findIndex(function (x) { return /流入/.test(x); });
+  if (tc >= 0 && sc >= 0) sweep(es, tc, function (r) { return !!parseSrc_(r[sc]); });
+  Logger.log(log.join(' / '));
 }
 
 /* 動作確認用：件数と支店の振り分けをログに出す */
