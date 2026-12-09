@@ -50,6 +50,9 @@ input[type=search]{flex:1;min-width:140px}
 .t-br{background:#eef1f6;color:#3a4560}
 .t-new{background:var(--green);color:#fff}
 .t-duo{background:#1f3a68;color:#fff}
+.t-multi{background:#fde9a8;color:#6b4e00}
+.hist{border-left:3px solid var(--line);padding:2px 0 8px 10px;margin:0 0 8px 2px;font-size:13px}
+.hist .when{font-size:11px;color:var(--sub)}
 .r-red{background:var(--red);color:#fff}
 .r-pur{background:var(--pur);color:#fff}
 .r-gray{background:#5f6775;color:#fff}
@@ -59,6 +62,10 @@ input[type=search]{flex:1;min-width:140px}
 .card .reasons{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
 .card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:var(--sub)}
 .card .who{background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--ink)}
+.go{display:flex;gap:6px;margin-top:8px}
+.go button{flex:1;border:0;border-radius:8px;padding:8px 6px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.go .g-ok{background:var(--navy);color:#fff}
+.go .g-ng{background:#fff;color:var(--red);border:1px solid #f0c4c4;flex:0 0 42%}
 .empty{font-size:12px;color:var(--sub);text-align:center;padding:14px 0}
 .shade{position:fixed;inset:0;background:rgba(15,22,35,.42);z-index:40;display:none}
 .drawer{position:fixed;z-index:50;background:#fff;display:none;flex-direction:column;box-shadow:0 10px 40px rgba(0,0,0,.25)}
@@ -167,7 +174,7 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
     <h3>メモ</h3>
     <textarea id="dMemo" placeholder="架電結果・次にやることなど"></textarea>
     <div id="dCases"></div>
-    <h3>回答内容</h3>
+    <h3>回答内容（最新の反響）</h3>
     <table class="kv" id="dKv"></table>
     <div class="del"><button id="dDel">この人を一覧から削除（テストなど）</button></div>
   </div>
@@ -200,7 +207,7 @@ function buildStatic(){
   const d=S.data;
   const cnt=(f)=>d.items.filter(f).length;
   $('srcChips').innerHTML='<span class="lbl">反響元</span>'+[['','すべて'],['アンケート','アンケート'],['案件サイト','案件サイト'],['SMSフォーム','SMSフォーム']]
-    .map(([v,l])=>`<span class="chip ${S.src===v?'on':''}" data-src="${v}">${l}<span class="n">${cnt(x=>!v||x.src===v)}</span></span>`).join('');
+    .map(([v,l])=>`<span class="chip ${S.src===v?'on':''}" data-src="${v}">${l}<span class="n">${cnt(x=>!v||(x.srcs||[x.src]).includes(v))}</span></span>`).join('');
   $('brChips').innerHTML='<span class="lbl">支店</span>'+[['','すべて']].concat(BR.map(b=>[b,b]))
     .map(([v,l])=>`<span class="chip ${S.br===v?'on':''}" data-br="${v}">${l}<span class="n">${cnt(x=>!v||x.branch===v)}</span></span>`).join('');
   const sel=$('staffSel'),keep=sel.value;
@@ -210,14 +217,16 @@ function buildStatic(){
 }
 function filtered(){
   const q=S.q.trim().toLowerCase().replace(/[-\s]/g,'');
-  return S.data.items.filter(x=>(!S.src||x.src===S.src)&&(!S.br||x.branch===S.br)
+  return S.data.items.filter(x=>(!S.src||(x.srcs||[x.src]).includes(S.src))&&(!S.br||x.branch===S.br)
     &&(!S.staff||(S.staff==='(未割当)'?!x.staff:x.staff===S.staff))
     &&(!q||(x.name+x.tel+x.area+x.memo).toLowerCase().replace(/[-\s]/g,'').includes(q)));
 }
+const NEXT={'未接触':['接触済',''],'接触済':['アテンド','アテンドNG'],'アテンド':['FIX','FIX NG'],'FIX':['実施','実施キャンセル'],'実施':['内定','内定NG'],'内定':['入職','内定辞退']};
 function cardHtml(x){
   const kind=x.reasons.length?RC(x.reasons[0]):'';
   const tags=[`<span class="tag ${SRC_CLS[x.src]||'t-site'}">${esc(x.src)}${x.via&&x.src!=='アンケート'?'・'+esc(x.via):''}</span>`,
     `<span class="tag t-br">${esc(x.branch)}</span>`];
+  if(x.keys&&x.keys.length>1)tags.push('<span class="tag t-multi">反響'+x.keys.length+'回</span>');
   if(x.duo)tags.push('<span class="tag t-duo">Duo掘り起こし</span>');
   if(isNew(x.at))tags.unshift('<span class="tag t-new">NEW</span>');
   const meta=[x.age?x.age+'歳':'',x.job,x.days].filter(Boolean).join('・');
@@ -228,6 +237,7 @@ function cardHtml(x){
    <div class="meta" style="color:#b4521d">↪ ${esc((x.from||'').split(' → ')[0])}</div>
    ${x.reasons.length?'<div class="reasons">'+x.reasons.map(r=>`<span class="tag r-${RC(r)}">${esc(RLABEL[r]||r)}</span>`).join('')+'</div>':''}
    <div class="foot"><span>${esc(x.tel)}</span>${x.staff?`<span class="who">${esc(x.staff)}</span>`:'<span>担当なし</span>'}</div>
+   ${NEXT[x.status]?`<div class="go"><button class="g-ok" data-go="${esc(NEXT[x.status][0])}">→ ${esc(NEXT[x.status][0])}</button>${NEXT[x.status][1]?`<button class="g-ng" data-go="${esc(NEXT[x.status][1])}">${esc(NEXT[x.status][1])}</button>`:''}</div>`:''}
   </div>`;
 }
 function render(){
@@ -266,7 +276,9 @@ function openCard(key){
   $('dSts').innerHTML=all.map(s=>`<span class="chip ${S.data.out.includes(s)?'o':''} ${s===x.status?'on':''}" data-st="${esc(s)}">${esc(s)}</span>`).join('');
   $('dStaff').value=x.staff||'';
   $('dMemo').value=x.memo||'';
-  $('dCases').innerHTML=x.cases&&x.cases.length?'<h3>'+(x.src==='SMSフォーム'?'選んだ案件':'申し込んだ案件')+'</h3>'+(x.area&&x.src==='SMSフォーム'?'<div class="case"><b>住所</b>'+esc(x.area)+'</div>':'')+x.cases.map(c=>`<div class="case"><b>${esc(c.id)}</b>${esc([c.pref+c.city,c.job,c.facility].filter(Boolean).join('｜'))||'案件情報なし'}</div>`).join(''):(x.area?'<h3>希望エリア</h3><div class="case">'+esc(x.area)+'</div>':'');
+  const caseHtml=c=>`<div class="case"><b>${esc(c.id)}</b>${esc([c.pref+c.city,c.job,c.facility].filter(Boolean).join('｜'))||'案件情報なし'}</div>`;
+  const hs=x.hist&&x.hist.length?x.hist:[{at:x.at,src:x.src,from:x.from||x.src,cases:x.cases||[],area:x.area}];
+  $('dCases').innerHTML=(x.area?'<h3>住所・希望エリア</h3><div class="case">'+esc(x.area)+'</div>':'')+'<h3>反響の履歴（'+hs.length+'回）</h3>'+hs.map(k=>`<div class="hist"><div class="when">${esc(k.at)}　<span class="tag ${SRC_CLS[k.src]||'t-site'}">${esc(k.src)}</span></div><div>${esc(k.from)}</div>${(k.cases||[]).map(caseHtml).join('')}</div>`).join('');
   $('dKv').innerHTML=x.detail.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')||'<tr><td colspan=2>なし</td></tr>';
   $('dFrom').textContent=x.from||x.src;
   const dl=$('dDel');dl.className='';dl.textContent='この人を一覧から削除（テストなど）';
@@ -278,11 +290,11 @@ function save(x,patch,msg){
   Object.assign(x,patch);render();
   let done=false;
   const viaForm=()=>{if(done)return;done=true;
-    const f=$('saveForm');f.action=BOOT.url+'?action=save';f.key.value=x.key;f.patch.value=JSON.stringify(patch);f.submit();toast(msg||'保存しました')};
+    const f=$('saveForm');f.action=BOOT.url+'?action=save';f.key.value=JSON.stringify(x.keys||[x.key]);f.patch.value=JSON.stringify(patch);f.submit();toast(msg||'保存しました')};
   const timer=setTimeout(viaForm,6000);
   try{google.script.run.withSuccessHandler(()=>{if(done)return;done=true;clearTimeout(timer);toast(msg||'保存しました')})
    .withFailureHandler(e=>{if(done)return;clearTimeout(timer);
-     if(/見つかりません|社内アカウント/.test(e.message||'')){done=true;Object.assign(x,prev);render();toast('保存できませんでした：'+e.message)}else viaForm()}).saveItem(x.key,patch)}
+     if(/見つかりません|社内アカウント/.test(e.message||'')){done=true;Object.assign(x,prev);render();toast('保存できませんでした：'+e.message)}else viaForm()}).saveItem(x.keys||[x.key],patch)}
   catch(e){clearTimeout(timer);viaForm()}
 }
 document.addEventListener('click',e=>{
@@ -291,6 +303,7 @@ document.addEventListener('click',e=>{
   const b=e.target.closest('[data-br]');if(b){S.br=b.dataset.br;buildStatic();render();return}
   if(e.target.closest('#openOut')||e.target.closest('#outToggle')){S.showOut=!S.showOut;render();if(S.showOut)setTimeout(()=>$('board').scrollTo({left:9e4,behavior:'smooth'}),50);return}
   const st=e.target.closest('#dSts [data-st]');if(st){S.sel=st.dataset.st;[...$('dSts').children].forEach(c=>c.classList.toggle('on',c===st));return}
+  const go=e.target.closest('[data-go]');if(go){const x=find(go.closest('.card').dataset.key);if(x){const from=x.status;save(x,{status:go.dataset.go},x.name+'：'+from+' → '+go.dataset.go)}return}
   const c=e.target.closest('.card');if(c){openCard(c.dataset.key);return}
 });
 $('dSave').onclick=()=>{const x=S.cur;if(!x)return;save(x,{status:S.sel,staff:$('dStaff').value,memo:$('dMemo').value});closeD()};
@@ -300,9 +313,9 @@ $('dDuo').onclick=()=>{const x=S.cur;if(!x)return;const t=x.tel.replace(/-/g,'')
 $('dDel').onclick=()=>{const x=S.cur,b=$('dDel');if(!x)return;
   if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='もう一度押すと「'+x.name+'」を一覧から削除します';return}
   S.data.items=S.data.items.filter(i=>i.key!==x.key);closeD();buildStatic();render();
-  let done=false;const viaForm=()=>{if(done)return;done=true;const f=$('saveForm');f.action=BOOT.url+'?action=hide';f.key.value=x.key;f.patch.value='';f.name.value=x.name;f.submit();toast('削除しました')};
+  let done=false;const viaForm=()=>{if(done)return;done=true;const f=$('saveForm');f.action=BOOT.url+'?action=hide';f.key.value=JSON.stringify(x.keys||[x.key]);f.patch.value='';f.name.value=x.name;f.submit();toast('削除しました')};
   const t=setTimeout(viaForm,6000);
-  try{google.script.run.withSuccessHandler(()=>{if(done)return;done=true;clearTimeout(t);toast('削除しました')}).withFailureHandler(()=>{clearTimeout(t);viaForm()}).hideItem(x.key,x.name)}catch(e){clearTimeout(t);viaForm()}};
+  try{google.script.run.withSuccessHandler(()=>{if(done)return;done=true;clearTimeout(t);toast('削除しました')}).withFailureHandler(()=>{clearTimeout(t);viaForm()}).hideItem(x.keys||[x.key],x.name)}catch(e){clearTimeout(t);viaForm()}};
 $('dx').onclick=$('dCancel').onclick=$('shade').onclick=closeD;
 $('q').oninput=e=>{S.q=e.target.value;render()};
 $('staffSel').onchange=e=>{S.staff=e.target.value;render()};
@@ -315,7 +328,7 @@ document.addEventListener('drop',e=>{const col=e.target.closest('[data-col]');do
   const x=find(dragKey);dragKey=null;const to=col.dataset.col;if(x&&x.status!==to)save(x,{status:to},x.name+' → '+to)});
 const pct=(a,b)=>b?(a/b*100).toFixed(1)+'%':'—';
 const K={br:'',src:''};
-const REACH={'未接触':0,'過去譲渡済み':0,'接触済':1,'アテンドNG':1,'アテンド':2,'FIXキャンセル':3,'実施キャンセル':3,'FIX':3,'実施':4,'内定辞退':5,'入職キャンセル':5,'内定':5,'入職':6};
+const REACH={'未接触':0,'過去譲渡済み':0,'接触済':1,'アテンドNG':1,'アテンド':2,'FIX NG':2,'実施キャンセル':3,'FIX':3,'実施':4,'内定NG':4,'内定辞退':5,'入職キャンセル':5,'内定':5,'入職':6};
 const STAGES=['接触','アテンド','FIX','実施','内定','入職'];
 function funnel(list){
   const valid=list.filter(x=>x.status!=='対象外');
@@ -324,7 +337,8 @@ function funnel(list){
 }
 function kpiHtml(){
   const all=S.data.items;
-  const list=all.filter(x=>(!K.br||x.branch===K.br)&&(!K.src||x.src===K.src));
+  const inSrc=(x,v)=>(x.srcs||[x.src]).includes(v);
+  const list=all.filter(x=>(!K.br||x.branch===K.br)&&(!K.src||inSrc(x,K.src)));
   const f=funnel(list);
   const chips=(lbl,key,opts)=>'<div class="row" style="margin-bottom:8px"><span class="lbl">'+lbl+'</span>'+opts.map(([v,l])=>`<span class="chip ${K[key]===v?'on':''}" data-k="${key}" data-v="${v}">${l}</span>`).join('')+'</div>';
   const rows=[['反響',f.all,'—','—'],['有効対象',f.valid,pct(f.valid,f.all),'100.0%']]
@@ -337,18 +351,18 @@ function kpiHtml(){
   const drops=[['対象外（年齢NG）',out.filter(x=>x.reasons.includes('年齢NG')).length],['対象外（週2以下）',out.filter(x=>x.reasons.includes('週2以下')).length],
     ['対象外（人物NG）',out.filter(x=>x.reasons.includes('人物NG')).length],['対象外（譲渡関連）',out.filter(x=>x.reasons.includes('譲渡')).length],
     ['対象外（手動・その他）',out.filter(x=>!x.reasons.length).length],
-    ['アテンドNG',cnt(x=>x.status==='アテンドNG')],['FIXキャンセル',cnt(x=>x.status==='FIXキャンセル')],['実施キャンセル',cnt(x=>x.status==='実施キャンセル')],
+    ['アテンドNG',cnt(x=>x.status==='アテンドNG')],['FIX NG',cnt(x=>x.status==='FIX NG')],['実施キャンセル',cnt(x=>x.status==='実施キャンセル')],['内定NG',cnt(x=>x.status==='内定NG')],
     ['内定辞退',cnt(x=>x.status==='内定辞退')],['入職キャンセル',cnt(x=>x.status==='入職キャンセル')],['過去譲渡済み',cnt(x=>x.status==='過去譲渡済み')],['未接触のまま',cnt(x=>x.status==='未接触')]];
   const dropTbl='<div class="wrap"><table class="tbl"><tr><th>離脱・止まっているところ</th><th>件数</th><th>反響に対して</th></tr>'+drops.map(d=>`<tr><td>${d[0]}</td><td>${d[1]}</td><td>${pct(d[1],f.all)}</td></tr>`).join('')+'</table></div>';
   const cmp=(title,groups)=>'<h2>'+title+'</h2><div class="wrap"><table class="tbl"><tr><th>'+title.replace('ごと','')+'</th><th>反響</th><th>有効対象</th><th>接触率</th><th>アテンド率</th><th>FIX率</th><th>実施率</th><th>内定率</th><th>入職率</th></tr>'+
     groups.map(([name,l,tot])=>{const g=funnel(l);return `<tr class="${tot?'tot':''}"><td>${name}</td><td>${g.all}</td><td>${g.valid}</td>`+g.reach.map(n=>`<td>${pct(n,g.valid)}</td>`).join('')+'</tr>'}).join('')+'</table></div>';
-  const bySrc=K.src?all.filter(x=>x.src===K.src):all, byBr=K.br?all.filter(x=>x.branch===K.br):all;
-  return `<h2>反響のKPI</h2><div class="note">率はすべて「有効対象（反響 − 対象外）」を分母にしています。アテンドNG・キャンセル・辞退は、そこまで進んだ人として数えます（例：実施キャンセルはFIXまで）。カード1枚＝1件で、同じ人が2回申し込むと2件です。</div>
+  const bySrc=K.src?all.filter(x=>inSrc(x,K.src)):all, byBr=K.br?all.filter(x=>x.branch===K.br):all;
+  return `<h2>反響のKPI</h2><div class="note">率はすべて「有効対象（反響 − 対象外）」を分母にしています。NG・キャンセル・辞退は、その手前まで進んだ人として数えます（例：FIX NGはアテンドまで、実施キャンセルはFIXまで）。同じ電話番号の人は1人にまとめて数えます。複数の反響元から来た人は、反響元ごとの表ではそれぞれに入ります。</div>
    ${chips('支店','br',[['','すべて']].concat(BR.map(b=>[b,b])))}${chips('反響元','src',[['','すべて'],['アンケート','アンケート'],['案件サイト','案件サイト'],['SMSフォーム','SMSフォーム']])}
    <div class="stats" style="padding:0 0 12px">${[['反響',f.all],['有効対象',f.valid],['接触率',pct(f.reach[0],f.valid)],['FIX率',pct(f.reach[2],f.valid)],['実施率',pct(f.reach[3],f.valid)],['内定率',pct(f.reach[4],f.valid)],['入職率',pct(f.reach[5],f.valid)]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
    ${funnelTbl}<h2>離脱の内訳</h2>${dropTbl}
    ${cmp('支店ごと',BR.map(b=>[b,bySrc.filter(x=>x.branch===b)]).filter(g=>g[1].length).concat([['合計',bySrc,true]]))}
-   ${cmp('反響元ごと',['アンケート','案件サイト','SMSフォーム'].map(n=>[n,byBr.filter(x=>x.src===n)]).concat([['合計',byBr,true]]))}`;
+   ${cmp('反響元ごと',['アンケート','案件サイト','SMSフォーム'].map(n=>[n,byBr.filter(x=>inSrc(x,n))]).concat([['合計',byBr,true]]))}`;
 }
 function loadSum(){renderSum(BOOT.summary||[])}
 function renderSum(rows){

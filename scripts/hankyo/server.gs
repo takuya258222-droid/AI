@@ -20,7 +20,7 @@ const STAFF_BASE = ['杉本', '菅沼', '石原', '横山', '鶴田', '馬場', 
 const AGE_LIMIT = 65;
 
 const MAIN_STATUSES = ['未接触', '接触済', 'アテンド', 'FIX', '実施', '内定', '入職'];
-const OUT_STATUSES = ['対象外', 'アテンドNG', 'FIXキャンセル', '実施キャンセル', '内定辞退', '入職キャンセル', '過去譲渡済み'];
+const OUT_STATUSES = ['対象外', 'アテンドNG', 'FIX NG', '実施キャンセル', '内定NG', '内定辞退', '入職キャンセル', '過去譲渡済み'];
 
 const DOMAIN = 'kikari.co.jp';
 
@@ -89,10 +89,12 @@ function bootData_(force) {
   return freshData_();
 }
 function getFresh() { requireStaff_(); return JSON.stringify(freshData_()); }
-function cachePatch_(key, patch, remove) {
+function cachePatch_(keys, patch, remove) {
   const c = cacheGet_(); if (!c || !c.board) return;
-  if (remove) c.board.items = c.board.items.filter(function (x) { return x.key !== key; });
-  else c.board.items.forEach(function (x) { if (x.key === key) { ['status', 'staff', 'memo'].forEach(function (k) { if (patch[k] != null) x[k] = patch[k]; }); } });
+  const ks = Array.isArray(keys) ? keys : [keys];
+  const hit = function (x) { return ks.indexOf(x.key) >= 0 || (x.keys || []).some(function (k) { return ks.indexOf(k) >= 0; }); };
+  if (remove) c.board.items = c.board.items.filter(function (x) { return !hit(x); });
+  else c.board.items.forEach(function (x) { if (hit(x)) { ['status', 'staff', 'memo'].forEach(function (k) { if (patch[k] != null) x[k] = patch[k]; }); } });
   delete c.cached; cachePut_(c);
 }
 
@@ -658,7 +660,7 @@ function readSmsForm_(ng, saved) {
       at: at, name: name, tel: telFmt_(a.phone),
       job: a.job === 'kango' ? '看護' : a.job === 'kaigo' ? '介護' : a.job,
       area: area, branch: branch_(area), days: '', age: age,
-      status: sv.status || (reasons.length ? '対象外' : their === 'unhandled' ? '未接触' : '接触済'),
+      status: sv.status || (reasons.length ? '対象外' : '未接触'),
       staff: sv.staff != null && sv.staff !== '' ? sv.staff : (SENDER_NAME[sender] || ''),
       memo: sv.memo || '',
       reasons: reasons, ngWhy: ngHit ? ngHit.why : '',
@@ -666,7 +668,7 @@ function readSmsForm_(ng, saved) {
       detail: [
         ['電話の希望', r[x.phone_consult_datetime]], ['見学希望日', r[x.desired_tour_date]], ['入職希望日', r[x.desired_start_date]],
         ['経験', r[x.experience_band] || r[x.experience_years]], ['希望時給', r[x.desired_rate_band]],
-        ['資格', r[x.qualifications]], ['自由記入', r[x.free_text]], ['登録元', a.from],
+        ['資格', r[x.qualifications]], ['自由記入', r[x.free_text]],
         ['SMSアプリでの状態', their === 'handled' ? '対応済み' : their === 'in_progress' ? '対応中' : '未対応'],
       ].filter(function (p) { return p[1] !== '' && p[1] != null; }).map(function (p) { return [p[0], p[1] instanceof Date ? fmtDate_(p[1]) : String(p[1])]; }),
     });
@@ -682,6 +684,42 @@ function readSaved_() {
 }
 
 /* ---------- 画面から呼ぶ ---------- */
+/* 同じ電話番号の人を1枚にまとめる。表示は一番新しい反響、ステータスは一番進んでいるものを採用 */
+const REACH_ = { '未接触': 0, '過去譲渡済み': 0, '対象外': 0, '接触済': 1, 'アテンドNG': 1, 'アテンド': 2, 'FIX NG': 2, '実施キャンセル': 3, 'FIX': 3, '実施': 4, '内定NG': 4, '内定辞退': 5, '入職キャンセル': 5, '内定': 5, '入職': 6 };
+function mergePeople_(list) {
+  list.sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  const groups = {}, order = [];
+  list.forEach(function (x, i) {
+    const d = phone11_(x.tel);
+    const k = d.length >= 10 ? d : 'solo' + i;
+    if (!groups[k]) { groups[k] = []; order.push(k); }
+    groups[k].push(x);
+  });
+  return order.map(function (k) {
+    const g = groups[k], p = g[0];
+    p.keys = g.map(function (x) { return x.key; });
+    p.srcs = g.map(function (x) { return x.src; }).filter(function (v, i, a) { return a.indexOf(v) === i; });
+    p.hist = g.map(function (x) { return { at: x.at, src: x.src, from: x.from || x.src, cases: x.cases || [], area: x.area || '' }; });
+    if (g.length > 1) {
+      let best = null;
+      g.forEach(function (x) { if ((REACH_[x.status] || 0) > 0 && (!best || REACH_[x.status] > REACH_[best.status])) best = x; });
+      if (!best) best = g.filter(function (x) { return x.status === '対象外'; })[0] || g.filter(function (x) { return x.status === '過去譲渡済み'; })[0] || p;
+      p.status = best.status;
+      p.staff = best.staff || g.map(function (x) { return x.staff; }).filter(String)[0] || '';
+      p.memo = g.map(function (x) { return x.memo; }).filter(function (v, i, a) { return v && a.indexOf(v) === i; }).join(' / ');
+      const rs = []; g.forEach(function (x) { x.reasons.forEach(function (r) { if (rs.indexOf(r) < 0) rs.push(r); }); });
+      p.reasons = rs;
+      p.ngWhy = g.map(function (x) { return x.ngWhy; }).filter(String)[0] || '';
+      p.duo = g.some(function (x) { return x.duo; });
+      if (!p.age) p.age = g.map(function (x) { return x.age; }).filter(function (v) { return v !== '' && v != null; })[0] || '';
+      if (!p.job) p.job = g.map(function (x) { return x.job; }).filter(String)[0] || '';
+      if (!p.area) { p.area = g.map(function (x) { return x.area; }).filter(String)[0] || ''; p.branch = branch_(p.area); }
+      if (p.branch === '不明') p.branch = g.map(function (x) { return x.branch; }).filter(function (b) { return b !== '不明'; })[0] || '不明';
+    }
+    return p;
+  });
+}
+
 function getBoard() { requireStaff_(); return JSON.stringify(board_()); }
 
 function board_() {
@@ -703,7 +741,7 @@ function board_() {
     x.sentAt = sentMap[d] ? fmtDate_(sentMap[d]).slice(0, 10) : '';
   });
   const hidden = hiddenKeys_();
-  const items = s.rows.concat(e).filter(function (x) { return !hidden[x.key]; }).sort(function (a, b) { return a.at < b.at ? 1 : -1; });
+  const items = mergePeople_(s.rows.concat(e).filter(function (x) { return !hidden[x.key]; }));
   return {
     items: items,
     staff: Object.keys(staff),
@@ -714,13 +752,26 @@ function board_() {
   };
 }
 
+function keysOf_(key) {
+  if (Array.isArray(key)) return key;
+  const t = String(key || '');
+  if (t.charAt(0) === '[') { try { return JSON.parse(t); } catch (e) { } }
+  return [t];
+}
 function saveItem(key, patch) {
   requireStaff_();
+  const ks = keysOf_(key);
+  let last = null;
+  ks.forEach(function (k) { last = saveOne_(k, patch); });
+  cachePatch_(ks, patch, false);
+  return last || { ok: true };
+}
+function saveOne_(key, patch) {
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
     const who = Session.getActiveUser().getEmail();
-    if (key.indexOf('S|') === 0) { const r0 = saveSurvey_(key, patch); cachePatch_(key, patch, false); return r0; }
+    if (key.indexOf('S|') === 0) return saveSurvey_(key, patch);
     const sh = store_();
     const saved = readSaved_();
     const cur = saved[key];
@@ -732,7 +783,6 @@ function saveItem(key, patch) {
       now, who];
     if (cur) sh.getRange(cur.row, 1, 1, 6).setValues([rowVals]);
     else sh.appendRow(rowVals);
-    cachePatch_(key, patch, false);
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
@@ -754,11 +804,14 @@ function saveSurvey_(key, patch) {
 /* 一覧から削除（元のシートの行は消さず、このサイトで出さないようにするだけ。「非表示」タブの行を消せば戻る） */
 function hideItem(key, name) {
   requireStaff_();
+  const ks = keysOf_(key);
   const lock = LockService.getScriptLock();
   lock.waitLock(20000);
   try {
-    hiddenTab_().appendRow([key, String(name || ''), Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm'), Session.getActiveUser().getEmail()]);
-    cachePatch_(key, null, true);
+    const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm'), who = Session.getActiveUser().getEmail();
+    const sh = hiddenTab_();
+    sh.getRange(sh.getLastRow() + 1, 1, ks.length, 4).setValues(ks.map(function (k) { return [k, String(name || ''), now, who]; }));
+    cachePatch_(ks, null, true);
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
