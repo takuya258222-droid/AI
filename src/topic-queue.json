@@ -465,6 +465,104 @@
       "firstPersonAllowed": false
     },
     {
+      "id": 127,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・メーカー】自動車・電機・素材・食品はどう違う？6つのグループのカオスマップ一覧と新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "メーカー",
+      "dataFile": "data/shinsotsu/maps/maker.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "リクルートワークス研究所「第43回 ワークス大卒求人倍率調査（2027年卒）」",
+          "url": "https://www.works-i.com/surveys/item/260423_recruitment_saiyo_ratio.pdf"
+        },
+        {
+          "name": "トヨタ自動車 公式サイト",
+          "url": "https://global.toyota/jp/company/profile/"
+        },
+        {
+          "name": "本田技研工業（Honda） 公式サイト",
+          "url": "https://www.honda.co.jp/"
+        },
+        {
+          "name": "スズキ 公式サイト",
+          "url": "https://www.suzuki.co.jp/"
+        },
+        {
+          "name": "アイシン 公式サイト",
+          "url": "https://www.aisin.com/jp/"
+        },
+        {
+          "name": "ブリヂストン 公式サイト",
+          "url": "https://www.bridgestone.co.jp/"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/maker.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
+      "id": 128,
+      "series": "shinsotsu-map",
+      "status": "pending",
+      "priority": "S",
+      "title": "【28卒・SaaS業界】会計・人事・契約・業界特化の6グループをカオスマップで一覧に｜市場2.6兆円、新卒の狙い目",
+      "template": "C",
+      "stage": "潜在",
+      "images": [
+        "map",
+        "grid"
+      ],
+      "industry": "SaaS",
+      "dataFile": "data/shinsotsu/maps/saas.json",
+      "basis": "オーナー指定（2026-12）：業界ごとのカオスマップと狙い目。1記事1業界",
+      "sources": [
+        {
+          "name": "富士キメラ総研 プレスリリース第26106号『ソフトウェアビジネス新市場 2026年版』",
+          "url": "https://www.fcr.co.jp/pr/26106.htm"
+        },
+        {
+          "name": "マネーフォワード IR情報",
+          "url": "https://corp.moneyforward.com/ir/"
+        },
+        {
+          "name": "リクルートワークス研究所「第43回 ワークス大卒求人倍率調査（2027年卒）」",
+          "url": "https://www.works-i.com/surveys/item/260423_recruitment_saiyo_ratio.pdf"
+        },
+        {
+          "name": "freee 公式サイト",
+          "url": "https://www.freee.co.jp/"
+        },
+        {
+          "name": "マネーフォワード 公式サイト",
+          "url": "https://corp.moneyforward.com/"
+        },
+        {
+          "name": "ラクス 公式サイト",
+          "url": "https://www.rakus.co.jp/"
+        }
+      ],
+      "writeNote": "ルール『業界カオスマップ』に従う。企業名・区分・数字・狙い目は data/shinsotsu/maps/saas.json にあるものだけ使い、cautions を必ず守る。■1の図は map（JSONの segments をそのまま groups に。1グループ6社まで）。初任給・離職率など業界全体の数字を使うなら data/shinsotsu/industry-data.json から。タイトルの社数・グループ数は図と一致させる。対象読者は28卒（2026年12月時点の大学3年生）",
+      "affiliateTags": [
+        "shinsotsu"
+      ],
+      "paidUpsell": null,
+      "hub": false,
+      "firstPersonAllowed": false
+    },
+    {
       "id": 117,
       "series": "shinsotsu-industry",
       "status": "pending",
