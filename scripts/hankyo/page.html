@@ -62,6 +62,12 @@ input[type=search]{flex:1;min-width:140px}
 .card .reasons{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
 .card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:var(--sub)}
 .card .who{background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--ink)}
+.apo{display:inline-block;font-size:12px;font-weight:700;border-radius:7px;padding:3px 8px;margin:4px 0 2px}
+.ap-today{background:var(--accent);color:#fff}.ap-late{background:var(--red);color:#fff}.ap-tmr{background:#fde9a8;color:#6b4e00}
+.ap-later{background:#e6f0ff;color:#2453a8}.wi-later{background:#f1f3f6;color:#4b5262}.wi-late{background:#f1f3f6;color:#8a93a3}
+.apo-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.apo-row input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex:1;min-width:190px}
+.apo-row button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 10px;font:inherit;font-size:12px;cursor:pointer}
+.stat.click{cursor:pointer}.stat.on{outline:2px solid var(--accent)}
 .go{display:flex;gap:6px;margin-top:8px}
 .go button{flex:1;border:0;border-radius:8px;padding:8px 6px;font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 .go .g-ok{background:var(--navy);color:#fff}
@@ -169,6 +175,9 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
     <div id="dDuoNote" style="font-size:11px;color:var(--sub);margin-top:4px"></div>
     <h3>ステータス</h3>
     <div class="sts" id="dSts"></div>
+    <h3>アポ日時（電話・面談・見学）</h3>
+    <div class="apo-row"><input type="datetime-local" id="dApo"><button type="button" data-q="0">今日</button><button type="button" data-q="1">明日</button><button type="button" id="dApoClr">消す</button></div>
+    <div id="dWish" style="font-size:12px;color:var(--sub);margin-top:4px"></div>
     <h3>担当者</h3>
     <select id="dStaff" style="width:100%"></select>
     <h3>メモ</h3>
@@ -219,9 +228,28 @@ function filtered(){
   const q=S.q.trim().toLowerCase().replace(/[-\s]/g,'');
   return S.data.items.filter(x=>(!S.src||(x.srcs||[x.src]).includes(S.src))&&(!S.br||x.branch===S.br)
     &&(!S.staff||(S.staff==='(未割当)'?!x.staff:x.staff===S.staff))
+    &&(!S.apoF||((apoInfo(x)||{}).cls===S.apoF))
     &&(!q||(x.name+x.tel+x.area+x.memo).toLowerCase().replace(/[-\s]/g,'').includes(q)));
 }
 const NEXT={'未接触':['接触済',''],'接触済':['アテンド','アテンドNG'],'アテンド':['FIX','FIX NG'],'FIX':['実施','実施キャンセル'],'実施':['内定','内定NG'],'内定':['入職','内定辞退']};
+const WD=['日','月','火','水','木','金','土'];
+const dayStart=d=>{const t=new Date(d);t.setHours(0,0,0,0);return t};
+function apoDate(x){if(!x.apo)return null;const d=new Date(x.apo);return isNaN(d)?null:d}
+function wishDate(x){const w=String(x.wish||'');let m=w.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);let y,mo,da;
+  if(m){y=+m[1];mo=+m[2];da=+m[3]}else{m=w.match(/(\d{1,2})\/(\d{1,2})/);if(!m)return null;mo=+m[1];da=+m[2];const n=new Date();y=n.getFullYear();if(mo<n.getMonth()+1-6)y++;if(mo>n.getMonth()+1+6)y--}
+  const d=new Date(y,mo-1,da);return isNaN(d)?null:d}
+function dayDiff(d){return Math.round((dayStart(d)-dayStart(new Date()))/864e5)}
+function md(d,withTime){return (d.getMonth()+1)+'/'+d.getDate()+'('+WD[d.getDay()]+')'+(withTime&&(d.getHours()||d.getMinutes())?' '+d.getHours()+':'+String(d.getMinutes()).padStart(2,'0'):'')}
+const ACTIVE=['未接触','接触済','アテンド','FIX','実施','内定'];
+function apoInfo(x){
+  const a=apoDate(x);
+  if(a){const n=dayDiff(a),late=a<new Date()&&ACTIVE.includes(x.status);
+    return {d:a,cls:late?'ap-late':n===0?'ap-today':n===1?'ap-tmr':'ap-later',txt:'📅 アポ '+md(a,true)+(late?'（期限切れ）':n===0?'（今日）':n===1?'（明日）':''),kind:'apo'}}
+  const w=wishDate(x);
+  if(w&&ACTIVE.includes(x.status)){const n=dayDiff(w);if(n<-1)return null;
+    const tail=String(x.wish).replace(/^.*?\d{1,2}\/\d{1,2}[^\s）)]*[）)]?\s*/,'').split(/[／・]/)[0].slice(0,14);
+    return {d:w,cls:n<0?'wi-late':n===0?'ap-today':n===1?'ap-tmr':'wi-later',txt:'☎ 電話希望 '+md(w)+(tail?' '+tail:'')+(n===0?'（今日）':n===1?'（明日）':n<0?'（昨日）':''),kind:'wish'}}
+  return null}
 function cardHtml(x){
   const kind=x.reasons.length?RC(x.reasons[0]):'';
   const tags=[`<span class="tag ${SRC_CLS[x.src]||'t-site'}">${esc(x.src)}${x.via&&x.src!=='アンケート'?'・'+esc(x.via):''}</span>`,
@@ -233,6 +261,7 @@ function cardHtml(x){
   return `<div class="card ${kind?'k-'+kind:''}" draggable="true" data-key="${esc(x.key)}">
    <div class="top">${tags.join('')}</div>
    <div class="nm">${esc(x.name)}<small>${esc(x.at.slice(5,16))}</small></div>
+   ${(()=>{const a=apoInfo(x);return a?`<div class="apo ${a.cls}">${esc(a.txt)}</div>`:''})()}
    <div class="meta">${esc(meta)}${x.area?'<br>📍'+esc(x.area):''}</div>
    <div class="meta" style="color:#b4521d">↪ ${esc((x.from||'').split(' → ')[0])}</div>
    ${x.reasons.length?'<div class="reasons">'+x.reasons.map(r=>`<span class="tag r-${RC(r)}">${esc(RLABEL[r]||r)}</span>`).join('')+'</div>':''}
@@ -241,19 +270,24 @@ function cardHtml(x){
   </div>`;
 }
 function render(){
-  const d=S.data,items=filtered();
+  const d=S.data;let items=filtered();
   const cols=d.main.slice();
   const outs=d.out.slice();
   const known=new Set(cols.concat(outs));
   items.forEach(x=>{if(!known.has(x.status)){cols.push(x.status);known.add(x.status)}});
+  const sk=x=>{const a=apoInfo(x);return a?a.d.getTime():Infinity};
+  items=items.slice().sort((p,q)=>sk(p)-sk(q)||(p.at<q.at?1:-1));
   const by={};items.forEach(x=>(by[x.status]=by[x.status]||[]).push(x));
   const out=items.filter(x=>outs.includes(x.status));
   const live=items.filter(x=>!outs.includes(x.status));
   const today=items.filter(x=>isNew(x.at)).length;
+  const apoToday=items.filter(x=>{const a=apoInfo(x);return a&&a.cls==='ap-today'}).length;
+  const apoLate=items.filter(x=>{const a=apoInfo(x);return a&&a.cls==='ap-late'}).length;
   $('stats').innerHTML=[
+    ['今日のアポ・電話',apoToday,'click'+(S.apoF==='ap-today'?' on':''),'ap-today'],['期限切れアポ',apoLate,'click warn'+(S.apoF==='ap-late'?' on':''),'ap-late'],
     ['反響',items.length,''],['有効',live.length,''],['未接触',(by['未接触']||[]).length,'warn'],['24時間以内',today,''],
     ['アテンド以降',live.filter(x=>['アテンド','FIX','実施','内定','入職'].includes(x.status)).length,''],['対象外・離脱',out.length,'']]
-   .map(([l,n,c])=>`<div class="stat ${c}"><b>${n}</b><span>${l}</span></div>`).join('');
+   .map(([l,n,c,f])=>`<div class="stat ${c}" ${f?`data-apof="${f}"`:''}><b>${n}</b><span>${l}</span></div>`).join('');
   let html=cols.map(c=>colHtml(c,by[c]||[],false)).join('');
   if(S.showOut) html+=outs.map(c=>colHtml(c,by[c]||[],true)).join('');
   else html+=`<div class="col out" style="flex-basis:170px;cursor:pointer" id="openOut"><h2>対象外・離脱 <span class="cnt">${out.length}</span></h2><div class="empty">タップで表示<br>${outs.map(c=>esc(c)+' '+(by[c]||[]).length).join('<br>')}</div></div>`;
@@ -275,6 +309,8 @@ function openCard(key){
   const all=S.data.main.concat(S.data.out);if(!all.includes(x.status))all.push(x.status);
   $('dSts').innerHTML=all.map(s=>`<span class="chip ${S.data.out.includes(s)?'o':''} ${s===x.status?'on':''}" data-st="${esc(s)}">${esc(s)}</span>`).join('');
   $('dStaff').value=x.staff||'';
+  $('dApo').value=x.apo||'';
+  $('dWish').textContent=x.wish?'本人の希望：'+x.wish:'';
   $('dMemo').value=x.memo||'';
   const caseHtml=c=>`<div class="case"><b>${esc(c.id)}</b>${esc([c.pref+c.city,c.job,c.facility].filter(Boolean).join('｜'))||'案件情報なし'}</div>`;
   const hs=x.hist&&x.hist.length?x.hist:[{at:x.at,src:x.src,from:x.from||x.src,cases:x.cases||[],area:x.area}];
@@ -286,7 +322,7 @@ function openCard(key){
 }
 function closeD(){$('drawer').classList.remove('open');$('shade').classList.remove('open');S.cur=null;if(pendingFresh){const d=pendingFresh;pendingFresh=null;setTimeout(()=>applyFresh(d),50)}}
 function save(x,patch,msg){
-  const prev={status:x.status,staff:x.staff,memo:x.memo};
+  const prev={status:x.status,staff:x.staff,memo:x.memo,apo:x.apo};
   Object.assign(x,patch);render();
   let done=false;
   const viaForm=()=>{if(done)return;done=true;
@@ -298,6 +334,7 @@ function save(x,patch,msg){
   catch(e){clearTimeout(timer);viaForm()}
 }
 document.addEventListener('click',e=>{
+  const af=e.target.closest('[data-apof]');if(af){S.apoF=S.apoF===af.dataset.apof?'':af.dataset.apof;render();return}
   const kc=e.target.closest('[data-k]');if(kc){K[kc.dataset.k]=kc.dataset.v;loadSum();return}
   const s=e.target.closest('[data-src]');if(s){S.src=s.dataset.src;buildStatic();render();return}
   const b=e.target.closest('[data-br]');if(b){S.br=b.dataset.br;buildStatic();render();return}
@@ -306,7 +343,10 @@ document.addEventListener('click',e=>{
   const go=e.target.closest('[data-go]');if(go){const x=find(go.closest('.card').dataset.key);if(x){const from=x.status;save(x,{status:go.dataset.go},x.name+'：'+from+' → '+go.dataset.go)}return}
   const c=e.target.closest('.card');if(c){openCard(c.dataset.key);return}
 });
-$('dSave').onclick=()=>{const x=S.cur;if(!x)return;save(x,{status:S.sel,staff:$('dStaff').value,memo:$('dMemo').value});closeD()};
+$('dSave').onclick=()=>{const x=S.cur;if(!x)return;const p={status:S.sel,staff:$('dStaff').value,memo:$('dMemo').value};if(($('dApo').value||'')!==(x.apo||''))p.apo=$('dApo').value;save(x,p);closeD()};
+document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const d=new Date();d.setDate(d.getDate()+Number(b.dataset.q));const cur=$('dApo').value;const t=cur?cur.slice(11,16):'10:00';
+  $('dApo').value=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+'T'+t});
+$('dApoClr').onclick=()=>{$('dApo').value=''};
 $('dDuo').onclick=()=>{const x=S.cur;if(!x)return;const t=x.tel.replace(/-/g,'');
   try{navigator.clipboard.writeText(t)}catch(e){}
   window.open('https:/'+'/first-staffing.duo.arrove.jp/intake#fs_tel='+t,'_blank');toast('電話番号をコピーしました：'+t)};

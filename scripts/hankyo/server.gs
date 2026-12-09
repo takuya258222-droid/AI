@@ -94,7 +94,7 @@ function cachePatch_(keys, patch, remove) {
   const ks = Array.isArray(keys) ? keys : [keys];
   const hit = function (x) { return ks.indexOf(x.key) >= 0 || (x.keys || []).some(function (k) { return ks.indexOf(k) >= 0; }); };
   if (remove) c.board.items = c.board.items.filter(function (x) { return !hit(x); });
-  else c.board.items.forEach(function (x) { if (hit(x)) { ['status', 'staff', 'memo'].forEach(function (k) { if (patch[k] != null) x[k] = patch[k]; }); } });
+  else c.board.items.forEach(function (x) { if (hit(x)) { ['status', 'staff', 'memo', 'apo'].forEach(function (k) { if (patch[k] != null) x[k] = patch[k]; }); } });
   delete c.cached; cachePut_(c);
 }
 
@@ -427,6 +427,7 @@ function readSurvey_(ng) {
       branch: branch_(area),
       days: String(r[4] || ''),
       age: r[9] || ageFrom_(r[13]),
+      wish: String(r[11] || ''),
       status: String(r[5] || '未接触'),
       staff: String(r[6] || ''),
       memo: String(r[7] || ''),
@@ -547,6 +548,7 @@ function readEntries_(ng, saved) {
       branch: branch_(area),
       days: days,
       age: age,
+      wish: [g(r, 'contact'), g(r, 'tour') ? '見学 ' + g(r, 'tour') : ''].map(function (v) { return v instanceof Date ? fmtDate_(v) : String(v || ''); }).filter(String).join('／'),
       status: sv.status || autoStatus,
       staff: sv.staff || '',
       memo: sv.memo || '',
@@ -660,6 +662,7 @@ function readSmsForm_(ng, saved) {
       at: at, name: name, tel: telFmt_(a.phone),
       job: a.job === 'kango' ? '看護' : a.job === 'kaigo' ? '介護' : a.job,
       area: area, branch: branch_(area), days: '', age: age,
+      wish: [String(r[x.phone_consult_datetime] || ''), r[x.desired_tour_date] ? '見学 ' + String(r[x.desired_tour_date]) : ''].filter(String).join('／'),
       status: sv.status || (reasons.length ? '対象外' : '未接触'),
       staff: sv.staff != null && sv.staff !== '' ? sv.staff : (SENDER_NAME[sender] || ''),
       memo: sv.memo || '',
@@ -679,7 +682,10 @@ function readSmsForm_(ng, saved) {
 function readSaved_() {
   const v = store_().getDataRange().getValues();
   const m = {};
-  for (let i = 1; i < v.length; i++) if (v[i][0]) m[v[i][0]] = { status: v[i][1], staff: v[i][2], memo: v[i][3], row: i + 1 };
+  for (let i = 1; i < v.length; i++) if (v[i][0]) {
+    const a = v[i][6];
+    m[v[i][0]] = { status: v[i][1], staff: v[i][2], memo: v[i][3], apo: a instanceof Date ? Utilities.formatDate(a, 'Asia/Tokyo', "yyyy-MM-dd'T'HH:mm") : String(a || ''), row: i + 1 };
+  }
   return m;
 }
 
@@ -712,6 +718,8 @@ function mergePeople_(list) {
       p.reasons = rs;
       p.ngWhy = g.map(function (x) { return x.ngWhy; }).filter(String)[0] || '';
       p.duo = g.some(function (x) { return x.duo; });
+      p.apo = g.map(function (x) { return x.apo; }).filter(String)[0] || '';
+      if (!p.wish) p.wish = g.map(function (x) { return x.wish; }).filter(String)[0] || '';
       if (!p.age) p.age = g.map(function (x) { return x.age; }).filter(function (v) { return v !== '' && v != null; })[0] || '';
       if (!p.job) p.job = g.map(function (x) { return x.job; }).filter(String)[0] || '';
       if (!p.area) { p.area = g.map(function (x) { return x.area; }).filter(String)[0] || ''; p.branch = branch_(p.area); }
@@ -742,6 +750,7 @@ function board_() {
     x.sentAt = sentMap[d] ? fmtDate_(sentMap[d]).slice(0, 10) : '';
   });
   const hidden = hiddenKeys_();
+  s.rows.concat(e).forEach(function (x) { x.apo = (saved[x.key] || {}).apo || ''; });
   const items = mergePeople_(s.rows.concat(e).filter(function (x) { return !hidden[x.key]; }));
   return {
     items: items,
@@ -772,18 +781,19 @@ function saveOne_(key, patch) {
   lock.waitLock(20000);
   try {
     const who = Session.getActiveUser().getEmail();
-    if (key.indexOf('S|') === 0) return saveSurvey_(key, patch);
+    const survey = key.indexOf('S|') === 0;
+    if (survey && (patch.status != null || patch.staff != null || patch.memo != null)) saveSurvey_(key, patch);
+    if (survey && patch.apo == null) return { ok: true };
     const sh = store_();
+    if (String(sh.getRange(1, 7).getValue()) !== 'アポ日時') sh.getRange(1, 7).setValue('アポ日時');
     const saved = readSaved_();
     const cur = saved[key];
     const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm');
-    const rowVals = [key,
-      patch.status != null ? patch.status : (cur ? cur.status : ''),
-      patch.staff != null ? patch.staff : (cur ? cur.staff : ''),
-      patch.memo != null ? patch.memo : (cur ? cur.memo : ''),
-      now, who];
-    if (cur) sh.getRange(cur.row, 1, 1, 6).setValues([rowVals]);
-    else sh.appendRow(rowVals);
+    const keep = function (k) { return patch[k] != null && !(survey && k !== 'apo') ? patch[k] : (cur ? cur[k] : ''); };
+    const rowVals = [key, keep('status'), keep('staff'), keep('memo'), now, who, keep('apo')];
+    const row = cur ? cur.row : sh.getLastRow() + 1;
+    sh.getRange(row, 7).setNumberFormat('@');
+    sh.getRange(row, 1, 1, 7).setValues([rowVals]);
     return { ok: true };
   } finally { lock.releaseLock(); }
 }
