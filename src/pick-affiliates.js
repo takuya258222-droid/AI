@@ -14,6 +14,7 @@ const DEFAULT_TAGS = {
   'ai-career': ['coaching', 'it-agent'],
   'industry-news': ['general-agent', 'highclass-agent'],
   'shinsotsu-industry': ['shinsotsu', 'second-grad'],
+  'shinsotsu-map': ['shinsotsu', 'second-grad'],
 };
 const tags = art.affiliateTags?.length ? art.affiliateTags : (DEFAULT_TAGS[art.series] || ['general-agent']);
 const n = art.hub ? 5 : (cfg.affiliatePolicy?.perStage?.[art.stage] ?? 2);

@@ -18,6 +18,7 @@ const SERIES = {
   'ai-career':      { label: 'AI×キャリア',       accent: '#22D3EE' },
   'industry-news':  { label: '業界研究',           accent: '#FFB86B' },
   'shinsotsu-industry': { label: '新卒・就活', accent: '#7CF29A' },
+  'shinsotsu-map': { label: '業界カオスマップ', accent: '#B9A6FF' },
 };
 const STYLES = ['impact', 'light', 'split', 'numeral'];
 const NAVY = '#0B1F3A', INK = '#101828';

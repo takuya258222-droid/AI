@@ -7,7 +7,7 @@
 //   visuals[i] = { type, lead (= action title, the message), chartTitle?, unit?, note (示唆), source, icon?, items:[{t,v,n,d,best,icon}], ... }
 //     charts:   column (縦棒: items[{t,n,v?,best}], ref{n,label}) | line (labels[], series[{label,values[]}], mark[], zero)
 //               stack (100%積み上げ: labels[], items[{t,values[]}]) | waterfall (items[{t,n}] + {t,total:true})
-//     diagrams: bars | grid | list | flow | compare | number | timeline | matrix
+//     diagrams: bars | grid | list | flow | compare | number | timeline | matrix | map (chaos map: groups:[{label, items:[names], note?, best?}])
 //     compare: left/right = {label, items}; number: big, caption; matrix: x/y = {label, lo, hi}
 // Look: consulting exhibit (tracker + 図表n, action title, rule, chart title, body, 示唆, 出典).
 // Without visuals, content is extracted from the body. Rules: docs/note-posting-rules.md
@@ -44,13 +44,14 @@ const BRAND = 'NAGI CAREER｜転職を数字で解説';
 
 // Minimum on-image sizes. A 1080px image shows at ~0.34-0.37× on a phone, so 32px ≈ 11-12pt (Apple's floor).
 const MIN_TEXT = 32, MIN_TITLE = 36;
-const MIN_ITEMS = { column: 3, line: 99, stack: 2, waterfall: 99, bars: 3, grid: 4, list: 3, flow: 3, timeline: 3, compare: 2, number: 0, matrix: 4 };
+const MIN_ITEMS = { column: 3, line: 99, stack: 2, waterfall: 99, bars: 3, grid: 4, list: 3, flow: 3, timeline: 3, compare: 2, number: 0, matrix: 4, map: 0 };
 
 const SERIES = {
   'career-stories': { label: '転職ケーススタディ', accent: '#E8D48B' },
   'ai-career':      { label: 'AI×キャリア',       accent: '#22D3EE' },
   'industry-news':  { label: '業界研究',           accent: '#FFB86B' },
   'shinsotsu-industry': { label: '新卒・就活', accent: '#7CF29A' },
+  'shinsotsu-map': { label: '業界カオスマップ', accent: '#B9A6FF' },
 };
 
 const ic = (it, color, size = '1em') => it.icon === '' ? '' : icon(it.icon || iconFor(it.t, iconFor(it.d, 'circle-dot')), color, size);
@@ -293,6 +294,23 @@ function T_matrix(title, v) {
 }
 
 
+// Chaos map: groups of company names (v.groups = [{label, items: ["社名", ...], note?, best?}], 4-6 groups).
+function T_map(title, v) {
+  const G = v.groups || [];
+  const cols = G.length <= 3 ? 1 : 2;
+  return frame(title, v, {
+    css: `.mp{flex:1;display:grid;grid-template-columns:repeat(${cols},1fr);grid-auto-rows:1fr;gap:.45rem}
+.gp{background:${CARD};border-radius:12px;padding:.4rem .5rem;display:flex;flex-direction:column;gap:.3rem;border-top:.3rem solid ${NAVY}}
+.gp.best{border-top-color:${GOLD_FILL};background:#FBF6E3}
+.gh{display:flex;align-items:center;gap:.3rem}
+.chips{display:flex;flex-wrap:wrap;gap:.25rem .3rem;align-content:flex-start}
+.chips .d{background:#fff;border:2px solid ${LINE};border-radius:8px;padding:.05rem .35rem;color:${INK};font-weight:700;white-space:nowrap}
+.gp .lbl{font-size:.8rem;color:${GOLD_TXT};font-weight:900}`,
+    html: `<div class="mp fit">${G.map(g => `<div class="gp${g.best ? ' best' : ''}"><div class="gh">${g.best ? icon('star', GOLD_TXT, '1.2rem', 2.4) : ic({ icon: g.icon, t: g.label }, NAVY, '1.2rem')}<span class="t">${esc(g.label)}</span></div>
+<div class="chips">${(g.items || []).map(n => `<span class="d">${esc(n)}</span>`).join('')}</div>${g.note ? `<div class="v" style="font-size:.85rem;color:${MUTED}">${esc(g.note)}</div>` : ''}</div>`).join('')}</div>`
+  });
+}
+
 // ---------- charts (consulting-style exhibits) ----------
 const numOf = it => it.n ?? parseFloat(String(it.v ?? '').replace(/[^0-9.\-]/g, ''));
 const fmt = n => Number.isInteger(n) ? n.toLocaleString('en-US') : String(n);
@@ -403,7 +421,7 @@ function T_waterfall(title, v) {
   });
 }
 
-const TEMPLATES = { column: T_column, line: T_line, stack: T_stack, waterfall: T_waterfall, bars: T_bars, grid: T_grid, list: T_list, flow: T_flow, compare: T_compare, number: T_number, timeline: T_timeline, matrix: T_matrix };
+const TEMPLATES = { column: T_column, line: T_line, stack: T_stack, waterfall: T_waterfall, bars: T_bars, grid: T_grid, list: T_list, flow: T_flow, compare: T_compare, number: T_number, timeline: T_timeline, matrix: T_matrix, map: T_map };
 
 // Largest root font size (px) at which nothing overflows and no two text pieces overlap.
 async function fit(page) {
@@ -500,11 +518,11 @@ async function main() {
     const sp = path.join(outputDir, `sec${art.id || 'x'}_${i + 1}.png`);
     const given = art.visuals?.[i];
     if (given?.skip) { sectionPaths.push(null); console.log(`  Sec ${i + 1} skipped: ${sections[i].substring(0, 25)}`); continue; }
-    const v = given && (given.items?.length || given.left || given.big || given.series)
+    const v = given && (given.items?.length || given.left || given.big || given.series || given.groups)
       ? { ...structuredClone(given), items: structuredClone(given.items || []) }
       : { items: extractItems(art.body, sections[i]) };
     v._no = given?.no ?? ((art.visuals || []).slice(0, i + 1).filter(x => !x?.skip).length || i + 1);
-    if (!v.items.length && !v.left && !v.big && !v.series) v.items = [{ t: sections[i], d: '' }];
+    if (!v.items.length && !v.left && !v.big && !v.series && !v.groups) v.items = [{ t: sections[i], d: '' }];
     const type = TEMPLATES[v.type] ? v.type : pickType(sections[i], v.items, i);
     typeCount[type] = (typeCount[type] || 0) + 1;
 
@@ -520,7 +538,7 @@ async function main() {
       if (px >= MIN_TEXT) break;
       const side = type === 'compare' && v.left ? [v.left, v.right].sort((a, b) => b.items.length - a.items.length)[0].items : v.items;
       const floor = MIN_ITEMS[type] ?? 3;
-      if (side.length <= floor || type === 'matrix') break;
+      if (side.length <= floor || type === 'matrix' || type === 'map') break;
       side.pop(); dropped++;
       if (type === 'grid' && side.length % 2) { side.pop(); dropped++; }
     }
