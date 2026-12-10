@@ -63,6 +63,8 @@ input[type=search]{flex:1;min-width:140px}
 .card .foot{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:11px;color:var(--sub)}
 .card .who{background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 8px;color:var(--ink)}
 .apo{display:inline-block;font-size:12px;font-weight:700;border-radius:7px;padding:3px 8px;margin:4px 0 2px}
+.w-hot{background:var(--green);color:#fff}.w-warm{background:#fde9a8;color:#6b4e00}.w-cold{background:var(--red);color:#fff}
+.near{border:1px solid var(--line);border-radius:10px;padding:8px 10px;margin-bottom:6px;font-size:13px;line-height:1.5}.near small{color:var(--sub)}
 .ap-today{background:var(--accent);color:#fff}.ap-late{background:var(--red);color:#fff}.ap-tmr{background:#fde9a8;color:#6b4e00}
 .ap-later{background:#e6f0ff;color:#2453a8}.wi-later{background:#f1f3f6;color:#4b5262}.wi-late{background:#f1f3f6;color:#8a93a3}
 .apo-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.apo-row input{font:inherit;border:1px solid var(--line);border-radius:10px;padding:8px 10px;flex:1;min-width:190px}
@@ -184,6 +186,7 @@ textarea{width:100%;min-height:90px;font:inherit;border:1px solid var(--line);bo
     <h3>メモ</h3>
     <textarea id="dMemo" placeholder="架電結果・次にやることなど"></textarea>
     <div id="dCases"></div>
+    <div id="dNear"></div>
     <h3>回答内容（最新の反響）</h3>
     <table class="kv" id="dKv"></table>
     <div class="del"><button id="dDel">この人を一覧から削除（テストなど）</button></div>
@@ -252,6 +255,12 @@ function apoInfo(x){
     const ws=String(x.wish),mi=ws.search(/\d{4}-\d{1,2}-\d{1,2}|\d{1,2}\/\d{1,2}/),tour=mi>=0&&ws.slice(0,mi).includes('見学');
     return {d:w,cls:n<0?'wi-late':n===0?'ap-today':n===1?'ap-tmr':'wi-later',txt:(tour?'🏠 見学希望 ':'☎ 電話希望 ')+md(w)+(tail?' '+tail:'')+(n===0?'（今日）':n===1?'（明日）':n<0?'（昨日）':''),kind:'wish'}}
   return null}
+function waitInfo(x){
+  if(x.status!=='未接触'||!x.at)return null;
+  const d=new Date(String(x.at).split('/').join('-').replace(' ','T')+':00+09:00');if(isNaN(d))return null;
+  const h=(Date.now()-d)/36e5;if(h<0)return null;
+  const txt=h<1?'反響から'+Math.max(1,Math.round(h*60))+'分':h<48?'反響から'+Math.round(h)+'時間':'反響から'+Math.floor(h/24)+'日';
+  return {h:h,cls:h<=1?'w-hot':h<=24?'w-warm':'w-cold',txt:'⏱ '+txt+(h<=1?'（今すぐ電話）':h>24?'（未対応）':'')}}
 function cardHtml(x){
   const kind=x.reasons.length?RC(x.reasons[0]):'';
   const tags=[`<span class="tag ${SRC_CLS[x.src]||'t-site'}">${esc(x.src)}${x.via&&x.src!=='アンケート'?'・'+esc(x.via):''}</span>`,
@@ -264,6 +273,7 @@ function cardHtml(x){
    <div class="top">${tags.join('')}</div>
    <div class="nm">${esc(x.name)}<small>${esc(x.at.slice(5,16))}</small></div>
    ${(()=>{const a=apoInfo(x);return a?`<div class="apo ${a.cls}">${esc(a.txt)}</div>`:''})()}
+   ${(()=>{const w=waitInfo(x);return w?`<div class="apo ${w.cls}">${esc(w.txt)}</div>`:''})()}
    ${(()=>{const cs=(x.cases&&x.cases.length?x.cases:((x.hist||[]).find(k=>k.cases&&k.cases.length)||{}).cases)||[];const ns=cs.map(c=>String(c.facility||'').split('／')[0]).filter(Boolean);
      return ns.length?`<div class="cname">🏢 ${esc(ns[0])}${ns.length>1?`<span>ほか${ns.length-1}件</span>`:''}</div>`:''})()}
    <div class="meta">${esc(meta)}${x.area?'<br>📍'+esc(x.area):''}</div>
@@ -324,6 +334,30 @@ function openCard(key){
   $('dFrom').textContent=x.from||x.src;
   const dl=$('dDel');dl.className='';dl.textContent='この人を一覧から削除（テストなど）';
   $('drawer').classList.add('open');$('shade').classList.add('open');
+  showNear(x);
+}
+const APP_URL='https:/'+'/takuya258222-droid.github.io/AI/';
+let NEARP=null;
+function nearCases_(){
+  if(NEARP)return NEARP;
+  NEARP=fetch(APP_URL,{cache:'no-store'}).then(r=>r.text()).then(h=>{
+    const m=/(?:const|let|var)\s+D_KANSAI\s*=\s*\[/.exec(h);if(!m)throw new Error('案件データが見つかりません');
+    const s0=m.index+m[0].length-1;let dep=0,inS=false,e=-1;
+    for(let k=s0;k<h.length;k++){const ch=h[k];if(inS){if(ch==='\\')k++;else if(ch==='"')inS=false}else if(ch==='"')inS=true;else if(ch==='[')dep++;else if(ch===']'){if(--dep===0){e=k;break}}}
+    return JSON.parse(h.slice(s0,e+1)).map(c=>({n:c.n||'',a:c.a||'',d:c.d||'',t:c.t||'',ft:c.ft||'',job:((c.o||'').replace(/^\(\d+\)\s*/,'').split('|')[0]||'').trim()}));
+  }).catch(e=>{NEARP=null;throw e});
+  return NEARP}
+function muniOf_(t){
+  t=String(t||'').replace(/[\s　]/g,'').replace(/^(大阪府|京都府|兵庫県|奈良県|滋賀県|和歌山県)/,'');
+  const m=t.match(/^(京都市|大阪市|堺市|神戸市).{1,4}?区/)||t.match(/^.{1,6}?市/)||t.match(/^.{1,4}?郡.{1,6}?[町村]/)||t.match(/^.{1,6}?[町村区]/);return m?m[0]:''}
+function showNear(x){
+  const el=$('dNear');const mu=muniOf_(x.area);const job=/看護/.test(x.job||'')?'看護':/介護/.test(x.job||'')?'介護':'';
+  if(!mu){el.innerHTML='';return}
+  el.innerHTML='<h3>近くの案件（電話で2〜3件まとめて提案）</h3><div class="near"><small>読み込み中…</small></div>';
+  nearCases_().then(cs=>{if(S.cur!==x)return;
+    const hit=cs.filter(c=>c.a.includes(mu)&&(!job||c.job===job)).sort((a,b)=>a.d<b.d?1:-1).slice(0,6);
+    el.innerHTML='<h3>近くの案件（'+esc(mu)+(job?'・'+job:'')+'／電話で2〜3件まとめて提案）</h3>'+(hit.length?hit.map(c=>`<div class="near"><b>${esc(c.n)}</b> <small>${esc(c.d.slice(5))}</small><br><small>${esc([c.ft,c.t,c.a.replace(/^(大阪府|京都府|兵庫県|奈良県|滋賀県)/,'').slice(0,18)].filter(Boolean).join('｜'))}</small></div>`).join(''):'<div class="near"><small>この市区町村の'+(job||'')+'案件は見つかりませんでした。案件検索アプリで周辺を探してください。</small></div>');
+  }).catch(()=>{if(S.cur===x)el.innerHTML=''});
 }
 function closeD(){$('drawer').classList.remove('open');$('shade').classList.remove('open');S.cur=null;if(pendingFresh){const d=pendingFresh;pendingFresh=null;setTimeout(()=>applyFresh(d),50)}}
 function save(x,patch,msg){
@@ -407,7 +441,9 @@ function kpiHtml(){
    <div class="stats" style="padding:0 0 12px">${[['反響',f.all],['有効対象',f.valid],['接触率',pct(f.reach[0],f.valid)],['FIX率',pct(f.reach[2],f.valid)],['実施率',pct(f.reach[3],f.valid)],['内定率',pct(f.reach[4],f.valid)],['入職率',pct(f.reach[5],f.valid)]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('')}</div>
    ${funnelTbl}<h2>離脱の内訳</h2>${dropTbl}
    ${cmp('支店ごと',BR.map(b=>[b,bySrc.filter(x=>x.branch===b)]).filter(g=>g[1].length).concat([['合計',bySrc,true]]))}
-   ${cmp('反響元ごと',['アンケート','案件サイト','SMSフォーム'].map(n=>[n,byBr.filter(x=>inSrc(x,n))]).concat([['合計',byBr,true]]))}`;
+   ${cmp('反響元ごと',['アンケート','案件サイト','SMSフォーム'].map(n=>[n,byBr.filter(x=>inSrc(x,n))]).concat([['合計',byBr,true]]))}
+   ${(()=>{const g={};list.forEach(x=>{const k=x.staff||'（担当なし）';(g[k]=g[k]||[]).push(x)});const ks=Object.keys(g).sort((a,b)=>g[b].length-g[a].length);return ks.length?cmp('担当ごと',ks.map(k=>[esc(k),g[k]]).concat([['合計',list,true]])):''})()}
+   ${(()=>{const g={};list.forEach(x=>{if(x.sentCase)(g[x.sentCase]=g[x.sentCase]||[]).push(x)});const ks=Object.keys(g).sort((a,b)=>g[b].length-g[a].length).slice(0,30);return ks.length?cmp('配信内容ごと',ks.map(k=>[esc(k),g[k]])):''})()}`;
 }
 function loadSum(){renderSum(BOOT.summary||[])}
 function renderSum(rows){
