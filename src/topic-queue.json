@@ -1186,7 +1186,7 @@
     {
       "id": 117,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "skipped",
       "priority": "S",
       "title": "【28卒】大手企業の求人は全体の7%だけ｜5,000人以上の企業5.5万人・300人未満38.5万人、規模で初任給は2.8万円違う",
       "template": "C",
@@ -1209,12 +1209,13 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "skipReason": "2026-12-10: topic 116（学歴フィルター）の■4と数字・論点が重複"
     },
     {
       "id": 118,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒】大学院に行くと得？初任給は院卒29.9万円・学部卒26.2万円、30代前半の年収は710万円と564万円",
       "template": "C",
@@ -1237,7 +1238,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-10",
+      "publishedTitle": "【28卒】院卒の30代前半は年収710万円、学部卒は564万円。でも「院に行けば上がる」とは言えない理由｜早見表つき",
+      "url": "https://note.com/wise_ivy1277/n/n8fd44eff1bb8",
+      "coverStyle": "light"
     },
     {
       "id": 98,
