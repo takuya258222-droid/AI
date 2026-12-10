@@ -271,7 +271,7 @@
     {
       "id": 125,
       "series": "shinsotsu-map",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・金融業界】メガバンク・証券・保険・ネット銀行はどう違う？6つのグループのカオスマップ一覧と新卒の狙い目",
       "template": "C",
@@ -315,7 +315,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-10",
+      "publishedTitle": "【28卒・金融業界】20代前半400万円→30代前半704万円。銀行・証券・保険6グループのカオスマップ一覧と狙い目",
+      "url": "https://note.com/wise_ivy1277/n/n6e4194a0dcb2",
+      "coverStyle": "split"
     },
     {
       "id": 123,
