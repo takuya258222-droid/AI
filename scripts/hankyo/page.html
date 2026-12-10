@@ -268,6 +268,7 @@ function cardHtml(x){
      return ns.length?`<div class="cname">🏢 ${esc(ns[0])}${ns.length>1?`<span>ほか${ns.length-1}件</span>`:''}</div>`:''})()}
    <div class="meta">${esc(meta)}${x.area?'<br>📍'+esc(x.area):''}</div>
    <div class="meta" style="color:#b4521d">↪ ${esc((x.from||'').split(' → ')[0])}</div>
+   ${x.sentCase?`<div class="meta">📨 配信：${esc(x.sentCase)}</div>`:''}
    ${x.reasons.length?'<div class="reasons">'+x.reasons.map(r=>`<span class="tag r-${RC(r)}">${esc(RLABEL[r]||r)}</span>`).join('')+'</div>':''}
    <div class="foot"><span>${esc(x.tel)}</span>${x.staff?`<span class="who">${esc(x.staff)}</span>`:'<span>担当なし</span>'}</div>
    ${NEXT[x.status]?`<div class="go"><button class="g-ok" data-go="${esc(NEXT[x.status][0])}">→ ${esc(NEXT[x.status][0])}</button>${NEXT[x.status][1]?`<button class="g-ng" data-go="${esc(NEXT[x.status][1])}">${esc(NEXT[x.status][1])}</button>`:''}</div>`:''}
@@ -309,7 +310,7 @@ function openCard(key){
   $('dSub').textContent=[x.at,x.age?x.age+'歳':'',x.job,x.days].filter(Boolean).join('　');
   $('dAlerts').innerHTML=x.reasons.map(r=>`<div class="alert a-${RC(r)}">${esc(RLABEL[r]||r)}${r==='年齢NG'?'：65歳以上':''}${r==='週2以下'?'：週1・週2日の希望':''}${(r==='人物NG'||r==='譲渡')&&x.ngWhy?'：'+esc(x.ngWhy):''}</div>`).join('');
   const t=$('dTel');t.href='tel:'+x.tel.replace(/-/g,'');t.querySelector('span').textContent=x.tel||'電話番号なし';
-  $('dDuoNote').textContent=x.duo?('掘り起こしSMSの対象者です'+(x.sentAt?'（送信日 '+x.sentAt+'）':'')):'電話番号をコピーしてDuoの応募対応を開きます';
+  $('dDuoNote').textContent=x.duo?('掘り起こしSMSの対象者です'+(x.sentAt?'（送信日 '+x.sentAt+'）':'')+(x.sentCase?'｜配信：'+x.sentCase:'')):'電話番号をコピーしてDuoの応募対応を開きます';
   const all=S.data.main.concat(S.data.out);if(!all.includes(x.status))all.push(x.status);
   $('dSts').innerHTML=all.map(s=>`<span class="chip ${S.data.out.includes(s)?'o':''} ${s===x.status?'on':''}" data-st="${esc(s)}">${esc(s)}</span>`).join('');
   $('dStaff').value=x.staff||'';

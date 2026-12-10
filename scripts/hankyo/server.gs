@@ -131,7 +131,7 @@ function tab_(name, head) {
 }
 function hiddenTab_() { return tab_('非表示', ['キー', '名前', '削除日時', '削除した人']); }
 function stopTab_() { return tab_('配信停止', ['受付日時', '電話番号', 'src', '経路']); }
-function sentTab_() { return tab_('送信記録', ['送信日', '電話番号', 'src', 'エリア', '層', '受信日時']); }
+function sentTab_() { return tab_('送信記録', ['送信日', '電話番号', 'src', 'エリア', '層', '受信日時', '配信内容']); }
 
 function phone11_(s) {
   let d = digits_(s);
@@ -212,23 +212,24 @@ function recordSent_(list) {
   try {
     const now = Utilities.formatDate(new Date(), 'Asia/Tokyo', 'yyyy/MM/dd HH:mm:ss');
     const rows = list.slice(0, 5000).map(function (r) {
-      return [String(r.date || '').slice(0, 10), phone11_(r.phone), String(r.src || ''), String(r.area || ''), String(r.seg || ''), now];
+      return [String(r.date || '').slice(0, 10), phone11_(r.phone), String(r.src || ''), String(r.area || ''), String(r.seg || ''), now, String(r.note || '').slice(0, 80)];
     }).filter(function (r) { return r[1].length >= 10; });
     if (rows.length) {
       const sh = sentTab_();
-      sh.getRange(sh.getLastRow() + 1, 1, rows.length, 6).setNumberFormat('@').setValues(rows);
+      if (!String(sh.getRange(1, 7).getValue() || '')) sh.getRange(1, 7).setValue('配信内容');
+      sh.getRange(sh.getLastRow() + 1, 1, rows.length, 7).setNumberFormat('@').setValues(rows);
     }
     return { ok: true, saved: rows.length };
   } finally { lock.releaseLock(); }
 }
 
-/* src＝d＋エリア(k/o/h)＋層(1〜6)＋A/B */
+/* src＝d＋エリア(k/o/h)＋層(1〜6、0は全員に一斉送信)＋A/B（一斉送信は x。集計ではA側に入れる） */
 const AREA_ = { k: '京都・奈良', o: '大阪', h: '兵庫' };
-const SEG_ = { 1: '就業経験', 2: '選考経験', 3: '面談済み', 4: '接触済み', 5: '未接触', 6: '休眠' };
+const SEG_ = { 0: '一斉送信', 1: '就業経験', 2: '選考経験', 3: '面談済み', 4: '接触済み', 5: '未接触', 6: '休眠' };
 function parseSrc_(src) {
-  const m = /^d([koh])([1-6])([ab])$/i.exec(String(src || '').trim());
+  const m = /^d([koh])([0-6])([abx])$/i.exec(String(src || '').trim());
   if (!m) return null;
-  return { area: AREA_[m[1].toLowerCase()], seg: m[2] + ' ' + SEG_[m[2]], ab: m[3].toUpperCase() };
+  return { area: AREA_[m[1].toLowerCase()], seg: m[2] + ' ' + SEG_[m[2]], ab: m[3].toLowerCase() === 'x' ? 'A' : m[3].toUpperCase() };
 }
 
 function summary_() {
@@ -755,6 +756,8 @@ function mergePeople_(list) {
       p.reasons = rs;
       p.ngWhy = g.map(function (x) { return x.ngWhy; }).filter(String)[0] || '';
       p.duo = g.some(function (x) { return x.duo; });
+      p.sentAt = g.map(function (x) { return x.sentAt; }).filter(String)[0] || '';
+      p.sentCase = g.map(function (x) { return x.sentCase; }).filter(String)[0] || '';
       p.apo = g.map(function (x) { return x.apo; }).filter(String)[0] || '';
       if (!p.wish) p.wish = g.map(function (x) { return x.wish; }).filter(String)[0] || '';
       if (!p.age) p.age = g.map(function (x) { return x.age; }).filter(function (v) { return v !== '' && v != null; })[0] || '';
@@ -779,12 +782,13 @@ function board_() {
   const sentMap = {};
   try {
     const sv = sentTab_().getDataRange().getValues();
-    for (let i = 1; i < sv.length; i++) sentMap[phone11_(sv[i][1])] = String(sv[i][0] || '');
+    for (let i = 1; i < sv.length; i++) sentMap[phone11_(sv[i][1])] = { d: String(sv[i][0] || ''), note: String(sv[i][6] || '') };
   } catch (err) { }
   s.rows.concat(e).forEach(function (x) {
     const d = phone11_(x.tel);
     x.duo = !!(sentMap[d] || (x.srcCode && parseSrc_(x.srcCode)));
-    x.sentAt = sentMap[d] ? fmtDate_(sentMap[d]).slice(0, 10) : '';
+    x.sentAt = sentMap[d] ? fmtDate_(sentMap[d].d).slice(0, 10) : '';
+    x.sentCase = sentMap[d] ? sentMap[d].note : '';
   });
   const hidden = hiddenKeys_();
   s.rows.concat(e).forEach(function (x) { x.apo = (saved[x.key] || {}).apo || ''; });

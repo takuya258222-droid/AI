@@ -2164,6 +2164,7 @@ comment: fComment ? fComment.value.trim() : ""
 // 通知完了を断言せず、「受け付けました」の文言に統一する。
 const SUBMIT_FAIL_MSG = "送信できませんでした。お手数ですが、もう一度「この内容で相談を申し込む」を押してください。何度も失敗する場合は、LINEのトークで『案内希望』と送っていただければ、担当者からご案内します。";
 const SUBMIT_TIMEOUT_MSG = "送信が時間切れになりました。すでに申し込みが届いている場合があります。重ねて申し込む前に、LINEのトークで『案内希望』と送ってください。担当者が申し込みの有無を確認します。";
+const DONE_SMS_MSG = "申し込みを受け付けました。担当者が内容を確認し、お電話でご連絡します。ご連絡は平日9:00〜18:00の間にするようにいたします。お電話に出られなかった場合は、時間を改めてかけ直します。届いたSMSは送信専用のため、返信はお受けできません。電話番号を間違えたかもしれない場合は、お手数ですがもう一度お申し込みください。";
 const DONE_ACCEPTED_MSG = "申し込みを受け付けました。担当者が内容を確認し、お電話でご連絡します。ご連絡は平日9:00〜18:00の間にするようにいたします。お電話に出られなかった場合は、時間を改めてかけ直します。お急ぎの場合は、LINEのトークで『案内希望』と送ってください。電話番号を間違えたかもしれない場合は、同じくLINEのトークで『案内希望』と送ってください。担当者が申し込みの有無を確認します。";
 const formBody = new URLSearchParams();
 formBody.append(FORM_ENTRY.caseId, payload.caseId);
@@ -2191,7 +2192,8 @@ fetch(FORM_URL, fetchOpts)
 if (timer) clearTimeout(timer);
 setSending(false);
 saveProfile_();
-doneMsg.textContent = DONE_ACCEPTED_MSG;
+// SMS（掘り起こし）から来た人はLINEの友だちではないことが多いので、LINEの案内を出さない
+doneMsg.textContent = /^d[a-z][0-9][a-z]$/i.test(String(entrySource_() || "")) ? DONE_SMS_MSG : DONE_ACCEPTED_MSG;
 // 申し込んだ案件の要約と電話番号を再掲する（誤入力に気づけるように）
 doneSummary.innerHTML = "";
 entryCases.forEach(function (c) {
