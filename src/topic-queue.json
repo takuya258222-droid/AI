@@ -1251,7 +1251,7 @@
     {
       "id": 98,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・IT業界】初任給26.0万円、3年以内に辞める人25.5%｜20代の年収と離職率の早見表",
       "template": "C",
@@ -1281,7 +1281,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-11",
+      "publishedTitle": "【28卒・IT業界】20代前半382万円→30代前半573万円。3年以内の離職は25.5%｜業界別の早見表つき",
+      "url": "https://note.com/wise_ivy1277/n/nb2f843cf1c12",
+      "coverStyle": "split"
     },
     {
       "id": 119,
