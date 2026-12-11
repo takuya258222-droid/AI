@@ -324,7 +324,7 @@
     {
       "id": 123,
       "series": "shinsotsu-map",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・人材業界】リクルート・パーソル・パソナはどう違う？5つのグループのカオスマップ一覧と新卒の狙い目",
       "template": "C",
@@ -368,7 +368,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-11",
+      "publishedTitle": "【28卒・人材業界】人材業界は本当に「営業ばかり」？5つのグループ×稼ぎ方のカオスマップ一覧と新卒の狙い目",
+      "url": "https://note.com/wise_ivy1277/n/n0e68e528814d",
+      "coverStyle": "impact"
     },
     {
       "id": 124,
