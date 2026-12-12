@@ -1294,7 +1294,7 @@
     {
       "id": 119,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【就活】面接で「転勤できる？」41.7%、戸籍謄本を求められた39.1%｜聞かれやすい“グレーな質問”と答え方",
       "template": "C",
@@ -1321,7 +1321,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-12",
+      "publishedTitle": "【28卒・就活】その質問、答えていい？面接で家族36.9%・本籍35.4%を聞かれていた｜質問の見分け方チェックリスト",
+      "url": "https://note.com/wise_ivy1277/n/na2c341ae9938",
+      "coverStyle": "light"
     },
     {
       "id": 99,
