@@ -377,7 +377,7 @@
     {
       "id": 124,
       "series": "shinsotsu-map",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・ベンチャー】グロース上場は597社。次世代企業27社を6分野のカオスマップで一覧に｜新卒の狙い目",
       "template": "C",
@@ -421,7 +421,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-12",
+      "publishedTitle": "【28卒・ベンチャー志望へ】AI・宇宙・核融合・医療はどう違う？次世代企業27社を6分野のカオスマップ一覧に",
+      "url": "https://note.com/wise_ivy1277/n/n9e0b6ec8400c",
+      "coverStyle": "numeral"
     },
     {
       "id": 126,
