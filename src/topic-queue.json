@@ -430,7 +430,7 @@
     {
       "id": 126,
       "series": "shinsotsu-map",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・M&A業界】仲介・FAS・投資銀行・PEファンドの違いは？4つのグループのカオスマップ一覧と新卒の狙い目",
       "template": "C",
@@ -474,7 +474,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-13",
+      "publishedTitle": "【28卒・M&A志望へ】仲介・FAS・投資銀行・PEファンドはどう違う？17社を4グループのカオスマップ一覧に",
+      "url": "https://note.com/wise_ivy1277/n/nbbfb0eb5e716",
+      "coverStyle": "impact"
     },
     {
       "id": 127,
