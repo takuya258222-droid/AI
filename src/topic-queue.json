@@ -1334,7 +1334,7 @@
     {
       "id": 99,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "skipped",
       "priority": "S",
       "title": "【28卒・金融・保険業界】初任給26.7万円、3年以内に辞める人21.5%｜20代の年収と離職率の早見表",
       "template": "C",
@@ -1363,12 +1363,13 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "skipReason": "2026-12-13: 金融カオスマップ（topic 125, 12/10）と初任給・離職率・年収の数字が重複"
     },
     {
       "id": 120,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【就活】企業にSNSを調べられた人は21.8%、3年で11.1ポイント増｜AI面接の経験者は20.6%、就活の新しい常識",
       "template": "C",
@@ -1391,7 +1392,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-13",
+      "publishedTitle": "【28卒・就活】AI面接は公平？「つながる」39.5%、「つながらない」20.0%。SNS調査は21.8%に倍増｜就活の新しい常識の早見表",
+      "url": "https://note.com/wise_ivy1277/n/n5843551e61d7",
+      "coverStyle": "split"
     },
     {
       "id": 100,

@@ -1,51 +1,51 @@
 {
  "date": "2026-12-13",
- "n": 66,
+ "n": 67,
  "lifts": {
   "persona_age": {
-   "with": 19,
+   "with": 20,
    "without": 47,
-   "medWith": 16,
+   "medWith": 15.5,
    "medWithout": 21,
-   "lift": 0.76
+   "lift": 0.74
   },
   "persona_job": {
    "with": 35,
-   "without": 31,
+   "without": 32,
    "medWith": 33,
-   "medWithout": 17,
-   "lift": 1.94
+   "medWithout": 16.5,
+   "lift": 2
   },
   "money": {
-   "with": 25,
+   "with": 26,
    "without": 41,
-   "medWith": 18,
+   "medWith": 17,
    "medWithout": 20,
-   "lift": 0.9
+   "lift": 0.85
   },
   "change": {
    "with": 9,
-   "without": 57,
+   "without": 58,
    "medWith": 15,
-   "medWithout": 19,
-   "lift": 0.79
+   "medWithout": 18.5,
+   "lift": 0.81
   },
   "two_numbers": {
-   "with": 41,
+   "with": 42,
    "without": 25,
-   "medWith": 18,
+   "medWith": 17,
    "medWithout": 20,
-   "lift": 0.9
+   "lift": 0.85
   },
   "promise": {
-   "with": 21,
+   "with": 22,
    "without": 45,
-   "medWith": 30,
+   "medWith": 27.5,
    "medWithout": 18,
-   "lift": 1.67
+   "lift": 1.53
   },
   "label": {
-   "with": 34,
+   "with": 35,
    "without": 32,
    "medWith": 18,
    "medWithout": 20.5,
@@ -53,41 +53,41 @@
   },
   "question": {
    "with": 4,
-   "without": 62,
+   "without": 63,
    "medWith": 35.5,
    "medWithout": 18,
    "lift": 1.97
   },
   "contrast": {
-   "with": 13,
+   "with": 14,
    "without": 53,
-   "medWith": 15,
+   "medWith": 11.5,
    "medWithout": 20,
-   "lift": 0.75
+   "lift": 0.57
   },
   "source": {
    "with": 10,
-   "without": 56,
+   "without": 57,
    "medWith": 16,
    "medWithout": 20,
    "lift": 0.8
   },
   "year": {
    "with": 7,
-   "without": 59,
+   "without": 60,
    "medWith": 18,
-   "medWithout": 19,
-   "lift": 0.95
+   "medWithout": 18.5,
+   "lift": 0.97
   },
   "long": {
-   "with": 53,
+   "with": 54,
    "without": 13,
-   "medWith": 20,
+   "medWith": 19,
    "medWithout": 17,
-   "lift": 1.18
+   "lift": 1.12
   },
   "two_part": {
-   "with": 57,
+   "with": 58,
    "without": 9,
    "medWith": 18,
    "medWithout": 20,
