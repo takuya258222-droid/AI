@@ -41,9 +41,10 @@ const DICT = [
   [/経済|市場|景気/, ['経済', '日本経済', 'ニュース解説']],
   [/20[0-9]{2}年/, [(text.match(/20[0-9]{2}年/) || [''])[0]]],
 ];
+// noteは「&」「-」空白などを含むタグを保存しない（2026-12 実測：M&A, J-Startup, Sakana AI が落ちた）
 const clean = t => String(t).replace(/^[#＃]/, '').trim();
 const out = [];
-const add = t => { t = clean(t); if (t && t.length <= 20 && !out.includes(t) && out.length < MAX) out.push(t); };
+const add = t => { t = clean(t); if (t && t.length <= 20 && !/[&＆\-\s.\/]/.test(t) && !out.includes(t) && out.length < MAX) out.push(t); };
 (art.hashtags || []).forEach(add);
 for (const [re, tags] of DICT) if (re.test(text)) tags.forEach(add);
 pool.filter(t => text.includes(t) || ['転職', 'キャリア', '仕事', '会社員', '働き方'].includes(t)).forEach(add);
