@@ -483,7 +483,7 @@
     {
       "id": 127,
       "series": "shinsotsu-map",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・メーカー】自動車・電機・素材・食品はどう違う？6つのグループのカオスマップ一覧と新卒の狙い目",
       "template": "C",
@@ -527,7 +527,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-14",
+      "publishedTitle": "【28卒・メーカー志望なら】知名度が高い食品・化粧品だけでいい？6グループ35社のカオスマップ一覧とチェックリスト",
+      "url": "https://note.com/wise_ivy1277/n/n38819896b93e",
+      "coverStyle": "light"
     },
     {
       "id": 128,
