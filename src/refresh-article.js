@@ -74,8 +74,10 @@ const today = new Date(Date.now() + 9 * 3600e3).toISOString().slice(0, 10);
     await sleep(3000);
     const save = page.locator('.ReactModal__Overlay button').filter({ hasText: '保存' }).first();
     if (await save.count()) { await save.click(); await sleep(4000); }
-    const ok = await page.evaluate(() => { const t = document.querySelector('textarea[placeholder="記事タイトル"]').getBoundingClientRect().top; return [...document.querySelectorAll('img')].some(i => /st-note\.com/.test(i.src) && i.getBoundingClientRect().top < t && i.getBoundingClientRect().width > 300); });
-    if (!ok) { console.error('cover was not set — nothing saved'); await browser.close(); process.exit(1); }
+    // the upload can take a while (spinner): poll up to ~20s before deciding
+    let ok = false;
+    for (let i = 0; i < 10 && !ok; i++) { ok = await page.evaluate(() => { const t = document.querySelector('textarea[placeholder="記事タイトル"]').getBoundingClientRect().top; return [...document.querySelectorAll('img')].some(i => /st-note\.com/.test(i.src) && i.getBoundingClientRect().top < t && i.getBoundingClientRect().width > 300); }); if (!ok) await sleep(2000); }
+    if (!ok) { await page.screenshot({ path: path.join(ROOT, 'images', `refresh_fail_${key}.png`) }).catch(() => {}); console.error('cover was not set — nothing saved'); await browser.close(); process.exit(1); }
     console.log('Cover replaced');
   }
   if (req.title && newTitle !== cur.name) { await titleArea.fill(newTitle); await sleep(500); console.log('Title replaced'); }
