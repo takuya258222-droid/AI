@@ -1405,7 +1405,7 @@
     {
       "id": 100,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "skipped",
       "priority": "S",
       "title": "【28卒・メーカー業界】初任給25.8万円、3年以内に辞める人18.8%｜20代の年収と離職率の早見表",
       "template": "C",
@@ -1434,12 +1434,13 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "skipReason": "2026-12-14: 同日のメーカーカオスマップ（topic 127）と初任給・離職率・年収の数字が重複"
     },
     {
       "id": 121,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒】初任給の平均は23.7万円？26.2万円？調査で3万円違う理由と、規模・学歴・業界での差の早見表",
       "template": "C",
@@ -1466,7 +1467,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-14T18:51:00+09:00",
+      "publishedTitle": "【28卒・就活】初任給ランキングを14業界で一覧に。29.0万円〜24.4万円、でも30代の年収は別の順番",
+      "url": "https://note.com/wise_ivy1277/n/nda40459db583",
+      "coverStyle": "numeral"
     },
     {
       "id": 101,
