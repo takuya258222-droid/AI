@@ -1480,7 +1480,7 @@
     {
       "id": 101,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・医療・福祉業界】初任給27.1万円、3年以内に辞める人39.1%｜20代の年収と離職率の早見表",
       "template": "C",
@@ -1509,7 +1509,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-15",
+      "publishedTitle": "【28卒・医療・福祉業界】初任給は高いのに30代で逆転？ボーナスの差は年35万円｜年収と離職率の早見表",
+      "url": "https://note.com/wise_ivy1277/n/n28257cf398c5",
+      "coverStyle": "split"
     },
     {
       "id": 122,
