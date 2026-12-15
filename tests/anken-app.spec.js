@@ -197,6 +197,29 @@ test.describe('CSV取り込み（テナント管理CSV）', () => {
       expect(stored.ka.length).toBeGreaterThan(0);
     }
   });
+
+  test('既存案件は日付を新しくして内容を追記し、先頭に上がる', async ({ page }) => {
+    const hdr = 'テナント,更新日時,獲得日時,担当者,施設名,都道府県,市区町村,町域・番地・建物名,サービス種別,職種,雇用形態,勤務形態,シフト,備考';
+    const row = (date, shift) =>
+      `t,"${date}","${date}",山田,テスト特養ZZZ,大阪府,大阪市北区,梅田9-9-9,介護老人福祉施設,介護職,派遣,,${shift},`;
+    const importCsv = async (body) => {
+      await page.locator('#importBtn').click();
+      await page.locator('#csvFileInput').setInputFiles({
+        name: 'bo.csv', mimeType: 'text/csv', buffer: Buffer.from('﻿' + hdr + '\n' + body + '\n'),
+      });
+      await page.locator('#importApply').click();
+      await page.waitForTimeout(1500);
+    };
+    await importCsv(row('10月 1, 2026, 9:00 午前', '日勤'));
+    await importCsv(row('12月 31, 2026, 9:00 午前', '夜勤'));
+    const rec = await page.evaluate(() => D.filter(r => r.n === 'テスト特養ZZZ'));
+    expect(rec).toHaveLength(1);
+    expect(rec[0].d).toBe('2026/12/31');
+    expect(rec[0].o).toContain('日勤');
+    expect(rec[0].o).toContain('夜勤');
+    expect(rec[0].o).toMatch(/^\(1\) .*\n\(2\) /);
+    await expect(page.locator('.card').first()).toContainText('テスト特養ZZZ');
+  });
 });
 
 test.describe('フィルター・ソート', () => {

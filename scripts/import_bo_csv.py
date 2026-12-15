@@ -6,8 +6,9 @@ CSV columns: テナント, 更新日時, 獲得日時, 担当者, 施設名, 都
 
 - Base records are never removed.
 - Records are matched on (facility name, 職種): 介護 and 看護 stay separate.
-- A match is updated only when the CSV date is not older than the base date;
-  address and lat/lon/tel of the base record are kept.
+- A match is updated only when the CSV date is not older than the base date:
+  the date moves up, new orders/shifts are appended to the existing ones,
+  and address and lat/lon/tel of the base record are kept.
 
 Usage: python import_bo_csv.py <export.csv> <base.json> <output.json>
 """
@@ -40,6 +41,24 @@ def key_of(name, cat):
 def parse_date(s):
     m = DATE_RE.search(s or "")
     return f"{m.group(3)}/{int(m.group(1)):02d}/{int(m.group(2)):02d}" if m else ""
+
+
+ORDER_NUM_RE = re.compile(r"^\(\d+\)\s*")
+
+
+def split_orders(o):
+    return [ORDER_NUM_RE.sub("", x).strip() for x in (o or "").split("\n") if x.strip()]
+
+
+def merge_orders(old, new):
+    """Keep existing orders and append new ones not already listed."""
+    items = split_orders(old)
+    for x in split_orders(new):
+        if x not in items:
+            items.append(x)
+    if len(items) <= 1:
+        return items[0] if items else ""
+    return "\n".join(f"({i+1}) {x}" for i, x in enumerate(items))
 
 
 def facility_type(name, order, service):
@@ -133,7 +152,11 @@ def main():
             added += 1
         elif rec["d"] >= (ex.get("d") or ""):
             ex["d"] = rec["d"] or ex.get("d", "")
-            for k in ("o", "s", "t", "c"):
+            if rec.get("o"):
+                ex["o"] = merge_orders(ex.get("o", ""), rec["o"])
+            if rec.get("s"):
+                ex["s"] = sorted(set(ex.get("s") or []) | set(rec["s"]))
+            for k in ("t", "c"):
                 if rec.get(k):
                     ex[k] = rec[k]
             if rec["ft"] != "その他":
