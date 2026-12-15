@@ -536,7 +536,7 @@
     {
       "id": 128,
       "series": "shinsotsu-map",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・SaaS業界】会計・人事・契約・業界特化の6グループをカオスマップで一覧に｜市場2.6兆円、新卒の狙い目",
       "template": "C",
@@ -580,7 +580,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-15",
+      "publishedTitle": "【28卒・SaaS業界】会計・人事・契約・業界特化はどう違う？23社を6グループのカオスマップ一覧に",
+      "url": "https://note.com/wise_ivy1277/n/nb52779ff1599",
+      "coverStyle": "impact"
     },
     {
       "id": 129,
