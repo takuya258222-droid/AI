@@ -589,7 +589,7 @@
     {
       "id": 129,
       "series": "shinsotsu-map",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・IT業界】SIer・通信・Web・外資ITはどう違う？6つのグループのカオスマップ一覧と新卒の狙い目",
       "template": "C",
@@ -633,7 +633,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-16",
+      "publishedTitle": "【28卒・IT業界】6つのグループ×稼ぎ方で一覧に。SIer・通信・Web・外資25社のカオスマップと狙い目",
+      "url": "https://note.com/wise_ivy1277/n/necb64918d2a3",
+      "coverStyle": "light"
     },
     {
       "id": 130,
