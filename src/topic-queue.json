@@ -1522,7 +1522,7 @@
     {
       "id": 122,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒】大卒の初任給は男26.5万円・女26.0万円でほぼ同じ｜なのに30代前半の年収は608万円と496万円、差が開く理由",
       "template": "C",
@@ -1545,7 +1545,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-16",
+      "publishedTitle": "【28卒・就活】初任給の男女差は月0.5万円。なのに30代前半では年収112万円差｜統計で読む理由と会社選びのチェックリスト",
+      "url": "https://note.com/wise_ivy1277/n/n2c88d1686a16",
+      "coverStyle": "numeral"
     },
     {
       "id": 102,

@@ -1,58 +1,58 @@
 {
  "date": "2026-12-16",
- "n": 72,
+ "n": 73,
  "lifts": {
   "persona_age": {
    "with": 22,
-   "without": 50,
+   "without": 51,
    "medWith": 14,
    "medWithout": 20,
    "lift": 0.7
   },
   "persona_job": {
    "with": 38,
-   "without": 34,
+   "without": 35,
    "medWith": 23.5,
    "medWithout": 16,
    "lift": 1.47
   },
   "money": {
    "with": 27,
-   "without": 45,
+   "without": 46,
    "medWith": 16,
-   "medWithout": 18,
-   "lift": 0.89
+   "medWithout": 17.5,
+   "lift": 0.91
   },
   "change": {
    "with": 10,
-   "without": 62,
+   "without": 63,
    "medWith": 14,
    "medWithout": 18,
    "lift": 0.78
   },
   "two_numbers": {
-   "with": 47,
+   "with": 48,
    "without": 25,
-   "medWith": 16,
+   "medWith": 15.5,
    "medWithout": 20,
-   "lift": 0.8
+   "lift": 0.78
   },
   "promise": {
-   "with": 28,
+   "with": 29,
    "without": 44,
-   "medWith": 15.5,
+   "medWith": 15,
    "medWithout": 18,
-   "lift": 0.86
+   "lift": 0.83
   },
   "label": {
-   "with": 40,
+   "with": 41,
    "without": 32,
    "medWith": 15,
    "medWithout": 20.5,
    "lift": 0.73
   },
   "question": {
-   "with": 9,
+   "with": 10,
    "without": 63,
    "medWith": 8,
    "medWithout": 18,
@@ -60,13 +60,13 @@
   },
   "contrast": {
    "with": 13,
-   "without": 59,
+   "without": 60,
    "medWith": 15,
-   "medWithout": 18,
-   "lift": 0.83
+   "medWithout": 17.5,
+   "lift": 0.86
   },
   "source": {
-   "with": 9,
+   "with": 10,
    "without": 63,
    "medWith": 16,
    "medWithout": 18,
@@ -74,24 +74,24 @@
   },
   "year": {
    "with": 7,
-   "without": 65,
+   "without": 66,
    "medWith": 18,
    "medWithout": 17,
    "lift": 1.06
   },
   "long": {
-   "with": 60,
+   "with": 61,
    "without": 12,
-   "medWith": 17,
+   "medWith": 16,
    "medWithout": 18.5,
-   "lift": 0.92
+   "lift": 0.86
   },
   "two_part": {
-   "with": 61,
+   "with": 62,
    "without": 11,
-   "medWith": 17,
+   "medWith": 16.5,
    "medWithout": 20,
-   "lift": 0.85
+   "lift": 0.82
   }
  }
 }
