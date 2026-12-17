@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>読書記録</title>
+<style>
+:root{--main:#3d5a80;--sub:#b04a3a;--line:#dfe3ea;--pale:#eef2f7}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:#222;background:#fff}
+header{border-bottom:3px solid var(--main);padding:14px 16px}
+header h1{margin:0 auto;max-width:860px;font-size:22px;color:var(--main)}
+main{max-width:860px;margin:0 auto;padding:4px 14px 60px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+h2{font-size:19px;margin:0 0 12px;color:var(--main)}
+label{display:block;font-size:15px;color:#555;margin-bottom:4px}
+input,select,textarea{width:100%;min-width:0;font-size:17px;padding:10px 12px;border:1px solid #b9c0cc;border-radius:8px;background:#fff;color:#222;font-family:inherit;min-height:48px}
+textarea{min-height:110px;resize:vertical}
+button{font-size:17px;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;font-family:inherit}
+button.primary{background:var(--main);color:#fff;font-weight:bold}
+button.danger{border-color:var(--sub);color:var(--sub)}
+button.small{padding:6px 14px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.note{font-size:15px;color:#666;margin:8px 0 0}
+.stars{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.stars button{width:48px;padding:0;font-size:26px;border-color:#b9c0cc;color:#c5cbd6}
+.stars button.on{color:var(--main);border-color:var(--main)}
+.stars span{font-size:15px;color:#555;margin-left:6px}
+.yearnav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.yearnav .label{font-size:20px;font-weight:bold}
+.bigcount{font-size:20px;font-weight:bold}
+.bigcount span{font-size:40px;color:var(--main)}
+.goalrow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:8px}
+.goalrow>div{flex:1;min-width:160px}
+.progress{height:28px;background:var(--pale);border-radius:14px;overflow:hidden;margin:14px 0 6px}
+.progress>div{height:100%;background:var(--main);width:0}
+.chart{display:flex;align-items:flex-end;height:180px;gap:6px;border-bottom:2px solid #889;margin-top:14px}
+.col{flex:1;min-width:0;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+.col .n{font-size:16px;font-weight:bold;color:var(--main)}
+.col .bar{width:100%;background:var(--main);border-radius:4px 4px 0 0}
+.labs{display:flex;gap:6px}
+.labs div{flex:1;min-width:0;text-align:center;font-size:16px;color:#555;white-space:nowrap}
+@media (max-width:640px){
+  .chart,.labs{gap:3px}
+  .labs div{font-size:15px;line-height:1.25;padding-top:2px}
+  .labs div span{display:block}
+}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.tabs button.on{background:var(--main);color:#fff;font-weight:bold}
+ul.books{list-style:none;margin:12px 0 0;padding:0}
+ul.books li{border-top:1px solid var(--line);padding:14px 0}
+.books .ttl{font-size:19px;font-weight:bold}
+.books .meta{font-size:15px;color:#555;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center}
+.badge{display:inline-block;font-size:14px;border:1px solid var(--main);color:var(--main);border-radius:20px;padding:0 10px}
+.badge.done{background:var(--main);color:#fff}
+.books .st{color:var(--main);letter-spacing:2px}
+.books .rev{white-space:pre-wrap;background:var(--pale);border-radius:8px;padding:10px 12px;margin-top:8px;font-size:16px}
+#msg{color:var(--main);font-weight:bold;min-height:1.6em}
+</style>
+</head>
+<body>
+<header><h1>読書記録</h1></header>
+<main>
+
+<section class="card">
+  <div class="yearnav">
+    <button class="small" id="btnPrevY" aria-label="前の年">◀</button>
+    <div class="label" id="yearLabel"></div>
+    <button class="small" id="btnNextY" aria-label="次の年">▶</button>
+    <button class="small" id="btnThisY">今年</button>
+  </div>
+  <div class="bigcount">読み終えた本 <span id="yCount">0</span> 冊</div>
+  <div class="progress"><div id="gBar"></div></div>
+  <div id="gText"></div>
+  <div class="goalrow">
+    <div><label for="gInput">1年の目標冊数</label><input type="number" id="gInput" inputmode="numeric" min="0" placeholder="例：24"></div>
+    <button class="primary" id="btnGoal">目標を決める</button>
+  </div>
+  <h2 style="margin-top:20px">月ごとの冊数</h2>
+  <div class="chart" id="chart"></div>
+  <div class="labs" id="labs"></div>
+</section>
+
+<section class="card" id="formCard">
+  <h2 id="formTitle">本を登録する</h2>
+  <div class="grid">
+    <div><label for="fTitle">題名</label><input type="text" id="fTitle" placeholder="例：吾輩は猫である"></div>
+    <div><label for="fAuthor">著者</label><input type="text" id="fAuthor" placeholder="例：夏目漱石"></div>
+  </div>
+  <div class="grid">
+    <div><label for="fStatus">状態</label>
+      <select id="fStatus"><option value="want">読みたい</option><option value="reading">読んでいる</option><option value="done">読み終えた</option></select>
+    </div>
+    <div id="dateWrap"><label for="fDate">読み終えた日</label><input type="date" id="fDate"></div>
+    <div><label for="fGenre">ジャンル（選ばなくてもよい）</label>
+      <select id="fGenre"><option value="">選ばない</option><option value="小説">小説</option><option value="ビジネス">ビジネス</option><option value="実用">実用</option><option value="まんが">まんが</option><option value="その他">その他</option></select>
+    </div>
+  </div>
+  <div style="margin-bottom:12px">
+    <label>評価（5段階）</label>
+    <div class="stars" id="stars"></div>
+  </div>
+  <div><label for="fReview">感想</label><textarea id="fReview" placeholder="心に残ったこと、ひとことでも"></textarea></div>
+  <div class="btns">
+    <button class="primary" id="btnSave">登録する</button>
+    <button id="btnCancel" style="display:none">やめる</button>
+  </div>
+  <div id="msg"></div>
+</section>
+
+<section class="card" id="listCard">
+  <h2>本の一覧</h2>
+  <div class="tabs" id="tabs"></div>
+  <label for="search">題名・著者でさがす</label>
+  <input type="search" id="search" placeholder="例：漱石">
+  <ul class="books" id="list"></ul>
+</section>
+
+<section class="card">
+  <h2>データの管理</h2>
+  <div class="btns">
+    <button id="btnExport">データをファイルに書き出す</button>
+    <button id="btnImport">ファイルを読み込んで元に戻す</button>
+    <button id="btnSample">サンプルデータを入れる</button>
+    <button class="danger" id="btnClear">データを全部消す</button>
+  </div>
+  <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+  <p class="note">データはこのブラウザの中に保存されています。ときどき「書き出す」でバックアップを取っておくと安心です。</p>
+</section>
+
+</main>
+<script>
+(function(){
+'use strict';
+var KEY='dokusho-kiroku-v1';
+var LABEL={want:'読みたい',reading:'読んでいる',done:'読み終えた'};
+var GENRES=['小説','ビジネス','実用','まんが','その他'];
+function $(id){return document.getElementById(id);}
+function def(){return {books:[],goal:0};}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function newId(){return 'b'+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);}
+function jdate(s){var p=String(s).split('-');return p.length===3?Number(p[0])+'年'+Number(p[1])+'月'+Number(p[2])+'日':'';}
+function normalize(o){
+  var d=def();
+  if(o&&typeof o==='object'){
+    if(Array.isArray(o.books))d.books=o.books.filter(function(b){return b&&b.id&&typeof b.title==='string';});
+    d.books.forEach(function(b){
+      if(!LABEL[b.status])b.status='want';
+      /* ジャンルがない古いデータは、空のままにする */
+      if(GENRES.indexOf(b.genre)<0)b.genre='';
+    });
+    var g=Number(o.goal);
+    if(isFinite(g)&&g>0)d.goal=Math.round(g);
+  }
+  return d;
+}
+function load(){
+  try{var s=localStorage.getItem(KEY);if(s)return normalize(JSON.parse(s));}catch(e){}
+  return def();
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(data));}
+  catch(e){alert('保存できませんでした。ブラウザの設定（プライベートモードなど）を確認してください。');}
+}
+var data=load();
+var statYear=new Date().getFullYear();
+var tab='all';
+var editId='';
+var formRating=0;
+var msgTimer=null;
+
+function showMsg(t){
+  $('msg').textContent=t;
+  clearTimeout(msgTimer);
+  msgTimer=setTimeout(function(){$('msg').textContent='';},3000);
+}
+function starText(n){
+  var s='';
+  for(var i=1;i<=5;i++)s+=(i<=n?'★':'☆');
+  return s;
+}
+
+/* ---------- まとめ ---------- */
+function renderStats(){
+  $('yearLabel').textContent=statYear+'年';
+  var months=[0,0,0,0,0,0,0,0,0,0,0,0],count=0;
+  data.books.forEach(function(b){
+    if(b.status!=='done'||!b.finished)return;
+    var p=b.finished.split('-');
+    if(Number(p[0])!==statYear)return;
+    var m=Number(p[1]);
+    if(m>=1&&m<=12){months[m-1]++;count++;}
+  });
+  $('yCount').textContent=count;
+  $('gInput').value=data.goal>0?data.goal:'';
+  if(data.goal>0){
+    var rate=count/data.goal*100;
+    $('gBar').style.width=Math.min(100,rate)+'%';
+    var left=data.goal-count;
+    $('gText').innerHTML='目標 '+data.goal+' 冊のうち <b>'+count+' 冊</b>（達成率 <b>'+Math.round(rate)+'%</b>）'+(left>0?'　あと '+left+' 冊':'　目標達成！');
+  }else{
+    $('gBar').style.width='0%';
+    $('gText').textContent='目標の冊数を決めると、ここに達成率が出ます。';
+  }
+  var max=Math.max.apply(null,months),bars='',labs='';
+  for(var i=0;i<12;i++){
+    var h=max>0?months[i]/max*85:0;
+    bars+='<div class="col" title="'+(i+1)+'月 '+months[i]+'冊"><div class="n">'+(months[i]>0?months[i]:'')+'</div><div class="bar" style="height:'+h+'%"></div></div>';
+    labs+='<div><span>'+(i+1)+'</span><span>月</span></div>';
+  }
+  $('chart').innerHTML=bars;
+  $('labs').innerHTML=labs;
+}
+
+/* ---------- 入力 ---------- */
+function renderStars(){
+  var h='';
+  for(var i=1;i<=5;i++)h+='<button type="button" data-star="'+i+'"'+(i<=formRating?' class="on"':'')+' aria-label="星'+i+'つ">★</button>';
+  h+='<span>'+(formRating>0?formRating+' / 5（同じ星をもう一度押すと取り消し）':'まだつけていません')+'</span>';
+  $('stars').innerHTML=h;
+}
+function toggleDate(){
+  var done=$('fStatus').value==='done';
+  $('dateWrap').style.display=done?'':'none';
+  if(done&&!$('fDate').value)$('fDate').value=ymd(new Date());
+}
+function resetForm(){
+  editId='';formRating=0;
+  $('fTitle').value='';$('fAuthor').value='';$('fStatus').value='want';$('fDate').value='';$('fReview').value='';$('fGenre').value='';
+  $('formTitle').textContent='本を登録する';
+  $('btnSave').textContent='登録する';
+  $('btnCancel').style.display='none';
+  toggleDate();renderStars();
+}
+function saveBook(){
+  var title=$('fTitle').value.trim();
+  if(!title){alert('題名を入れてください。');return;}
+  var status=$('fStatus').value;
+  var finished=status==='done'?($('fDate').value||ymd(new Date())):'';
+  var b={title:title,author:$('fAuthor').value.trim(),status:status,finished:finished,rating:formRating,review:$('fReview').value.trim(),genre:GENRES.indexOf($('fGenre').value)>=0?$('fGenre').value:''};
+  if(editId){
+    for(var i=0;i<data.books.length;i++){
+      if(data.books[i].id===editId){
+        b.id=editId;b.added=data.books[i].added;
+        data.books[i]=b;
+      }
+    }
+  }else{
+    b.id=newId();b.added=Date.now();
+    data.books.push(b);
+  }
+  save();
+  var wasEdit=!!editId;
+  resetForm();
+  renderAll();
+  showMsg(wasEdit?'「'+title+'」を直しました':'「'+title+'」を登録しました');
+}
+function editBook(id){
+  var b=null;
+  data.books.forEach(function(x){if(x.id===id)b=x;});
+  if(!b)return;
+  editId=id;formRating=b.rating||0;
+  $('fTitle').value=b.title;$('fAuthor').value=b.author||'';$('fStatus').value=b.status;$('fDate').value=b.finished||'';$('fReview').value=b.review||'';$('fGenre').value=b.genre||'';
+  $('formTitle').textContent='本の記録を直す';
+  $('btnSave').textContent='変更を保存する';
+  $('btnCancel').style.display='';
+  toggleDate();renderStars();
+  $('formCard').scrollIntoView({behavior:'smooth'});
+}
+function deleteBook(id){
+  var b=null;
+  data.books.forEach(function(x){if(x.id===id)b=x;});
+  if(!b)return;
+  if(!confirm('「'+b.title+'」を消します。よろしいですか？'))return;
+  data.books=data.books.filter(function(x){return x.id!==id;});
+  if(editId===id)resetForm();
+  save();renderAll();
+}
+function quickDone(id){
+  data.books.forEach(function(b){
+    if(b.id===id){b.status='done';b.finished=ymd(new Date());}
+  });
+  save();renderAll();
+}
+function quickReading(id){
+  data.books.forEach(function(b){
+    if(b.id===id){b.status='reading';b.finished='';}
+  });
+  save();renderAll();
+}
+
+/* ---------- 一覧 ---------- */
+function renderTabs(){
+  var c={all:data.books.length,want:0,reading:0,done:0};
+  data.books.forEach(function(b){c[b.status]++;});
+  var defs=[['all','すべて'],['want','読みたい'],['reading','読んでいる'],['done','読み終えた']];
+  var h='';
+  defs.forEach(function(d){
+    h+='<button data-tab="'+d[0]+'"'+(tab===d[0]?' class="on"':'')+'>'+d[1]+'（'+c[d[0]]+'）</button>';
+  });
+  $('tabs').innerHTML=h;
+}
+function renderList(){
+  var q=$('search').value.trim().toLowerCase();
+  var items=data.books.filter(function(b){
+    if(tab!=='all'&&b.status!==tab)return false;
+    if(q){
+      var s=(b.title+' '+(b.author||'')).toLowerCase();
+      if(s.indexOf(q)<0)return false;
+    }
+    return true;
+  });
+  items.sort(function(a,b){
+    if(tab==='done'){
+      if(a.finished!==b.finished)return a.finished<b.finished?1:-1;
+    }
+    return (b.added||0)-(a.added||0);
+  });
+  var h='';
+  items.forEach(function(b){
+    h+='<li><div class="ttl">'+esc(b.title)+'</div><div class="meta">';
+    if(b.author)h+='<span>'+esc(b.author)+'</span>';
+    if(b.genre)h+='<span>ジャンル：'+esc(b.genre)+'</span>';
+    h+='<span class="badge'+(b.status==='done'?' done':'')+'">'+LABEL[b.status]+'</span>';
+    if(b.status==='done'&&b.finished)h+='<span>'+jdate(b.finished)+' 読了</span>';
+    if(b.rating>0)h+='<span class="st" aria-label="評価'+b.rating+'">'+starText(b.rating)+'</span>';
+    h+='</div>';
+    if(b.review)h+='<div class="rev">'+esc(b.review)+'</div>';
+    h+='<div class="btns">';
+    if(b.status==='want')h+='<button class="small" data-reading="'+b.id+'">読みはじめた</button>';
+    if(b.status!=='done')h+='<button class="small" data-done="'+b.id+'">今日読み終えた</button>';
+    h+='<button class="small" data-edit="'+b.id+'">直す・感想を書く</button><button class="small danger" data-del="'+b.id+'">消す</button></div></li>';
+  });
+  if(!h){
+    h='<li class="note">'+(data.books.length?'あてはまる本がありません。':'まだ本がありません。上のらんから登録してください。')+'</li>';
+  }
+  $('list').innerHTML=h;
+}
+function renderAll(){renderStats();renderTabs();renderList();}
+
+/* ---------- データの管理 ---------- */
+function exportData(){
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  var url=URL.createObjectURL(blob);
+  a.href=url;
+  a.download='読書記録_バックアップ_'+ymd(new Date())+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+}
+function importData(file){
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var o=JSON.parse(fr.result);
+      if(!o||!Array.isArray(o.books))throw new Error('x');
+      if(!confirm('今のデータを、読み込んだファイルの内容に置きかえます。よろしいですか？'))return;
+      data=normalize(o);
+      save();resetForm();renderAll();
+      alert('読み込みました。');
+    }catch(e){
+      alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+    }
+  };
+  fr.readAsText(file);
+}
+function sample(){
+  if(data.books.length&&!confirm('今のデータに、サンプルの本を追加します。よろしいですか？'))return;
+  var now=new Date(),y=now.getFullYear();
+  function ago(days){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-days);return ymd(d);}
+  var src=[
+    ['吾輩は猫である','夏目漱石','done',ago(5),4,'猫の目から見た人間のおかしさが楽しい。長いけれど少しずつ読めた。','小説'],
+    ['銀河鉄道の夜','宮沢賢治','done',ago(20),5,'何度読んでも、最後の場面で胸がいっぱいになる。','小説'],
+    ['走れメロス','太宰治','done',ago(48),4,'短いのに力強い。友だちを信じるということ。','小説'],
+    ['羅生門','芥川龍之介','done',ago(75),3,'短くて読みやすいが、後味は重い。','小説'],
+    ['坊っちゃん','夏目漱石','done',ago(110),5,'テンポがよくて一気に読めた。','小説'],
+    ['こころ','夏目漱石','done',ago(150),4,'後半の手紙が忘れられない。','小説'],
+    ['雪国','川端康成','done',y-1+'-11-03',3,'文章がきれい。冬にまた読みたい。','小説'],
+    ['人間失格','太宰治','reading','',0,'','小説'],
+    ['注文の多い料理店','宮沢賢治','reading','',0,'','小説'],
+    ['細雪','谷崎潤一郎','want','',0,'','小説'],
+    ['学問のすすめ','福沢諭吉','want','',0,'','実用'],
+    ['論語と算盤','渋沢栄一','want','',0,'','ビジネス']
+  ];
+  var base=Date.now();
+  src.forEach(function(s,i){
+    data.books.push({id:newId()+i,title:s[0],author:s[1],status:s[2],finished:s[3],rating:s[4],review:s[5],genre:s[6],added:base-i*1000});
+  });
+  if(!data.goal)data.goal=12;
+  save();renderAll();
+  showMsg('サンプルデータを入れました');
+}
+function clearAll(){
+  if(!confirm('登録した本と目標をすべて消します。元には戻せません。本当に消してよいですか？'))return;
+  data=def();
+  save();resetForm();renderAll();
+}
+
+$('fStatus').addEventListener('change',toggleDate);
+$('stars').addEventListener('click',function(e){
+  var s=e.target.getAttribute('data-star');
+  if(!s)return;
+  s=Number(s);
+  formRating=(formRating===s)?0:s;
+  renderStars();
+});
+$('btnSave').addEventListener('click',saveBook);
+$('btnCancel').addEventListener('click',resetForm);
+$('btnPrevY').addEventListener('click',function(){statYear--;renderStats();});
+$('btnNextY').addEventListener('click',function(){statYear++;renderStats();});
+$('btnThisY').addEventListener('click',function(){statYear=new Date().getFullYear();renderStats();});
+$('btnGoal').addEventListener('click',function(){
+  var g=parseInt($('gInput').value,10);
+  data.goal=isFinite(g)&&g>0?g:0;
+  save();renderStats();
+});
+$('tabs').addEventListener('click',function(e){
+  var t=e.target.getAttribute('data-tab');
+  if(!t)return;
+  tab=t;renderTabs();renderList();
+});
+$('search').addEventListener('input',renderList);
+$('list').addEventListener('click',function(e){
+  var t=e.target;
+  if(t.getAttribute('data-edit'))editBook(t.getAttribute('data-edit'));
+  else if(t.getAttribute('data-del'))deleteBook(t.getAttribute('data-del'));
+  else if(t.getAttribute('data-done'))quickDone(t.getAttribute('data-done'));
+  else if(t.getAttribute('data-reading'))quickReading(t.getAttribute('data-reading'));
+});
+$('btnExport').addEventListener('click',exportData);
+$('btnImport').addEventListener('click',function(){$('fileInput').click();});
+$('fileInput').addEventListener('change',function(){
+  if(this.files&&this.files[0])importData(this.files[0]);
+  this.value='';
+});
+$('btnSample').addEventListener('click',sample);
+$('btnClear').addEventListener('click',clearAll);
+
+resetForm();
+renderAll();
+})();
+</script>
+</body>
+</html>

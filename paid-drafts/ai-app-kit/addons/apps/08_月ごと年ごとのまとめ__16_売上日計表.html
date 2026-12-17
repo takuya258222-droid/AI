@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>売上日計表</title>
+<style>
+:root{--main:#2f6f73;--sub:#b04a3a;--line:#dfe5e5;--pale:#eef4f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:#222;background:#fff}
+header{border-bottom:3px solid var(--main);padding:14px 16px}
+header h1{margin:0 auto;max-width:860px;font-size:22px;color:var(--main)}
+main{max-width:860px;margin:0 auto;padding:4px 14px 60px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+h2{font-size:19px;margin:0 0 12px;color:var(--main)}
+label{display:block;font-size:15px;color:#555;margin-bottom:4px}
+input,textarea,select{width:100%;min-width:0;font-size:17px;padding:10px 12px;border:1px solid #b9c4c4;border-radius:8px;background:#fff;color:#222;font-family:inherit;min-height:48px}
+button{font-size:17px;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;font-family:inherit}
+button.primary{background:var(--main);color:#fff;font-weight:bold}
+button.danger{border-color:var(--sub);color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.note{font-size:15px;color:#666;margin:8px 0 0}
+.formtotal{font-size:20px;font-weight:bold;margin:8px 0}
+.monthnav{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap}
+.monthnav .label{font-size:22px;font-weight:bold;min-width:150px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--pale);border-radius:10px;padding:12px}
+.stat .k{font-size:14px;color:#555}
+.stat .v{font-size:24px;font-weight:bold;color:var(--main)}
+.goalrow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.goalrow>div{flex:1;min-width:180px}
+.progress{height:26px;background:var(--pale);border-radius:13px;overflow:hidden;margin:14px 0 8px}
+.progress>div{height:100%;background:var(--main);width:0}
+.goalbig{font-size:22px;font-weight:bold}
+.goalbig span{color:var(--main)}
+.chartwrap{display:flex;margin-top:14px}
+.yaxis{flex:0 0 58px;position:relative;height:190px}
+.yaxis span{position:absolute;right:6px;font-size:13px;line-height:1;color:#555;white-space:nowrap;transform:translateY(50%)}
+.chartcol{flex:1;min-width:0}
+.chart{display:flex;align-items:flex-end;height:190px;gap:2px;border-bottom:2px solid #889;position:relative}
+.chart .gl{position:absolute;left:0;right:0;height:0;border-top:1px solid var(--line);pointer-events:none}
+.col{position:relative}
+.col.sel .bar{background:var(--sub)}
+.col.sel{background:var(--pale)}
+#barInfo{margin-top:10px;border:2px solid var(--main);border-radius:10px;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+#barInfo .bi{font-size:20px;font-weight:bold}
+#barInfo .bi span{color:var(--main)}
+.col{flex:1;min-width:0;height:100%;display:flex;align-items:flex-end;cursor:pointer}
+.bar{width:100%;background:var(--main);border-radius:3px 3px 0 0}
+.col.closed{background:#f5f5f5}
+.labs{display:flex;gap:2px}
+.labs div{flex:1;min-width:0;text-align:center;font-size:12px;color:#555;overflow:visible;white-space:nowrap}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;white-space:nowrap}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:right}
+th{background:var(--pale);font-size:14px}
+td.l,th.l{text-align:left}
+tbody tr{cursor:pointer}
+tfoot td{font-weight:bold;border-top:2px solid var(--main)}
+.days{display:flex;flex-wrap:wrap;gap:8px}
+.days label{display:flex;align-items:center;gap:6px;border:1px solid #b9c4c4;border-radius:8px;padding:8px 12px;min-height:48px;margin:0;font-size:17px;color:#222}
+.days input{width:22px;height:22px;min-height:0}
+#msg{color:var(--main);font-weight:bold;min-height:1.6em}
+.yearnav{display:flex;align-items:center;gap:10px;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+.yearnav .label{font-size:22px;font-weight:bold;min-width:110px;text-align:center}
+#ybody tr.cur td{background:var(--pale)}
+#ybody tr.nodata{cursor:pointer;color:#777}
+.up{color:var(--main);font-weight:bold}
+.down{color:var(--sub);font-weight:bold}
+</style>
+</head>
+<body>
+<header><h1>売上日計表</h1></header>
+<main>
+
+<section class="card" id="formCard">
+  <h2>今日の売上を入力</h2>
+  <div class="grid">
+    <div><label for="fDate">日付</label><input type="date" id="fDate"></div>
+  </div>
+  <div class="grid">
+    <div><label for="fCash">現金（円）</label><input type="number" id="fCash" inputmode="numeric" min="0" placeholder="0"></div>
+    <div><label for="fCard">カード（円）</label><input type="number" id="fCard" inputmode="numeric" min="0" placeholder="0"></div>
+    <div><label for="fOther">その他（円）</label><input type="number" id="fOther" inputmode="numeric" min="0" placeholder="0"></div>
+    <div><label for="fCust">客数（人）</label><input type="number" id="fCust" inputmode="numeric" min="0" placeholder="0"></div>
+  </div>
+  <div><label for="fMemo">メモ</label><input type="text" id="fMemo" placeholder="天気、イベントなど"></div>
+  <div class="formtotal">この日の合計：<span id="fTotal">0円</span></div>
+  <div class="btns">
+    <button class="primary" id="btnSave">保存する</button>
+    <button class="danger" id="btnDelDay" style="display:none">この日の記録を消す</button>
+  </div>
+  <div id="msg"></div>
+  <p class="note" id="existNote"></p>
+</section>
+
+<section class="card">
+  <div class="monthnav">
+    <button id="btnPrev" aria-label="前の月">◀ 前の月</button>
+    <div class="label" id="monthLabel"></div>
+    <button id="btnNext" aria-label="次の月">次の月 ▶</button>
+    <button id="btnThis">今月</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>この月のまとめ</h2>
+  <div class="stats">
+    <div class="stat"><div class="k">売上合計</div><div class="v" id="sTotal">0円</div></div>
+    <div class="stat"><div class="k">客数合計</div><div class="v" id="sCust">0人</div></div>
+    <div class="stat"><div class="k">客単価（売上÷客数）</div><div class="v" id="sUnit">—</div></div>
+    <div class="stat"><div class="k">1日平均（入力した日）</div><div class="v" id="sAvg">—</div></div>
+  </div>
+</section>
+
+<section class="card">
+  <h2>月の目標</h2>
+  <div class="goalrow">
+    <div><label for="gInput">この月の売上目標（円）</label><input type="number" id="gInput" inputmode="numeric" min="0" placeholder="例：1500000"></div>
+    <button class="primary" id="btnGoal">目標を決める</button>
+  </div>
+  <div class="progress"><div id="gBar"></div></div>
+  <div class="goalbig" id="gRate"></div>
+  <div class="goalbig" id="gNeed"></div>
+  <p class="note" id="gNote"></p>
+  <h2 style="margin-top:20px">定休日（残りの営業日の計算に使います）</h2>
+  <div class="days" id="closedDays"></div>
+</section>
+
+<section class="card">
+  <h2>日ごとの売上グラフ</h2>
+  <p class="note" id="chartNote"></p>
+  <div class="chartwrap">
+    <div class="yaxis" id="yaxis"></div>
+    <div class="chartcol">
+      <div class="chart" id="chart"></div>
+      <div class="labs" id="labs"></div>
+    </div>
+  </div>
+  <div id="barInfo" style="display:none"></div>
+  <p class="note">棒（または棒のない日のところ）を押すと、その日の日付と金額がグラフの下に出ます。そこから入力らんに呼び出せます。</p>
+</section>
+
+<section class="card">
+  <h2>日ごとの一覧</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="l">日付</th><th>合計</th><th>現金</th><th>カード</th><th>その他</th><th>客数</th><th class="l">メモ</th></tr></thead>
+      <tbody id="tbody"></tbody>
+      <tfoot id="tfoot"></tfoot>
+    </table>
+  </div>
+  <p class="note">行を押すと、その日を直せます。</p>
+</section>
+
+<section class="card" id="yearCard">
+  <h2>年のまとめ（月ごと）</h2>
+  <div class="yearnav">
+    <button id="btnPrevY" aria-label="前の年">◀ 前の年</button>
+    <div class="label" id="yearLabel"></div>
+    <button id="btnNextY" aria-label="次の年">次の年 ▶</button>
+    <button id="btnThisY">今年</button>
+  </div>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="l">月</th><th>売上合計</th><th>前の年の同じ月とくらべて</th><th>客数</th><th>客単価</th><th>入力した日数</th></tr></thead>
+      <tbody id="ybody"></tbody>
+      <tfoot id="yfoot"></tfoot>
+    </table>
+  </div>
+  <p class="note">月の行を押すと、上の月ごとの画面がその月に切り替わります。「—」は、データがない（または、くらべる前の年のデータがない）という意味です。</p>
+</section>
+
+<section class="card">
+  <h2>データの管理</h2>
+  <div class="btns">
+    <button id="btnExport">データをファイルに書き出す</button>
+    <button id="btnImport">ファイルを読み込んで元に戻す</button>
+    <button id="btnSample">サンプルデータを入れる</button>
+    <button class="danger" id="btnClear">データを全部消す</button>
+  </div>
+  <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+  <p class="note">データはこのブラウザの中に保存されています。ときどき「書き出す」でバックアップを取っておくと安心です。</p>
+</section>
+
+</main>
+<script>
+(function(){
+'use strict';
+var KEY='uriage-nikkeihyo-v1';
+var WD=['日','月','火','水','木','金','土'];
+function $(id){return document.getElementById(id);}
+function def(){return {records:{},goals:{},defaultGoal:0,closed:[]};}
+function pad(n){return String(n).padStart(2,'0');}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function ym(d){return d.getFullYear()+'-'+pad(d.getMonth()+1);}
+function yen(n){return Math.round(n).toLocaleString('ja-JP')+'円';}
+function num(v){var n=parseFloat(v);return isFinite(n)&&n>0?Math.round(n):0;}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function total(r){return (r.cash||0)+(r.card||0)+(r.other||0);}
+function normalize(o){
+  var d=def();
+  if(o&&typeof o==='object'){
+    if(o.records&&typeof o.records==='object')d.records=o.records;
+    if(o.goals&&typeof o.goals==='object')d.goals=o.goals;
+    if(typeof o.defaultGoal==='number')d.defaultGoal=o.defaultGoal;
+    if(Array.isArray(o.closed))d.closed=o.closed;
+  }
+  return d;
+}
+function load(){
+  try{var s=localStorage.getItem(KEY);if(s)return normalize(JSON.parse(s));}catch(e){}
+  return def();
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(data));}
+  catch(e){alert('保存できませんでした。ブラウザの設定（プライベートモードなど）を確認してください。');}
+}
+var data=load();
+var view=ym(new Date());
+var msgTimer=null;
+var selDay='';
+var sumYear=new Date().getFullYear();
+/* グラフの目盛り用：きりのよい上限と、目盛りの間隔を決める */
+function niceScale(max){
+  if(!(max>0))return {top:0,step:0};
+  var raw=max/4,pow=Math.pow(10,Math.floor(Math.log(raw)/Math.LN10)),c=[1,2,2.5,5,10],step=10*pow;
+  for(var i=0;i<c.length;i++){if(c[i]*pow>=raw-1e-9){step=c[i]*pow;break;}}
+  if(step<1)step=1;
+  return {top:Math.ceil(max/step-1e-9)*step,step:step};
+}
+function axisYen(v){
+  if(v>=10000)return (Math.round(v/1000)/10).toLocaleString('ja-JP')+'万円';
+  return Math.round(v).toLocaleString('ja-JP')+'円';
+}
+function hasMinus(ids){
+  for(var i=0;i<ids.length;i++){
+    var n=parseFloat($(ids[i]).value);
+    if(isFinite(n)&&n<0)return true;
+  }
+  return false;
+}
+function renderBarInfo(){
+  var box=$('barInfo');
+  var cols=$('chart').querySelectorAll('.col');
+  for(var i=0;i<cols.length;i++){
+    var on=cols[i].getAttribute('data-date')===selDay;
+    cols[i].className=cols[i].className.replace(/ sel/g,'')+(on?' sel':'');
+  }
+  if(!selDay||selDay.slice(0,7)!==view){box.style.display='none';box.innerHTML='';return;}
+  var p=selDay.split('-'),w=new Date(Number(p[0]),Number(p[1])-1,Number(p[2])).getDay();
+  var r=data.records[selDay];
+  box.innerHTML='<div class="bi">'+Number(p[1])+'月'+Number(p[2])+'日（'+WD[w]+'）　<span>'+(r?yen(total(r)):'記録なし')+'</span></div>'+
+    '<button id="btnBarPick">'+(r?'この日を入力らんで直す':'この日を入力する')+'</button>';
+  box.style.display='';
+}
+
+function showMsg(t){
+  $('msg').textContent=t;
+  clearTimeout(msgTimer);
+  msgTimer=setTimeout(function(){$('msg').textContent='';},3000);
+}
+function formTotal(){
+  $('fTotal').textContent=yen(num($('fCash').value)+num($('fCard').value)+num($('fOther').value));
+}
+function fillForm(){
+  var d=$('fDate').value;
+  var r=data.records[d];
+  $('fCash').value=r&&r.cash?r.cash:'';
+  $('fCard').value=r&&r.card?r.card:'';
+  $('fOther').value=r&&r.other?r.other:'';
+  $('fCust').value=r&&r.customers?r.customers:'';
+  $('fMemo').value=r&&r.memo?r.memo:'';
+  $('btnDelDay').style.display=r?'':'none';
+  $('existNote').textContent=r?'この日はすでに入力があります。保存すると上書きします。':'';
+  formTotal();
+}
+function saveDay(){
+  var d=$('fDate').value;
+  if(!d){alert('日付を選んでください。');return;}
+  if(hasMinus(['fCash','fCard','fOther','fCust'])){alert('マイナスの数字は入れられません。0以上の数字に直してから、もう一度「保存する」を押してください。');return;}
+  var r={cash:num($('fCash').value),card:num($('fCard').value),other:num($('fOther').value),customers:num($('fCust').value),memo:$('fMemo').value.trim()};
+  if(total(r)===0&&r.customers===0&&!r.memo){alert('売上の金額を入れてください。');return;}
+  data.records[d]=r;
+  save();
+  view=d.slice(0,7);
+  render();
+  fillForm();
+  showMsg('保存しました（'+d.slice(5).replace('-','/')+'　合計 '+yen(total(r))+'）');
+}
+function deleteDay(){
+  var d=$('fDate').value;
+  if(!data.records[d])return;
+  if(!confirm(d+' の記録を消します。よろしいですか？'))return;
+  delete data.records[d];
+  save();render();fillForm();
+  showMsg('消しました');
+}
+function shiftMonth(n){
+  var p=view.split('-');
+  view=ym(new Date(Number(p[0]),Number(p[1])-1+n,1));
+  render();
+}
+function currentGoal(){
+  var g=data.goals[view];
+  if(typeof g==='number')return g;
+  return data.defaultGoal||0;
+}
+function render(){
+  var p=view.split('-'),y=Number(p[0]),m=Number(p[1]);
+  var days=new Date(y,m,0).getDate();
+  $('monthLabel').textContent=y+'年'+m+'月';
+  var sum=0,cust=0,cnt=0,max=0,maxDay=0,list=[];
+  for(var d=1;d<=days;d++){
+    var key=view+'-'+pad(d),r=data.records[key];
+    if(r){
+      var t=total(r);
+      sum+=t;cust+=(r.customers||0);cnt++;
+      if(t>max){max=t;maxDay=d;}
+      list.push({d:d,key:key,r:r,t:t});
+    }
+  }
+  $('sTotal').textContent=yen(sum);
+  $('sCust').textContent=cust.toLocaleString('ja-JP')+'人';
+  $('sUnit').textContent=cust>0?yen(sum/cust):'—';
+  $('sAvg').textContent=cnt>0?yen(sum/cnt):'—';
+
+  /* 目標 */
+  var goal=currentGoal();
+  $('gInput').value=goal>0?goal:'';
+  var today=new Date(),todayKey=ymd(today),nowYm=ym(today);
+  var remain=0;
+  if(view>=nowYm){
+    for(var d2=1;d2<=days;d2++){
+      var k2=view+'-'+pad(d2);
+      if(k2<todayKey)continue;
+      if(data.records[k2])continue;
+      var w=new Date(y,m-1,d2).getDay();
+      if(data.closed.indexOf(w)>=0)continue;
+      remain++;
+    }
+  }
+  if(goal>0){
+    var rate=sum/goal*100;
+    $('gBar').style.width=Math.min(100,rate)+'%';
+    $('gRate').innerHTML='達成率 <span>'+(Math.round(rate*10)/10)+'%</span>（'+yen(sum)+' ／ '+yen(goal)+'）';
+    var left=goal-sum;
+    if(left<=0){
+      $('gNeed').innerHTML='<span>目標を達成しました！</span>（'+yen(-left)+' 上回っています）';
+      $('gNote').textContent='';
+    }else if(remain>0){
+      $('gNeed').innerHTML='あと '+yen(left)+'。残り '+remain+' 営業日で、1日あたり <span>'+yen(Math.ceil(left/remain))+'</span> 必要です。';
+      $('gNote').textContent='残りの営業日は、今日からあとの「まだ入力していない日」から定休日を除いて数えています。';
+    }else{
+      $('gNeed').innerHTML='目標まであと '+yen(left)+'（残りの営業日はありません）';
+      $('gNote').textContent='';
+    }
+  }else{
+    $('gBar').style.width='0%';
+    $('gRate').textContent='目標がまだ決まっていません。';
+    $('gNeed').textContent='';
+    $('gNote').textContent='目標の金額を入れて「目標を決める」を押してください。';
+  }
+
+  /* 定休日 */
+  var ch='';
+  for(var i=0;i<7;i++){
+    ch+='<label><input type="checkbox" data-wd="'+i+'"'+(data.closed.indexOf(i)>=0?' checked':'')+'>'+WD[i]+'曜</label>';
+  }
+  $('closedDays').innerHTML=ch;
+
+  /* グラフ */
+  var bars='',labs='',sc=niceScale(max),ax='';
+  if(sc.top>0){
+    for(var gv=0;gv<=sc.top+1e-9;gv+=sc.step){
+      var gp=gv/sc.top;
+      ax+='<span style="bottom:'+(2+188*gp)+'px">'+axisYen(gv)+'</span>';
+      if(gv>0)bars+='<div class="gl" style="bottom:'+(gp*100)+'%"></div>';
+    }
+  }
+  $('yaxis').innerHTML=ax;
+  for(var d3=1;d3<=days;d3++){
+    var k3=view+'-'+pad(d3),r3=data.records[k3],t3=r3?total(r3):0;
+    var h=sc.top>0?(t3/sc.top*100):0;
+    var w3=new Date(y,m-1,d3).getDay();
+    bars+='<div class="col'+(data.closed.indexOf(w3)>=0?' closed':'')+'" data-date="'+k3+'" title="'+m+'/'+d3+'（'+WD[w3]+'） '+yen(t3)+'"><div class="bar" style="height:'+h+'%"></div></div>';
+    labs+='<div>'+((d3===1||d3%5===0)?d3:'')+'</div>';
+  }
+  $('chart').innerHTML=bars;
+  $('labs').innerHTML=labs;
+  renderBarInfo();
+  $('chartNote').textContent=max>0?('いちばん売れた日：'+m+'月'+maxDay+'日　'+yen(max)+'（グラフのいちばん高い棒）'):'この月の記録はまだありません。';
+
+  /* 一覧 */
+  var rows='';
+  list.forEach(function(x){
+    var w4=new Date(y,m-1,x.d).getDay();
+    rows+='<tr data-date="'+x.key+'"><td class="l">'+m+'/'+x.d+'（'+WD[w4]+'）</td><td><b>'+yen(x.t)+'</b></td><td>'+yen(x.r.cash||0)+'</td><td>'+yen(x.r.card||0)+'</td><td>'+yen(x.r.other||0)+'</td><td>'+(x.r.customers||0)+'人</td><td class="l">'+esc(x.r.memo)+'</td></tr>';
+  });
+  if(!rows)rows='<tr><td class="l" colspan="7">この月の記録はまだありません。</td></tr>';
+  $('tbody').innerHTML=rows;
+  if(list.length){
+    var c=0,ca=0,o=0;
+    list.forEach(function(x){c+=x.r.cash||0;ca+=x.r.card||0;o+=x.r.other||0;});
+    $('tfoot').innerHTML='<tr><td class="l">合計</td><td>'+yen(sum)+'</td><td>'+yen(c)+'</td><td>'+yen(ca)+'</td><td>'+yen(o)+'</td><td>'+cust+'人</td><td></td></tr>';
+  }else{
+    $('tfoot').innerHTML='';
+  }
+  renderYear();
+}
+/* ---------- 年のまとめ ---------- */
+function monthStat(y,m){
+  var pre=y+'-'+pad(m)+'-',sum=0,cust=0,cnt=0;
+  Object.keys(data.records).forEach(function(k){
+    if(k.slice(0,8)!==pre)return;
+    var r=data.records[k];
+    if(!r)return;
+    sum+=total(r);cust+=(r.customers||0);cnt++;
+  });
+  return {sum:sum,cust:cust,cnt:cnt};
+}
+function compareText(cur,prev){
+  if(!cur.cnt||!prev.cnt||!(prev.sum>0))return '—';
+  var p=Math.round((cur.sum-prev.sum)/prev.sum*1000)/10;
+  if(p>0)return '<span class="up">+'+p+'%（増えた）</span>';
+  if(p<0)return '<span class="down">−'+Math.abs(p)+'%（減った）</span>';
+  return '±0%（同じ）';
+}
+function renderYear(){
+  $('yearLabel').textContent=sumYear+'年';
+  var rows='',ys={sum:0,cust:0,cnt:0},ps={sum:0,cust:0,cnt:0};
+  for(var m=1;m<=12;m++){
+    var s=monthStat(sumYear,m),pv=monthStat(sumYear-1,m);
+    ys.sum+=s.sum;ys.cust+=s.cust;ys.cnt+=s.cnt;
+    ps.sum+=pv.sum;ps.cust+=pv.cust;ps.cnt+=pv.cnt;
+    var key=sumYear+'-'+pad(m);
+    var cls=(key===view?'cur':'')+(s.cnt?'':' nodata');
+    rows+='<tr data-ym="'+key+'"'+(cls.trim()?' class="'+cls.trim()+'"':'')+'><td class="l">'+m+'月</td>'+
+      '<td>'+(s.cnt?'<b>'+yen(s.sum)+'</b>':'—')+'</td>'+
+      '<td>'+compareText(s,pv)+'</td>'+
+      '<td>'+(s.cnt?s.cust.toLocaleString('ja-JP')+'人':'—')+'</td>'+
+      '<td>'+(s.cnt&&s.cust>0?yen(s.sum/s.cust):'—')+'</td>'+
+      '<td>'+(s.cnt?s.cnt+'日':'—')+'</td></tr>';
+  }
+  $('ybody').innerHTML=rows;
+  $('yfoot').innerHTML=ys.cnt?('<tr><td class="l">'+sumYear+'年の合計</td><td>'+yen(ys.sum)+'</td><td>'+compareText(ys,ps)+'</td><td>'+ys.cust.toLocaleString('ja-JP')+'人</td><td>'+(ys.cust>0?yen(ys.sum/ys.cust):'—')+'</td><td>'+ys.cnt+'日</td></tr>')
+    :'<tr><td class="l" colspan="6">'+sumYear+'年の記録はまだありません。</td></tr>';
+}
+function pickDate(key){
+  $('fDate').value=key;
+  fillForm();
+  $('formCard').scrollIntoView({behavior:'smooth'});
+}
+function findDateAttr(el,stop){
+  while(el&&el!==stop){
+    if(el.getAttribute&&el.getAttribute('data-date'))return el.getAttribute('data-date');
+    el=el.parentNode;
+  }
+  return null;
+}
+function exportData(){
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  var url=URL.createObjectURL(blob);
+  a.href=url;
+  a.download='売上日計表_バックアップ_'+ymd(new Date())+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+}
+function importData(file){
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var o=JSON.parse(fr.result);
+      if(!o||typeof o!=='object'||!o.records||typeof o.records!=='object')throw new Error('x');
+      if(!confirm('今のデータを、読み込んだファイルの内容に置きかえます。よろしいですか？'))return;
+      data=normalize(o);
+      save();render();fillForm();
+      alert('読み込みました。');
+    }catch(e){
+      alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+    }
+  };
+  fr.readAsText(file);
+}
+function sample(){
+  if(Object.keys(data.records).length&&!confirm('今のデータにサンプルを追加します（同じ日の記録は上書きされます）。よろしいですか？'))return;
+  var t=new Date(),tk=ymd(t);
+  var memos=['雨で客足が少なめ','近くでイベントあり','新メニューが好評','団体のお客さま','','','','',''];
+  var d=new Date(t.getFullYear(),t.getMonth()-1,1);
+  while(ymd(d)<tk){
+    if(d.getDay()!==3){
+      var wk=(d.getDay()===0||d.getDay()===6)?1.4:1;
+      var cust=Math.round((28+Math.random()*18)*wk);
+      var sales=cust*(1300+Math.random()*500);
+      var card=Math.round(sales*(0.3+Math.random()*0.15)/100)*100;
+      var other=Math.round(sales*0.08/100)*100;
+      var cash=Math.round((sales-card-other)/100)*100;
+      data.records[ymd(d)]={cash:cash,card:card,other:other,customers:cust,memo:memos[Math.floor(Math.random()*memos.length)]};
+    }
+    d.setDate(d.getDate()+1);
+  }
+  data.closed=[3];
+  data.defaultGoal=1600000;
+  data.goals[ym(t)]=1600000;
+  data.goals[ym(new Date(t.getFullYear(),t.getMonth()-1,1))]=1600000;
+  save();
+  view=ym(t);
+  render();fillForm();
+  showMsg('サンプルデータを入れました');
+}
+function clearAll(){
+  if(!confirm('入力したデータをすべて消します。元には戻せません。本当に消してよいですか？'))return;
+  data=def();
+  save();render();fillForm();
+  showMsg('すべて消しました');
+}
+
+$('fDate').value=ymd(new Date());
+$('fDate').addEventListener('change',fillForm);
+['fCash','fCard','fOther'].forEach(function(id){$(id).addEventListener('input',formTotal);});
+$('btnSave').addEventListener('click',saveDay);
+$('btnDelDay').addEventListener('click',deleteDay);
+$('btnPrev').addEventListener('click',function(){shiftMonth(-1);});
+$('btnNext').addEventListener('click',function(){shiftMonth(1);});
+$('btnThis').addEventListener('click',function(){view=ym(new Date());render();});
+$('btnGoal').addEventListener('click',function(){
+  var g=num($('gInput').value);
+  data.goals[view]=g;
+  data.defaultGoal=g;
+  save();render();
+});
+$('closedDays').addEventListener('change',function(e){
+  var w=e.target.getAttribute('data-wd');
+  if(w===null)return;
+  w=Number(w);
+  var i=data.closed.indexOf(w);
+  if(e.target.checked){if(i<0)data.closed.push(w);}
+  else if(i>=0){data.closed.splice(i,1);}
+  save();render();
+});
+$('chart').addEventListener('click',function(e){var k=findDateAttr(e.target,this);if(k){selDay=k;renderBarInfo();}});
+$('barInfo').addEventListener('click',function(e){if(e.target.id==='btnBarPick'&&selDay)pickDate(selDay);});
+$('tbody').addEventListener('click',function(e){var k=findDateAttr(e.target,this);if(k)pickDate(k);});
+$('btnPrevY').addEventListener('click',function(){sumYear--;renderYear();});
+$('btnNextY').addEventListener('click',function(){sumYear++;renderYear();});
+$('btnThisY').addEventListener('click',function(){sumYear=new Date().getFullYear();renderYear();});
+$('ybody').addEventListener('click',function(e){
+  var t=e.target;
+  while(t&&t!==this&&!(t.getAttribute&&t.getAttribute('data-ym')))t=t.parentNode;
+  if(!t||t===this)return;
+  view=t.getAttribute('data-ym');
+  render();
+  $('monthLabel').scrollIntoView({behavior:'smooth',block:'center'});
+});
+$('btnExport').addEventListener('click',exportData);
+$('btnImport').addEventListener('click',function(){$('fileInput').click();});
+$('fileInput').addEventListener('change',function(){
+  if(this.files&&this.files[0])importData(this.files[0]);
+  this.value='';
+});
+$('btnSample').addEventListener('click',sample);
+$('btnClear').addEventListener('click',clearAll);
+
+fillForm();
+render();
+})();
+</script>
+</body>
+</html>

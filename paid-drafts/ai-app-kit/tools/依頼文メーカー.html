@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>依頼文メーカー</title>
+<style>
+:root{
+  --bg:#F3F0E9; --ink:#14171C; --ink2:#4A4F57; --ink3:#7B7F86; --line:#E0DACD; --line2:#CFC8B8;
+  --card:#FFFFFF; --acc:#E4432B; --acc-d:#C2351F; --acc-bg:#FCEDE9; --soft:#FAF8F3; --warn-bg:#FFF6DC; --warn-line:#E9C867;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic","Meiryo","Noto Sans JP","Noto Sans CJK JP",sans-serif;font-size:16px;line-height:1.7;overflow-wrap:anywhere}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+[hidden]{display:none !important}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* 見出し */
+.top{padding:26px 0 0}
+.top-in{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:46px;height:46px;border-radius:12px;background:var(--acc);display:grid;place-items:center;flex:none}
+.mark svg{display:block}
+h1{font-size:26px;line-height:1.3;margin:0;letter-spacing:.02em}
+.lead{margin:2px 0 0;color:var(--ink2);font-size:14px}
+.reset{min-height:44px;padding:0 16px;border:1px solid var(--line2);background:transparent;border-radius:999px;font-size:14px;color:var(--ink2)}
+.reset:hover{background:#fff;color:var(--ink)}
+
+/* タブ */
+.tabs{display:flex;gap:6px;margin-top:22px;border-bottom:2px solid var(--ink)}
+.tab{min-height:50px;padding:0 22px;border:0;background:transparent;font-weight:700;font-size:16px;color:var(--ink2);border-radius:12px 12px 0 0;display:flex;align-items:center;gap:8px}
+.tab .tn{font-size:12px;font-weight:700;border:1.5px solid currentColor;border-radius:999px;width:22px;height:22px;display:inline-grid;place-items:center;line-height:1}
+.tab[aria-selected="true"]{background:var(--ink);color:#fff}
+.tab:not([aria-selected="true"]):hover{background:#E9E4D8}
+
+/* 2列 */
+.cols{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;padding:22px 0 40px}
+@media (min-width:880px){
+  .cols{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);align-items:start}
+  .side{position:sticky;top:14px}
+}
+
+/* カード */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px 22px 24px;margin-bottom:16px}
+.step-h{display:flex;align-items:center;gap:12px;margin:0 0 4px}
+.num{width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;font-weight:700;display:grid;place-items:center;flex:none;font-size:16px}
+.step-h h2{font-size:20px;margin:0;line-height:1.4}
+.hint{color:var(--ink2);font-size:14px;margin:0 0 14px}
+.lab{display:block;font-weight:700;font-size:14px;margin:14px 0 6px}
+.lab small{font-weight:400;color:var(--ink3);margin-left:6px}
+.inp,.ta{width:100%;border:1.5px solid var(--line2);border-radius:10px;background:#fff;padding:10px 12px;min-height:46px;font-size:16px;line-height:1.6}
+.ta{resize:vertical;display:block}
+.inp:focus,.ta:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 3px rgba(20,23,28,.1)}
+::placeholder{color:#A9A69D}
+button:focus-visible,.cond:focus-within{outline:3px solid rgba(228,67,43,.45);outline-offset:2px}
+
+/* 見本 */
+.grp{font-size:13px;font-weight:700;color:var(--ink2);margin:16px 0 8px;display:flex;align-items:center;gap:10px}
+.grp::after{content:"";flex:1;height:1px;background:var(--line)}
+.presets{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pre{min-height:48px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;padding:6px 10px;text-align:left;display:flex;align-items:center;gap:8px;font-size:15px;line-height:1.35}
+.pre .no{font-size:11px;font-weight:700;color:var(--ink3);font-variant-numeric:tabular-nums;flex:none}
+.pre:hover{border-color:var(--ink)}
+.pre[aria-pressed="true"]{border-color:var(--acc);background:var(--acc-bg);font-weight:700;box-shadow:inset 0 0 0 1px var(--acc)}
+.pre[aria-pressed="true"] .no{color:var(--acc-d)}
+.pre.blank{border-style:dashed;justify-content:center;font-weight:700;width:100%}
+.picked{margin:14px 0 0;padding:10px 14px;background:var(--soft);border-radius:10px;font-size:14px;color:var(--ink2);border-left:4px solid var(--acc)}
+
+/* 使う場面 */
+.guide{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:6px 16px 16px}
+.g3{display:grid;gap:0 14px}
+@media (min-width:560px){.g3{grid-template-columns:1fr 1fr}.g3 .wide{grid-column:1/-1}}
+.arrow{text-align:center;color:var(--ink3);font-size:13px;margin:10px 0 -6px}
+
+/* 機能 */
+.feats{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.feat{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:start}
+.fno{height:46px;display:grid;place-items:center;font-weight:700;color:var(--acc-d);font-variant-numeric:tabular-nums;font-size:17px}
+.fbtns{display:flex;gap:4px}
+.ib{width:42px;height:46px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;display:grid;place-items:center;padding:0}
+.ib:hover:not(:disabled){border-color:var(--ink);background:var(--soft)}
+.ib:disabled{opacity:.3;cursor:default}
+.ib svg{display:block}
+@media (max-width:520px){
+  .feat{grid-template-columns:28px minmax(0,1fr);row-gap:4px}
+  .fbtns{grid-column:2;justify-content:flex-end}
+  .ib{width:48px;height:40px}
+}
+.add{margin-top:10px;min-height:46px;width:100%;border:1.5px dashed var(--line2);background:transparent;border-radius:10px;font-weight:700;color:var(--ink2)}
+.add:hover{border-color:var(--ink);color:var(--ink);background:#fff}
+.sub{font-size:15px;margin:22px 0 2px;display:flex;align-items:center;gap:8px}
+.sub::before{content:"";width:4px;height:18px;background:var(--acc);border-radius:2px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:42px;padding:0 14px 0 10px;border:1.5px solid var(--line2);background:#fff;border-radius:999px;font-size:14.5px;display:inline-flex;align-items:center;gap:6px;line-height:1.3;text-align:left}
+.chip .pl{width:20px;height:20px;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-weight:700;font-size:14px;line-height:1;flex:none;color:var(--ink2)}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff}
+.chip[aria-pressed="true"] .pl{background:var(--acc);color:#fff}
+
+/* 条件 */
+.conds{display:grid;gap:6px}
+.cond{display:grid;grid-template-columns:26px minmax(0,1fr);gap:12px;align-items:start;padding:10px 12px;border:1.5px solid var(--line);border-radius:12px;min-height:48px;cursor:pointer;background:#fff}
+.cond:hover{border-color:var(--line2)}
+.cond input{position:absolute;opacity:0;width:1px;height:1px}
+.box{width:26px;height:26px;border-radius:7px;border:2px solid var(--line2);display:grid;place-items:center;margin-top:1px;background:#fff}
+.box svg{opacity:0}
+.cond input:checked + .box{background:var(--acc);border-color:var(--acc)}
+.cond input:checked + .box svg{opacity:1}
+.cond b{display:block;font-size:15px;line-height:1.45}
+.cond span.why{display:block;font-size:13px;color:var(--ink2);line-height:1.5;margin-top:2px}
+.cond.off{background:var(--soft)}
+.cond.off b{color:var(--ink3);text-decoration:line-through;text-decoration-color:var(--line2)}
+.xrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+
+/* できあがり */
+.out{background:var(--ink);border-radius:16px;padding:16px;color:#fff}
+.out-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 4px 10px}
+.out-h h2{font-size:16px;margin:0;letter-spacing:.04em}
+.cnt{font-size:13px;color:#C9CBD0;font-variant-numeric:tabular-nums}
+.paper{background:#fff;color:var(--ink);border-radius:10px;margin:0;padding:16px 16px 18px;white-space:pre-wrap;font-family:inherit;font-size:14px;line-height:1.75;max-height:46vh;overflow:auto;overscroll-behavior:contain}
+@media (min-width:880px){.paper{max-height:calc(100vh - 410px);min-height:200px}}
+.paper .hd{font-weight:700;color:var(--acc-d)}
+.paper .ph{background:var(--warn-bg);border-radius:3px;color:#7A5A00}
+.paper .fl{background:var(--acc-bg);box-shadow:0 0 0 3px var(--acc-bg);border-radius:2px;animation:fl 2.4s ease-out forwards}
+@keyframes fl{0%,60%{background:#FBD3CB;box-shadow:0 0 0 3px #FBD3CB}100%{background:transparent;box-shadow:0 0 0 3px transparent}}
+.notes{display:grid;gap:6px;margin-top:10px}
+.note{background:var(--warn-bg);color:#4E3B00;border-radius:10px;padding:9px 12px 9px 38px;font-size:13.5px;line-height:1.55;position:relative}
+.note::before{content:"!";position:absolute;left:11px;top:10px;width:19px;height:19px;border-radius:50%;background:#C98A00;color:#fff;font-weight:700;font-size:13px;display:grid;place-items:center;line-height:1}
+.note.ok{background:#23272E;color:#E8E9EB}
+.note.ok::before{content:"";background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Cpath d='M5 10.5l3.2 3.2L15 7' fill='none' stroke='%2314171C' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/15px no-repeat}
+.acts{display:grid;gap:8px;margin-top:12px}
+.copy{min-height:58px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px;letter-spacing:.03em}
+.copy:hover{background:var(--acc-d)}
+.copy.done{background:#fff;color:var(--ink)}
+.save{min-height:46px;border:1.5px solid #555B66;background:transparent;color:#fff;border-radius:12px;font-size:15px}
+.save:hover{background:#23272E}
+.next{font-size:13px;color:#C9CBD0;margin:10px 4px 0;line-height:1.6}
+
+/* 直し */
+.fix{border:1.5px solid var(--line);border-radius:14px;padding:14px 16px 16px;margin-bottom:12px;background:#fff}
+.fix-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+.fix-h strong{font-size:16px;display:flex;align-items:center;gap:10px}
+.fix-h .fn{width:28px;height:28px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-size:14px;flex:none}
+.lk{min-height:40px;padding:0 12px;border:1.5px solid var(--line2);background:#fff;border-radius:999px;font-size:13.5px;color:var(--ink2)}
+.lk:hover{border-color:var(--ink);color:var(--ink)}
+.syms{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:8px}
+.sym{min-height:52px;border:1.5px solid var(--line2);background:#fff;border-radius:10px;padding:6px 12px;text-align:left;font-size:15px;font-weight:700;line-height:1.35}
+.sym small{display:block;font-weight:400;color:var(--ink3);font-size:12px}
+.sym:hover{border-color:var(--ink)}
+
+/* 下の帯（スマホ） */
+.bar{display:none}
+@media (max-width:879px){
+  body{padding-bottom:84px}
+  .bar{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--ink);padding:10px 12px calc(10px + env(safe-area-inset-bottom));gap:8px;align-items:center;box-shadow:0 -6px 20px rgba(20,23,28,.18)}
+  .bar .see{min-height:48px;padding:0 12px;border:1.5px solid #555B66;border-radius:12px;background:transparent;color:#fff;font-size:13px;line-height:1.25;flex:none;text-align:center}
+  .bar .see b{display:block;font-variant-numeric:tabular-nums;font-size:14px}
+  .bar .copy{flex:1;min-height:48px;font-size:16px}
+}
+@media (max-width:520px){
+  .wrap{padding:0 14px}
+  h1{font-size:22px}
+  .card{padding:18px 16px 20px;border-radius:14px}
+  .tab{padding:0 12px;font-size:15px;flex:1;justify-content:center}
+  .presets{grid-template-columns:1fr 1fr}
+  .pre{font-size:14px;padding:6px 8px;gap:6px}
+  .syms{grid-template-columns:1fr 1fr}
+  .reset{min-height:40px;padding:0 12px;font-size:13px}
+  .mark{width:40px;height:40px}
+}
+.foot{color:var(--ink2);font-size:13px;padding:0 0 28px;display:flex;gap:8px;align-items:flex-start}
+.foot svg{flex:none;margin-top:3px}
+
+/* お知らせ・確認 */
+.toast{position:fixed;left:50%;bottom:104px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:12px 20px;border-radius:999px;font-size:15px;font-weight:700;opacity:0;pointer-events:none;transition:.25s;z-index:40;max-width:calc(100vw - 32px);text-align:center;box-shadow:0 8px 24px rgba(20,23,28,.3);border:1.5px solid #3A3F48}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.veil{position:fixed;inset:0;background:rgba(20,23,28,.55);display:grid;place-items:center;z-index:50;padding:20px}
+.dlg{background:#fff;border-radius:16px;padding:24px;max-width:420px;width:100%}
+.dlg h3{margin:0 0 6px;font-size:19px}
+.dlg p{margin:0 0 18px;color:var(--ink2);font-size:15px}
+.dlg-b{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.dlg-b button{min-height:50px;border-radius:12px;font-weight:700;border:1.5px solid var(--line2);background:#fff}
+.dlg-b .yes{background:var(--acc);border-color:var(--acc);color:#fff}
+.fallback{position:fixed;left:-9999px;top:0;opacity:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <div class="top-in">
+      <div class="brand">
+        <div class="mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 26 26"><path d="M5 6.5h16M5 12h16M5 17.5h9" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M18.5 16.5l1.1 2.4 2.4 1.1-2.4 1.1-1.1 2.4-1.1-2.4-2.4-1.1 2.4-1.1z" fill="#fff"/></svg></div>
+        <div>
+          <h1>依頼文メーカー</h1>
+          <p class="lead">えらんで埋めるだけ。AIにそのまま貼れる「アプリの頼み方」ができあがります。</p>
+        </div>
+      </div>
+      <button type="button" class="reset" id="btnReset">最初からやり直す</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab" role="tab" id="tabMake" aria-selected="true" aria-controls="paneMake"><span class="tn">1</span>新しく作る</button>
+      <button type="button" class="tab" role="tab" id="tabFix" aria-selected="false" aria-controls="paneFix"><span class="tn">2</span>直し・追加を頼む</button>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="cols">
+    <div>
+      <!-- 新しく作る -->
+      <div id="paneMake" role="tabpanel" aria-labelledby="tabMake">
+        <section class="card">
+          <div class="step-h"><span class="num">1</span><h2>何を作りますか</h2></div>
+          <p class="hint">近いものを1つえらぶと、見本の文が下に入ります。あとで自由に書きかえられます。</p>
+          <button type="button" class="pre blank" data-preset="" aria-pressed="true" id="preBlank">＋ 一から書く</button>
+          <div id="presetBox"></div>
+          <p class="picked" id="pickedMsg" hidden></p>
+          <label class="lab" for="what">作るもの<small>ひとことで</small></label>
+          <input class="inp" id="what" type="text" autocomplete="off" placeholder="例：自分用の家計簿アプリ">
+        </section>
+
+        <section class="card">
+          <div class="step-h"><span class="num">2</span><h2>使う場面</h2></div>
+          <p class="hint" id="sceneHint">「だれが・いつ・何に困っているか」が伝わると、AIは画面の作りを場面に合わせてくれます。</p>
+          <div class="guide">
+            <div class="g3">
+              <div><label class="lab" for="who">誰が使う？</label>
+                <input class="inp" id="who" type="text" autocomplete="off" placeholder="例：ひとりで美容室をやっている私"></div>
+              <div><label class="lab" for="when">いつ・どこで？</label>
+                <input class="inp" id="when" type="text" autocomplete="off" placeholder="例：予約の電話を受けたとき、お店のスマホ"></div>
+              <div class="wide"><label class="lab" for="pain">困っていること<small>「〜こと」につながる形で</small></label>
+                <input class="inp" id="pain" type="text" autocomplete="off" placeholder="例：紙の予約帳だと、時間の重なりに気づけない"></div>
+            </div>
+          </div>
+          <p class="arrow" aria-hidden="true">▼ 上の3つを埋めると、下の文になります</p>
+          <label class="lab" for="scene">使う場面の文<small>ここを直接書きかえてもOK</small></label>
+          <textarea class="ta" id="scene" rows="3" placeholder="上の3つを埋めるか、ここに1〜2行で書きます"></textarea>
+        </section>
+
+        <section class="card">
+          <div class="step-h"><span class="num">3</span><h2>ほしい機能</h2></div>
+          <p class="hint">1行に1つ。上にあるものほど大事な機能として伝わります。3〜6個がいちばん失敗しにくい数です。</p>
+          <ol class="feats" id="featList"></ol>
+          <button type="button" class="add" id="btnAddFeat">＋ 機能を1行足す</button>
+          <h3 class="sub">よく使う機能（押すと1行足されます）</h3>
+          <p class="hint" style="margin-bottom:10px">もう一度押すと取り消せます。足した文は上の欄で書きかえられます。</p>
+          <div class="chips" id="quickBox"></div>
+        </section>
+
+        <section class="card">
+          <div class="step-h"><span class="num">4</span><h2>守ってほしい条件</h2></div>
+          <p class="hint">「あとで困らないための決まり文句」です。迷ったら全部チェックのままにしてください。</p>
+          <div class="conds" id="condBox"></div>
+          <h3 class="sub">自分の条件を足す</h3>
+          <p class="hint" style="margin-bottom:10px">色・印刷の枚数・使う人に合わせた注文など。</p>
+          <div class="chips" id="extraQuick"></div>
+          <div id="extraBox"></div>
+          <button type="button" class="add" id="btnAddExtra">＋ 条件を1行足す</button>
+        </section>
+      </div>
+
+      <!-- 直し・追加 -->
+      <div id="paneFix" role="tabpanel" aria-labelledby="tabFix" hidden>
+        <section class="card">
+          <div class="step-h"><span class="num">1</span><h2>どうなりましたか</h2></div>
+          <p class="hint">作ってもらったアプリの「気になる点」をえらんで、空いているところを埋めます。同じチャットの続きに貼ってください。</p>
+          <div id="fixBox"></div>
+          <button type="button" class="add" id="btnAddFix">＋ 気になる点をもう1つ足す</button>
+        </section>
+        <section class="card">
+          <div class="step-h"><span class="num">2</span><h2>うまく伝えるコツ</h2></div>
+          <p class="hint" style="margin:8px 0 0">・一度に頼むのは3つまで。多いと、直したところとは別の場所がこわれやすくなります。<br>・「どこで」「何をしたら」「どうなった」「どうなってほしい」の順に書くと、1回で直りやすくなります。<br>・画面に出ている言葉は、「　」でそのまま書きうつすのがいちばん確実です。</p>
+        </section>
+      </div>
+    </div>
+
+    <!-- できあがり -->
+    <aside class="side" id="side">
+      <div class="out">
+        <div class="out-h"><h2 id="outTitle">できあがった依頼文</h2><span class="cnt" id="cnt">0文字</span></div>
+        <pre class="paper" id="preview" tabindex="0" aria-label="できあがった依頼文"></pre>
+        <div class="notes" id="notes" aria-live="polite"></div>
+        <div class="acts">
+          <button type="button" class="copy" id="btnCopy"><svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><rect x="7" y="7" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 4H6a2 2 0 0 0-2 2v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="copyLabel">依頼文をコピーする</span></button>
+          <button type="button" class="save" id="btnSave">テキストファイルで保存</button>
+        </div>
+        <p class="next" id="nextMsg">コピーしたら、Claude などのAIのチャット欄に貼り付けて送るだけです。</p>
+      </div>
+    </aside>
+  </div>
+  <p class="foot"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5" fill="#4A4F57"/><path d="M5.2 7V5a2.8 2.8 0 0 1 5.6 0v2" fill="none" stroke="#4A4F57" stroke-width="1.6"/></svg><span>この画面は、入力した内容をどこにも送りません。下書きは、この端末のブラウザの中だけに自動で保存されます。インターネットにつながっていなくても使えます。</span></p>
+</main>
+
+<div class="bar" id="bar">
+  <button type="button" class="see" id="btnSee">文を見る<b id="cnt2">0文字</b></button>
+  <button type="button" class="copy" id="btnCopy2"><svg width="20" height="20" viewBox="0 0 22 22" aria-hidden="true"><rect x="7" y="7" width="11" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M14 4H6a2 2 0 0 0-2 2v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="copyLabel2">依頼文をコピーする</span></button>
+</div>
+<div class="toast" id="toast" role="status"></div>
+<div class="veil" id="veil" hidden>
+  <div class="dlg" role="alertdialog" aria-modal="true" aria-labelledby="dlgT">
+    <h3 id="dlgT"></h3><p id="dlgP"></p>
+    <div class="dlg-b"><button type="button" id="dlgNo">やめる</button><button type="button" class="yes" id="dlgYes"></button></div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var HEAD = '私はプログラミングができません。私の代わりに、下の内容でアプリを作ってください。';
+var PH = {
+  what: '【ここに、作りたいものを1行で】',
+  scene: '【誰が、いつ、どんなときに使うか。困っていることを1〜2行で】',
+  feats: ['【入力するもの】','【一覧や検索のしかた】','【自動で計算・表示してほしいもの】','【あると助かるもの】']
+};
+var PRESETS = [{"id":"01","name":"家計簿","g":"life","what":"自分用の家計簿アプリ","scene":"レシートを見ながら、スマホで1件10秒くらいで入力したい。月末に「今月いくら使ったか」「何に使いすぎたか」をひと目で見たい。","feats":["入力：日付（最初から今日）、金額、分類（食費・日用品・交通・住居・水道光熱・通信・娯楽・医療・その他）、メモ。収入も入力できる。","一覧：月ごとに切り替えて、入力したものを新しい順に表示。まちがえたものは直す・消すができる。","集計：その月の収入・支出・残りを大きく表示。分類ごとの支出を、金額の多い順に棒グラフで表示。","予算：月の予算を決められる。使った割合をバーで表示し、予算を超えたら色を変える。","推移：直近6か月の支出を棒グラフで並べて表示。"]},{"id":"02","name":"顧客管理","g":"work","what":"小さなお店や個人事業主が使う、顧客管理（CRM）アプリ","scene":"お客さんが50〜300人くらい。「誰に、いつ、何を話したか」「次に誰に連絡すべきか」を忘れないようにしたい。","feats":["顧客の登録：名前、会社名、電話、メール、ランク（A・B・C）、状態（見込み・商談中・成約・休眠）、メモ。","やり取りの記録：顧客ごとに、日付・内容（電話／メール／訪問／その他）・メモを何件でも残せる。新しい順に表示。","次の連絡日：顧客ごとに「次に連絡する日」を決められる。","今日やること：最初の画面に、次の連絡日が今日以前の顧客を、遅れている順に表示する。","さがす・しぼる：名前や会社名で検索。状態やランクでしぼり込み。","数字：状態ごとの人数と、今月の新規登録数を表示。"]},{"id":"03","name":"案件ボード","g":"work","what":"仕事の案件やタスクを、カードで管理するボード（カンバン方式）","scene":"3〜5人のチームで、誰が何を抱えているか、どれが遅れているかを朝の5分で確認したい。","feats":["列：「未着手」「進行中」「確認待ち」「完了」の4列。","カード：件名、担当者、期限、優先度（高・中・低）、メモ。","移動：カードを指やマウスでつかんで、別の列に動かせる。スマホではつかむのが難しいので、カードに「次の列へ」「前の列へ」ボタンも付ける。","色：期限を過ぎたカードは赤、期限が3日以内は黄色にする。","しぼり込み：担当者ごとに表示を切り替えられる。","数字：列ごとの件数と、期限切れの件数を上に表示。"]},{"id":"04","name":"備品・在庫管理","g":"work","what":"会社やお店の、備品・在庫の管理アプリ","scene":"コピー用紙や消耗品、商品の在庫が「気づいたら無い」を無くしたい。誰がいつ持ち出したかも残したい。","feats":["品目の登録：品名、分類、置き場所、今の数、これを下回ったら発注する数（発注点）、単位。","入庫・出庫：品目ごとに「入れた」「出した」を、数・日付・担当者・メモつきで記録。記録すると今の数が自動で変わる。","発注リスト：今の数が発注点を下回った品目だけを、足りない順に表示する。","履歴：品目ごとに、入庫・出庫の履歴を新しい順に表示。","さがす：品名や分類で検索。","数字：品目の数、発注が必要な品目の数を上に表示。"]},{"id":"05","name":"予約受付","g":"work","what":"小さなお店（美容室、整体、教室など）の予約管理アプリ","scene":"電話やメッセージで受けた予約を、紙の台帳の代わりに入力する。ダブルブッキング（同じ時間に2人）を防ぎたい。","feats":["設定：営業時間（開始と終了）、定休日（曜日）、メニュー（名前・所要時間・料金）を登録できる。","カレンダー：1週間の予定表を表示。日付を選ぶと、その日の時間割（30分きざみ）が見える。","予約の登録：日付、開始時間、メニュー、お客さんの名前、電話、メモ。メニューの所要時間から終了時間を自動で計算する。","重なりの防止：ほかの予約と時間が重なる場合や、営業時間外・定休日の場合は、登録できないようにして理由を表示する。","状態：予約ごとに「予約済み」「来店済み」「キャンセル」を切り替えられる。","数字：今日の予約件数、今週の予約件数、今月の売上見込み（来店済み＋予約済みの料金の合計）を表示。"]},{"id":"06","name":"見積書・請求書","g":"work","what":"見積書と請求書を作って、きれいに印刷（PDF保存）できるアプリ","scene":"個人事業主が、Excelの書式を毎回コピーして直す手間をなくしたい。","feats":["自分の情報：屋号・名前、住所、電話、メール、登録番号、振込先を一度登録すれば、毎回自動で入る。","書類の作成：種類（見積書／請求書）、書類番号（自動で連番）、発行日、宛先（会社名・担当者名）、件名、支払期限または有効期限。","明細：品名、数量、単価、税率（10%・8%・対象外）を何行でも追加できる。行ごとの金額、小計、税率ごとの消費税、合計を自動で計算する。","印刷：「印刷する」ボタンを押すと、A4縦1枚にきれいに収まる書類の形で印刷画面が開く（ボタンや入力欄は印刷されない）。","保存：作った書類は一覧に残り、あとから開いて直したり、コピーして新しい書類を作ったりできる。","見積書から請求書へ：見積書を開いて「請求書にする」を押すと、同じ内容の請求書ができる。"]},{"id":"07","name":"日報","g":"work","what":"毎日の仕事の記録（日報）アプリ","scene":"1日の終わりに3分で書く。週末に1週間分をまとめて、上司への報告に貼りたい。","feats":["入力：日付（最初から今日）、今日やったこと（何行でも追加でき、1行ごとにかかった時間と分類を入れる）、うまくいったこと、困っていること、明日やること。","分類：仕事の分類（会議・資料作成・顧客対応・事務・移動・その他）を選べる。","一覧：過去の日報を日付順に見られる。開いて直せる。","週のまとめ：週を選ぶと、その週の合計時間、分類ごとの時間（棒グラフ）、やったことの一覧、困っていることの一覧を表示する。","コピー：週のまとめを、メールやチャットに貼れる文章にして、ボタン1つでコピーできる。","続けた日数：何日続けて書いているかを表示する。"]},{"id":"08","name":"シフト表","g":"work","what":"アルバイトやパートのシフト表を作るアプリ","scene":"店長が、10人くらいのスタッフの1週間のシフトを組む。人が足りない時間帯をすぐ見つけたい。","feats":["スタッフの登録：名前、時給、働ける曜日。","シフト表：横に月〜日、縦にスタッフ名の表。マスを押すと、開始時間と終了時間を入れられる（休みにもできる）。","週の切り替え：前の週・次の週に移動できる。「先週をコピー」ボタンで、先週のシフトをそのまま今週に入れられる。","必要人数：曜日ごとに「最低何人必要か」を決められる。足りない日は、その曜日の見出しを赤くする。","集計：スタッフごとの週の合計時間と、給料の見込み（時間×時給）。お店全体の人件費の合計。","印刷：シフト表だけをA4横1枚で印刷できる。"]},{"id":"09","name":"自動応答の練習台","g":"work","what":"お店のメッセージアプリ公式アカウントの「自動応答」を、公開する前に試せる練習台","scene":"お客さんから「営業時間は？」「予約したい」などのメッセージが来たとき、自動で返す文章を決めておきたい。本番で設定する前に、ちゃんと返事ができるかを試したい。","feats":["返事のルール：「このことばが入っていたら → この返事」というルールを何個でも登録できる。1つのルールに、ことばを複数（例：営業時間、何時まで、開いてる）登録できる。","チャット画面：スマホのメッセージアプリのような画面。下の入力欄にお客さんのつもりで文章を打つと、ルールに合う返事が吹き出しで返ってくる。お客さんは右、お店は左に表示する。","どれにも当てはまらないとき：あらかじめ決めた「お答えできないときの返事」を返す。","優先順位：2つ以上のルールに当てはまるときは、上にあるルールを使う。ルールは上下に並べ替えられる。","試した結果：どのルールが何回使われたか、当てはまらなかった文章の一覧を表示する（ルールの抜けを見つけるため）。","書き出し：ルールの一覧を、表の形（ことば・返事）でコピーできる。"]},{"id":"10","name":"習慣トラッカー","g":"life","what":"毎日の習慣を記録するアプリ","scene":"運動、読書、勉強などを、毎日できたかどうかチェックするだけ。続いていることが目に見えると、やる気が続く。","feats":["習慣の登録：名前、色、週に何日やるかの目標。","今日のチェック：最初の画面に今日の習慣が並び、押すだけで「できた」にできる。もう一度押すと取り消せる。","カレンダー：習慣ごとに、直近3か月の「できた日」を色つきのマスで表示する。","連続日数：今続いている日数と、これまでの最長を表示する。","週の達成率：今週、目標に対して何%できたかを習慣ごとにバーで表示する。","過去の日：昨日以前の日も、あとからチェックを付けたり外したりできる。"]},{"id":"11","name":"割り勘計算","g":"life","what":"飲み会や旅行の割り勘を計算するアプリ","scene":"幹事が、立て替えた人が複数いる旅行のあとに「誰が誰にいくら払えばいいか」をすぐ出したい。","feats":["参加者の名前を登録できる。","「誰が・何に・いくら払ったか」を何件でも入力できる。その支払いを誰と誰で割るかも選べる。","1人あたりの負担額と、「AさんがBさんに◯円払う」という精算のしかたを、送金の回数がなるべく少なくなるように表示する。","精算の結果を、メッセージに貼れる文章にしてコピーできる。"]},{"id":"12","name":"持ち物チェック","g":"life","what":"旅行や出張の持ち物チェックリスト","scene":"出発前の夜に、忘れ物がないかスマホで確認したい。旅行の種類ごとにリストを使い回したい。","feats":["リスト（例：国内1泊、海外、出張）をいくつでも作れる。","リストごとに持ち物を登録し、分類（衣類・洗面・電子機器・書類・その他）で分けて表示する。","押すだけでチェックが付き、「あと◯個」と残りの数が大きく出る。全部そろったらお祝いの表示を出す。","「チェックを全部はずす」ボタンで、次の旅行にそのまま使える。リストをコピーして新しいリストを作れる。"]},{"id":"13","name":"単語帳","g":"life","what":"暗記用の単語帳（フラッシュカード）","scene":"資格や英語の勉強で、通勤中にスマホで1回5分ずつ復習したい。苦手なものだけ何度も出してほしい。","feats":["カード（表：問題、裏：答え）を登録できる。まとめて貼り付けて一度に登録もできる（1行に「問題,答え」）。","カードを1枚ずつ表示し、押すと裏返る。「覚えた」「まだ」を選ぶと次のカードへ進む。","「まだ」を選んだカードは、その回のうちにもう一度出す。まちがいの多いカードほど先に出す。","今日めくった枚数、覚えた割合、カードごとの正解率を表示する。"]},{"id":"14","name":"集中タイマー","g":"work","what":"25分集中して5分休むタイマーと、作業の記録","scene":"在宅で仕事や勉強をするとき、だらだらしないように時間を区切りたい。何にどれだけ使ったかも残したい。","feats":["集中の時間と休みの時間を決められる（最初は25分と5分）。","開始・一時停止・やり直しができる。残り時間を大きく表示し、終わったら音と画面の色で知らせる。","集中を始める前に「何をやるか」を入力でき、終わったら記録に残る。","今日の集中回数と合計時間、直近7日間の合計時間を棒グラフで表示する。"]},{"id":"15","name":"出欠表","g":"work","what":"イベントや会議の出欠表","scene":"幹事が、20〜50人の出欠を電話やメッセージで聞いてまとめる。当日の受付にも使いたい。","feats":["イベント（名前、日時、場所、会費）を登録できる。","参加者の名前と出欠（出席・欠席・未回答）、メモを登録できる。名前をまとめて貼り付けて一度に登録できる。","出席・欠席・未回答の人数と、会費の合計見込みを大きく表示する。未回答の人だけの一覧も出す。","当日は「受付済み」「会費を受け取った」を押して記録でき、まだ来ていない人がすぐ分かる。"]},{"id":"16","name":"売上日計表","g":"work","what":"小さなお店の毎日の売上を記録するアプリ","scene":"閉店後にレジを締めて、今日の売上を1分で入力したい。月の目標に届きそうかを毎日見たい。","feats":["日付ごとに、現金・カード・その他の売上、客数、メモを入力できる。","月を切り替えて、日ごとの売上を一覧と棒グラフで表示する。","その月の売上合計、客数合計、客単価（売上÷客数）、1日平均を表示する。","月の目標を決められる。達成率と、残りの営業日で1日あたりいくら必要かを表示する。"]},{"id":"17","name":"原価計算","g":"work","what":"飲食店やお菓子作りの、メニューの原価を計算するアプリ","scene":"新しいメニューの値段を決めるとき、材料費がいくらで、いくらで売れば利益が出るかを知りたい。","feats":["材料（名前、買った値段、買った量、単位）を登録できる。","メニューごとに、使う材料と量を何行でも入れられる。材料費を自動で計算する。","売値を入れると、原価率（材料費÷売値）と1つあたりの利益を表示する。原価率が35%を超えたら色を変える。","「原価率を◯%にしたい」と入れると、必要な売値を計算して表示する。"]},{"id":"18","name":"読書記録","g":"life","what":"読んだ本の記録","scene":"読んだ本と感想を残して、年に何冊読んだかを振り返りたい。次に読みたい本も忘れないようにしたい。","feats":["本（題名、著者、状態：読みたい・読んでいる・読み終えた、読み終えた日、評価5段階、感想）を登録できる。","状態ごとに切り替えて一覧表示。題名や著者で検索できる。","今年読み終えた冊数と、月ごとの冊数を棒グラフで表示する。","年間の目標冊数を決められ、達成率をバーで表示する。"]},{"id":"19","name":"体重グラフ","g":"life","what":"体重と体調の記録","scene":"毎朝、体重を10秒で入力して、増えたか減ったかをグラフで見たい。","feats":["日付（最初から今日）、体重、ひとことメモを入力できる。同じ日にもう一度入れたら上書きする。","直近30日・90日・全部を切り替えて、折れ線グラフで表示する。","目標の体重を決められ、グラフに目標の線を引く。目標まであと何kgかを大きく表示する。","7日間の平均と、前の7日間の平均との差を表示する。"]},{"id":"20","name":"くじ引き","g":"work","what":"当番決めや席替えに使う、くじ引き・グループ分けのアプリ","scene":"職場や教室で、掃除当番や発表の順番、チーム分けを公平に決めたい。みんなで画面を見ながら使う。","feats":["名前をまとめて貼り付けて登録できる（1行に1人）。","「1人選ぶ」を押すと、名前がぱらぱら切り替わる演出のあとに1人が決まる。一度選ばれた人を次から外すかどうかを選べる。","「順番を決める」で、全員をランダムな順に並べて表示する。","「グループに分ける」で、グループの数を入れると、人数がなるべく同じになるようにランダムに分けて表示する。結果を文章でコピーできる。"]}];
+var CONDS = ["HTMLファイル1つだけで動くようにしてください（デザインと動きの部分も、同じファイルの中に全部書く）。","インターネットにつながっていなくても動くようにしてください。外部のサービスや外部の部品は使わないでください。","入力したデータは、ブラウザの中に保存して、画面を閉じても消えないようにしてください。","バックアップのために、データをファイルに書き出すボタンと、そのファイルを読み込んで元に戻すボタンを付けてください。","スマホでもパソコンでも見やすい画面にしてください。文字は大きめ、ボタンは指で押しやすい大きさで。","画面の文字はすべて日本語にしてください。","「サンプルデータを入れる」ボタンと、「データを全部消す」ボタン（押したら本当に消してよいか確認する）を付けてください。","見た目は、白をベースにした落ち着いたデザインで、色は1〜2色に絞ってください。","説明は省略せず、ファイルの中身を最初から最後まで全部書いてください。","最後に、このファイルの保存のしかたと開き方を、パソコンが苦手な人向けに3行で教えてください。"];
+var WHY = [
+  'ファイルがいくつにも分かれて、どれを開けばいいか分からなくなるのを防ぎます。',
+  '電波のない場所で動かない、入力した内容が外に送られる、を防ぎます。',
+  '画面を閉じたら入力が全部消えていた、を防ぎます。',
+  '機種変更やブラウザの掃除で、データを丸ごと失うのを防ぎます。',
+  'スマホで字が小さすぎる、ボタンが押しにくい、を防ぎます。',
+  'ボタンや注意書きが英語で出てくるのを防ぎます。',
+  '空っぽの画面で使い方が分からない、ためしに入れたデータが消せない、を防ぎます。',
+  '色だらけで見づらい画面になるのを防ぎます。',
+  '「ここは前と同じなので省略」と途中を飛ばされて、動かないファイルになるのを防ぎます。',
+  '受け取ったあと、どう保存してどう開けばいいかで迷うのを防ぎます。'
+];
+var QUICK = [
+  ['検索としぼり込み','検索：ことばを入れて検索でき、分類や期間でしぼり込める。'],
+  ['直す・消す','直す・消す：入力したものは、あとから直す・消すができる。消すときは確認する。'],
+  ['並べ替え','並べ替え：一覧を、日付順・金額順・名前順に並べ替えられる。'],
+  ['月ごとの集計','月ごとの集計：月を切り替えて、その月の件数と合計を大きく表示する。'],
+  ['棒グラフ','グラフ：分類ごとの合計を、多い順に棒グラフで表示する。'],
+  ['6か月の推移','推移：直近6か月の動きを、棒グラフで並べて表示する。'],
+  ['目標と達成率','目標：目標の数字を決められる。達成率をバーで表示し、達成したら色を変える。'],
+  ['期限が近いものを色で知らせる','期限のお知らせ：期限が3日以内のものは黄色、期限を過ぎたものは赤で表示する。'],
+  ['印刷用の画面','印刷：A4の紙1枚にきれいに収まる印刷用の画面を付ける。ボタンや入力欄は印刷しない。'],
+  ['Excelで開けるCSVの書き出し','表で書き出し：一覧を、Excelで開いても文字化けしないCSVファイルで書き出せる。'],
+  ['コピーして貼れる文章にする','文章でコピー：内容を、メールやチャットにそのまま貼れる文章にしてコピーできる。'],
+  ['入力のまちがい防止','まちがい防止：入れ忘れや、ありえない数字（マイナスの金額など）があるときは、保存する前にその場で知らせる。'],
+  ['ひとつ前に戻す','元に戻す：まちがえて消したとき、直前の操作を1回だけ元に戻せる。'],
+  ['文字の大きさ切り替え','文字の大きさ：画面の文字を「ふつう・大きい」で切り替えられる。'],
+  ['かんたんな合言葉','合言葉：開いたときに合言葉を聞く。家族や同僚にうっかり見られない程度の、かんたんなものでよい。']
+];
+var EXTRA_QUICK = [
+  ['色を指定する','色は、紺色を基調にしてください。'],
+  ['印刷はA4で1枚','印刷したとき、A4の紙1枚に収まるようにしてください。'],
+  ['文字をとくに大きく','年配の人も使うので、文字はとくに大きくしてください。'],
+  ['片手で使える','スマホを片手で持ったまま、親指だけで入力できる配置にしてください。'],
+  ['むずかしい言葉を使わない','画面の言葉は、カタカナ語や専門用語を使わず、やさしい言葉にしてください。']
+];
+var FIX_HEAD = '前に作ってもらったアプリを使ってみたら、下の点が気になりました。直したものを、ファイルの中身を最初から最後まで全部書いて出してください。ほかの部分は変えないでください。';
+function v(f, k, ph){ var s = clean(f[k] || ''); return s || '【' + ph + '】'; }
+function q(s){ return s.replace(/^[「『]+|[」』]+$/g, ''); }
+var SYMS = [
+  {id:'white', name:'画面が真っ白', sub:'何も表示されない',
+   fields:[['a','いつ真っ白になりますか','例：ファイルを開いたとき／「保存」を押したあと'],['b','使っている機器とアプリ','例：iPhoneのSafari／WindowsのChrome']],
+   make:function(f){ return v(f,'a','いつ') + '、画面が真っ白になって何も表示されません。使っているのは' + v(f,'b','機器とブラウザ') + 'です。原因を調べて、ちゃんと表示されるように直してください。'; }},
+  {id:'button', name:'ボタンが動かない', sub:'押しても何も起きない',
+   fields:[['a','どのボタンですか','例：保存する'],['b','押したらどうなってほしいですか','例：入力した内容が、下の一覧に足される']],
+   make:function(f){ return '「' + q(v(f,'a','ボタンの名前')) + '」ボタンを押しても、何も起きません。押したら、' + v(f,'b','どうなってほしいか') + 'ようにしてください。'; }},
+  {id:'lost', name:'保存したのに消えた', sub:'開き直したら空っぽ',
+   fields:[['a','何を入力しましたか','例：12月の支出を5件'],['b','何をしたら消えましたか','例：画面を閉じて、もう一度開いたら']],
+   make:function(f){ return v(f,'a','入力したもの') + 'を入力したのに、' + v(f,'b','何をしたら') + '、消えていました。入力したデータが、画面を閉じても消えずに残るように直してください。'; }},
+  {id:'overflow', name:'スマホではみ出す', sub:'横にずれる・切れる',
+   fields:[['a','どの部分がはみ出しますか','例：一覧の表／上のボタンの列'],['b','スマホの機種','例：iPhone 15（分からなければ空欄でOK）',true]],
+   make:function(f){ var b = clean(f.b||''); return 'スマホ' + (b ? '（' + b + '）' : '') + 'で見ると、' + v(f,'a','はみ出す部分') + 'が画面の右にはみ出して、横に動かさないと見えません。横にはみ出さず、画面の幅に収まるようにしてください。'; }},
+  {id:'calc', name:'計算が合わない', sub:'合計や割合がおかしい',
+   fields:[['a','どの数字ですか','例：今月の合計'],['b','何を入れたら、いくつと出ましたか','例：1,000円と2,500円を入れると、3,000円'],['c','正しくはいくつですか','例：3,500円']],
+   make:function(f){ return '「' + q(v(f,'a','どの数字')) + '」の計算が合いません。' + v(f,'b','入れたものと、出た数字') + 'と出ますが、正しくは' + v(f,'c','正しい数字') + 'のはずです。計算のしかたを見直して、正しい数字が出るようにしてください。'; }},
+  {id:'add', name:'機能を足したい', sub:'新しくできることを増やす',
+   fields:[['a','足したい機能','例：一覧を、ことばで検索できるようにする'],['b','画面のどこに置きますか','例：一覧のすぐ上（おまかせなら空欄でOK）',true]],
+   make:function(f){ var b = clean(f.b||''); return '機能を1つ足してください。足したいのは、「' + q(v(f,'a','足したい機能')) + '」です。' + (b ? '置く場所は、' + b + 'にしてください。' : '') + '今ある機能と、保存してあるデータは、そのまま使えるようにしてください。'; }},
+  {id:'look', name:'見た目だけ変えたい', sub:'色・大きさ・並び',
+   fields:[['a','どこを変えますか','例：ボタンの色／一覧の文字'],['b','どう変えますか','例：落ち着いた緑色にする／もう少し大きくする']],
+   make:function(f){ return '見た目だけを変えてください。' + v(f,'a','変えたい場所') + 'を、' + v(f,'b','どう変えるか') + 'ようにしてください。機能と、保存してあるデータには手を加えないでください。'; }},
+  {id:'undo', name:'元に戻したい', sub:'前のほうがよかった',
+   fields:[['a','直前に頼んだ変更','例：一覧を表の形にする'],['b','それでどうなりましたか','例：スマホで字が小さくて読めない']],
+   make:function(f){ return '直前に頼んだ「' + q(v(f,'a','直前に頼んだ変更')) + '」の変更で、' + v(f,'b','どうなったか') + 'ようになってしまいました。この変更だけをやめて、その前の状態に戻してください。'; }},
+  {id:'cut', name:'返事が途中で切れた', sub:'ファイルが最後まで出ない', solo:true,
+   fields:[['a','最後に見えていた部分','例：「function save」のあたり（分からなければ空欄でOK）',true]],
+   make:function(f){ var a = clean(f.a||''); return 'さっきの返事が、途中で切れてしまいました' + (a ? '（最後に見えていたのは、' + a + 'です）' : '') + '。続きからではなく、ファイルの中身を最初から最後まで全部、もう一度書いて出してください。内容は変えないでください。もし長すぎて一度に書ききれないときは、説明の文章をなくして、ファイルの中身だけを出してください。'; }}
+];
+var SYM = {}; SYMS.forEach(function(s){ SYM[s.id] = s; });
+
+var KEY = 'iraibun-maker-v1';
+var $ = function(id){ return document.getElementById(id); };
+function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]; }); }
+function clean(s){ return String(s).replace(/\s*\n+\s*/g, ' ').trim(); }
+
+function blank(){
+  return { tab:'make', preset:'', what:'', who:'', when:'', pain:'', scene:'', feats:['',''],
+           conds:CONDS.map(function(){ return true; }), extra:[], fix:[{sym:'', f:{}}] };
+}
+var S = blank();
+function load(){
+  try{
+    var raw = localStorage.getItem(KEY); if(!raw) return;
+    var d = JSON.parse(raw); if(!d || typeof d !== 'object') return;
+    var b = blank();
+    ['tab','preset','what','who','when','pain','scene'].forEach(function(k){ if(typeof d[k] === 'string') b[k] = d[k]; });
+    if(Array.isArray(d.feats)) b.feats = d.feats.filter(function(x){ return typeof x === 'string'; });
+    if(Array.isArray(d.conds) && d.conds.length === CONDS.length) b.conds = d.conds.map(Boolean);
+    if(Array.isArray(d.extra)) b.extra = d.extra.filter(function(x){ return typeof x === 'string'; });
+    if(Array.isArray(d.fix) && d.fix.length) b.fix = d.fix.filter(function(x){ return x && typeof x === 'object'; }).map(function(x){
+      var f = {}; if(x.f && typeof x.f === 'object') Object.keys(x.f).forEach(function(k){ if(typeof x.f[k] === 'string') f[k] = x.f[k]; });
+      return {sym: SYM[x.sym] ? x.sym : '', f:f}; });
+    if(!b.fix.length) b.fix = [{sym:'', f:{}}];
+    if(b.tab !== 'fix') b.tab = 'make';
+    S = b;
+  }catch(e){}
+}
+var saveT = 0;
+function persist(){ clearTimeout(saveT); saveT = setTimeout(function(){ try{ localStorage.setItem(KEY, JSON.stringify(S)); }catch(e){} }, 150); }
+
+/* ---------- 文を組み立てる ---------- */
+function stripEnd(s){ return clean(s).replace(/[。．.、，,\s]+$/, ''); }
+function composeScene(){
+  var who = stripEnd(S.who).replace(/(が|は)$/, ''), when = stripEnd(S.when), pain = stripEnd(S.pain).replace(/こと$/, '');
+  var out = '';
+  if(who) out += who + 'が使います。';
+  if(when) out += '使うのは、' + when + 'です。';
+  if(pain) out += 'いま困っているのは、' + pain + 'ことです。';
+  return out;
+}
+function featLines(){ return S.feats.map(clean).filter(Boolean); }
+function condLines(){
+  var a = []; CONDS.forEach(function(c, i){ if(S.conds[i]) a.push(c); });
+  S.extra.map(clean).filter(Boolean).forEach(function(x){ a.push(x); });
+  return a;
+}
+function makePrompt(){
+  var fl = featLines(); if(!fl.length) fl = PH.feats;
+  var t = HEAD + '\n\n# 作るもの\n' + (clean(S.what) || PH.what) +
+    '\n\n# 使う場面\n' + (clean(S.scene) || PH.scene) +
+    '\n\n# ほしい機能\n' + fl.map(function(x, i){ return (i + 1) + '. ' + x; }).join('\n');
+  var cl = condLines();
+  if(cl.length) t += '\n\n# 守ってほしい条件\n' + cl.map(function(x){ return '- ' + x; }).join('\n');
+  return t + '\n';
+}
+function fixSolo(){ for(var i = 0; i < S.fix.length; i++){ if(S.fix[i].sym === 'cut') return S.fix[i]; } return null; }
+function makeFix(){
+  var solo = fixSolo(); if(solo) return SYM.cut.make(solo.f) + '\n';
+  var items = S.fix.filter(function(x){ return x.sym; });
+  if(!items.length) return FIX_HEAD + '\n\n1. 【上で「気になる点」をえらんでください】\n';
+  return FIX_HEAD + '\n\n' + items.map(function(x, i){ return (i + 1) + '. ' + SYM[x.sym].make(x.f); }).join('\n') + '\n';
+}
+function current(){ return S.tab === 'fix' ? makeFix() : makePrompt(); }
+function makeNotes(){
+  var n = [];
+  if(S.tab === 'fix'){
+    var items = S.fix.filter(function(x){ return x.sym; });
+    if(!items.length) n.push('まず、左の「気になる点」を1つえらんでください。');
+    else if(/【/.test(makeFix())) n.push('【　】のところがまだ空いています。埋めてから送ると、1回で直りやすくなります。');
+    if(!fixSolo() && items.length > 3) n.push('一度に頼むのは3つまでがおすすめです。残りは、直ったのを確かめてから次の回で頼みましょう。');
+    if(fixSolo() && S.fix.length > 1) n.push('返事が途中で切れたときは、まずこの文だけを送ります。ほかの点は、全部出てから頼みましょう。');
+    return n;
+  }
+  var fc = featLines().length;
+  if(!clean(S.what)) n.push('「作るもの」が空です。ひとことで書くと、AIが全体をつかみやすくなります。');
+  if(!clean(S.scene)) n.push('「使う場面」が空です。だれが・いつ・何に困っているかを書くと、的外れな画面になりにくくなります。');
+  if(fc < 2) n.push('機能が' + fc + '個しかありません。2個以上書くと、ほしいものが正しく伝わります。');
+  if(fc > 10) n.push('機能が' + fc + '個あります。多すぎると途中で切れたり、動かない部分が出やすくなります。まず大事な5〜6個だけで作ってもらい、動いたら残りを「直し・追加を頼む」で足すのがおすすめです。');
+  if(!condLines().length) n.push('条件がすべて外れています。迷ったら、全部チェックのままがおすすめです。');
+  else if(!S.conds[0] || !S.conds[1] || !S.conds[8]) n.push('「1つのファイルで動く」「ネットなしで動く」「全部書く」の3つは、外すと受け取ったあとに困りやすい条件です。');
+  return n;
+}
+
+/* ---------- 画面を描く ---------- */
+function renderPreview(flash){
+  var text = current();
+  var html = text.split('\n').map(function(line){
+    var h = esc(line).replace(/【[^】]*】/g, function(m){ return '<span class="ph">' + m + '</span>'; });
+    if(/^# /.test(line)) return '<span class="hd">' + h + '</span>';
+    if(flash && line === flash) return '<span class="fl">' + h + '</span>';
+    return h;
+  }).join('\n');
+  var pv = $('preview'); pv.innerHTML = html;
+  var n = Array.from(text.replace(/\n+$/, '')).length;
+  var label = n.toLocaleString('ja-JP') + '文字';
+  $('cnt').textContent = label; $('cnt2').textContent = label;
+  var notes = makeNotes();
+  $('notes').innerHTML = notes.length ? notes.map(function(x){ return '<div class="note">' + esc(x) + '</div>'; }).join('')
+    : '<div class="note ok">' + (S.tab === 'fix' ? 'このまま貼れます。前と同じチャットの続きに送ってください。' : 'このまま貼れます。足りないところは見つかりませんでした。') + '</div>';
+  if(flash){
+    var el = pv.querySelector('.fl');
+    if(el){ var top = el.offsetTop - pv.offsetTop; pv.scrollTop = Math.max(0, top - pv.clientHeight / 2 + el.offsetHeight / 2); }
+  }
+}
+function grow(ta){ ta.style.height = 'auto'; ta.style.height = Math.max(46, ta.scrollHeight + 3) + 'px'; }
+function growAll(){ document.querySelectorAll('textarea.ta').forEach(function(t){ if(t.offsetParent) grow(t); }); }
+
+function renderPresets(){
+  var groups = [['仕事・お店', 'work'], ['暮らし', 'life']];
+  $('presetBox').innerHTML = groups.map(function(g){
+    return '<div class="grp">' + g[0] + '</div><div class="presets">' + PRESETS.filter(function(p){ return p.g === g[1]; }).map(function(p){
+      return '<button type="button" class="pre" data-preset="' + p.id + '" aria-pressed="false"><span class="no">' + p.id + '</span>' + esc(p.name) + '</button>';
+    }).join('') + '</div>';
+  }).join('');
+}
+function markPreset(){
+  document.querySelectorAll('.pre').forEach(function(b){ b.setAttribute('aria-pressed', String(b.getAttribute('data-preset') === S.preset)); });
+  var p = presetOf(S.preset), m = $('pickedMsg');
+  if(p){ m.hidden = false; m.textContent = '「' + p.name + '」の見本を入れました。このままコピーしても使えます。自分の使い方に合わせて、下の文を書きかえるとさらに良くなります。'; }
+  else m.hidden = true;
+}
+function presetOf(id){ for(var i = 0; i < PRESETS.length; i++){ if(PRESETS[i].id === id) return PRESETS[i]; } return null; }
+function svgI(d){ return '<svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="' + d + '" fill="none" stroke="#14171C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'; }
+function renderFeats(focusIdx){
+  var n = S.feats.length;
+  $('featList').innerHTML = S.feats.map(function(f, i){
+    return '<li class="feat"><span class="fno">' + (i + 1) + '</span>' +
+      '<textarea class="ta" rows="1" data-i="' + i + '" aria-label="機能' + (i + 1) + '" placeholder="' + (i === 0 ? '例：入力：日付、金額、分類、メモ' : i === 1 ? '例：一覧：月ごとに切り替えて、新しい順に表示' : '例：集計：その月の合計を大きく表示') + '">' + esc(f) + '</textarea>' +
+      '<span class="fbtns">' +
+      '<button type="button" class="ib" data-act="up" data-i="' + i + '" aria-label="機能' + (i + 1) + 'を上へ" title="上へ"' + (i === 0 ? ' disabled' : '') + '>' + svgI('M9 14V4M4.5 8.5L9 4l4.5 4.5') + '</button>' +
+      '<button type="button" class="ib" data-act="down" data-i="' + i + '" aria-label="機能' + (i + 1) + 'を下へ" title="下へ"' + (i === n - 1 ? ' disabled' : '') + '>' + svgI('M9 4v10M4.5 9.5L9 14l4.5-4.5') + '</button>' +
+      '<button type="button" class="ib" data-act="del" data-i="' + i + '" aria-label="機能' + (i + 1) + 'を消す" title="消す">' + svgI('M5 5l8 8M13 5l-8 8') + '</button>' +
+      '</span></li>';
+  }).join('');
+  growAll();
+  if(focusIdx != null){ var t = $('featList').querySelector('textarea[data-i="' + focusIdx + '"]'); if(t) t.focus(); }
+  markQuick();
+}
+function renderQuick(){
+  $('quickBox').innerHTML = QUICK.map(function(x, i){ return '<button type="button" class="chip" data-q="' + i + '" aria-pressed="false"><span class="pl">＋</span>' + esc(x[0]) + '</button>'; }).join('');
+  $('extraQuick').innerHTML = EXTRA_QUICK.map(function(x, i){ return '<button type="button" class="chip" data-x="' + i + '" aria-pressed="false"><span class="pl">＋</span>' + esc(x[0]) + '</button>'; }).join('');
+}
+function markQuick(){
+  document.querySelectorAll('#quickBox .chip').forEach(function(b){
+    var on = S.feats.indexOf(QUICK[+b.getAttribute('data-q')][1]) >= 0;
+    b.setAttribute('aria-pressed', String(on)); b.firstChild.textContent = on ? '✓' : '＋';
+  });
+  document.querySelectorAll('#extraQuick .chip').forEach(function(b){
+    var on = S.extra.indexOf(EXTRA_QUICK[+b.getAttribute('data-x')][1]) >= 0;
+    b.setAttribute('aria-pressed', String(on)); b.firstChild.textContent = on ? '✓' : '＋';
+  });
+}
+function condTitle(c){
+  var t = ['HTMLファイル1つだけで動く','インターネットなしで動く','閉じてもデータが消えない','バックアップの書き出し・読み込み','スマホでもパソコンでも見やすい','画面はすべて日本語','サンプルデータと「全部消す」ボタン','白ベースで、色は1〜2色','省略せずに全部書いてもらう','保存のしかた・開き方を教えてもらう'];
+  return t[c];
+}
+function renderConds(){
+  $('condBox').innerHTML = CONDS.map(function(c, i){
+    return '<label class="cond' + (S.conds[i] ? '' : ' off') + '" title="' + esc(c) + '"><input type="checkbox" data-c="' + i + '"' + (S.conds[i] ? ' checked' : '') + '>' +
+      '<span class="box"><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>' +
+      '<span><b>' + esc(condTitle(i)) + '</b><span class="why">' + esc(WHY[i]) + '</span></span></label>';
+  }).join('');
+}
+function renderExtra(focusIdx){
+  $('extraBox').innerHTML = S.extra.map(function(x, i){
+    return '<div class="xrow"><input class="inp" type="text" data-e="' + i + '" aria-label="自分の条件' + (i + 1) + '" autocomplete="off" placeholder="例：色は、紺色を基調にしてください。" value="' + esc(x) + '">' +
+      '<button type="button" class="ib" data-edel="' + i + '" aria-label="自分の条件' + (i + 1) + 'を消す" title="消す">' + svgI('M5 5l8 8M13 5l-8 8') + '</button></div>';
+  }).join('');
+  if(focusIdx != null){ var t = $('extraBox').querySelector('input[data-e="' + focusIdx + '"]'); if(t) t.focus(); }
+  markQuick();
+}
+function renderFix(focus){
+  var solo = fixSolo();
+  $('fixBox').innerHTML = S.fix.map(function(it, i){
+    var s = SYM[it.sym];
+    var head = '<div class="fix-h"><strong><span class="fn">' + (i + 1) + '</span>' + (s ? esc(s.name) : '気になる点をえらぶ') + '</strong><span>' +
+      (s ? '<button type="button" class="lk" data-fre="' + i + '">えらび直す</button> ' : '') +
+      (S.fix.length > 1 ? '<button type="button" class="lk" data-fdel="' + i + '" aria-label="気になる点' + (i + 1) + 'を消す">消す</button>' : '') + '</span></div>';
+    var body;
+    if(!s){
+      body = '<div class="syms">' + SYMS.map(function(y){ return '<button type="button" class="sym" data-fi="' + i + '" data-sym="' + y.id + '">' + esc(y.name) + '<small>' + esc(y.sub) + '</small></button>'; }).join('') + '</div>';
+    }else{
+      body = s.fields.map(function(fd){
+        return '<label class="lab" for="fx' + i + fd[0] + '">' + esc(fd[1]) + (fd[3] ? '<small>空欄でもOK</small>' : '') + '</label>' +
+          '<input class="inp" type="text" autocomplete="off" id="fx' + i + fd[0] + '" data-fi="' + i + '" data-fk="' + fd[0] + '" placeholder="' + esc(fd[2]) + '" value="' + esc(it.f[fd[0]] || '') + '">';
+      }).join('');
+    }
+    return '<div class="fix">' + head + body + '</div>';
+  }).join('');
+  $('btnAddFix').hidden = !!solo;
+  if(focus){ var t = $(focus); if(t) t.focus(); }
+}
+function renderTab(){
+  var fix = S.tab === 'fix';
+  $('tabMake').setAttribute('aria-selected', String(!fix)); $('tabFix').setAttribute('aria-selected', String(fix));
+  $('paneMake').hidden = fix; $('paneFix').hidden = !fix;
+  $('outTitle').textContent = fix ? 'できあがった「直し」の依頼文' : 'できあがった依頼文';
+  $('nextMsg').textContent = fix ? 'アプリを作ってもらったのと同じチャットの続きに、貼り付けて送ってください。' : 'コピーしたら、Claude などのAIのチャット欄に貼り付けて送るだけです。';
+  if(!fix) growAll();
+}
+function fillInputs(){
+  $('what').value = S.what; $('who').value = S.who; $('when').value = S.when; $('pain').value = S.pain; $('scene').value = S.scene;
+}
+function renderAll(){
+  fillInputs(); markPreset(); renderFeats(); renderConds(); renderExtra(); renderFix(); renderTab(); renderPreview();
+}
+
+/* ---------- 操作 ---------- */
+function changed(flash){ renderPreview(flash); persist(); }
+function isDirty(){
+  var p = presetOf(S.preset), b = blank();
+  var base = p ? {what:p.what, scene:p.scene, feats:p.feats} : {what:'', scene:'', feats:[]};
+  var feats = p ? S.feats : featLines();
+  return S.what !== base.what || S.scene !== base.scene || feats.join('\n') !== base.feats.join('\n') || !!(S.who || S.when || S.pain);
+}
+function applyPreset(id){
+  var p = presetOf(id);
+  S.preset = p ? p.id : ''; S.who = S.when = S.pain = '';
+  if(p){ S.what = p.what; S.scene = p.scene; S.feats = p.feats.slice(); }
+  else { S.what = ''; S.scene = ''; S.feats = ['', '']; }
+  fillInputs(); markPreset(); renderFeats(); $('preview').scrollTop = 0; changed();
+}
+var dlgCb = null;
+function ask(title, text, yes, cb){
+  $('dlgT').textContent = title; $('dlgP').textContent = text; $('dlgYes').textContent = yes; dlgCb = cb; $('veil').hidden = false; $('dlgNo').focus();
+}
+function closeDlg(ok){ $('veil').hidden = true; var cb = dlgCb; dlgCb = null; if(ok && cb) cb(); }
+$('dlgNo').addEventListener('click', function(){ closeDlg(false); });
+$('dlgYes').addEventListener('click', function(){ closeDlg(true); });
+$('veil').addEventListener('click', function(e){ if(e.target === $('veil')) closeDlg(false); });
+document.addEventListener('keydown', function(e){ if(e.key === 'Escape' && !$('veil').hidden) closeDlg(false); });
+
+document.addEventListener('click', function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  if(b.classList.contains('pre')){
+    var id = b.getAttribute('data-preset');
+    if(id === S.preset && !isDirty()) return;
+    if(isDirty()) ask('いまの内容を置きかえますか？', '書いた内容は、えらんだ見本の文に入れかわります。', '置きかえる', function(){ applyPreset(id); });
+    else applyPreset(id);
+    return;
+  }
+  var act = b.getAttribute('data-act');
+  if(act){
+    var i = +b.getAttribute('data-i');
+    if(act === 'del'){ S.feats.splice(i, 1); renderFeats(); changed(); }
+    else{
+      var j = act === 'up' ? i - 1 : i + 1; if(j < 0 || j >= S.feats.length) return;
+      var t = S.feats[i]; S.feats[i] = S.feats[j]; S.feats[j] = t;
+      renderFeats(); changed(clean(S.feats[j]) ? (featLines().indexOf(clean(S.feats[j])) + 1) + '. ' + clean(S.feats[j]) : null);
+      var nb = $('featList').querySelector('button[data-act="' + act + '"][data-i="' + j + '"]'); if(nb && !nb.disabled) nb.focus();
+    }
+    return;
+  }
+  if(b.hasAttribute('data-q')){
+    var line = QUICK[+b.getAttribute('data-q')][1], at = S.feats.indexOf(line), y0 = b.getBoundingClientRect().top;
+    if(at >= 0){ S.feats.splice(at, 1); renderFeats(); changed(); }
+    else{
+      S.feats = S.feats.filter(function(x){ return clean(x); });
+      S.feats.push(line); renderFeats();
+      changed(featLines().length + '. ' + line);
+    }
+    /* 押したボタンが指の下から逃げないように、ずれた分だけ画面を送る */
+    var dy = b.getBoundingClientRect().top - y0; if(dy) window.scrollBy(0, dy);
+    return;
+  }
+  if(b.hasAttribute('data-x')){
+    var xl = EXTRA_QUICK[+b.getAttribute('data-x')][1], xa = S.extra.indexOf(xl);
+    if(xa >= 0){ S.extra.splice(xa, 1); renderExtra(); changed(); }
+    else{ S.extra = S.extra.filter(clean); S.extra.push(xl); renderExtra(); changed('- ' + xl); }
+    return;
+  }
+  if(b.hasAttribute('data-edel')){ S.extra.splice(+b.getAttribute('data-edel'), 1); renderExtra(); changed(); return; }
+  if(b.hasAttribute('data-sym')){
+    var fi = +b.getAttribute('data-fi'); S.fix[fi] = {sym:b.getAttribute('data-sym'), f:{}};
+    renderFix('fx' + fi + SYM[S.fix[fi].sym].fields[0][0]); changed(); return;
+  }
+  if(b.hasAttribute('data-fre')){ S.fix[+b.getAttribute('data-fre')].sym = ''; renderFix(); changed(); return; }
+  if(b.hasAttribute('data-fdel')){ S.fix.splice(+b.getAttribute('data-fdel'), 1); if(!S.fix.length) S.fix = [{sym:'', f:{}}]; renderFix(); changed(); return; }
+});
+$('btnAddFeat').addEventListener('click', function(){ S.feats.push(''); renderFeats(S.feats.length - 1); changed(); });
+$('btnAddExtra').addEventListener('click', function(){ S.extra.push(''); renderExtra(S.extra.length - 1); changed(); });
+$('btnAddFix').addEventListener('click', function(){ S.fix.push({sym:'', f:{}}); renderFix(); changed(); });
+$('tabMake').addEventListener('click', function(){ S.tab = 'make'; renderTab(); $('preview').scrollTop = 0; changed(); });
+$('tabFix').addEventListener('click', function(){ S.tab = 'fix'; renderTab(); $('preview').scrollTop = 0; changed(); });
+$('btnReset').addEventListener('click', function(){
+  ask('最初からやり直しますか？', '書いた内容と下書きを、すべて消して最初の状態に戻します。', '消してやり直す', function(){
+    var tab = S.tab; S = blank(); S.tab = tab; renderAll(); persist(); window.scrollTo(0, 0); toast('最初の状態に戻しました');
+  });
+});
+
+document.addEventListener('input', function(e){
+  var t = e.target;
+  if(t.id === 'what'){ S.what = t.value; changed(); }
+  else if(t.id === 'who' || t.id === 'when' || t.id === 'pain'){
+    S[t.id] = t.value; S.scene = composeScene(); $('scene').value = S.scene; grow($('scene')); changed();
+  }
+  else if(t.id === 'scene'){ S.scene = t.value; grow(t); changed(); }
+  else if(t.hasAttribute('data-i')){ S.feats[+t.getAttribute('data-i')] = t.value; grow(t); markQuick(); changed(); }
+  else if(t.hasAttribute('data-e')){ S.extra[+t.getAttribute('data-e')] = t.value; markQuick(); changed(); }
+  else if(t.hasAttribute('data-fk')){ S.fix[+t.getAttribute('data-fi')].f[t.getAttribute('data-fk')] = t.value; changed(); }
+});
+document.addEventListener('change', function(e){
+  var t = e.target;
+  if(t.hasAttribute('data-c')){ var i = +t.getAttribute('data-c'); S.conds[i] = t.checked; t.closest('.cond').classList.toggle('off', !t.checked); changed(); }
+});
+document.addEventListener('keydown', function(e){
+  if(e.key === 'Enter' && !e.isComposing && e.target.matches && e.target.matches('#featList textarea')){
+    e.preventDefault(); var i = +e.target.getAttribute('data-i'); S.feats.splice(i + 1, 0, ''); renderFeats(i + 1); changed();
+  }
+});
+
+/* ---------- コピー・保存 ---------- */
+var toastT = 0;
+function toast(msg){ var t = $('toast'); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(function(){ t.classList.remove('on'); }, 2600); }
+function fallbackCopy(text){
+  var ta = document.createElement('textarea'); ta.value = text; ta.className = 'fallback'; ta.setAttribute('readonly', '');
+  document.body.appendChild(ta); ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+  var ok = false; try{ ok = document.execCommand('copy'); }catch(e){}
+  document.body.removeChild(ta); return ok;
+}
+var copyT = 0;
+function copied(ok){
+  if(ok){
+    ['copyLabel', 'copyLabel2'].forEach(function(id){ $(id).textContent = 'コピーしました'; });
+    $('btnCopy').classList.add('done'); $('btnCopy2').classList.add('done');
+    toast('コピーしました。AIのチャット欄に貼り付けてください');
+    clearTimeout(copyT); copyT = setTimeout(function(){
+      ['copyLabel', 'copyLabel2'].forEach(function(id){ $(id).textContent = '依頼文をコピーする'; });
+      $('btnCopy').classList.remove('done'); $('btnCopy2').classList.remove('done');
+    }, 2200);
+  }else{
+    var pv = $('preview'), r = document.createRange(); r.selectNodeContents(pv);
+    var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+    pv.scrollIntoView({block:'center'});
+    toast('自動でコピーできませんでした。文をえらんだので、長押し（または右クリック）でコピーしてください');
+  }
+}
+function doCopy(){
+  var text = current();
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){ copied(true); }, function(){ copied(fallbackCopy(text)); });
+  }else copied(fallbackCopy(text));
+}
+$('btnCopy').addEventListener('click', doCopy);
+$('btnCopy2').addEventListener('click', doCopy);
+$('btnSee').addEventListener('click', function(){ $('side').scrollIntoView({behavior:'smooth', block:'start'}); });
+$('btnSave').addEventListener('click', function(){
+  var name;
+  if(S.tab === 'fix') name = '直しの依頼文';
+  else{ var p = presetOf(S.preset); name = '依頼文_' + ((p ? p.name : clean(S.what)) || 'アプリ').replace(/[\\\/:*?"<>|\s]+/g, '').slice(0, 24); }
+  var blob = new Blob([current()], {type:'text/plain;charset=utf-8'});
+  var url = URL.createObjectURL(blob), a = document.createElement('a');
+  a.href = url; a.download = name + '.txt'; document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(url); }, 2000);
+  toast('「' + name + '.txt」を保存しました');
+});
+
+/* ---------- 起動 ---------- */
+load(); renderPresets(); renderQuick(); renderAll();
+window.addEventListener('resize', growAll);
+})();
+</script>
+</body>
+</html>

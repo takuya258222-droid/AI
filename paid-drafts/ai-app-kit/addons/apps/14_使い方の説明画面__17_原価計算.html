@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>メニュー原価計算</title>
+<style>
+:root{--main:#2f6f73;--warn:#c0392b;--line:#dfe5e5;--pale:#eef4f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:#222;background:#fff}
+header{border-bottom:3px solid var(--main);padding:14px 16px}
+header h1{margin:0 auto;max-width:860px;font-size:22px;color:var(--main)}
+main{max-width:860px;margin:0 auto;padding:4px 14px 60px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+h2{font-size:19px;margin:0 0 12px;color:var(--main)}
+h3{font-size:17px;margin:18px 0 8px}
+label{display:block;font-size:15px;color:#555;margin-bottom:4px}
+input,select{width:100%;min-width:0;font-size:17px;padding:10px 12px;border:1px solid #b9c4c4;border-radius:8px;background:#fff;color:#222;font-family:inherit;min-height:48px}
+button{font-size:17px;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;font-family:inherit}
+button.primary{background:var(--main);color:#fff;font-weight:bold}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button.small{padding:6px 12px;font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.note{font-size:15px;color:#666;margin:8px 0 0}
+ul.list{list-style:none;margin:12px 0 0;padding:0}
+ul.list li{display:flex;flex-wrap:wrap;align-items:center;gap:8px;border-top:1px solid var(--line);padding:10px 0}
+ul.list .nm{font-weight:bold;flex:1 1 140px}
+ul.list .inf{flex:2 1 200px;font-size:15px;color:#444}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.chips button.on{background:var(--main);color:#fff;font-weight:bold}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1.4fr) minmax(70px,auto) 48px;gap:8px;align-items:center;border-top:1px solid var(--line);padding:8px 0}
+.row .qty{display:flex;align-items:center;gap:6px}
+.row .qty span{font-size:15px;color:#555;white-space:nowrap}
+.row .rCost{text-align:right;font-weight:bold;white-space:nowrap}
+.row .rDel{padding:0;font-size:20px}
+@media(max-width:520px){
+  .row{grid-template-columns:minmax(0,1fr) 48px}
+  .row select{grid-column:1/2}
+  .row .rDel{grid-column:2/3;grid-row:1/2}
+  .row .qty{grid-column:1/2}
+  .row .rCost{grid-column:2/3;font-size:15px}
+}
+.result{background:var(--pale);border-radius:10px;padding:14px;margin-top:14px}
+.result .line{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:4px 0}
+.result .big{font-size:24px;font-weight:bold;color:var(--main)}
+.result .big.over{color:var(--warn)}
+.over{color:var(--warn);font-weight:bold}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:16px;white-space:nowrap}
+th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:right}
+th{background:var(--pale);font-size:14px}
+td.l,th.l{text-align:left}
+tbody tr{cursor:pointer}
+header .in{max-width:860px;margin:0 auto;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header .in h1{margin:0}
+#helpOverlay{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(30,40,40,.5);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow-y:auto;z-index:100}
+#helpDialog{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:640px;margin:auto 0}
+#helpDialog h3{color:var(--main);margin:16px 0 6px}
+#helpDialog p{margin:6px 0}
+#helpDialog ol{margin:6px 0;padding:0;list-style:none}
+#helpDialog ol li{margin:0 0 8px}
+#helpDialog ul{margin:6px 0;padding-left:1.3em}
+#helpDialog ul li{margin-bottom:6px}
+.stepbtn{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:10px 14px}
+.stepbtn .no{flex:none;width:34px;height:34px;border-radius:50%;background:var(--main);color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center}
+.stepbtn .tx{flex:1;min-width:0}
+.stepbtn .tx small{display:block;font-size:15px;color:#555;font-weight:normal}
+.stepbtn .go{flex:none;font-size:15px;white-space:nowrap}
+</style>
+</head>
+<body>
+<header><div class="in"><h1>メニュー原価計算</h1><button type="button" class="small" id="btnHelp">使い方</button></div></header>
+<main>
+
+<section class="card" id="matCard">
+  <h2>1. 材料を登録する</h2>
+  <div class="grid">
+    <div><label for="mtName">材料の名前</label><input type="text" id="mtName" placeholder="例：薄力粉"></div>
+    <div><label for="mtPrice">買った値段（円）</label><input type="number" id="mtPrice" inputmode="decimal" min="0" placeholder="例：298"></div>
+    <div><label for="mtQty">買った量</label><input type="number" id="mtQty" inputmode="decimal" min="0" step="any" placeholder="例：1000"></div>
+    <div><label for="mtUnit">単位</label><input type="text" id="mtUnit" list="units" placeholder="例：g"></div>
+  </div>
+  <datalist id="units"><option value="g"><option value="ml"><option value="個"><option value="枚"><option value="本"><option value="袋"><option value="kg"><option value="L"></datalist>
+  <div class="btns">
+    <button class="primary" id="btnMatSave">材料を登録する</button>
+    <button id="btnMatCancel" style="display:none">やめる</button>
+  </div>
+  <p class="note">例：薄力粉1kgを298円で買ったら、「298円・1000・g」と入れます。メニューで使う量も同じ単位で入れます。</p>
+  <ul class="list" id="matList"></ul>
+</section>
+
+<section class="card">
+  <h2>2. メニューの原価を計算する</h2>
+  <div class="chips" id="menuChips"></div>
+  <div id="editor"></div>
+</section>
+
+<section class="card">
+  <h2>メニューの一覧</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th class="l">メニュー</th><th>1つの材料費</th><th>売値</th><th>原価率</th><th>1つの利益</th></tr></thead>
+      <tbody id="overview"></tbody>
+    </table>
+  </div>
+  <p class="note">原価率が35%を超えると赤い字になります。行を押すとそのメニューを開きます。</p>
+</section>
+
+<section class="card">
+  <h2>データの管理</h2>
+  <div class="btns">
+    <button id="btnExport">データをファイルに書き出す</button>
+    <button id="btnImport">ファイルを読み込んで元に戻す</button>
+    <button id="btnSample">サンプルデータを入れる</button>
+    <button class="danger" id="btnClear">データを全部消す</button>
+  </div>
+  <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+  <p class="note">データはこのブラウザの中に保存されています。ときどき「書き出す」でバックアップを取っておくと安心です。</p>
+</section>
+
+</main>
+
+<div id="helpOverlay" style="display:none">
+  <div id="helpDialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <h2 id="helpTitle">使い方</h2>
+
+    <h3>このアプリでできること</h3>
+    <p>材料の値段と使う量を入れると、メニュー1つあたりの材料費（原価）が出ます。売値を入れると原価率と利益が、原価率の目標を入れると必要な売値がわかります。</p>
+
+    <h3>最初にやる3つの手順</h3>
+    <p class="note" style="margin-top:0">手順を押すと、この窓が閉じて、その作業をする場所まで画面が動きます。</p>
+    <ol>
+      <li><button type="button" class="stepbtn" data-step="1"><span class="no">1</span><span class="tx">材料を登録する<small>名前、買った値段、買った量、単位を入れます。例：薄力粉・298円・1000・g</small></span><span class="go">ここへ ▶</span></button></li>
+      <li><button type="button" class="stepbtn" data-step="2"><span class="no">2</span><span class="tx">メニューを作る<small>「＋ 新しいメニュー」を押し、名前と「できる数」を入れて、使う材料と量を足します。</small></span><span class="go">ここへ ▶</span></button></li>
+      <li><button type="button" class="stepbtn" data-step="3"><span class="no">3</span><span class="tx">売値を入れる<small>「1つの売値」を入れると、原価率と1つあたりの利益が出ます。</small></span><span class="go">ここへ ▶</span></button></li>
+    </ol>
+
+    <h3>つまずきやすいところ</h3>
+    <ul>
+      <li>使う量は、材料を登録したときと<b>同じ単位</b>で入れます（gで登録したら、使う量もg）。</li>
+      <li>「この材料でできる数」を入れ忘れると、全部の材料費が1つ分として計算されます。20枚できるなら 20 と入れます。</li>
+      <li>材料を消すと、その材料を使っているメニューからも、その行が消えます。</li>
+      <li>原価率が35%を超えると、赤い字で知らせます。消費税は計算に入っていません。</li>
+    </ul>
+
+    <h3>データの保存について</h3>
+    <ul>
+      <li>入力した内容は、<b>このブラウザの中にだけ</b>保存されます。ほかのパソコンやスマホ、ほかのブラウザからは見えません。</li>
+      <li>ブラウザの履歴やデータを消すと、いっしょに消えることがあります。ときどき「データの管理」の「データをファイルに書き出す」で、バックアップを取っておいてください。</li>
+    </ul>
+
+    <div class="btns"><button type="button" class="primary" id="btnHelpClose">閉じる</button></div>
+    <p class="note">この説明は、画面の上の「使い方」ボタンで、いつでも開けます。</p>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='genka-keisan-v1';
+var LIMIT=35;
+function $(id){return document.getElementById(id);}
+function def(){return {materials:[],menus:[],current:''};}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function num(v){var n=parseFloat(v);return isFinite(n)&&n>0?n:0;}
+function yen(n){
+  if(!isFinite(n))return '—';
+  var r=Math.round(n*10)/10;
+  return r.toLocaleString('ja-JP')+'円';
+}
+function pct(n){return (Math.round(n*10)/10)+'%';}
+/* 切り上げ（小数の計算のごく小さな誤差で1円多くならないようにする） */
+function ceilSafe(n){return Math.ceil(Math.round(n*1000000)/1000000);}
+function newId(p){return p+Date.now().toString(36)+Math.floor(Math.random()*1e6).toString(36);}
+function pad(n){return String(n).padStart(2,'0');}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function normalize(o){
+  var d=def();
+  if(o&&typeof o==='object'){
+    if(Array.isArray(o.materials))d.materials=o.materials.filter(function(m){return m&&m.id;});
+    if(Array.isArray(o.menus))d.menus=o.menus.filter(function(m){return m&&m.id;});
+    d.menus.forEach(function(m){if(!Array.isArray(m.items))m.items=[];});
+    if(typeof o.current==='string')d.current=o.current;
+  }
+  return d;
+}
+function load(){
+  try{var s=localStorage.getItem(KEY);if(s)return normalize(JSON.parse(s));}catch(e){}
+  return def();
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(data));}
+  catch(e){alert('保存できませんでした。ブラウザの設定（プライベートモードなど）を確認してください。');}
+}
+var data=load();
+var editMatId='';
+var overviewHtml=null;
+
+function mat(id){
+  for(var i=0;i<data.materials.length;i++){if(data.materials[i].id===id)return data.materials[i];}
+  return null;
+}
+function unitPrice(m){return m&&m.qty>0?m.price/m.qty:0;}
+function cur(){
+  for(var i=0;i<data.menus.length;i++){if(data.menus[i].id===data.current)return data.menus[i];}
+  return null;
+}
+function calc(menu){
+  var totalCost=0;
+  menu.items.forEach(function(it){totalCost+=unitPrice(mat(it.mid))*(it.qty||0);});
+  var y=menu.yield>0?menu.yield:1;
+  var one=totalCost/y;
+  var price=menu.price||0;
+  var rate=price>0?one/price*100:null;
+  var profit=price>0?price-one:null;
+  var target=menu.target>0?menu.target:0;
+  var need=target>0?one/(target/100):null;
+  return {total:totalCost,one:one,rate:rate,profit:profit,need:need,yield:y};
+}
+
+/* ---------- 材料 ---------- */
+function renderMaterials(){
+  var h='';
+  data.materials.forEach(function(m){
+    h+='<li><span class="nm">'+esc(m.name)+'</span><span class="inf">'+yen(m.price)+' ／ '+m.qty+esc(m.unit)+'　（1'+esc(m.unit)+'あたり '+(Math.round(unitPrice(m)*100)/100)+'円）</span>'+
+       '<button class="small" data-edit="'+m.id+'">直す</button><button class="small danger" data-del="'+m.id+'">消す</button></li>';
+  });
+  if(!h)h='<li><span class="inf">まだ材料がありません。上のらんから登録してください。</span></li>';
+  $('matList').innerHTML=h;
+}
+function resetMatForm(){
+  editMatId='';
+  $('mtName').value='';$('mtPrice').value='';$('mtQty').value='';$('mtUnit').value='';
+  $('btnMatSave').textContent='材料を登録する';
+  $('btnMatCancel').style.display='none';
+}
+function saveMaterial(){
+  var name=$('mtName').value.trim(),price=num($('mtPrice').value),qty=num($('mtQty').value),unit=$('mtUnit').value.trim();
+  if(!name){alert('材料の名前を入れてください。');return;}
+  if(qty<=0){alert('買った量を入れてください（0より大きい数字）。');return;}
+  if(!unit)unit='個';
+  if(editMatId){
+    var m=mat(editMatId);
+    if(m){m.name=name;m.price=price;m.qty=qty;m.unit=unit;}
+  }else{
+    data.materials.push({id:newId('m'),name:name,price:price,qty:qty,unit:unit});
+  }
+  save();
+  resetMatForm();
+  renderAll();
+}
+function editMaterial(id){
+  var m=mat(id);if(!m)return;
+  editMatId=id;
+  $('mtName').value=m.name;$('mtPrice').value=m.price;$('mtQty').value=m.qty;$('mtUnit').value=m.unit;
+  $('btnMatSave').textContent='変更を保存する';
+  $('btnMatCancel').style.display='';
+  $('matCard').scrollIntoView({behavior:'smooth'});
+}
+function deleteMaterial(id){
+  var m=mat(id);if(!m)return;
+  var used=data.menus.some(function(mn){return mn.items.some(function(it){return it.mid===id;});});
+  var q='「'+m.name+'」を消します。よろしいですか？';
+  if(used)q+='\nこの材料を使っているメニューからも、その行が消えます。';
+  if(!confirm(q))return;
+  data.materials=data.materials.filter(function(x){return x.id!==id;});
+  data.menus.forEach(function(mn){mn.items=mn.items.filter(function(it){return it.mid!==id;});});
+  if(editMatId===id)resetMatForm();
+  save();renderAll();
+}
+
+/* ---------- メニュー ---------- */
+function renderChips(){
+  var h='';
+  data.menus.forEach(function(m){
+    h+='<button data-menu="'+m.id+'"'+(m.id===data.current?' class="on"':'')+'>'+esc(m.name||'（名前なし）')+'</button>';
+  });
+  h+='<button data-new="1">＋ 新しいメニュー</button>';
+  $('menuChips').innerHTML=h;
+}
+function matOptions(sel){
+  var h='';
+  data.materials.forEach(function(m){
+    h+='<option value="'+m.id+'"'+(m.id===sel?' selected':'')+'>'+esc(m.name)+'</option>';
+  });
+  return h;
+}
+function renderEditor(){
+  var m=cur();
+  if(!m){
+    $('editor').innerHTML='<p class="note">「＋ 新しいメニュー」を押して、メニューを作ってください。</p>';
+    return;
+  }
+  var h='<div class="grid">'+
+    '<div><label for="mName">メニューの名前</label><input type="text" id="mName" value="'+esc(m.name)+'" placeholder="例：クッキー"></div>'+
+    '<div><label for="mYield">この材料でできる数（個・人分）</label><input type="number" id="mYield" inputmode="decimal" min="0" step="any" value="'+(m.yield||1)+'"></div>'+
+    '</div>'+
+    '<h3>使う材料と量</h3><div id="rows">';
+  m.items.forEach(function(it,i){
+    h+='<div class="row" data-i="'+i+'">'+
+       '<select class="rMat" aria-label="材料">'+matOptions(it.mid)+'</select>'+
+       '<div class="qty"><input class="rQty" type="number" inputmode="decimal" min="0" step="any" value="'+(it.qty||'')+'" placeholder="使う量" aria-label="使う量"><span class="rUnit"></span></div>'+
+       '<div class="rCost"></div>'+
+       '<button class="rDel danger" aria-label="この行を消す">×</button>'+
+       '</div>';
+  });
+  h+='</div>';
+  if(!m.items.length)h+='<p class="note">まだ材料の行がありません。</p>';
+  h+='<div class="btns"><button id="btnAddRow">＋ 材料の行を足す</button></div>'+
+     '<div class="result">'+
+     '<div class="line"><span>材料費の合計</span><b id="oTotal"></b></div>'+
+     '<div class="line"><span>1つあたりの材料費</span><span class="big" id="oOne"></span></div>'+
+     '</div>'+
+     '<h3>売値から原価率を見る</h3>'+
+     '<div class="grid"><div><label for="mPrice">1つの売値（円）</label><input type="number" id="mPrice" inputmode="decimal" min="0" step="any" value="'+(m.price||'')+'" placeholder="例：480"></div></div>'+
+     '<div class="result">'+
+     '<div class="line"><span>原価率（材料費÷売値）</span><span class="big" id="oRate"></span></div>'+
+     '<div class="line"><span>1つあたりの利益</span><span class="big" id="oProfit"></span></div>'+
+     '<div id="oWarn" class="over"></div>'+
+     '</div>'+
+     '<h3>原価率から売値を決める</h3>'+
+     '<div class="grid"><div><label for="mTarget">原価率を何%にしたい？</label><input type="number" id="mTarget" inputmode="decimal" min="0" max="100" step="any" value="'+(m.target||'')+'" placeholder="例：30"></div></div>'+
+     '<div class="result">'+
+     '<div class="line"><span>必要な売値</span><span class="big" id="oNeed"></span></div>'+
+     '<div class="note" id="oNeedNote"></div>'+
+     '</div>'+
+     '<div class="btns"><button class="danger" id="btnDelMenu">このメニューを消す</button></div>';
+  $('editor').innerHTML=h;
+  updateCalc();
+}
+function updateCalc(){
+  var m=cur();if(!m)return;
+  var rows=$('editor').querySelectorAll('.row');
+  for(var i=0;i<rows.length;i++){
+    var it=m.items[i];if(!it)continue;
+    var mt=mat(it.mid);
+    rows[i].querySelector('.rUnit').textContent=mt?mt.unit:'';
+    rows[i].querySelector('.rCost').textContent=yen(unitPrice(mt)*(it.qty||0));
+  }
+  var c=calc(m);
+  $('oTotal').textContent=yen(c.total);
+  $('oOne').textContent=yen(c.one)+(c.yield!==1?'（'+c.yield+'で割った額）':'');
+  if(c.rate===null){
+    $('oRate').textContent='—';$('oRate').className='big';
+    $('oProfit').textContent='—';$('oProfit').className='big';
+    $('oWarn').textContent='';
+  }else{
+    var over=c.rate>LIMIT;
+    $('oRate').textContent=pct(c.rate);
+    $('oRate').className='big'+(over?' over':'');
+    $('oProfit').textContent=yen(c.profit);
+    $('oProfit').className='big'+(c.profit<0?' over':'');
+    $('oWarn').textContent=over?'原価率が'+LIMIT+'%を超えています。売値を上げるか、材料を見直しましょう。':'';
+  }
+  if(m.target>100){
+    $('oNeed').textContent='—';
+    $('oNeedNote').textContent='原価率は100以下の数字を入れてください（いま '+m.target+' が入っています）。';
+    $('oNeedNote').className='note over';
+  }else if(c.need===null){
+    $('oNeed').textContent='—';
+    $('oNeedNote').textContent='目標の原価率を入れると、必要な売値が出ます。';
+    $('oNeedNote').className='note';
+  }else{
+    $('oNeed').textContent=yen(ceilSafe(c.need));
+    $('oNeedNote').textContent='10円単位に切り上げると '+yen(ceilSafe(c.need/10)*10)+' です。（消費税は入っていません）';
+    $('oNeedNote').className='note';
+  }
+  renderOverview();
+}
+function renderOverview(){
+  var h='';
+  data.menus.forEach(function(m){
+    var c=calc(m);
+    var over=c.rate!==null&&c.rate>LIMIT;
+    h+='<tr data-menu="'+m.id+'"><td class="l">'+esc(m.name||'（名前なし）')+'</td><td>'+yen(c.one)+'</td><td>'+(m.price>0?yen(m.price):'—')+'</td><td'+(over?' class="over"':'')+'>'+(c.rate===null?'—':pct(c.rate))+'</td><td>'+(c.profit===null?'—':yen(c.profit))+'</td></tr>';
+  });
+  if(!h)h='<tr><td class="l" colspan="5">まだメニューがありません。</td></tr>';
+  /* 中身が同じときは作り直さない（作り直すと、ちょうど押そうとしていた行の1回目の押しが効かなくなるため） */
+  if(h===overviewHtml)return;
+  overviewHtml=h;
+  $('overview').innerHTML=h;
+}
+function addMenu(){
+  var m={id:newId('n'),name:'新しいメニュー',yield:1,price:0,target:30,items:[]};
+  data.menus.push(m);
+  data.current=m.id;
+  save();renderChips();renderEditor();
+  var el=$('mName');if(el){el.focus();el.select();}
+}
+function onEditorInput(e){
+  var m=cur();if(!m)return;
+  var t=e.target;
+  if(t.id==='mName'){m.name=t.value;renderChips();}
+  else if(t.id==='mYield'){m.yield=num(t.value);}
+  else if(t.id==='mPrice'){m.price=num(t.value);}
+  else if(t.id==='mTarget'){m.target=num(t.value);}
+  else if(t.classList.contains('rMat')||t.classList.contains('rQty')){
+    var row=t.parentNode;
+    while(row&&!row.classList.contains('row'))row=row.parentNode;
+    if(!row)return;
+    var it=m.items[Number(row.getAttribute('data-i'))];
+    if(!it)return;
+    if(t.classList.contains('rMat'))it.mid=t.value;else it.qty=num(t.value);
+  }else{return;}
+  save();
+  updateCalc();
+}
+function onEditorClick(e){
+  var m=cur();if(!m)return;
+  var t=e.target;
+  if(t.id==='btnAddRow'){
+    if(!data.materials.length){alert('先に「1. 材料を登録する」で材料を登録してください。');return;}
+    m.items.push({mid:data.materials[0].id,qty:0});
+    save();renderEditor();
+    var qs=$('editor').querySelectorAll('.rQty');
+    if(qs.length)qs[qs.length-1].focus();
+  }else if(t.classList.contains('rDel')){
+    var i=Number(t.parentNode.getAttribute('data-i'));
+    m.items.splice(i,1);
+    save();renderEditor();
+  }else if(t.id==='btnDelMenu'){
+    if(!confirm('メニュー「'+(m.name||'名前なし')+'」を消します。よろしいですか？'))return;
+    data.menus=data.menus.filter(function(x){return x.id!==m.id;});
+    data.current=data.menus.length?data.menus[0].id:'';
+    save();renderAll();
+  }
+}
+function renderAll(){
+  if(!cur()&&data.menus.length)data.current=data.menus[0].id;
+  renderMaterials();renderChips();renderEditor();renderOverview();
+}
+
+/* ---------- データの管理 ---------- */
+function exportData(){
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  var url=URL.createObjectURL(blob);
+  a.href=url;
+  a.download='原価計算_バックアップ_'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+}
+function importData(file){
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var o=JSON.parse(fr.result);
+      if(!o||!Array.isArray(o.materials)||!Array.isArray(o.menus))throw new Error('x');
+      if(!confirm('今のデータを、読み込んだファイルの内容に置きかえます。よろしいですか？'))return;
+      data=normalize(o);
+      save();resetMatForm();renderAll();
+      alert('読み込みました。');
+    }catch(e){
+      alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+    }
+  };
+  fr.readAsText(file);
+}
+function sample(){
+  if((data.materials.length||data.menus.length)&&!confirm('今のデータに、サンプルの材料とメニューを追加します。よろしいですか？'))return;
+  var src=[['薄力粉',298,1000,'g'],['バター',498,200,'g'],['砂糖',258,1000,'g'],['卵',268,10,'個'],['牛乳',238,1000,'ml'],['生クリーム',398,200,'ml'],['コーヒー豆',980,200,'g']];
+  var ids={};
+  src.forEach(function(s,i){
+    var id=newId('m')+i;
+    ids[s[0]]=id;
+    data.materials.push({id:id,name:s[0],price:s[1],qty:s[2],unit:s[3]});
+  });
+  var menus=[
+    {name:'クッキー（20枚分）',yield:20,price:120,target:30,items:[['薄力粉',200],['バター',100],['砂糖',80],['卵',1]]},
+    {name:'カフェラテ',yield:1,price:320,target:30,items:[['コーヒー豆',18],['牛乳',150]]},
+    {name:'プリン（6個分）',yield:6,price:380,target:25,items:[['卵',3],['牛乳',400],['砂糖',80],['生クリーム',100]]}
+  ];
+  menus.forEach(function(s,i){
+    var m={id:newId('n')+i,name:s.name,yield:s.yield,price:s.price,target:s.target,items:s.items.map(function(x){return {mid:ids[x[0]],qty:x[1]};})};
+    data.menus.push(m);
+    if(i===1)data.current=m.id;
+  });
+  save();renderAll();
+}
+function clearAll(){
+  if(!confirm('登録した材料とメニューをすべて消します。元には戻せません。本当に消してよいですか？'))return;
+  data=def();
+  save();resetMatForm();renderAll();
+}
+
+$('btnMatSave').addEventListener('click',saveMaterial);
+$('btnMatCancel').addEventListener('click',resetMatForm);
+$('matList').addEventListener('click',function(e){
+  var t=e.target;
+  if(t.getAttribute('data-edit'))editMaterial(t.getAttribute('data-edit'));
+  else if(t.getAttribute('data-del'))deleteMaterial(t.getAttribute('data-del'));
+});
+$('menuChips').addEventListener('click',function(e){
+  var t=e.target;
+  if(t.getAttribute('data-new')){addMenu();}
+  else if(t.getAttribute('data-menu')){data.current=t.getAttribute('data-menu');save();renderChips();renderEditor();}
+});
+$('overview').addEventListener('click',function(e){
+  var t=e.target;
+  while(t&&t!==this&&!(t.getAttribute&&t.getAttribute('data-menu')))t=t.parentNode;
+  if(t&&t!==this){
+    data.current=t.getAttribute('data-menu');
+    save();renderChips();renderEditor();
+    $('menuChips').scrollIntoView({behavior:'smooth'});
+  }
+});
+$('editor').addEventListener('input',onEditorInput);
+$('editor').addEventListener('change',onEditorInput);
+$('editor').addEventListener('click',onEditorClick);
+/* ---------- 使い方の説明 ---------- */
+var HELPKEY='genka-keisan-v1-setsumei';
+function openHelp(){
+  $('helpOverlay').style.display='';
+  try{$('btnHelpClose').focus();}catch(e){}
+}
+function closeHelp(){
+  $('helpOverlay').style.display='none';
+}
+function goStep(n){
+  closeHelp();
+  var el=null;
+  if(n==='1'){el=$('matCard');}
+  else if(n==='2'){el=$('menuChips');}
+  else{el=$('mPrice')||$('menuChips');}
+  if(!el)return;
+  el.scrollIntoView({behavior:'smooth',block:n==='1'?'start':'center'});
+  var f=n==='1'?$('mtName'):(n==='3'?$('mPrice'):null);
+  if(f){try{f.focus({preventScroll:true});}catch(e){}}
+}
+$('btnHelp').addEventListener('click',openHelp);
+$('btnHelpClose').addEventListener('click',closeHelp);
+$('helpOverlay').addEventListener('click',function(e){
+  if(e.target===this){closeHelp();return;}
+  var t=e.target;
+  while(t&&t!==this&&!(t.getAttribute&&t.getAttribute('data-step')))t=t.parentNode;
+  if(t&&t!==this)goStep(t.getAttribute('data-step'));
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'&&$('helpOverlay').style.display!=='none')closeHelp();
+});
+/* 何も入っていない状態ではじめて開いたときだけ、自動で1回出す */
+(function(){
+  var seen=false;
+  try{seen=localStorage.getItem(HELPKEY)==='1';}catch(e){}
+  if(!seen&&!data.materials.length&&!data.menus.length){
+    try{localStorage.setItem(HELPKEY,'1');}catch(e){}
+    openHelp();
+  }
+})();
+$('btnExport').addEventListener('click',exportData);
+$('btnImport').addEventListener('click',function(){$('fileInput').click();});
+$('fileInput').addEventListener('change',function(){
+  if(this.files&&this.files[0])importData(this.files[0]);
+  this.value='';
+});
+$('btnSample').addEventListener('click',sample);
+$('btnClear').addEventListener('click',clearAll);
+
+renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>取引先と案件の管理</title>
+<style>
+:root{--main:#2b6658;--main-soft:#e7f1ee;--warn:#b3402e;--warn-soft:#fbeeeb;--line:#d9dee2;--sub:#5b6770}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:#222;background:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);padding:16px 0 0}
+header.top h1{margin:0 0 12px;font-size:24px;color:var(--main)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1 1 150px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}
+.stat-label{display:block;font-size:15px;color:var(--sub)}
+.stat-num{font-size:26px;font-weight:bold;color:var(--main);line-height:1.3;overflow-wrap:anywhere}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0 0}
+nav.tabs button{flex:1 1 auto;border:1px solid var(--line);background:#fff;color:#222;border-radius:8px 8px 0 0;border-bottom:3px solid transparent}
+nav.tabs button.on{border-bottom-color:var(--main);color:var(--main);font-weight:bold;background:var(--main-soft)}
+main{padding:18px 0 80px}
+h2{font-size:20px;margin:18px 0 10px}
+h3{font-size:18px;margin:20px 0 8px}
+p.help{color:var(--sub);font-size:15px;margin:4px 0 12px}
+button{font:inherit;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer}
+button.primary{background:var(--main);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button.small{min-height:44px;padding:6px 14px;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9cc4b9;outline-offset:1px}
+input,select,textarea{font:inherit;width:100%;min-height:48px;padding:10px 12px;border:1px solid #9aa5ad;border-radius:8px;background:#fff;color:#222}
+textarea{min-height:84px}
+label{display:block;font-weight:bold;margin:14px 0 4px}
+.hidden{display:none !important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row > *{flex:1 1 140px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:4px 16px 16px;margin:14px 0;background:#fafbfc}
+.card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;background:#fff;color:#222}
+button.card:hover{border-color:var(--main)}
+.card .name{font-weight:bold;font-size:18px}
+.card .kana{font-size:14px;color:var(--sub);margin-left:8px}
+.card .meta{display:block;font-size:15px;color:var(--sub)}
+.item{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.item:last-child{border-bottom:1px solid var(--line)}
+.item .body{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.item .amt{font-weight:bold;white-space:nowrap}
+.item .btns{display:flex;gap:6px}
+.item .sub{display:block;font-size:15px;color:var(--sub)}
+.empty{color:var(--sub);padding:18px 0;text-align:center}
+.total{font-size:22px;font-weight:bold;color:var(--main)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:10}
+#toast.show{opacity:1}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:2 1 200px;width:auto}
+.toolbar select{flex:1 1 150px;width:auto}
+.toolbar button{flex:1 1 180px}
+.proj .state-sel{flex:0 1 150px;width:auto;min-height:44px;padding:6px 10px}
+.due{display:inline-block;font-size:14px;font-weight:bold;border-radius:6px;padding:2px 10px;margin-left:8px;white-space:nowrap}
+.due.late{background:var(--warn);color:#fff}
+.due.soon{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+.proj.is-closed .pname{color:var(--sub)}
+.pname{font-weight:bold;font-size:18px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>取引先と案件の管理</h1>
+  <div class="stats">
+    <div class="stat"><span class="stat-label">進行中の案件</span><span class="stat-num" id="stActive">0件</span></div>
+    <div class="stat"><span class="stat-label">進行中の金額（税抜き）</span><span class="stat-num" id="stActiveAmt">0円</span></div>
+    <div class="stat"><span class="stat-label">期限を過ぎている</span><span class="stat-num" id="stLate">0件</span></div>
+  </div>
+  <nav class="tabs">
+    <button type="button" data-tab="proj" class="on">案件</button>
+    <button type="button" data-tab="client">取引先</button>
+    <button type="button" data-tab="data">データ</button>
+  </nav>
+</header>
+
+<main>
+<!-- 案件 -->
+<section id="tab-proj">
+  <div id="projListView">
+    <div class="toolbar">
+      <input type="search" id="pSearch" placeholder="案件名・取引先名でさがす">
+      <select id="pFilter" aria-label="状態でしぼる">
+        <option value="">すべての状態</option>
+        <option value="lead">相談中</option><option value="active">進行中</option><option value="delivered">納品済み</option><option value="done">完了</option><option value="lost">見送り</option>
+      </select>
+      <button type="button" class="primary" id="btnNewProj">＋ 案件を登録する</button>
+    </div>
+    <div id="projList" style="margin-top:12px"></div>
+  </div>
+
+  <div id="projForm" class="panel hidden">
+    <h2 id="projFormTitle">案件を登録する</h2>
+    <label for="pClient">取引先</label><select id="pClient"></select>
+    <label for="pName">案件名</label><input id="pName" autocomplete="off">
+    <div class="grid2">
+      <div><label for="pState">状態</label>
+        <select id="pState"><option value="lead">相談中</option><option value="active">進行中</option><option value="delivered">納品済み</option><option value="done">完了</option><option value="lost">見送り</option></select></div>
+      <div><label for="pDue">期限</label><input id="pDue" type="date"></div>
+    </div>
+    <label for="pAmount">金額（税抜き・円）</label><input id="pAmount" type="number" inputmode="numeric" min="0" step="1">
+    <label for="pMemo">メモ</label><textarea id="pMemo"></textarea>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary" id="btnSaveProj">保存する</button>
+      <button type="button" id="btnCancelProj">やめる</button>
+    </div>
+  </div>
+</section>
+
+<!-- 取引先 -->
+<section id="tab-client" class="hidden">
+  <div id="clientListView">
+    <button type="button" class="primary" id="btnNewClient">＋ 取引先を登録する</button>
+    <div id="clientList" style="margin-top:12px"></div>
+  </div>
+
+  <div id="clientForm" class="panel hidden">
+    <h2 id="clientFormTitle">取引先を登録する</h2>
+    <label for="cName">会社名（または名前）</label><input id="cName" autocomplete="off">
+    <label for="cPerson">担当者</label><input id="cPerson" autocomplete="off">
+    <label for="cAddr">住所</label><input id="cAddr" autocomplete="off">
+    <label for="cMail">メール</label><input id="cMail" type="email" autocomplete="off">
+    <label for="cMemo">メモ</label><textarea id="cMemo"></textarea>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary" id="btnSaveClient">保存する</button>
+      <button type="button" id="btnCancelClient">やめる</button>
+    </div>
+  </div>
+
+  <div id="clientDetail" class="hidden">
+    <button type="button" id="btnBackClient">← 一覧にもどる</button>
+    <h2 id="cdName"></h2>
+    <p id="cdInfo" style="margin:0 0 10px"></p>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">案件の数</span><span class="stat-num" id="cdCount">0件</span></div>
+      <div class="stat"><span class="stat-label">金額の合計（税抜き）</span><span class="stat-num" id="cdTotal">0円</span></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="btnEditClient">この取引先の内容を直す</button>
+      <button type="button" class="danger" id="btnDelClient">この取引先を消す</button>
+    </div>
+    <h3>この取引先の案件</h3>
+    <div id="cdProjects"></div>
+  </div>
+</section>
+
+<!-- データ -->
+<section id="tab-data" class="hidden">
+  <h2>バックアップ</h2>
+  <p class="help">データはこのブラウザの中に保存されています。ときどきファイルに書き出しておくと安心です。</p>
+  <div class="row">
+    <button type="button" id="btnExport">データをファイルに書き出す</button>
+    <button type="button" id="btnImport">ファイルを読み込んで元に戻す</button>
+    <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
+  </div>
+  <h2>ためしてみる・やり直す</h2>
+  <div class="row">
+    <button type="button" id="btnSample">サンプルデータを入れる</button>
+    <button type="button" class="danger" id="btnClear">データを全部消す</button>
+  </div>
+</section>
+</main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='shigoto_set_data';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return ymd(new Date())}
+function yen(n){return Number(n||0).toLocaleString('ja-JP')+'円'}
+var WD=['日','月','火','水','木','金','土'];
+function toDate(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function jdate(s){if(!s)return '';var d=toDate(s);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+WD[d.getDay()]+'）'}
+function daysFromToday(s){return Math.round((toDate(s)-toDate(today()))/86400000)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},2600)}
+
+var STATE={lead:'相談中',active:'進行中',delivered:'納品済み',done:'完了',lost:'見送り'};
+var ORDER=['lead','active','delivered','done','lost'];
+
+/* ---------- データ ---------- */
+function tidy(d){
+  if(!d||typeof d!=='object')d={};
+  if(!Array.isArray(d.clients))d.clients=[];
+  if(!Array.isArray(d.projects))d.projects=[];
+  return d;
+}
+function load(){try{return tidy(JSON.parse(localStorage.getItem(KEY)))}catch(e){return tidy({})}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+var db=load();
+
+var editProjId=null,editClientId=null,openClientId=null;
+function clientById(id){return db.clients.find(function(c){return c.id===id})}
+function projById(id){return db.projects.find(function(p){return p.id===id})}
+function clientName(id){var c=clientById(id);return c?c.name:'（取引先なし）'}
+function isOpen(p){return p.state==='lead'||p.state==='active'}
+function byDue(a,b){
+  if(!a.due&&!b.due)return 0;
+  if(!a.due)return 1;
+  if(!b.due)return -1;
+  return a.due<b.due?-1:a.due>b.due?1:0;
+}
+
+/* ---------- 上の数字 ---------- */
+function renderTop(){
+  var act=db.projects.filter(function(p){return p.state==='active'});
+  $('stActive').textContent=act.length+'件';
+  $('stActiveAmt').textContent=yen(act.reduce(function(s,p){return s+Number(p.amount||0)},0));
+  $('stLate').textContent=db.projects.filter(function(p){return isOpen(p)&&p.due&&daysFromToday(p.due)<0}).length+'件';
+}
+
+/* ---------- 案件の一覧 ---------- */
+function dueBadge(p){
+  if(!p.due||!isOpen(p))return '';
+  var n=daysFromToday(p.due);
+  if(n<0)return '<span class="due late">'+(-n)+'日おくれ</span>';
+  if(n===0)return '<span class="due soon">今日が期限</span>';
+  if(n<=3)return '<span class="due soon">あと'+n+'日</span>';
+  return '';
+}
+function projRow(p,withState){
+  var sel='';
+  if(withState){
+    sel='<select class="state-sel" aria-label="状態を変える">'+ORDER.map(function(k){return '<option value="'+k+'"'+(p.state===k?' selected':'')+'>'+STATE[k]+'</option>'}).join('')+'</select>';
+  }else{
+    sel='<span class="badge">'+STATE[p.state]+'</span>';
+  }
+  return '<div class="item proj'+(isOpen(p)?'':' is-closed')+'" data-id="'+p.id+'"><div class="body"><span class="pname">'+esc(p.name)+'</span>'+dueBadge(p)+
+    '<span class="sub">'+esc(clientName(p.clientId))+'　期限 '+(p.due?jdate(p.due):'なし')+(p.memo?'　'+esc(p.memo):'')+'</span></div>'+
+    '<div class="amt">'+yen(p.amount)+'</div>'+sel+
+    (withState?'<div class="btns"><button type="button" class="small p-edit">直す</button><button type="button" class="small danger p-del">消す</button></div>':'')+'</div>';
+}
+function renderProjList(){
+  var q=$('pSearch').value.trim().toLowerCase(),f=$('pFilter').value;
+  var list=db.projects.slice().sort(byDue);
+  if(f)list=list.filter(function(p){return p.state===f});
+  if(q)list=list.filter(function(p){return p.name.toLowerCase().indexOf(q)>=0||clientName(p.clientId).toLowerCase().indexOf(q)>=0});
+  if(!list.length){
+    $('projList').innerHTML='<p class="empty">'+(db.projects.length?'あてはまる案件がありません。':'まだ案件が登録されていません。先に「取引先」を登録してから、「＋ 案件を登録する」を押してください。')+'</p>';
+    return;
+  }
+  $('projList').innerHTML=list.map(function(p){return projRow(p,true)}).join('');
+}
+function showProj(view){['projListView','projForm'].forEach(function(v){$(v).classList.toggle('hidden',v!==view)})}
+function openProjForm(id){
+  if(!db.clients.length){toast('先に「取引先」の画面で取引先を登録してください。');return}
+  editProjId=id||null;
+  var p=id?projById(id):{clientId:'',name:'',state:'lead',due:'',amount:'',memo:''};
+  $('projFormTitle').textContent=id?'案件を直す':'案件を登録する';
+  $('pClient').innerHTML='<option value="">選んでください</option>'+db.clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('');
+  $('pClient').value=p.clientId;$('pName').value=p.name;$('pState').value=p.state;$('pDue').value=p.due||'';$('pAmount').value=p.amount;$('pMemo').value=p.memo||'';
+  showProj('projForm');window.scrollTo(0,0);
+}
+function saveProj(){
+  var name=$('pName').value.trim(),cid=$('pClient').value,amt=$('pAmount').value.trim();
+  if(!cid){toast('取引先を選んでください。');$('pClient').focus();return}
+  if(!name){toast('案件名を入れてください。');$('pName').focus();return}
+  if(amt!==''&&(isNaN(Number(amt))||Number(amt)<0)){toast('金額を数字で入れてください。');$('pAmount').focus();return}
+  var data={clientId:cid,name:name,state:$('pState').value,due:$('pDue').value,amount:amt===''?0:Math.round(Number(amt)),memo:$('pMemo').value.trim()};
+  if(editProjId){Object.assign(projById(editProjId),data);toast('直しました。')}
+  else{data.id=uid();data.created=today();db.projects.push(data);toast('登録しました。')}
+  editProjId=null;save();renderAll();showProj('projListView');
+}
+function delProj(id){
+  var p=projById(id);if(!p)return;
+  if(!confirm('案件「'+p.name+'」を消します。元には戻せません。よいですか？'))return;
+  db.projects=db.projects.filter(function(x){return x.id!==id});
+  save();renderAll();toast('消しました。');
+}
+function setState(id,st){
+  var p=projById(id);if(!p)return;
+  p.state=st;save();renderAll();toast('「'+p.name+'」を'+STATE[st]+'にしました。');
+}
+
+/* ---------- 取引先 ---------- */
+function projectsOf(cid){return db.projects.filter(function(p){return p.clientId===cid}).sort(byDue)}
+function showClient(view){['clientListView','clientForm','clientDetail'].forEach(function(v){$(v).classList.toggle('hidden',v!==view)})}
+function renderClientList(){
+  if(!db.clients.length){$('clientList').innerHTML='<p class="empty">まだ取引先が登録されていません。</p>';return}
+  $('clientList').innerHTML=db.clients.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ja')}).map(function(c){
+    var ps=projectsOf(c.id);
+    return '<button type="button" class="card client" data-id="'+c.id+'"><span class="name">'+esc(c.name)+'</span>'+
+      '<span class="meta">'+(c.person?'担当 '+esc(c.person)+'　':'')+'案件'+ps.length+'件　合計 '+yen(ps.reduce(function(s,p){return s+Number(p.amount||0)},0))+'</span></button>';
+  }).join('');
+}
+function openClientForm(id){
+  editClientId=id||null;
+  var c=id?clientById(id):{name:'',person:'',addr:'',mail:'',memo:''};
+  $('clientFormTitle').textContent=id?'取引先の内容を直す':'取引先を登録する';
+  $('cName').value=c.name;$('cPerson').value=c.person||'';$('cAddr').value=c.addr||'';$('cMail').value=c.mail||'';$('cMemo').value=c.memo||'';
+  showClient('clientForm');$('cName').focus();
+}
+function saveClient(){
+  var name=$('cName').value.trim();
+  if(!name){toast('会社名（または名前）を入れてください。');$('cName').focus();return}
+  var data={name:name,person:$('cPerson').value.trim(),addr:$('cAddr').value.trim(),mail:$('cMail').value.trim(),memo:$('cMemo').value.trim()};
+  var id=editClientId;
+  if(id){Object.assign(clientById(id),data);toast('直しました。')}
+  else{data.id=uid();db.clients.push(data);id=data.id;toast('登録しました。')}
+  editClientId=null;save();renderAll();openClient(id);
+}
+function openClient(id){
+  if(!clientById(id)){openClientId=null;showClient('clientListView');return}
+  openClientId=id;renderClientDetail();showClient('clientDetail');window.scrollTo(0,0);
+}
+function renderClientDetail(){
+  var c=clientById(openClientId);if(!c)return;
+  var ps=projectsOf(c.id);
+  $('cdName').textContent=c.name;
+  var info=[];
+  if(c.person)info.push('担当者：'+esc(c.person));
+  if(c.addr)info.push('住所：'+esc(c.addr));
+  if(c.mail)info.push('メール：'+esc(c.mail));
+  if(c.memo)info.push('メモ：'+esc(c.memo).replace(/\n/g,'<br>'));
+  $('cdInfo').innerHTML=info.join('<br>');
+  $('cdCount').textContent=ps.length+'件';
+  $('cdTotal').textContent=yen(ps.reduce(function(s,p){return s+Number(p.amount||0)},0));
+  $('cdProjects').innerHTML=ps.length?ps.map(function(p){return projRow(p,false)}).join(''):'<p class="empty">この取引先の案件はまだありません。</p>';
+}
+function delClient(){
+  var c=clientById(openClientId);if(!c)return;
+  var n=projectsOf(c.id).length;
+  var msg=n?'「'+c.name+'」には案件が'+n+'件あります。取引先を消すと、その案件も'+n+'件いっしょに消えます。元には戻せません。本当に消してよいですか？':'「'+c.name+'」を消します。元には戻せません。よいですか？';
+  if(!confirm(msg))return;
+  db.clients=db.clients.filter(function(x){return x.id!==c.id});
+  db.projects=db.projects.filter(function(p){return p.clientId!==c.id});
+  openClientId=null;save();renderAll();showClient('clientListView');toast('消しました。');
+}
+
+function renderAll(){
+  renderTop();renderProjList();renderClientList();
+  if(openClientId&&clientById(openClientId))renderClientDetail();
+}
+
+/* ---------- タブ ---------- */
+function showTab(name){
+  document.querySelectorAll('nav.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===name)});
+  ['proj','client','data'].forEach(function(t){$('tab-'+t).classList.toggle('hidden',t!==name)});
+}
+document.querySelectorAll('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(b.dataset.tab)})});
+
+/* ---------- バックアップ ---------- */
+function exportData(){
+  var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='案件管理バックアップ_'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  toast('ファイルに書き出しました。');
+}
+function resetViews(){editProjId=null;editClientId=null;openClientId=null;showProj('projListView');showClient('clientListView')}
+function importData(file){
+  var r=new FileReader();
+  r.onload=function(){
+    var d;
+    try{d=JSON.parse(r.result)}catch(e){alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');return}
+    if(!d||!Array.isArray(d.clients)||!Array.isArray(d.projects)){alert('このファイルは、このアプリのバックアップではないようです。読み込みをやめました。');return}
+    if(!confirm('いまのデータを、ファイルの内容（取引先'+d.clients.length+'件・案件'+d.projects.length+'件）に入れ替えます。よいですか？'))return;
+    db=tidy(d);resetViews();save();renderAll();toast('読み込みました。');
+  };
+  r.readAsText(file);
+}
+function sampleData(){
+  if((db.clients.length||db.projects.length)&&!confirm('いまのデータを消して、サンプルデータに入れ替えます。よいですか？'))return;
+  var now=new Date();
+  function day(n){return ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+n))}
+  var cs=[
+    ['株式会社あおぞら企画','山本 恵','東京都渋谷区神南1-2-3','yamamoto@aozora.example','請求は月末締め・翌月末払い。'],
+    ['みどり書房','石井 誠','東京都千代田区神田4-5-6','ishii@midori.example','原稿はメールで納品。'],
+    ['カフェ・ひだまり','店長 小川さん','神奈川県鎌倉市小町7-8','','メニュー表とチラシ。連絡は電話が早い。'],
+    ['合同会社ノース','北村 亮','北海道札幌市中央区北1条9-10','kitamura@north.example','']
+  ].map(function(a,i){return {id:'c'+i,name:a[0],person:a[1],addr:a[2],mail:a[3],memo:a[4]}});
+  var ps=[
+    [0,'会社案内パンフレット','active',2,180000,'8ページ。初校は提出済み。'],
+    [0,'採用サイトのバナー一式','active',12,60000,''],
+    [1,'新刊の紹介記事（3本）','active',-2,45000,'2本は納品済み。残り1本。'],
+    [1,'著者インタビューの構成','lead',20,30000,'日程の返事待ち。'],
+    [2,'春のメニュー表デザイン','delivered',-10,35000,'印刷の確認待ち。'],
+    [2,'開店5周年チラシ','done',-40,25000,''],
+    [3,'ロゴのリニューアル','lead',6,120000,'見積もりを出したところ。'],
+    [3,'展示会パネル','lost',-20,80000,'予算が合わず見送り。']
+  ].map(function(a,i){return {id:'p'+i,clientId:'c'+a[0],name:a[1],state:a[2],due:day(a[3]),amount:a[4],memo:a[5],created:day(-60)}});
+  db=tidy({clients:cs,projects:ps});resetViews();save();renderAll();showTab('proj');toast('サンプルデータを入れました。');
+}
+function clearAll(){
+  if(!confirm('取引先も案件も、すべてのデータを消します。元には戻せません。本当に消してよいですか？'))return;
+  db=tidy({});resetViews();save();renderAll();toast('すべて消しました。');
+}
+
+/* ---------- ボタン ---------- */
+$('pSearch').addEventListener('input',renderProjList);
+$('pFilter').addEventListener('change',renderProjList);
+$('btnNewProj').addEventListener('click',function(){openProjForm(null)});
+$('btnSaveProj').addEventListener('click',saveProj);
+$('btnCancelProj').addEventListener('click',function(){editProjId=null;showProj('projListView')});
+$('projList').addEventListener('click',function(e){
+  var row=e.target.closest('.proj');if(!row)return;
+  if(e.target.closest('.p-edit'))openProjForm(row.dataset.id);
+  if(e.target.closest('.p-del'))delProj(row.dataset.id);
+});
+$('projList').addEventListener('change',function(e){
+  var sel=e.target.closest('.state-sel');if(!sel)return;
+  setState(sel.closest('.proj').dataset.id,sel.value);
+});
+$('btnNewClient').addEventListener('click',function(){openClientForm(null)});
+$('btnSaveClient').addEventListener('click',saveClient);
+$('btnCancelClient').addEventListener('click',function(){var id=editClientId;editClientId=null;if(id){openClient(id)}else{showClient('clientListView')}});
+$('clientList').addEventListener('click',function(e){var b=e.target.closest('.client');if(b)openClient(b.dataset.id)});
+$('btnBackClient').addEventListener('click',function(){openClientId=null;showClient('clientListView')});
+$('btnEditClient').addEventListener('click',function(){openClientForm(openClientId)});
+$('btnDelClient').addEventListener('click',delClient);
+$('btnExport').addEventListener('click',exportData);
+$('btnImport').addEventListener('click',function(){$('fileImport').value='';$('fileImport').click()});
+$('fileImport').addEventListener('change',function(){if(this.files[0])importData(this.files[0])});
+$('btnSample').addEventListener('click',sampleData);
+$('btnClear').addEventListener('click',clearAll);
+
+renderAll();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>習慣トラッカー</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #fff; color: #222;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    font-size: 17px; line-height: 1.6;
+  }
+  header { border-bottom: 1px solid #ddd; padding: 12px 16px; }
+  h1 { font-size: 22px; margin: 0 auto; color: #33475b; max-width: 820px; }
+  nav { border-bottom: 1px solid #ddd; background: #fff; position: sticky; top: 0; z-index: 5; }
+  .nav-in { max-width: 820px; margin: 0 auto; display: flex; }
+  nav button {
+    flex: 1; background: none; border: none; border-bottom: 3px solid transparent;
+    font-size: 16px; padding: 12px 4px; min-height: 50px; color: #555; cursor: pointer; font-family: inherit;
+  }
+  nav button.active { color: #33475b; border-bottom-color: #33475b; font-weight: bold; }
+  main { max-width: 820px; margin: 0 auto; padding: 16px; }
+  main.wide { max-width: 1100px; }   /* カレンダーの画面だけ、3か月が横に並ぶように広げる */
+  section { display: none; }
+  section.active { display: block; }
+  h2 { font-size: 19px; margin: 22px 0 8px; color: #33475b; }
+  .muted { color: #666; font-size: 15px; }
+  label { display: block; font-weight: bold; margin: 12px 0 4px; }
+  input[type=text], select {
+    font-size: 17px; font-family: inherit; padding: 10px; border: 1px solid #bbb; border-radius: 6px;
+    background: #fff; color: #222; width: 100%; min-height: 46px; max-width: 420px;
+  }
+  .btn {
+    font-size: 16px; font-family: inherit; min-height: 48px; padding: 8px 16px; border-radius: 6px;
+    border: 1px solid #33475b; background: #fff; color: #33475b; cursor: pointer;
+  }
+  .btn.main { background: #33475b; color: #fff; }
+  .btn.small { min-height: 44px; padding: 6px 12px; font-size: 15px; }
+  .btn.danger { border-color: #a33; color: #a33; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  #todayLabel { font-size: 19px; font-weight: bold; }
+
+  /* 今日のチェック */
+  .check {
+    display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+    border: 2px solid #ccc; border-radius: 10px; background: #fff; padding: 12px 14px; margin-bottom: 10px;
+    min-height: 68px; font-family: inherit; font-size: 18px; color: #222; cursor: pointer;
+  }
+  .check .mark {
+    width: 40px; height: 40px; border-radius: 50%; border: 2px solid #bbb; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; font-size: 24px; color: #fff; font-weight: bold;
+  }
+  .check .txt { flex: 1; min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+  .check .txt b { display: block; }
+  .check .txt span { font-size: 14px; color: #666; }
+  .check .state { font-size: 15px; color: #666; flex-shrink: 0; }
+  .check.done .state { font-weight: bold; color: #222; }
+
+  /* 週の達成率 */
+  .rate { margin-bottom: 14px; }
+  .rate-top { display: flex; justify-content: space-between; gap: 8px; font-size: 16px; }
+  .rate-top span:first-child { min-width: 0; overflow-wrap: anywhere; word-break: break-word; }
+  .rate-top span:last-child { flex-shrink: 0; }
+  .rate-box { background: #eee; border-radius: 6px; height: 20px; overflow: hidden; margin-top: 4px; }
+  .rate-bar { height: 100%; }
+
+  /* カレンダー */
+  .habit-cal { border: 1px solid #ddd; border-radius: 10px; padding: 12px; margin-bottom: 16px; }
+  .habit-cal { min-width: 0; }
+  .habit-cal h3 { margin: 0 0 4px; font-size: 18px; display: flex; align-items: center; gap: 8px; overflow-wrap: anywhere; word-break: break-word; }
+  .dot { width: 16px; height: 16px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+  .stats { display: flex; gap: 20px; flex-wrap: wrap; margin-bottom: 8px; font-size: 15px; }
+  .stats b { font-size: 22px; }
+  .months { display: flex; gap: 18px; flex-wrap: wrap; }
+  .month { width: 326px; max-width: 100%; }
+  .month-name { font-weight: bold; margin-bottom: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 3px; }
+  .grid .wd { text-align: center; font-size: 13px; color: #666; }
+  .day {
+    aspect-ratio: 1 / 1; min-height: 36px; border: 1px solid #ddd; border-radius: 5px; background: #f6f6f6;
+    font-size: 14px; font-family: inherit; color: #444; cursor: pointer; padding: 0;
+  }
+  .day.done { color: #fff; font-weight: bold; border-color: transparent; }
+  .day.today { outline: 2px solid #222; outline-offset: 1px; }
+  .day:disabled { background: #fff; color: #ccc; cursor: default; border-style: dashed; }
+
+  /* 習慣の登録 */
+  .colors { display: flex; gap: 10px; flex-wrap: wrap; }
+  .colors label { margin: 0; cursor: pointer; }
+  .colors input { position: absolute; opacity: 0; }
+  .colors span {
+    display: block; width: 46px; height: 46px; border-radius: 50%; border: 3px solid #fff; box-shadow: 0 0 0 1px #ccc;
+  }
+  .colors input:checked + span { box-shadow: 0 0 0 3px #222; }
+  .colors input:focus + span { box-shadow: 0 0 0 3px #222; }
+  .wrap { overflow-x: auto; border: 1px solid #ccc; border-radius: 6px; margin-top: 12px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: left; font-size: 15px; }
+  th { background: #f3f4f6; }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff;
+    padding: 10px 20px; border-radius: 24px; font-size: 16px; display: none; z-index: 40; max-width: 90%;
+  }
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    nav button { font-size: 14px; }
+    .month { width: 100%; }
+  }
+  /* パソコンの広い画面では、3か月を横一列に並べる */
+  @media (min-width: 1000px) {
+    .months { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+    .month { width: auto; }
+  }
+</style>
+</head>
+<body>
+<header><h1>習慣トラッカー</h1></header>
+<nav>
+  <div class="nav-in">
+    <button type="button" data-tab="today" class="active">今日</button>
+    <button type="button" data-tab="cal">カレンダー</button>
+    <button type="button" data-tab="habits">習慣の登録</button>
+    <button type="button" data-tab="data">データ</button>
+  </div>
+</nav>
+<main>
+
+  <section id="tab-today" class="active">
+    <div id="todayLabel"></div>
+    <p class="muted">できた習慣を押してください。もう一度押すと取り消せます。</p>
+    <div id="todayList"></div>
+
+    <h2>今週の達成率（月曜〜日曜）</h2>
+    <div id="rateList"></div>
+  </section>
+
+  <section id="tab-cal">
+    <h2>直近3か月のカレンダー</h2>
+    <p class="muted">色がついているマスが「できた日」です。昨日より前の日も、マスを押せばチェックを付けたり外したりできます。</p>
+    <div id="calList"></div>
+  </section>
+
+  <section id="tab-habits">
+    <h2 id="formTitle">習慣を追加する</h2>
+    <label for="hName">名前</label>
+    <input type="text" id="hName" placeholder="例：運動、読書、勉強">
+    <label>色</label>
+    <div class="colors" id="hColors"></div>
+    <label for="hGoal">週に何日やるか（目標）</label>
+    <select id="hGoal"></select>
+    <div class="row">
+      <button type="button" class="btn main" id="saveHabit">この習慣を登録する</button>
+      <button type="button" class="btn" id="cancelEdit" style="display:none">直すのをやめる</button>
+    </div>
+
+    <h2>登録している習慣</h2>
+    <div class="wrap"><table id="habitTable"></table></div>
+  </section>
+
+  <section id="tab-data">
+    <h2>バックアップ</h2>
+    <p>データはこのブラウザの中に保存されています。念のため、ときどきファイルに書き出しておくと安心です。</p>
+    <div class="row">
+      <button type="button" class="btn" id="exportBtn">データをファイルに書き出す</button>
+      <button type="button" class="btn" id="importBtn">ファイルを読み込んで元に戻す</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    </div>
+    <h2>サンプル</h2>
+    <p>使い方を試すために、見本の習慣と記録を入れられます。</p>
+    <div class="row">
+      <button type="button" class="btn" id="sampleBtn">サンプルデータを入れる</button>
+    </div>
+    <h2>全部消す</h2>
+    <p>習慣と記録をすべて消します。元には戻せません。</p>
+    <div class="row">
+      <button type="button" class="btn danger" id="wipeBtn">データを全部消す</button>
+    </div>
+  </section>
+
+</main>
+<div id="toast"></div>
+
+<script>
+(function () {
+  var KEY = 'habit_tracker_v1';
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+  var WD_MON = ['月', '火', '水', '木', '金', '土', '日'];
+  var COLORS = [
+    { code: '#3d6e8f', name: '青' },
+    { code: '#4f8a6b', name: '緑' },
+    { code: '#b3743a', name: '茶' },
+    { code: '#7a5fa0', name: '紫' },
+    { code: '#b0525f', name: '赤' },
+    { code: '#5c6670', name: '灰' }
+  ];
+  var data = blank();
+  var editingId = null;
+
+  function blank() { return { habits: [], checks: {}, nextId: 1 }; }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseDate(s) { var p = String(s).split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+  function today() { var d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function mondayOf(d) { return addDays(d, -((d.getDay() + 6) % 7)); }
+  function safeColor(c) { return /^#[0-9a-fA-F]{6}$/.test(String(c)) ? String(c) : COLORS[0].code; }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.display = 'none'; }, 2500);
+  }
+
+  function normalizeData(d) {
+    var b = blank();
+    if (!d || typeof d !== 'object') return b;
+    var max = 0;
+    if (Array.isArray(d.habits)) {
+      d.habits.forEach(function (h) {
+        var id = Number(h.id) || 0;
+        if (!id) return;
+        var goal = Math.round(Number(h.goal)) || 7;
+        if (goal < 1) goal = 1;
+        if (goal > 7) goal = 7;
+        b.habits.push({ id: id, name: String(h.name || '名前なし'), color: safeColor(h.color), goal: goal });
+        if (id > max) max = id;
+      });
+    }
+    if (d.checks && typeof d.checks === 'object') {
+      b.habits.forEach(function (h) {
+        var src = d.checks[h.id];
+        var out = {};
+        if (src && typeof src === 'object') {
+          Object.keys(src).forEach(function (k) { if (src[k] && /^\d{4}-\d{2}-\d{2}$/.test(k)) out[k] = true; });
+        }
+        b.checks[h.id] = out;
+      });
+    }
+    b.nextId = max + 1;
+    return b;
+  }
+  function load() {
+    try {
+      var s = localStorage.getItem(KEY);
+      if (s) data = normalizeData(JSON.parse(s));
+    } catch (e) { data = blank(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch (e) { alert('保存できませんでした。ブラウザの保存場所がいっぱいか、保存が禁止されています。'); }
+  }
+
+  function isDone(hid, dateStr) { return !!(data.checks[hid] && data.checks[hid][dateStr]); }
+  function toggle(hid, dateStr) {
+    if (!data.checks[hid]) data.checks[hid] = {};
+    if (data.checks[hid][dateStr]) delete data.checks[hid][dateStr];
+    else data.checks[hid][dateStr] = true;
+    save();
+  }
+  function findHabit(id) {
+    for (var i = 0; i < data.habits.length; i++) if (String(data.habits[i].id) === String(id)) return data.habits[i];
+    return null;
+  }
+
+  /* ---------- 連続日数 ---------- */
+  // 今続いている日数。今日がまだなら、昨日までの連続を数える
+  function currentStreak(hid) {
+    var d = today();
+    if (!isDone(hid, ymd(d))) d = addDays(d, -1);
+    var n = 0;
+    while (isDone(hid, ymd(d))) { n++; d = addDays(d, -1); }
+    return n;
+  }
+  function longestStreak(hid) {
+    var keys = Object.keys(data.checks[hid] || {}).sort();
+    var best = 0, run = 0, prev = null;
+    keys.forEach(function (k) {
+      if (prev && ymd(addDays(parseDate(prev), 1)) === k) run++;
+      else run = 1;
+      if (run > best) best = run;
+      prev = k;
+    });
+    return best;
+  }
+  function weekCount(hid) {
+    var mon = mondayOf(today());
+    var c = 0;
+    for (var i = 0; i < 7; i++) if (isDone(hid, ymd(addDays(mon, i)))) c++;
+    return c;
+  }
+
+  /* ---------- 今日 ---------- */
+  function renderToday() {
+    var t = today();
+    var ts = ymd(t);
+    $('todayLabel').textContent = '今日：' + t.getFullYear() + '年' + (t.getMonth() + 1) + '月' + t.getDate() + '日（' + WD[t.getDay()] + '）';
+
+    if (!data.habits.length) {
+      $('todayList').innerHTML = '<p class="muted">まだ習慣がありません。上の「習慣の登録」から追加するか、「データ」の「サンプルデータを入れる」を押してください。</p>';
+      $('rateList').innerHTML = '<p class="muted">習慣を登録すると、ここに表示されます。</p>';
+      return;
+    }
+
+    var html = '';
+    data.habits.forEach(function (h) {
+      var done = isDone(h.id, ts);
+      var col = safeColor(h.color);
+      var streak = currentStreak(h.id);
+      html += '<button type="button" class="check' + (done ? ' done' : '') + '" data-h="' + h.id + '" aria-pressed="' + (done ? 'true' : 'false') + '" style="border-color:' + (done ? col : '#ccc') + '">' +
+        '<span class="mark" style="' + (done ? 'background:' + col + ';border-color:' + col : 'border-color:' + col) + '">' + (done ? '✓' : '') + '</span>' +
+        '<span class="txt"><b>' + esc(h.name) + '</b><span>いま ' + streak + '日連続（最長 ' + longestStreak(h.id) + '日）</span></span>' +
+        '<span class="state">' + (done ? 'できた' : 'まだ') + '</span>' +
+        '</button>';
+    });
+    $('todayList').innerHTML = html;
+
+    var r = '';
+    data.habits.forEach(function (h) {
+      var c = weekCount(h.id);
+      var pct = Math.min(100, Math.round(c / h.goal * 100));
+      r += '<div class="rate"><div class="rate-top"><span>' + esc(h.name) + '</span><span>' + c + '日 / 目標' + h.goal + '日（' + pct + '%）</span></div>' +
+        '<div class="rate-box"><div class="rate-bar" style="width:' + pct + '%;background:' + safeColor(h.color) + '"></div></div></div>';
+    });
+    $('rateList').innerHTML = r;
+  }
+
+  /* ---------- カレンダー ---------- */
+  function monthHtml(h, year, month, tStr) {
+    var first = new Date(year, month, 1);
+    var offset = (first.getDay() + 6) % 7;
+    var last = new Date(year, month + 1, 0).getDate();
+    var col = safeColor(h.color);
+    var html = '<div class="month"><div class="month-name">' + year + '年' + (month + 1) + '月</div><div class="grid">';
+    var i;
+    for (i = 0; i < 7; i++) html += '<div class="wd">' + WD_MON[i] + '</div>';
+    for (i = 0; i < offset; i++) html += '<div></div>';
+    for (var d = 1; d <= last; d++) {
+      var ds = year + '-' + pad(month + 1) + '-' + pad(d);
+      var future = ds > tStr;
+      var done = isDone(h.id, ds);
+      var cls = 'day' + (done ? ' done' : '') + (ds === tStr ? ' today' : '');
+      html += '<button type="button" class="' + cls + '" data-h="' + h.id + '" data-date="' + ds + '"' +
+        (future ? ' disabled' : '') +
+        (done ? ' style="background:' + col + '"' : '') +
+        ' aria-label="' + (month + 1) + '月' + d + '日 ' + (done ? 'できた' : 'まだ') + '">' + d + '</button>';
+    }
+    html += '</div></div>';
+    return html;
+  }
+
+  function renderCal() {
+    if (!data.habits.length) {
+      $('calList').innerHTML = '<p class="muted">まだ習慣がありません。「習慣の登録」から追加してください。</p>';
+      return;
+    }
+    var t = today();
+    var tStr = ymd(t);
+    var html = '';
+    data.habits.forEach(function (h) {
+      html += '<div class="habit-cal"><h3><span class="dot" style="background:' + safeColor(h.color) + '"></span>' + esc(h.name) + '</h3>' +
+        '<div class="stats"><div>いま続いている日数 <b>' + currentStreak(h.id) + '</b> 日</div><div>これまでの最長 <b>' + longestStreak(h.id) + '</b> 日</div></div>' +
+        '<div class="months">';
+      for (var m = 2; m >= 0; m--) {
+        var d = new Date(t.getFullYear(), t.getMonth() - m, 1);
+        html += monthHtml(h, d.getFullYear(), d.getMonth(), tStr);
+      }
+      html += '</div></div>';
+    });
+    $('calList').innerHTML = html;
+  }
+
+  /* ---------- 習慣の登録 ---------- */
+  function renderColorChoices(selected) {
+    var html = '';
+    COLORS.forEach(function (c, i) {
+      var on = selected ? (c.code === selected) : (i === 0);
+      html += '<label title="' + c.name + '"><input type="radio" name="hColor" value="' + c.code + '"' + (on ? ' checked' : '') + ' aria-label="' + c.name + '"><span style="background:' + c.code + '"></span></label>';
+    });
+    $('hColors').innerHTML = html;
+  }
+  function renderGoalChoices(selected) {
+    var html = '';
+    for (var i = 1; i <= 7; i++) {
+      html += '<option value="' + i + '"' + (i === selected ? ' selected' : '') + '>週に ' + i + ' 日' + (i === 7 ? '（毎日）' : '') + '</option>';
+    }
+    $('hGoal').innerHTML = html;
+  }
+  function resetForm() {
+    editingId = null;
+    $('hName').value = '';
+    var used = {};
+    data.habits.forEach(function (h) { used[h.color] = true; });
+    var pick = COLORS[0].code;
+    for (var i = 0; i < COLORS.length; i++) { if (!used[COLORS[i].code]) { pick = COLORS[i].code; break; } }
+    renderColorChoices(pick);
+    renderGoalChoices(5);
+    $('formTitle').textContent = '習慣を追加する';
+    $('saveHabit').textContent = 'この習慣を登録する';
+    $('cancelEdit').style.display = 'none';
+  }
+  function renderHabitTable() {
+    var html = '<thead><tr><th>名前</th><th>色</th><th>目標</th><th>操作</th></tr></thead><tbody>';
+    data.habits.forEach(function (h) {
+      html += '<tr><td>' + esc(h.name) + '</td><td><span class="dot" style="background:' + safeColor(h.color) + '"></span></td><td>週に ' + h.goal + ' 日</td>' +
+        '<td><button type="button" class="btn small" data-edit="' + h.id + '">直す</button> ' +
+        '<button type="button" class="btn small danger" data-del="' + h.id + '">消す</button></td></tr>';
+    });
+    if (!data.habits.length) html += '<tr><td colspan="4">まだ登録がありません。</td></tr>';
+    html += '</tbody>';
+    $('habitTable').innerHTML = html;
+  }
+
+  function renderAll() {
+    renderToday();
+    renderCal();
+    renderHabitTable();
+  }
+
+  /* ---------- タブ ---------- */
+  function showTab(name) {
+    var btns = document.querySelectorAll('nav button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].className = btns[i].getAttribute('data-tab') === name ? 'active' : '';
+    }
+    var secs = document.querySelectorAll('main section');
+    for (var j = 0; j < secs.length; j++) {
+      secs[j].className = secs[j].id === 'tab-' + name ? 'active' : '';
+    }
+    document.querySelector('main').className = name === 'cal' ? 'wide' : '';
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- データ ---------- */
+  function exportData() {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '習慣バックアップ_' + ymd(new Date()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('ファイルに書き出しました');
+  }
+
+  function importData(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var d = JSON.parse(reader.result);
+        if (!d || !Array.isArray(d.habits)) throw new Error('形式がちがいます');
+        if (!confirm('いまのデータを、読み込んだファイルの内容に置きかえます。よろしいですか？')) return;
+        data = normalizeData(d);
+        save();
+        resetForm();
+        renderAll();
+        toast('読み込みました');
+      } catch (e) {
+        alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function insertSample() {
+    if (data.habits.length && !confirm('いまのデータを消して、サンプルデータに置きかえます。よろしいですか？')) return;
+    data = blank();
+    var list = [
+      { name: '運動（20分）', color: COLORS[0].code, goal: 4, skip: 3, recent: 5 },
+      { name: '読書（10ページ）', color: COLORS[1].code, goal: 7, skip: 6, recent: 12 },
+      { name: '英語の勉強', color: COLORS[2].code, goal: 5, skip: 4, recent: 2 }
+    ];
+    var t = today();
+    list.forEach(function (x, idx) {
+      var id = data.nextId++;
+      data.habits.push({ id: id, name: x.name, color: x.color, goal: x.goal });
+      var c = {};
+      // 昨日までの約90日分。決まった間隔でお休みを入れた見本の記録
+      for (var i = 1; i <= 90; i++) {
+        var done;
+        if (i <= x.recent) done = true;
+        else if (i === x.recent + 1) done = false;
+        else done = ((i * (idx + 2) + idx) % x.skip !== 0) && ((i + idx * 3) % 11 !== 0);
+        if (done) c[ymd(addDays(t, -i))] = true;
+      }
+      data.checks[id] = c;
+    });
+    save();
+    resetForm();
+    renderAll();
+    toast('サンプルデータを入れました');
+  }
+
+  function wipeAll() {
+    if (!confirm('習慣と記録をすべて消します。元には戻せません。本当に消してよいですか？')) return;
+    data = blank();
+    save();
+    resetForm();
+    renderAll();
+    toast('すべて消しました');
+  }
+
+  /* ---------- 画面の動き ---------- */
+  document.querySelector('nav').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) showTab(b.getAttribute('data-tab'));
+  });
+
+  $('todayList').addEventListener('click', function (e) {
+    var b = e.target.closest('.check');
+    if (!b) return;
+    toggle(b.getAttribute('data-h'), ymd(today()));
+    renderToday();
+  });
+
+  $('calList').addEventListener('click', function (e) {
+    var b = e.target.closest('.day');
+    if (!b || b.disabled) return;
+    var y = window.pageYOffset;
+    toggle(b.getAttribute('data-h'), b.getAttribute('data-date'));
+    renderCal();
+    window.scrollTo(0, y);
+  });
+
+  $('saveHabit').addEventListener('click', function () {
+    var name = $('hName').value.trim();
+    if (!name) { alert('習慣の名前を入れてください。'); return; }
+    var picked = document.querySelector('input[name="hColor"]:checked');
+    var color = safeColor(picked ? picked.value : COLORS[0].code);
+    var goal = Number($('hGoal').value) || 7;
+    if (editingId !== null) {
+      var h = findHabit(editingId);
+      if (h) { h.name = name; h.color = color; h.goal = goal; }
+      toast('習慣の内容を直しました');
+    } else {
+      var id = data.nextId++;
+      data.habits.push({ id: id, name: name, color: color, goal: goal });
+      data.checks[id] = {};
+      toast('「' + name + '」を登録しました');
+    }
+    save();
+    resetForm();
+    renderAll();
+  });
+
+  $('cancelEdit').addEventListener('click', resetForm);
+
+  $('habitTable').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var id = b.getAttribute('data-edit');
+    var h;
+    if (id) {
+      h = findHabit(id);
+      if (!h) return;
+      editingId = h.id;
+      $('hName').value = h.name;
+      renderColorChoices(h.color);
+      renderGoalChoices(h.goal);
+      $('formTitle').textContent = '習慣を直す';
+      $('saveHabit').textContent = 'この内容で直す';
+      $('cancelEdit').style.display = '';
+      window.scrollTo(0, 0);
+      $('hName').focus();
+      return;
+    }
+    id = b.getAttribute('data-del');
+    if (id) {
+      h = findHabit(id);
+      if (!h) return;
+      if (!confirm('「' + h.name + '」を消します。これまでの記録も消えます。よろしいですか？')) return;
+      data.habits = data.habits.filter(function (x) { return String(x.id) !== String(id); });
+      delete data.checks[id];
+      save();
+      resetForm();
+      renderAll();
+      toast('消しました');
+    }
+  });
+
+  $('exportBtn').addEventListener('click', exportData);
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function () {
+    if ($('importFile').files && $('importFile').files[0]) importData($('importFile').files[0]);
+    $('importFile').value = '';
+  });
+  $('sampleBtn').addEventListener('click', insertSample);
+  $('wipeBtn').addEventListener('click', wipeAll);
+
+  /* ---------- はじめに ---------- */
+  load();
+  resetForm();
+  renderAll();
+})();
+</script>
+</body>
+</html>

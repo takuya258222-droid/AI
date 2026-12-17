@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>顧客台帳と来店の記録</title>
+<style>
+:root{--main:#2f5d7c;--main-soft:#e8f0f5;--warn:#b3402e;--warn-soft:#fbeeeb;--line:#d9dee2;--sub:#5b6770}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:#222;background:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);padding:16px 0 0}
+header.top h1{margin:0 0 12px;font-size:24px;color:var(--main)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1 1 150px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}
+.stat-label{display:block;font-size:15px;color:var(--sub)}
+.stat-num{font-size:26px;font-weight:bold;color:var(--main);line-height:1.3;overflow-wrap:anywhere}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0 0}
+nav.tabs button{flex:1 1 auto;border:1px solid var(--line);background:#fff;color:#222;border-radius:8px 8px 0 0;border-bottom:3px solid transparent}
+nav.tabs button.on{border-bottom-color:var(--main);color:var(--main);font-weight:bold;background:var(--main-soft)}
+main{padding:18px 0 80px}
+h2{font-size:20px;margin:18px 0 10px}
+h3{font-size:18px;margin:20px 0 8px}
+p.help{color:var(--sub);font-size:15px;margin:4px 0 12px}
+button{font:inherit;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer}
+button.primary{background:var(--main);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button.small{min-height:44px;padding:6px 14px;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9bbdd3;outline-offset:1px}
+input,select,textarea{font:inherit;width:100%;min-height:48px;padding:10px 12px;border:1px solid #9aa5ad;border-radius:8px;background:#fff;color:#222}
+textarea{min-height:84px}
+label{display:block;font-weight:bold;margin:14px 0 4px}
+.hidden{display:none !important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row > *{flex:1 1 140px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:4px 16px 16px;margin:14px 0;background:#fafbfc}
+.card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;background:#fff;color:#222}
+button.card:hover{border-color:var(--main)}
+.card .name{font-weight:bold;font-size:18px}
+.card .kana{font-size:14px;color:var(--sub);margin-left:8px}
+.card .meta{display:block;font-size:15px;color:var(--sub)}
+.item{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.item:last-child{border-bottom:1px solid var(--line)}
+.item .body{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.item .amt{font-weight:bold;white-space:nowrap}
+.item .btns{display:flex;gap:6px}
+.item .sub{display:block;font-size:15px;color:var(--sub)}
+.empty{color:var(--sub);padding:18px 0;text-align:center}
+.total{font-size:22px;font-weight:bold;color:var(--main)}
+.daynav{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.daynav button{flex:1 1 90px}
+.daynav input{flex:2 1 180px;width:auto}
+.badge{display:inline-block;font-size:14px;font-weight:bold;border-radius:6px;padding:2px 10px;border:1px solid var(--main);color:var(--main);background:#fff;white-space:nowrap}
+.badge.done{background:var(--main);color:#fff}
+.badge.cancel{border-color:#9aa5ad;color:var(--sub);background:#f3f4f5}
+.book.is-cancel .body{color:var(--sub);text-decoration:line-through}
+.book .btns{flex-wrap:wrap}
+.endtime{margin:10px 0 0;font-weight:bold;color:var(--main)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:10}
+#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>顧客台帳と来店の記録</h1>
+  <div class="stats">
+    <div class="stat"><span class="stat-label">顧客の人数</span><span class="stat-num" id="stCust">0人</span></div>
+    <div class="stat"><span class="stat-label">今月の売上</span><span class="stat-num" id="stMonth">0円</span></div>
+  </div>
+  <nav class="tabs">
+    <button type="button" data-tab="cust" class="on">顧客</button>
+    <button type="button" data-tab="book">予約表</button>
+    <button type="button" data-tab="sales">月の売上</button>
+    <button type="button" data-tab="menu">メニュー</button>
+    <button type="button" data-tab="data">データ</button>
+  </nav>
+</header>
+
+<main>
+<!-- 顧客 -->
+<section id="tab-cust">
+  <div id="custListView">
+    <div class="row">
+      <input type="search" id="custSearch" placeholder="名前・ふりがな・電話でさがす">
+      <button type="button" class="primary" id="btnNewCust" style="flex:0 1 200px">＋ 顧客を登録する</button>
+    </div>
+    <div id="custList"></div>
+  </div>
+
+  <div id="custForm" class="panel hidden">
+    <h2 id="custFormTitle">顧客を登録する</h2>
+    <div class="grid2">
+      <div><label for="cName">名前</label><input id="cName" autocomplete="off"></div>
+      <div><label for="cKana">ふりがな</label><input id="cKana" autocomplete="off"></div>
+    </div>
+    <label for="cTel">電話</label><input id="cTel" type="tel" autocomplete="off">
+    <label for="cMemo">メモ（好み・注意することなど）</label><textarea id="cMemo"></textarea>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary" id="btnSaveCust">保存する</button>
+      <button type="button" id="btnCancelCust">やめる</button>
+    </div>
+  </div>
+
+  <div id="custDetail" class="hidden">
+    <button type="button" id="btnBack">← 一覧にもどる</button>
+    <h2><span id="dName"></span> <span id="dKana" style="font-size:15px;color:var(--sub);font-weight:normal"></span></h2>
+    <p id="dInfo" style="margin:0 0 10px"></p>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">来店回数</span><span class="stat-num" id="dCount">0回</span></div>
+      <div class="stat"><span class="stat-label">これまでの合計</span><span class="stat-num" id="dTotal">0円</span></div>
+      <div class="stat"><span class="stat-label">最後の来店日</span><span class="stat-num" id="dLast" style="font-size:20px">まだありません</span></div>
+      <div class="stat"><span class="stat-label">次の予約</span><span class="stat-num" id="dNext" style="font-size:20px">予約なし</span></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="btnEditCust">この顧客の内容を直す</button>
+      <button type="button" class="danger" id="btnDelCust">この顧客を消す</button>
+    </div>
+
+    <div class="panel">
+      <h3 id="visitFormTitle">来店を記録する</h3>
+      <div class="grid2">
+        <div><label for="vDate">来店した日</label><input id="vDate" type="date"></div>
+        <div><label for="vAmount">金額（円）</label><input id="vAmount" type="number" inputmode="numeric" min="0" step="1"></div>
+      </div>
+      <label for="vMenuPick">メニュー（登録したメニューから選ぶ）</label>
+      <select id="vMenuPick"><option value="">選ばない（下に自由に書く）</option></select>
+      <label for="vMenu">メニューの名前</label><input id="vMenu" list="menuHints" autocomplete="off"><datalist id="menuHints"></datalist>
+      <label for="vMemo">メモ</label><input id="vMemo" autocomplete="off">
+      <div class="row" style="margin-top:16px">
+        <button type="button" class="primary" id="btnAddVisit">記録する</button>
+        <button type="button" id="btnCancelVisit" class="hidden">直すのをやめる</button>
+      </div>
+    </div>
+
+    <h3>来店の記録</h3>
+    <div id="visitList"></div>
+  </div>
+</section>
+
+<!-- 予約表 -->
+<section id="tab-book" class="hidden">
+  <div class="daynav">
+    <button type="button" id="btnPrevDay">← 前の日</button>
+    <input type="date" id="bDate" aria-label="予約表の日付">
+    <button type="button" id="btnNextDay">次の日 →</button>
+    <button type="button" id="btnToday">今日</button>
+  </div>
+  <h2 id="bDayTitle"></h2>
+  <div id="bookList"></div>
+
+  <div class="panel">
+    <h3 id="bookFormTitle">予約を入れる</h3>
+    <div class="grid2">
+      <div><label for="bkDate">日付</label><input id="bkDate" type="date"></div>
+      <div><label for="bkTime">開始時間</label><input id="bkTime" type="time" step="300"></div>
+      <div><label for="bkCust">顧客</label><select id="bkCust"></select></div>
+      <div><label for="bkMenu">メニュー</label><select id="bkMenu"></select></div>
+    </div>
+    <p class="endtime" id="bkEnd"></p>
+    <label for="bkMemo">メモ</label><input id="bkMemo" autocomplete="off">
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary" id="btnAddBook">予約を入れる</button>
+      <button type="button" id="btnCancelBook" class="hidden">直すのをやめる</button>
+    </div>
+  </div>
+</section>
+
+<!-- 月の売上 -->
+<section id="tab-sales" class="hidden">
+  <label for="salesMonth">月をえらぶ</label>
+  <input id="salesMonth" type="month" style="max-width:260px">
+  <div class="stats" style="margin-top:14px">
+    <div class="stat"><span class="stat-label">売上の合計</span><span class="stat-num" id="salesTotal">0円</span></div>
+    <div class="stat"><span class="stat-label">来店件数</span><span class="stat-num" id="salesCount">0件</span></div>
+  </div>
+  <h3>この月の来店</h3>
+  <div id="salesList"></div>
+</section>
+
+<!-- メニュー -->
+<section id="tab-menu" class="hidden">
+  <div class="panel">
+    <h3 id="menuFormTitle">メニューを登録する</h3>
+    <label for="mName">メニューの名前</label><input id="mName" autocomplete="off">
+    <div class="grid2">
+      <div><label for="mMin">かかる時間（分）</label><input id="mMin" type="number" inputmode="numeric" min="5" step="5"></div>
+      <div><label for="mPrice">料金（円）</label><input id="mPrice" type="number" inputmode="numeric" min="0" step="1"></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary" id="btnSaveMenu">登録する</button>
+      <button type="button" id="btnCancelMenu" class="hidden">直すのをやめる</button>
+    </div>
+  </div>
+  <h3>登録したメニュー</h3>
+  <div id="menuList"></div>
+</section>
+
+<!-- データ -->
+<section id="tab-data" class="hidden">
+  <h2>バックアップ</h2>
+  <p class="help">データはこのブラウザの中に保存されています。ときどきファイルに書き出しておくと安心です。</p>
+  <div class="row">
+    <button type="button" id="btnExport">データをファイルに書き出す</button>
+    <button type="button" id="btnImport">ファイルを読み込んで元に戻す</button>
+    <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
+  </div>
+  <h2>ためしてみる・やり直す</h2>
+  <div class="row">
+    <button type="button" id="btnSample">サンプルデータを入れる</button>
+    <button type="button" class="danger" id="btnClear">データを全部消す</button>
+  </div>
+</section>
+</main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='omise_set_data';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return ymd(new Date())}
+function yen(n){return Number(n||0).toLocaleString('ja-JP')+'円'}
+var WD=['日','月','火','水','木','金','土'];
+function jdate(s){if(!s)return '';var p=s.split('-').map(Number);var w=new Date(p[0],p[1]-1,p[2]).getDay();return p[0]+'年'+p[1]+'月'+p[2]+'日（'+WD[w]+'）'}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},2600)}
+
+/* ---------- データ ---------- */
+var db=load();
+function tidy(d){
+  if(!d||typeof d!=='object')d={};
+  if(!Array.isArray(d.customers))d.customers=[];
+  if(!Array.isArray(d.visits))d.visits=[];
+  if(!Array.isArray(d.menus))d.menus=[];
+  if(!Array.isArray(d.bookings))d.bookings=[];
+  return d;
+}
+function load(){
+  try{return tidy(JSON.parse(localStorage.getItem(KEY)))}catch(e){return tidy({})}
+}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+
+var openId=null;      // 開いている顧客
+var editCustId=null;  // 直している顧客
+var editVisitId=null; // 直している来店
+var editMenuId=null;  // 直しているメニュー
+var editBookId=null;  // 直している予約
+var bookDay=today();  // 予約表で見ている日
+
+function custById(id){return db.customers.find(function(c){return c.id===id})}
+function visitsOf(id){return db.visits.filter(function(v){return v.customerId===id}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0})}
+function sum(list){return list.reduce(function(s,v){return s+Number(v.amount||0)},0)}
+
+/* ---------- 上の数字 ---------- */
+function renderTop(){
+  $('stCust').textContent=db.customers.length+'人';
+  var m=today().slice(0,7);
+  $('stMonth').textContent=yen(sum(db.visits.filter(function(v){return v.date.slice(0,7)===m})));
+}
+
+/* ---------- 顧客の一覧 ---------- */
+function renderCustList(){
+  var q=$('custSearch').value.trim().toLowerCase();
+  var list=db.customers.slice().sort(function(a,b){return (a.kana||a.name).localeCompare(b.kana||b.name,'ja')});
+  if(q){
+    var qt=q.replace(/[-\s]/g,'');
+    list=list.filter(function(c){
+      return c.name.toLowerCase().indexOf(q)>=0||(c.kana||'').toLowerCase().indexOf(q)>=0||(qt&&(c.tel||'').replace(/[-\s]/g,'').indexOf(qt)>=0);
+    });
+  }
+  if(!list.length){
+    $('custList').innerHTML='<p class="empty">'+(db.customers.length?'あてはまる顧客がいません。':'まだ顧客が登録されていません。「＋ 顧客を登録する」から始めてください。')+'</p>';
+    return;
+  }
+  $('custList').innerHTML=list.map(function(c){
+    var vs=visitsOf(c.id);
+    return '<button type="button" class="card" data-id="'+c.id+'"><span class="name">'+esc(c.name)+'</span><span class="kana">'+esc(c.kana)+'</span>'+
+      '<span class="meta">'+(c.tel?'電話 '+esc(c.tel)+'　':'')+'来店'+vs.length+'回　'+(vs.length?'最後の来店日 '+jdate(vs[0].date):'来店の記録なし')+'</span></button>';
+  }).join('');
+}
+
+function show(view){
+  ['custListView','custForm','custDetail'].forEach(function(v){$(v).classList.toggle('hidden',v!==view)});
+}
+
+/* ---------- 顧客の登録・直す ---------- */
+function openCustForm(id){
+  editCustId=id||null;
+  var c=id?custById(id):{name:'',kana:'',tel:'',memo:''};
+  $('custFormTitle').textContent=id?'顧客の内容を直す':'顧客を登録する';
+  $('cName').value=c.name;$('cKana').value=c.kana||'';$('cTel').value=c.tel||'';$('cMemo').value=c.memo||'';
+  show('custForm');$('cName').focus();
+}
+function saveCust(){
+  var name=$('cName').value.trim();
+  if(!name){toast('名前を入れてください。');$('cName').focus();return}
+  var data={name:name,kana:$('cKana').value.trim(),tel:$('cTel').value.trim(),memo:$('cMemo').value.trim()};
+  if(editCustId){
+    Object.assign(custById(editCustId),data);
+    openId=editCustId;
+    toast('直しました。');
+  }else{
+    data.id=uid();data.created=today();
+    db.customers.push(data);
+    openId=data.id;
+    toast('登録しました。');
+  }
+  save();editCustId=null;
+  renderAll();openDetail(openId);
+}
+
+/* ---------- 顧客を開く ---------- */
+function openDetail(id){
+  var c=custById(id);
+  if(!c){openId=null;show('custListView');return}
+  openId=id;
+  resetVisitForm();
+  renderDetail();
+  show('custDetail');
+  window.scrollTo(0,0);
+}
+function renderDetail(){
+  var c=custById(openId);if(!c)return;
+  var vs=visitsOf(c.id);
+  $('dName').textContent=c.name+' 様';
+  $('dKana').textContent=c.kana||'';
+  $('dInfo').innerHTML=(c.tel?'電話：'+esc(c.tel)+'<br>':'')+(c.memo?'メモ：'+esc(c.memo).replace(/\n/g,'<br>'):'');
+  $('dCount').textContent=vs.length+'回';
+  $('dTotal').textContent=yen(sum(vs));
+  $('dLast').textContent=vs.length?jdate(vs[0].date):'まだありません';
+  var nb=nextBooking(c.id);
+  $('dNext').textContent=nb?mdw(nb.date)+' '+nb.time+' '+nb.menuName:'予約なし';
+  $('vMenuPick').innerHTML='<option value="">選ばない（下に自由に書く）</option>'+db.menus.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'（'+yen(m.price)+'）</option>'}).join('');
+  if(!vs.length){$('visitList').innerHTML='<p class="empty">来店の記録はまだありません。</p>'}
+  else{
+    $('visitList').innerHTML=vs.map(function(v){
+      return '<div class="item visit" data-id="'+v.id+'"><div class="body"><b>'+jdate(v.date)+'</b>　'+esc(v.menu)+
+        (v.memo?'<span class="sub">'+esc(v.memo)+'</span>':'')+'</div><div class="amt">'+yen(v.amount)+'</div>'+
+        '<div class="btns"><button type="button" class="small v-edit">直す</button><button type="button" class="small danger v-del">消す</button></div></div>';
+    }).join('');
+  }
+  // メニューの候補（これまでに書いたもの）
+  var seen={};
+  $('menuHints').innerHTML=db.visits.map(function(v){return v.menu}).filter(function(m){if(!m||seen[m])return false;seen[m]=1;return true}).map(function(m){return '<option value="'+esc(m)+'">'}).join('');
+}
+function resetVisitForm(){
+  editVisitId=null;
+  $('vDate').value=today();$('vMenu').value='';$('vAmount').value='';$('vMemo').value='';$('vMenuPick').value='';
+  $('visitFormTitle').textContent='来店を記録する';
+  $('btnAddVisit').textContent='記録する';
+  $('btnCancelVisit').classList.add('hidden');
+}
+function addVisit(){
+  var date=$('vDate').value,menu=$('vMenu').value.trim(),amt=$('vAmount').value.trim();
+  if(!date){toast('来店した日を入れてください。');return}
+  if(!menu){toast('メニューを入れてください。');$('vMenu').focus();return}
+  if(amt===''||isNaN(Number(amt))||Number(amt)<0){toast('金額を数字で入れてください。');$('vAmount').focus();return}
+  var data={date:date,menu:menu,amount:Math.round(Number(amt)),memo:$('vMemo').value.trim()};
+  if(editVisitId){
+    Object.assign(db.visits.find(function(v){return v.id===editVisitId}),data);
+    toast('直しました。');
+  }else{
+    data.id=uid();data.customerId=openId;
+    db.visits.push(data);
+    toast('記録しました。');
+  }
+  save();resetVisitForm();renderAll();
+}
+function editVisit(id){
+  var v=db.visits.find(function(x){return x.id===id});if(!v)return;
+  editVisitId=id;
+  $('vDate').value=v.date;$('vMenu').value=v.menu;$('vAmount').value=v.amount;$('vMemo').value=v.memo||'';
+  $('visitFormTitle').textContent='来店の記録を直す';
+  $('btnAddVisit').textContent='直して保存する';
+  $('btnCancelVisit').classList.remove('hidden');
+  $('visitFormTitle').scrollIntoView({block:'center'});
+}
+function delVisit(id){
+  var v=db.visits.find(function(x){return x.id===id});if(!v)return;
+  if(!confirm(jdate(v.date)+'「'+v.menu+'」の記録を消します。よいですか？'))return;
+  db.visits=db.visits.filter(function(x){return x.id!==id});
+  if(editVisitId===id)resetVisitForm();
+  save();renderAll();toast('消しました。');
+}
+function delCust(){
+  var c=custById(openId);if(!c)return;
+  var n=visitsOf(c.id).length;
+  if(!confirm(c.name+' 様を消します。'+(n?'来店の記録'+n+'件もいっしょに消えます。':'')+(db.bookings.some(function(b){return b.customerId===c.id})?'この人の予約も消えます。':'')+'元には戻せません。よいですか？'))return;
+  db.customers=db.customers.filter(function(x){return x.id!==c.id});
+  db.visits=db.visits.filter(function(v){return v.customerId!==c.id});
+  db.bookings=db.bookings.filter(function(b){return b.customerId!==c.id});
+  openId=null;save();renderAll();show('custListView');toast('消しました。');
+}
+
+/* ---------- 月の売上 ---------- */
+function renderSales(){
+  var m=$('salesMonth').value||today().slice(0,7);
+  var list=db.visits.filter(function(v){return v.date.slice(0,7)===m}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
+  $('salesTotal').textContent=yen(sum(list));
+  $('salesCount').textContent=list.length+'件';
+  if(!list.length){$('salesList').innerHTML='<p class="empty">この月の来店の記録はありません。</p>';return}
+  $('salesList').innerHTML=list.map(function(v){
+    var c=custById(v.customerId);
+    return '<div class="item"><div class="body"><b>'+jdate(v.date)+'</b>　'+esc(c?c.name+' 様':'（消した顧客）')+'<span class="sub">'+esc(v.menu)+'</span></div><div class="amt">'+yen(v.amount)+'</div></div>';
+  }).join('');
+}
+
+/* ---------- メニュー ---------- */
+function menuById(id){return db.menus.find(function(m){return m.id===id})}
+function renderMenus(){
+  if(!db.menus.length){$('menuList').innerHTML='<p class="empty">まだメニューが登録されていません。</p>'}
+  else{
+    $('menuList').innerHTML=db.menus.map(function(m){
+      return '<div class="item menu" data-id="'+m.id+'"><div class="body"><b>'+esc(m.name)+'</b><span class="sub">'+m.minutes+'分</span></div><div class="amt">'+yen(m.price)+'</div>'+
+        '<div class="btns"><button type="button" class="small m-edit">直す</button><button type="button" class="small danger m-del">消す</button></div></div>';
+    }).join('');
+  }
+}
+function resetMenuForm(){
+  editMenuId=null;$('mName').value='';$('mMin').value='';$('mPrice').value='';
+  $('menuFormTitle').textContent='メニューを登録する';$('btnSaveMenu').textContent='登録する';$('btnCancelMenu').classList.add('hidden');
+}
+function saveMenu(){
+  var name=$('mName').value.trim(),min=Number($('mMin').value),price=$('mPrice').value.trim();
+  if(!name){toast('メニューの名前を入れてください。');$('mName').focus();return}
+  if(!min||min<=0){toast('かかる時間を、分の数字で入れてください。');$('mMin').focus();return}
+  if(price===''||isNaN(Number(price))||Number(price)<0){toast('料金を数字で入れてください。');$('mPrice').focus();return}
+  var data={name:name,minutes:Math.round(min),price:Math.round(Number(price))};
+  if(editMenuId){Object.assign(menuById(editMenuId),data);toast('直しました。')}
+  else{data.id=uid();db.menus.push(data);toast('登録しました。')}
+  save();resetMenuForm();renderAll();
+}
+function editMenu(id){
+  var m=menuById(id);if(!m)return;
+  editMenuId=id;$('mName').value=m.name;$('mMin').value=m.minutes;$('mPrice').value=m.price;
+  $('menuFormTitle').textContent='メニューを直す';$('btnSaveMenu').textContent='直して保存する';$('btnCancelMenu').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function delMenu(id){
+  var m=menuById(id);if(!m)return;
+  if(!confirm('メニュー「'+m.name+'」を消します。（すでに入っている予約や来店の記録はそのまま残ります）よいですか？'))return;
+  db.menus=db.menus.filter(function(x){return x.id!==id});
+  if(editMenuId===id)resetMenuForm();
+  save();renderAll();toast('消しました。');
+}
+
+/* ---------- 予約表 ---------- */
+function mdw(s){var p=s.split('-').map(Number);var w=new Date(p[0],p[1]-1,p[2]).getDay();return p[1]+'月'+p[2]+'日（'+WD[w]+'）'}
+function toMin(t){var p=t.split(':');return Number(p[0])*60+Number(p[1])}
+function fromMin(n){return pad(Math.floor(n/60)%24)+':'+pad(n%60)}
+function endTime(b){return fromMin(toMin(b.time)+Number(b.minutes||0))}
+function shiftDay(s,n){var p=s.split('-').map(Number);return ymd(new Date(p[0],p[1]-1,p[2]+n))}
+var STATE={reserved:'予約済み',done:'来店済み',cancel:'キャンセル'};
+function nextBooking(custId){
+  var t=today();
+  var list=db.bookings.filter(function(b){return b.customerId===custId&&b.status==='reserved'&&b.date>=t})
+    .sort(function(a,b){return (a.date+a.time)<(b.date+b.time)?-1:1});
+  return list[0]||null;
+}
+function renderBook(){
+  $('bDate').value=bookDay;
+  $('bDayTitle').textContent=jdate(bookDay)+'の予約'+(bookDay===today()?'（今日）':'');
+  var list=db.bookings.filter(function(b){return b.date===bookDay}).sort(function(a,b){return a.time<b.time?-1:a.time>b.time?1:0});
+  if(!list.length){$('bookList').innerHTML='<p class="empty">この日の予約はありません。</p>'}
+  else{
+    $('bookList').innerHTML=list.map(function(b){
+      var c=custById(b.customerId);
+      var btns='';
+      if(b.status!=='done')btns+='<button type="button" class="small primary b-done">来店済みにする</button>';
+      if(b.status!=='cancel')btns+='<button type="button" class="small b-cancel">キャンセルにする</button>';
+      if(b.status!=='reserved')btns+='<button type="button" class="small b-back">予約済みに戻す</button>';
+      btns+='<button type="button" class="small b-edit">直す</button><button type="button" class="small danger b-del">消す</button>';
+      return '<div class="item book'+(b.status==='cancel'?' is-cancel':'')+'" data-id="'+b.id+'"><div class="body"><b>'+b.time+'〜'+endTime(b)+'</b>　'+esc(c?c.name+' 様':'（消した顧客）')+
+        '<span class="sub">'+esc(b.menuName)+'（'+b.minutes+'分・'+yen(b.price)+'）'+(b.memo?'　'+esc(b.memo):'')+'</span></div>'+
+        '<div><span class="badge state '+b.status+'">'+STATE[b.status]+'</span></div><div class="btns">'+btns+'</div></div>';
+    }).join('');
+  }
+  // 入力欄の選択肢
+  var cv=$('bkCust').value,mv=$('bkMenu').value;
+  var cs=db.customers.slice().sort(function(a,b){return (a.kana||a.name).localeCompare(b.kana||b.name,'ja')});
+  $('bkCust').innerHTML='<option value="">選んでください</option>'+cs.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('');
+  $('bkMenu').innerHTML='<option value="">選んでください</option>'+db.menus.map(function(m){return '<option value="'+m.id+'">'+esc(m.name)+'（'+m.minutes+'分・'+yen(m.price)+'）</option>'}).join('');
+  $('bkCust').value=cv;$('bkMenu').value=mv;
+  if(!$('bkDate').value)$('bkDate').value=bookDay;
+  showEnd();
+}
+function showEnd(){
+  var m=menuById($('bkMenu').value),t=$('bkTime').value;
+  $('bkEnd').textContent=(m&&t)?'終わる時間：'+fromMin(toMin(t)+m.minutes)+'（'+m.minutes+'分・'+yen(m.price)+'）':'';
+}
+function setBookDay(d){bookDay=d;if(!editBookId)$('bkDate').value=d;renderBook()}
+function resetBookForm(){
+  editBookId=null;$('bkDate').value=bookDay;$('bkTime').value='';$('bkCust').value='';$('bkMenu').value='';$('bkMemo').value='';
+  $('bookFormTitle').textContent='予約を入れる';$('btnAddBook').textContent='予約を入れる';$('btnCancelBook').classList.add('hidden');showEnd();
+}
+function saveBook(){
+  var date=$('bkDate').value,time=$('bkTime').value,cid=$('bkCust').value,m=menuById($('bkMenu').value);
+  if(!db.customers.length){toast('先に「顧客」の画面で顧客を登録してください。');return}
+  if(!db.menus.length){toast('先に「メニュー」の画面でメニューを登録してください。');return}
+  if(!date){toast('日付を入れてください。');return}
+  if(!time){toast('開始時間を入れてください。');$('bkTime').focus();return}
+  if(!cid){toast('顧客を選んでください。');$('bkCust').focus();return}
+  if(!m){toast('メニューを選んでください。');$('bkMenu').focus();return}
+  var s=toMin(time),e=s+m.minutes;
+  var hit=db.bookings.filter(function(b){
+    if(b.id===editBookId||b.date!==date||b.status==='cancel')return false;
+    var bs=toMin(b.time),be=bs+Number(b.minutes||0);
+    return s<be&&bs<e;
+  });
+  if(hit.length){
+    var names=hit.map(function(b){var c=custById(b.customerId);return (c?c.name:'（消した顧客）')+'さん（'+b.time+'〜'+endTime(b)+'）'}).join('、');
+    if(!confirm(names+'の予約と重なります。それでも予約を入れますか？'))return;
+  }
+  var data={date:date,time:time,customerId:cid,menuId:m.id,menuName:m.name,minutes:m.minutes,price:m.price,memo:$('bkMemo').value.trim()};
+  if(editBookId){
+    var b=db.bookings.find(function(x){return x.id===editBookId});
+    Object.assign(b,data);
+    // 来店済みの予約を直したときは、自動で入った来店の記録の日付とメニューも合わせる
+    if(b.status==='done'){
+      var v=db.visits.find(function(x){return x.bookingId===b.id});
+      if(v){v.customerId=b.customerId;v.date=b.date;v.menu=b.menuName}
+    }
+    toast('予約を直しました。');
+  }else{
+    data.id=uid();data.status='reserved';
+    db.bookings.push(data);
+    toast('予約を入れました。');
+  }
+  bookDay=date;
+  save();resetBookForm();renderAll();
+}
+function editBook(id){
+  var b=db.bookings.find(function(x){return x.id===id});if(!b)return;
+  editBookId=id;
+  $('bkDate').value=b.date;$('bkTime').value=b.time;$('bkCust').value=b.customerId;$('bkMenu').value=menuById(b.menuId)?b.menuId:'';$('bkMemo').value=b.memo||'';
+  $('bookFormTitle').textContent='予約を直す';$('btnAddBook').textContent='直して保存する';$('btnCancelBook').classList.remove('hidden');showEnd();
+  $('bookFormTitle').scrollIntoView({block:'center'});
+}
+function setBookState(id,st){
+  var b=db.bookings.find(function(x){return x.id===id});if(!b||b.status===st)return;
+  var was=b.status;
+  b.status=st;
+  if(st==='done'){
+    // 来店の記録に自動で入れる
+    db.visits.push({id:uid(),customerId:b.customerId,date:b.date,menu:b.menuName,amount:b.price,memo:'',bookingId:b.id});
+    toast('来店済みにして、来店の記録に'+yen(b.price)+'を入れました。');
+  }else{
+    if(was==='done'){
+      db.visits=db.visits.filter(function(v){return v.bookingId!==b.id});
+      toast(STATE[st]+'に戻して、自動で入った来店の記録を消しました。');
+    }else{
+      toast(STATE[st]+'にしました。');
+    }
+  }
+  save();renderAll();
+}
+function delBook(id){
+  var b=db.bookings.find(function(x){return x.id===id});if(!b)return;
+  var c=custById(b.customerId);
+  if(!confirm(mdw(b.date)+' '+b.time+' '+(c?c.name+' 様':'')+'の予約を消します。'+(b.status==='done'?'自動で入った来店の記録も消えます。':'')+'よいですか？'))return;
+  db.bookings=db.bookings.filter(function(x){return x.id!==id});
+  db.visits=db.visits.filter(function(v){return v.bookingId!==id});
+  if(editBookId===id)resetBookForm();
+  save();renderAll();toast('消しました。');
+}
+
+function renderAll(){
+  renderTop();renderCustList();renderSales();renderMenus();renderBook();
+  if(openId&&custById(openId))renderDetail();
+}
+
+/* ---------- タブ ---------- */
+function showTab(name){
+  document.querySelectorAll('nav.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===name)});
+  ['cust','book','sales','menu','data'].forEach(function(t){$('tab-'+t).classList.toggle('hidden',t!==name)});
+}
+document.querySelectorAll('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(b.dataset.tab)})});
+
+/* ---------- バックアップ ---------- */
+function exportData(){
+  var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='顧客台帳バックアップ_'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  toast('ファイルに書き出しました。');
+}
+function importData(file){
+  var r=new FileReader();
+  r.onload=function(){
+    var d;
+    try{d=JSON.parse(r.result)}catch(e){alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');return}
+    if(!d||!Array.isArray(d.customers)||!Array.isArray(d.visits)){alert('このファイルは、このアプリのバックアップではないようです。読み込みをやめました。');return}
+    if(!confirm('いまのデータを、ファイルの内容（顧客'+d.customers.length+'人・来店'+d.visits.length+'件'+(Array.isArray(d.bookings)?'・予約'+d.bookings.length+'件':'')+'）に入れ替えます。よいですか？'))return;
+    db=tidy(d);openId=null;resetMenuForm();resetBookForm();save();renderAll();show('custListView');toast('読み込みました。');
+  };
+  r.readAsText(file);
+}
+function sampleData(){
+  if(db.customers.length&&!confirm('いまのデータを消して、サンプルデータに入れ替えます。よいですか？'))return;
+  var now=new Date();
+  function ago(n){var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-n);return ymd(d)}
+  var cs=[
+    ['青木 さくら','あおき さくら','090-1111-2222','肩こりが強い。強めが好み。'],
+    ['井上 健太','いのうえ けんた','080-2222-3333','腰痛。うつぶせは短めに。'],
+    ['上田 みゆき','うえだ みゆき','090-3333-4444','アロマはラベンダー以外で。'],
+    ['遠藤 陽子','えんどう ようこ','070-4444-5555','平日の午前を希望されることが多い。'],
+    ['岡本 大輔','おかもと だいすけ','090-5555-6666','デスクワーク。首から肩。'],
+    ['加藤 真由美','かとう まゆみ','080-6666-7777','紹介（青木様）。']
+  ].map(function(a,i){return {id:'s'+i,name:a[0],kana:a[1],tel:a[2],memo:a[3],created:ago(200)}});
+  var vs=[
+    [0,2,'全身ほぐし60分',6600],[0,30,'全身ほぐし60分',6600],[0,61,'全身ほぐし90分',9000],[0,95,'全身ほぐし60分',6600],
+    [1,9,'骨盤調整',5500],[1,40,'骨盤調整',5500],[1,75,'全身ほぐし60分',6600],
+    [2,16,'アロマ60分',7700],[2,100,'アロマ60分',7700],
+    [3,70,'全身ほぐし60分',6600],[3,130,'骨盤調整',5500],
+    [4,5,'首・肩30分',3300],[4,12,'首・肩30分',3300],[4,26,'全身ほぐし60分',6600],
+    [5,110,'アロマ60分',7700]
+  ].map(function(a,i){return {id:'sv'+i,customerId:'s'+a[0],date:ago(a[1]),menu:a[2],amount:a[3],memo:''}});
+  var ms=[['全身ほぐし60分',60,6600],['全身ほぐし90分',90,9000],['骨盤調整',45,5500],['アロマ60分',60,7700],['首・肩30分',30,3300]].map(function(a,i){return {id:'m'+i,name:a[0],minutes:a[1],price:a[2]}});
+  function bk(i,c,n,t,m,st){var x=ms[m];return {id:'b'+i,date:ago(n),time:t,customerId:'s'+c,menuId:x.id,menuName:x.name,minutes:x.minutes,price:x.price,memo:'',status:st}}
+  var bs=[bk(0,4,0,'10:00',4,'reserved'),bk(1,1,0,'11:00',2,'reserved'),bk(2,2,0,'14:00',3,'reserved'),bk(3,5,0,'16:00',3,'cancel'),
+    bk(4,0,-1,'10:30',0,'reserved'),bk(5,3,-1,'13:00',0,'reserved'),bk(6,4,-7,'18:00',4,'reserved'),bk(7,0,-28,'10:30',1,'reserved')];
+  // 2日前の青木様の来店は、予約から自動で入った形にしておく
+  bs.push({id:'b8',date:ago(2),time:'10:30',customerId:'s0',menuId:'m0',menuName:ms[0].name,minutes:60,price:6600,memo:'',status:'done'});
+  vs[0].bookingId='b8';
+  db=tidy({customers:cs,visits:vs,menus:ms,bookings:bs});openId=null;bookDay=today();resetMenuForm();resetBookForm();save();renderAll();show('custListView');showTab('cust');toast('サンプルデータを入れました。');
+}
+function clearAll(){
+  if(!confirm('顧客も来店の記録も、予約もメニューも、すべてのデータを消します。元には戻せません。本当に消してよいですか？'))return;
+  db=tidy({});openId=null;bookDay=today();resetMenuForm();resetBookForm();save();renderAll();show('custListView');toast('すべて消しました。');
+}
+
+/* ---------- ボタン ---------- */
+$('custSearch').addEventListener('input',renderCustList);
+$('btnNewCust').addEventListener('click',function(){openCustForm(null)});
+$('btnSaveCust').addEventListener('click',saveCust);
+$('btnCancelCust').addEventListener('click',function(){if(editCustId){openDetail(editCustId)}else{show('custListView')}editCustId=null});
+$('custList').addEventListener('click',function(e){var b=e.target.closest('.card');if(b)openDetail(b.dataset.id)});
+$('btnBack').addEventListener('click',function(){openId=null;show('custListView')});
+$('btnEditCust').addEventListener('click',function(){openCustForm(openId)});
+$('btnDelCust').addEventListener('click',delCust);
+$('btnAddVisit').addEventListener('click',addVisit);
+$('btnCancelVisit').addEventListener('click',resetVisitForm);
+$('visitList').addEventListener('click',function(e){
+  var row=e.target.closest('.visit');if(!row)return;
+  if(e.target.closest('.v-edit'))editVisit(row.dataset.id);
+  if(e.target.closest('.v-del'))delVisit(row.dataset.id);
+});
+$('salesMonth').addEventListener('change',renderSales);
+$('btnExport').addEventListener('click',exportData);
+$('btnImport').addEventListener('click',function(){$('fileImport').value='';$('fileImport').click()});
+$('fileImport').addEventListener('change',function(){if(this.files[0])importData(this.files[0])});
+$('btnSample').addEventListener('click',sampleData);
+$('btnClear').addEventListener('click',clearAll);
+
+$('vMenuPick').addEventListener('change',function(){var m=menuById(this.value);if(m){$('vMenu').value=m.name;$('vAmount').value=m.price}});
+$('btnSaveMenu').addEventListener('click',saveMenu);
+$('btnCancelMenu').addEventListener('click',resetMenuForm);
+$('menuList').addEventListener('click',function(e){
+  var row=e.target.closest('.menu');if(!row)return;
+  if(e.target.closest('.m-edit'))editMenu(row.dataset.id);
+  if(e.target.closest('.m-del'))delMenu(row.dataset.id);
+});
+$('btnPrevDay').addEventListener('click',function(){setBookDay(shiftDay(bookDay,-1))});
+$('btnNextDay').addEventListener('click',function(){setBookDay(shiftDay(bookDay,1))});
+$('btnToday').addEventListener('click',function(){setBookDay(today())});
+$('bDate').addEventListener('change',function(){if(this.value)setBookDay(this.value)});
+$('bkMenu').addEventListener('change',showEnd);
+$('bkTime').addEventListener('input',showEnd);
+$('btnAddBook').addEventListener('click',saveBook);
+$('btnCancelBook').addEventListener('click',resetBookForm);
+$('bookList').addEventListener('click',function(e){
+  var row=e.target.closest('.book');if(!row)return;var id=row.dataset.id;
+  if(e.target.closest('.b-done'))setBookState(id,'done');
+  else if(e.target.closest('.b-cancel'))setBookState(id,'cancel');
+  else if(e.target.closest('.b-back'))setBookState(id,'reserved');
+  else if(e.target.closest('.b-edit'))editBook(id);
+  else if(e.target.closest('.b-del'))delBook(id);
+});
+
+$('salesMonth').value=today().slice(0,7);
+renderAll();
+})();
+</script>
+</body>
+</html>

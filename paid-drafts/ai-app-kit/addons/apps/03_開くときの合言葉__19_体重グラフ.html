@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>体重グラフ</title>
+<script>
+/* 合言葉が決めてあるときは、中身を出す前に鍵の画面にする */
+try{if(localStorage.getItem('taiju-graph-v1-lock'))document.documentElement.className='locked';}catch(e){}
+</script>
+<style>
+:root{--main:#2f6f73;--sub:#c9792b;--line:#dfe5e5;--pale:#eef4f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:#222;background:#fff}
+header{border-bottom:3px solid var(--main);padding:14px 16px}
+header h1{margin:0 auto;max-width:860px;font-size:22px;color:var(--main)}
+main{max-width:860px;margin:0 auto;padding:4px 14px 60px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+h2{font-size:19px;margin:0 0 12px;color:var(--main)}
+label{display:block;font-size:15px;color:#555;margin-bottom:4px}
+input{width:100%;min-width:0;font-size:17px;padding:10px 12px;border:1px solid #b9c4c4;border-radius:8px;background:#fff;color:#222;font-family:inherit;min-height:48px}
+#fWeight{font-size:26px;font-weight:bold;min-height:60px}
+button{font-size:17px;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;font-family:inherit}
+button.primary{background:var(--main);color:#fff;font-weight:bold}
+button.danger{border-color:#b04a3a;color:#b04a3a}
+button.small{padding:6px 12px;font-size:15px;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.note{font-size:15px;color:#666;margin:8px 0 0}
+#msg{color:var(--main);font-weight:bold;min-height:1.6em}
+.hero{text-align:center;background:var(--pale);border-radius:12px;padding:16px 10px}
+.hero .k{font-size:16px;color:#444}
+.hero .v{font-size:46px;font-weight:bold;color:var(--main);line-height:1.2}
+.hero .v small{font-size:22px}
+.hero .s{font-size:16px;color:#444}
+.goalrow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:14px}
+.goalrow>div{flex:1;min-width:160px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--pale);border-radius:10px;padding:12px}
+.stat .k{font-size:14px;color:#555}
+.stat .v{font-size:24px;font-weight:bold;color:var(--main)}
+.stat .v .dn{display:inline-block;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tabs button.on{background:var(--main);color:#fff;font-weight:bold}
+#chart{width:100%}
+#chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+#pointInfo{min-height:1.6em;font-weight:bold;color:var(--main)}
+.legend{font-size:14px;color:#555;display:flex;gap:16px;flex-wrap:wrap}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid var(--main);vertical-align:middle;margin-right:6px}
+.legend i.g{border-top:3px dashed var(--sub)}
+ul.recs{list-style:none;margin:0;padding:0;max-height:420px;overflow-y:auto}
+ul.recs li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border-top:1px solid var(--line);padding:10px 0}
+.recs .d{flex:0 0 auto;min-width:120px}
+.recs .w{font-weight:bold;font-size:19px;min-width:80px}
+.recs .df{font-size:15px;color:#555;min-width:70px}
+.recs .m{flex:1 1 140px;font-size:15px;color:#444}
+#lockScreen{display:none;max-width:520px;margin:0 auto;padding:4px 14px 60px}
+html.locked main{display:none}
+html.locked #lockScreen{display:block}
+.lockmsg{color:#b04a3a;font-weight:bold;min-height:1.6em;margin-top:8px}
+.caution{border:2px solid var(--sub);border-radius:10px;padding:10px 12px;margin-top:14px;font-size:15px;color:#333}
+.caution b{color:#8a4f12}
+.lockstate{font-weight:bold;margin:0 0 4px}
+#pwOverlay{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(30,40,40,.5);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow-y:auto;z-index:100}
+#pwDialog{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:520px;margin:auto 0}
+#pwDialog .f{margin-bottom:12px}
+</style>
+</head>
+<body>
+<header><h1>体重グラフ</h1></header>
+
+<div id="lockScreen">
+  <section class="card">
+    <h2>合言葉を入れてください</h2>
+    <label for="lockInput">合言葉</label>
+    <input type="password" id="lockInput" autocomplete="off">
+    <div class="btns"><button class="primary" id="btnUnlock">開く</button></div>
+    <div class="lockmsg" id="lockMsg" role="alert"></div>
+    <div class="caution">この合言葉は、まわりの人にうっかり見られないための<b>「かんたんな鍵」</b>です。データそのものは暗号になっていないので、パソコンにくわしい人なら中を見ることができます。</div>
+    <div class="btns"><button id="btnForgot">合言葉を忘れたとき</button></div>
+    <div id="forgotBox" style="display:none">
+      <p class="note">合言葉を忘れた場合、中身を見る方法はありません。できるのは、データを全部消して、最初からやり直すことだけです。前に「データをファイルに書き出す」で作ったバックアップのファイルがあれば、消したあとで読み込んで元に戻せます。</p>
+      <div class="btns"><button class="danger" id="btnWipe">データを全部消して最初からやり直す</button></div>
+    </div>
+  </section>
+</div>
+
+<main>
+
+<section class="card" id="formCard">
+  <h2>今日の体重を入力</h2>
+  <div class="grid">
+    <div><label for="fWeight">体重（kg）</label><input type="number" id="fWeight" inputmode="decimal" step="0.1" min="0" placeholder="例：65.4"></div>
+    <div><label for="fDate">日付</label><input type="date" id="fDate"></div>
+  </div>
+  <div><label for="fMemo">ひとことメモ（体調など）</label><input type="text" id="fMemo" placeholder="例：よく眠れた"></div>
+  <div class="btns">
+    <button class="primary" id="btnSave">記録する</button>
+  </div>
+  <div id="msg"></div>
+  <p class="note" id="existNote"></p>
+</section>
+
+<section class="card">
+  <div class="hero">
+    <div class="k" id="heroK">目標まで</div>
+    <div class="v" id="heroV">—</div>
+    <div class="s" id="heroS"></div>
+  </div>
+  <div class="goalrow">
+    <div><label for="gInput">目標の体重（kg）</label><input type="number" id="gInput" inputmode="decimal" step="0.1" min="0" placeholder="例：62.0"></div>
+    <button class="primary" id="btnGoal">目標を決める</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>7日間の平均</h2>
+  <div class="stats">
+    <div class="stat"><div class="k">この7日間の平均</div><div class="v" id="sAvg">—</div></div>
+    <div class="stat"><div class="k">その前の7日間の平均</div><div class="v" id="sPrev">—</div></div>
+    <div class="stat"><div class="k">平均の差</div><div class="v" id="sDiff">—</div></div>
+  </div>
+  <p class="note">「この7日間」は今日をふくむ直近7日、「その前の7日間」はさらにその前の7日です。記録のある日だけで平均します。</p>
+</section>
+
+<section class="card">
+  <h2>グラフ</h2>
+  <div class="tabs" id="tabs">
+    <button data-range="30">直近30日</button>
+    <button data-range="90">直近90日</button>
+    <button data-range="all">全部</button>
+  </div>
+  <div id="chart"></div>
+  <div class="legend"><span><i></i>体重</span><span><i class="g"></i>目標</span></div>
+  <div id="pointInfo"></div>
+  <p class="note">グラフを押すと、その近くの日の体重が下に出ます。</p>
+</section>
+
+<section class="card">
+  <h2>記録の一覧</h2>
+  <ul class="recs" id="list"></ul>
+</section>
+
+<section class="card">
+  <h2>データの管理</h2>
+  <div class="btns">
+    <button id="btnExport">データをファイルに書き出す</button>
+    <button id="btnImport">ファイルを読み込んで元に戻す</button>
+    <button id="btnSample">サンプルデータを入れる</button>
+    <button class="danger" id="btnClear">データを全部消す</button>
+  </div>
+  <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+  <p class="note">データはこのブラウザの中に保存されています。ときどき「書き出す」でバックアップを取っておくと安心です。</p>
+</section>
+
+<section class="card">
+  <h2>合言葉（かんたんな鍵）</h2>
+  <p class="lockstate" id="lockState"></p>
+  <div class="btns">
+    <button id="btnPwSet">合言葉を決める</button>
+    <button id="btnPwChange">合言葉を変える</button>
+    <button id="btnPwRemove">合言葉をやめる</button>
+    <button class="primary" id="btnLockNow">いますぐ鍵をかける</button>
+  </div>
+  <p class="note">合言葉を決めると、このアプリを開くたびに合言葉を聞かれます。まわりの人にうっかり見られないための「かんたんな鍵」で、データそのものは暗号になっていません。</p>
+</section>
+
+</main>
+
+<div id="pwOverlay" style="display:none">
+  <div id="pwDialog" role="dialog" aria-modal="true" aria-labelledby="pwTitle">
+    <h2 id="pwTitle">合言葉を決める</h2>
+    <div class="f" id="pwCurWrap"><label for="pwCur">今の合言葉</label><input type="password" id="pwCur" autocomplete="off"></div>
+    <div class="f" id="pwNewWrap"><label for="pwNew">新しい合言葉（4文字以上）</label><input type="password" id="pwNew" autocomplete="off"></div>
+    <div class="f" id="pwNew2Wrap"><label for="pwNew2">新しい合言葉をもう一度</label><input type="password" id="pwNew2" autocomplete="off"></div>
+    <div class="lockmsg" id="pwMsg" role="alert"></div>
+    <div class="btns">
+      <button class="primary" id="btnPwOk">決める</button>
+      <button id="btnPwCancel">やめる</button>
+    </div>
+    <div class="caution" id="pwCaution">
+      <b>かならず読んでください</b><br>
+      ・これは、まわりの人にうっかり見られないための「かんたんな鍵」です。データそのものは暗号になっていないので、パソコンにくわしい人なら中を見ることができます。本格的な安全対策ではありません。<br>
+      ・合言葉を忘れると、中身を見る方法はありません。できるのは「データを全部消して最初からやり直す」ことだけです。先に「データをファイルに書き出す」でバックアップを取っておけば、消したあとで読み込んで元に戻せます。<br>
+      ・バックアップのファイルには鍵がかかりません。ファイルの置き場所に気をつけてください。
+    </div>
+  </div>
+</div>
+
+<script>
+(function(){
+'use strict';
+var KEY='taiju-graph-v1';
+var WD=['日','月','火','水','木','金','土'];
+function $(id){return document.getElementById(id);}
+function def(){return {records:{},goal:null,range:'30'};}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function todayStr(){return ymd(new Date());}
+function dayNum(s){var p=s.split('-');return Math.round(Date.UTC(Number(p[0]),Number(p[1])-1,Number(p[2]))/86400000);}
+function numToStr(n){var d=new Date(n*86400000);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());}
+function md(s){var p=s.split('-');return Number(p[1])+'/'+Number(p[2]);}
+function jdate(s){var p=s.split('-');var w=new Date(Number(p[0]),Number(p[1])-1,Number(p[2])).getDay();return Number(p[0])+'年'+Number(p[1])+'月'+Number(p[2])+'日（'+WD[w]+'）';}
+function kg(n){return (Math.round(n*10)/10).toFixed(1);}
+function signed(n){var r=Math.round(n*10)/10;return (r>0?'+':(r<0?'−':'±'))+Math.abs(r).toFixed(1);}
+function normalize(o){
+  var d=def();
+  if(o&&typeof o==='object'){
+    if(o.records&&typeof o.records==='object'){
+      Object.keys(o.records).forEach(function(k){
+        var r=o.records[k];
+        if(/^\d{4}-\d{2}-\d{2}$/.test(k)&&r&&isFinite(Number(r.w))&&Number(r.w)>0){
+          d.records[k]={w:Number(r.w),memo:typeof r.memo==='string'?r.memo:''};
+        }
+      });
+    }
+    var g=Number(o.goal);
+    if(o.goal!==null&&isFinite(g)&&g>0)d.goal=g;
+    if(o.range==='30'||o.range==='90'||o.range==='all')d.range=o.range;
+  }
+  return d;
+}
+function load(){
+  try{var s=localStorage.getItem(KEY);if(s)return normalize(JSON.parse(s));}catch(e){}
+  return def();
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(data));}
+  catch(e){alert('保存できませんでした。ブラウザの設定（プライベートモードなど）を確認してください。');}
+}
+var data=load();
+var msgTimer=null;
+
+/* ---------- 合言葉（かんたんな鍵） ---------- */
+var LOCKKEY='taiju-graph-v1-lock';
+var pwMode='';
+function rotr(v,n){return (v>>>n)|(v<<(32-n));}
+/* 合言葉を読めない形（元に戻せない文字のならび）に変える計算 */
+function sha256(text){
+  var s=unescape(encodeURIComponent(text));
+  var K=[],H=[],comp={},n=0,c,i,j;
+  for(c=2;n<64;c++){
+    if(!comp[c]){
+      for(i=c*c;i<320;i+=c)comp[i]=1;
+      if(n<8)H[n]=(Math.pow(c,0.5)*4294967296)|0;
+      K[n++]=(Math.pow(c,1/3)*4294967296)|0;
+    }
+  }
+  var bits=s.length*8,words=[];
+  s+='\x80';
+  while(s.length%64!==56)s+='\x00';
+  for(i=0;i<s.length;i++){words[i>>2]|=s.charCodeAt(i)<<((3-i%4)*8);}
+  words[words.length]=(bits/4294967296)|0;
+  words[words.length]=bits|0;
+  for(j=0;j<words.length;j+=16){
+    var w=words.slice(j,j+16),h=H.slice(0);
+    for(i=0;i<64;i++){
+      if(i>=16){
+        var a15=w[i-15],a2=w[i-2];
+        w[i]=(w[i-16]+(rotr(a15,7)^rotr(a15,18)^(a15>>>3))+w[i-7]+(rotr(a2,17)^rotr(a2,19)^(a2>>>10)))|0;
+      }
+      var a=h[0],e=h[4];
+      var t1=(h[7]+(rotr(e,6)^rotr(e,11)^rotr(e,25))+((e&h[5])^((~e)&h[6]))+K[i]+(w[i]|0))|0;
+      var t2=((rotr(a,2)^rotr(a,13)^rotr(a,22))+((a&h[1])^(a&h[2])^(h[1]&h[2])))|0;
+      h=[(t1+t2)|0,h[0],h[1],h[2],(h[3]+t1)|0,h[4],h[5],h[6]];
+    }
+    for(i=0;i<8;i++)H[i]=(H[i]+h[i])|0;
+  }
+  var out='';
+  for(i=0;i<8;i++){
+    for(j=3;j>=0;j--){
+      var b=(H[i]>>>(j*8))&255;
+      out+=(b<16?'0':'')+b.toString(16);
+    }
+  }
+  return out;
+}
+function makeSalt(){
+  var a=[],i;
+  if(window.crypto&&window.crypto.getRandomValues){
+    var u=new Uint8Array(16);window.crypto.getRandomValues(u);
+    for(i=0;i<16;i++)a.push((u[i]<16?'0':'')+u[i].toString(16));
+  }else{
+    for(i=0;i<16;i++){var r=Math.floor(Math.random()*256);a.push((r<16?'0':'')+r.toString(16));}
+  }
+  return a.join('');
+}
+function pwHash(salt,pw){
+  var h=sha256(salt+':'+pw);
+  for(var i=0;i<500;i++)h=sha256(h+salt);
+  return h;
+}
+function loadLock(){
+  try{
+    var s=localStorage.getItem(LOCKKEY);
+    if(s){var o=JSON.parse(s);if(o&&typeof o.salt==='string'&&typeof o.hash==='string')return o;}
+  }catch(e){}
+  return null;
+}
+var lock=loadLock();
+var locked=!!lock;
+function checkPw(pw){return !!lock&&pwHash(lock.salt,pw)===lock.hash;}
+function setPw(pw){
+  var salt=makeSalt();
+  lock={salt:salt,hash:pwHash(salt,pw)};
+  try{localStorage.setItem(LOCKKEY,JSON.stringify(lock));return true;}
+  catch(e){lock=null;alert('合言葉を保存できませんでした。ブラウザの設定（プライベートモードなど）を確認してください。');return false;}
+}
+function removePw(){
+  lock=null;
+  try{localStorage.removeItem(LOCKKEY);}catch(e){}
+}
+function renderLockBox(){
+  $('lockState').textContent=lock?'いまは、合言葉が決めてあります（開くたびに合言葉を聞きます）。':'いまは、合言葉なしで開けます。';
+  $('btnPwSet').style.display=lock?'none':'';
+  $('btnPwChange').style.display=lock?'':'none';
+  $('btnPwRemove').style.display=lock?'':'none';
+  $('btnLockNow').style.display=lock?'':'none';
+}
+function showLockScreen(){
+  locked=true;
+  document.documentElement.className='locked';
+  /* 鍵がかかっている間は、画面の中に記録を残さない */
+  $('list').innerHTML='';$('chart').innerHTML='';$('pointInfo').textContent='';
+  $('heroV').textContent='—';$('heroS').textContent='';
+  $('sAvg').textContent='—';$('sPrev').textContent='—';$('sDiff').textContent='—';
+  $('fWeight').value='';$('fMemo').value='';$('existNote').textContent='';$('gInput').value='';
+  $('lockInput').value='';$('lockMsg').textContent='';
+  $('forgotBox').style.display='none';
+  window.scrollTo(0,0);
+  try{$('lockInput').focus();}catch(e){}
+}
+function openApp(){
+  locked=false;
+  document.documentElement.className='';
+  $('lockInput').value='';
+  fillForm();
+  renderAll();
+  renderLockBox();
+}
+function tryUnlock(){
+  var pw=$('lockInput').value;
+  if(!pw){$('lockMsg').textContent='合言葉を入れてください。';return;}
+  if(checkPw(pw)){openApp();}
+  else{
+    $('lockMsg').textContent='合言葉がちがいます。';
+    $('lockInput').value='';
+    $('lockInput').focus();
+  }
+}
+function wipeAll(){
+  if(!confirm('合言葉を忘れたときのための操作です。\n体重の記録、目標、合言葉をすべて消して、最初からやり直します。元には戻せません。\n本当に消してよいですか？'))return;
+  if(!confirm('もう一度確認します。記録をすべて消します。よろしいですか？'))return;
+  data=def();
+  save();
+  removePw();
+  openApp();
+  showMsg('データを全部消して、最初の状態に戻しました');
+}
+function openPw(mode){
+  pwMode=mode;
+  $('pwTitle').textContent=mode==='set'?'合言葉を決める':(mode==='change'?'合言葉を変える':'合言葉をやめる');
+  $('pwCurWrap').style.display=mode==='set'?'none':'';
+  $('pwNewWrap').style.display=mode==='remove'?'none':'';
+  $('pwNew2Wrap').style.display=mode==='remove'?'none':'';
+  $('pwCaution').style.display=mode==='remove'?'none':'';
+  $('btnPwOk').textContent=mode==='set'?'この合言葉に決める':(mode==='change'?'合言葉を変える':'合言葉をやめる');
+  $('pwCur').value='';$('pwNew').value='';$('pwNew2').value='';$('pwMsg').textContent='';
+  $('pwOverlay').style.display='';
+  try{(mode==='set'?$('pwNew'):$('pwCur')).focus();}catch(e){}
+}
+function closePw(){
+  $('pwOverlay').style.display='none';
+  $('pwCur').value='';$('pwNew').value='';$('pwNew2').value='';
+}
+function submitPw(){
+  if(pwMode!=='set'){
+    if(!checkPw($('pwCur').value)){$('pwMsg').textContent='今の合言葉がちがいます。';return;}
+  }
+  if(pwMode==='remove'){
+    removePw();closePw();renderLockBox();
+    showMsg('合言葉をやめました。次からは合言葉なしで開きます');
+    return;
+  }
+  var a=$('pwNew').value,b=$('pwNew2').value;
+  if(a.length<4){$('pwMsg').textContent='新しい合言葉は、4文字以上で入れてください。';return;}
+  if(a!==b){$('pwMsg').textContent='2回入れた合言葉がちがっています。もう一度入れてください。';return;}
+  if(!setPw(a))return;
+  var was=pwMode;
+  closePw();renderLockBox();
+  showMsg(was==='set'?'合言葉を決めました。次に開くときから合言葉を聞きます':'合言葉を変えました');
+}
+var chartPts=[];
+var chartGeo=null;
+
+function showMsg(t){
+  $('msg').textContent=t;
+  clearTimeout(msgTimer);
+  msgTimer=setTimeout(function(){$('msg').textContent='';},3500);
+}
+function sortedKeys(){return Object.keys(data.records).sort();}
+
+/* ---------- 入力 ---------- */
+function fillForm(){
+  var d=$('fDate').value;
+  var r=data.records[d];
+  $('fWeight').value=r?r.w:'';
+  $('fMemo').value=r?r.memo:'';
+  $('existNote').textContent=r?'この日はすでに '+kg(r.w)+'kg と入力されています。記録すると上書きします。':'';
+}
+function saveRecord(){
+  var d=$('fDate').value;
+  if(!d){alert('日付を選んでください。');return;}
+  var w=parseFloat($('fWeight').value);
+  if(!isFinite(w)||w<=0||w>=500){alert('体重を数字で入れてください（例：65.4）。');return;}
+  w=Math.round(w*10)/10;
+  var had=!!data.records[d];
+  data.records[d]={w:w,memo:$('fMemo').value.trim()};
+  save();
+  renderAll();
+  fillForm();
+  showMsg(md(d)+' '+kg(w)+'kg を'+(had?'上書きしました':'記録しました'));
+}
+function deleteRecord(d){
+  if(!data.records[d])return;
+  if(!confirm(jdate(d)+' の記録を消します。よろしいですか？'))return;
+  delete data.records[d];
+  save();renderAll();fillForm();
+}
+
+/* ---------- 目標・平均 ---------- */
+function renderHero(){
+  var keys=sortedKeys();
+  $('gInput').value=data.goal?data.goal:'';
+  if(!keys.length){
+    $('heroK').textContent='目標まで';
+    $('heroV').textContent='—';
+    $('heroS').textContent='体重を記録すると、ここに表示されます。';
+    return;
+  }
+  var last=keys[keys.length-1],lw=data.records[last].w;
+  if(!data.goal){
+    $('heroK').textContent='いちばん新しい体重（'+md(last)+'）';
+    $('heroV').innerHTML=kg(lw)+'<small> kg</small>';
+    $('heroS').textContent='目標の体重を決めると、「あと何kg」が出ます。';
+    return;
+  }
+  var first=data.records[keys[0]].w;
+  var lose=first>=data.goal;
+  var diff=lw-data.goal;
+  var reached=lose?(diff<=0.0001):(diff>=-0.0001);
+  $('heroK').textContent='目標 '+kg(data.goal)+'kg まで';
+  if(reached){
+    $('heroV').textContent='目標達成！';
+    $('heroS').textContent='いまの体重 '+kg(lw)+'kg（'+md(last)+'）';
+  }else{
+    $('heroV').innerHTML='あと '+kg(Math.abs(diff))+'<small> kg</small>';
+    $('heroS').textContent='いまの体重 '+kg(lw)+'kg（'+md(last)+'）　'+(lose?'減らす':'増やす')+'方向';
+  }
+}
+function avgRange(from,to){
+  var s=0,c=0;
+  for(var n=from;n<=to;n++){
+    var r=data.records[numToStr(n)];
+    if(r){s+=r.w;c++;}
+  }
+  return c?{avg:s/c,count:c}:null;
+}
+function renderStats(){
+  var t=dayNum(todayStr());
+  var a=avgRange(t-6,t),b=avgRange(t-13,t-7);
+  $('sAvg').textContent=a?kg(a.avg)+'kg':'記録なし';
+  $('sPrev').textContent=b?kg(b.avg)+'kg':'記録なし';
+  if(a&&b){
+    var d=a.avg-b.avg,r=Math.round(d*10)/10;
+    $('sDiff').innerHTML='<span class="dn">'+signed(d)+'kg</span><span class="dn">'+(r>0?'（増えた）':(r<0?'（減った）':'（変わらず）'))+'</span>';
+  }else{
+    $('sDiff').textContent='—';
+  }
+}
+
+/* ---------- グラフ ---------- */
+function drawChart(){
+  var box=$('chart');
+  var btns=$('tabs').querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){btns[i].className=btns[i].getAttribute('data-range')===data.range?'on':'';}
+  var keys=sortedKeys();
+  chartPts=[];chartGeo=null;
+  if(!keys.length){
+    box.innerHTML='<p class="note">まだ記録がありません。体重を記録するとグラフが出ます。</p>';
+    return;
+  }
+  var t=dayNum(todayStr()),from,to;
+  if(data.range==='all'){
+    from=dayNum(keys[0]);
+    to=Math.max(dayNum(keys[keys.length-1]),from+6);
+  }else{
+    to=t;
+    from=t-(Number(data.range)-1);
+  }
+  var pts=[];
+  keys.forEach(function(k){
+    var n=dayNum(k);
+    if(n>=from&&n<=to)pts.push({k:k,n:n,w:data.records[k].w});
+  });
+  if(!pts.length){
+    box.innerHTML='<p class="note">この期間の記録はありません。「全部」に切り替えてみてください。</p>';
+    return;
+  }
+  var W=Math.max(280,Math.floor(box.clientWidth||600));
+  var H=Math.round(Math.min(360,Math.max(230,W*0.55)));
+  var L=48,R=16,T=18,B=32;
+  var min=Infinity,max=-Infinity;
+  pts.forEach(function(p){if(p.w<min)min=p.w;if(p.w>max)max=p.w;});
+  if(data.goal){if(data.goal<min)min=data.goal;if(data.goal>max)max=data.goal;}
+  if(max-min<2){var c=(max+min)/2;min=c-1;max=c+1;}
+  var span=max-min,steps=[0.2,0.5,1,2,5,10,20,50],step=50;
+  for(var s=0;s<steps.length;s++){if(span/steps[s]<=6){step=steps[s];break;}}
+  var y0=Math.floor(min/step+1e-9)*step,y1=Math.ceil(max/step-1e-9)*step;
+  if(y1-y0<step){y1=y0+step;}
+  /* 目標の線が、いちばん下・いちばん上の線と重ならないように余裕をもたせる */
+  if(data.goal){
+    if(data.goal-y0<step*0.3)y0-=step;
+    if(y1-data.goal<step*0.3)y1+=step;
+  }
+  function X(n){return L+(to===from?0.5:(n-from)/(to-from))*(W-L-R);}
+  function Y(w){return T+(y1-w)/(y1-y0)*(H-T-B);}
+  var h='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="体重の折れ線グラフ">';
+  var nLines=Math.round((y1-y0)/step);
+  for(var j=0;j<=nLines;j++){
+    var v=y0+j*step,yy=Y(v);
+    h+='<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#dfe5e5" stroke-width="1"/>';
+    h+='<text x="'+(L-6)+'" y="'+(yy+5)+'" text-anchor="end" font-size="13" fill="#555">'+(step<1?v.toFixed(1):v.toFixed(0))+'</text>';
+  }
+  var nx=Math.min(5,to-from+1);
+  for(var q=0;q<nx;q++){
+    var nn=nx===1?from:Math.round(from+(to-from)*q/(nx-1));
+    var anchor=q===0?'start':(q===nx-1?'end':'middle');
+    h+='<text x="'+X(nn)+'" y="'+(H-10)+'" text-anchor="'+anchor+'" font-size="13" fill="#555">'+md(numToStr(nn))+'</text>';
+  }
+  h+='<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="#889" stroke-width="1.5"/>';
+  if(data.goal){
+    var gy=Y(data.goal);
+    h+='<line x1="'+L+'" y1="'+gy+'" x2="'+(W-R)+'" y2="'+gy+'" stroke="#c9792b" stroke-width="2" stroke-dasharray="7 5"/>';
+    h+='<text x="'+(W-R-2)+'" y="'+(gy-6)+'" text-anchor="end" font-size="13" font-weight="bold" fill="#c9792b">目標 '+kg(data.goal)+'kg</text>';
+  }
+  if(pts.length>1){
+    var path='';
+    pts.forEach(function(p,idx){path+=(idx?' ':'')+X(p.n).toFixed(1)+','+Y(p.w).toFixed(1);});
+    h+='<polyline points="'+path+'" fill="none" stroke="#2f6f73" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  if(pts.length<=45){
+    pts.forEach(function(p){h+='<circle cx="'+X(p.n).toFixed(1)+'" cy="'+Y(p.w).toFixed(1)+'" r="3.5" fill="#2f6f73"/>';});
+  }
+  var lp=pts[pts.length-1];
+  h+='<circle cx="'+X(lp.n).toFixed(1)+'" cy="'+Y(lp.w).toFixed(1)+'" r="5.5" fill="#fff" stroke="#2f6f73" stroke-width="3"/>';
+  h+='<circle id="mark" cx="-20" cy="-20" r="7" fill="none" stroke="#c9792b" stroke-width="3"/>';
+  h+='</svg>';
+  box.innerHTML=h;
+  chartPts=pts.map(function(p){return {k:p.k,x:X(p.n),y:Y(p.w),w:p.w};});
+  chartGeo={W:W};
+  $('pointInfo').textContent='';
+}
+function chartClick(e){
+  if(!chartPts.length||!chartGeo)return;
+  var svg=$('chart').querySelector('svg');
+  if(!svg)return;
+  var rect=svg.getBoundingClientRect();
+  if(!rect.width)return;
+  var px=(e.clientX-rect.left)*chartGeo.W/rect.width;
+  var best=chartPts[0],bd=Infinity;
+  chartPts.forEach(function(p){var d=Math.abs(p.x-px);if(d<bd){bd=d;best=p;}});
+  var mark=svg.querySelector('#mark');
+  if(mark){mark.setAttribute('cx',best.x);mark.setAttribute('cy',best.y);}
+  var r=data.records[best.k];
+  $('pointInfo').textContent=jdate(best.k)+'　'+kg(best.w)+'kg'+(r&&r.memo?'　'+r.memo:'');
+}
+
+/* ---------- 一覧 ---------- */
+function renderList(){
+  var keys=sortedKeys();
+  var h='';
+  for(var i=keys.length-1;i>=0;i--){
+    var k=keys[i],r=data.records[k];
+    var df=i>0?signed(r.w-data.records[keys[i-1]].w)+'kg':'';
+    h+='<li><span class="d">'+jdate(k)+'</span><span class="w">'+kg(r.w)+'kg</span><span class="df">'+df+'</span><span class="m">'+esc(r.memo)+'</span>'+
+       '<button class="small" data-edit="'+k+'">直す</button><button class="small danger" data-del="'+k+'">消す</button></li>';
+  }
+  if(!h)h='<li class="note">まだ記録がありません。</li>';
+  $('list').innerHTML=h;
+}
+function renderAll(){renderHero();renderStats();drawChart();renderList();}
+
+/* ---------- データの管理 ---------- */
+function exportData(){
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  var url=URL.createObjectURL(blob);
+  a.href=url;
+  a.download='体重記録_バックアップ_'+todayStr()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+}
+function importData(file){
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var o=JSON.parse(fr.result);
+      if(!o||typeof o!=='object'||!o.records||typeof o.records!=='object')throw new Error('x');
+      if(!confirm('今のデータを、読み込んだファイルの内容に置きかえます。よろしいですか？'))return;
+      data=normalize(o);
+      save();renderAll();fillForm();
+      alert('読み込みました。');
+    }catch(e){
+      alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+    }
+  };
+  fr.readAsText(file);
+}
+function sample(){
+  if(Object.keys(data.records).length&&!confirm('今のデータにサンプルを追加します（同じ日の記録は上書きされます）。よろしいですか？'))return;
+  var t=dayNum(todayStr());
+  var memos=['よく眠れた','飲み会の翌日','30分歩いた','少し寝不足','夕食を軽めにした','外食が続いた','体が軽い'];
+  for(var i=120;i>=1;i--){
+    if(Math.random()<0.12)continue;
+    var w=68.2-(120-i)*0.027+Math.sin(i/6)*0.35+(Math.random()-0.5)*0.7;
+    data.records[numToStr(t-i)]={w:Math.round(w*10)/10,memo:Math.random()<0.2?memos[Math.floor(Math.random()*memos.length)]:''};
+  }
+  if(!data.goal)data.goal=63;
+  save();renderAll();fillForm();
+  showMsg('サンプルデータを入れました');
+}
+function clearAll(){
+  if(!confirm('体重の記録と目標をすべて消します。元には戻せません。本当に消してよいですか？'))return;
+  data=def();
+  save();renderAll();fillForm();
+}
+
+$('fDate').value=todayStr();
+$('fDate').addEventListener('change',fillForm);
+$('btnSave').addEventListener('click',saveRecord);
+$('fWeight').addEventListener('keydown',function(e){if(e.key==='Enter')saveRecord();});
+$('btnGoal').addEventListener('click',function(){
+  var g=parseFloat($('gInput').value);
+  data.goal=isFinite(g)&&g>0?Math.round(g*10)/10:null;
+  save();renderAll();
+});
+$('tabs').addEventListener('click',function(e){
+  var r=e.target.getAttribute('data-range');
+  if(!r)return;
+  data.range=r;save();drawChart();
+});
+$('chart').addEventListener('click',chartClick);
+$('list').addEventListener('click',function(e){
+  var t=e.target;
+  if(t.getAttribute('data-del')){deleteRecord(t.getAttribute('data-del'));}
+  else if(t.getAttribute('data-edit')){
+    $('fDate').value=t.getAttribute('data-edit');
+    fillForm();
+    $('formCard').scrollIntoView({behavior:'smooth'});
+  }
+});
+$('btnExport').addEventListener('click',exportData);
+$('btnImport').addEventListener('click',function(){$('fileInput').click();});
+$('fileInput').addEventListener('change',function(){
+  if(this.files&&this.files[0])importData(this.files[0]);
+  this.value='';
+});
+$('btnSample').addEventListener('click',sample);
+$('btnClear').addEventListener('click',clearAll);
+var resizeTimer=null;
+window.addEventListener('resize',function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(drawChart,150);
+});
+
+$('btnUnlock').addEventListener('click',tryUnlock);
+$('lockInput').addEventListener('keydown',function(e){if(e.key==='Enter')tryUnlock();});
+$('btnForgot').addEventListener('click',function(){$('forgotBox').style.display='';});
+$('btnWipe').addEventListener('click',wipeAll);
+$('btnPwSet').addEventListener('click',function(){openPw('set');});
+$('btnPwChange').addEventListener('click',function(){openPw('change');});
+$('btnPwRemove').addEventListener('click',function(){openPw('remove');});
+$('btnLockNow').addEventListener('click',function(){if(lock)showLockScreen();});
+$('btnPwOk').addEventListener('click',submitPw);
+$('btnPwCancel').addEventListener('click',closePw);
+['pwCur','pwNew','pwNew2'].forEach(function(id){
+  $(id).addEventListener('keydown',function(e){if(e.key==='Enter')submitPw();});
+});
+
+renderLockBox();
+if(locked){
+  showLockScreen();
+}else{
+  fillForm();
+  renderAll();
+}
+})();
+</script>
+</body>
+</html>
