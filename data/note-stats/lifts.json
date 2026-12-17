@@ -1,23 +1,23 @@
 {
  "date": "2026-12-17",
- "n": 74,
+ "n": 75,
  "lifts": {
   "persona_age": {
-   "with": 22,
+   "with": 23,
    "without": 52,
-   "medWith": 14,
+   "medWith": 13,
    "medWithout": 19,
-   "lift": 0.74
+   "lift": 0.68
   },
   "persona_job": {
    "with": 38,
-   "without": 36,
+   "without": 37,
    "medWith": 23.5,
-   "medWithout": 15.5,
-   "lift": 1.52
+   "medWithout": 15,
+   "lift": 1.57
   },
   "money": {
-   "with": 27,
+   "with": 28,
    "without": 47,
    "medWith": 16,
    "medWithout": 17,
@@ -25,73 +25,73 @@
   },
   "change": {
    "with": 10,
-   "without": 64,
+   "without": 65,
    "medWith": 14,
-   "medWithout": 17.5,
-   "lift": 0.8
+   "medWithout": 17,
+   "lift": 0.82
   },
   "two_numbers": {
-   "with": 49,
+   "with": 50,
    "without": 25,
    "medWith": 15,
    "medWithout": 20,
    "lift": 0.75
   },
   "promise": {
-   "with": 30,
+   "with": 31,
    "without": 44,
-   "medWith": 14,
+   "medWith": 13,
    "medWithout": 18,
-   "lift": 0.78
+   "lift": 0.72
   },
   "label": {
-   "with": 42,
+   "with": 43,
    "without": 32,
-   "medWith": 14,
+   "medWith": 13,
    "medWithout": 20.5,
-   "lift": 0.68
+   "lift": 0.63
   },
   "question": {
    "with": 11,
-   "without": 63,
+   "without": 64,
    "medWith": 8,
-   "medWithout": 18,
-   "lift": 0.44
+   "medWithout": 17.5,
+   "lift": 0.46
   },
   "contrast": {
-   "with": 13,
+   "with": 14,
    "without": 61,
-   "medWith": 15,
+   "medWith": 12,
    "medWithout": 17,
-   "lift": 0.88
+   "lift": 0.71
   },
   "source": {
    "with": 10,
-   "without": 64,
+   "without": 65,
    "medWith": 16,
-   "medWithout": 17.5,
-   "lift": 0.91
+   "medWithout": 17,
+   "lift": 0.94
   },
   "year": {
    "with": 7,
-   "without": 67,
+   "without": 68,
    "medWith": 18,
-   "medWithout": 17,
-   "lift": 1.06
+   "medWithout": 16.5,
+   "lift": 1.09
   },
   "long": {
-   "with": 62,
+   "with": 63,
    "without": 12,
    "medWith": 16,
    "medWithout": 18.5,
    "lift": 0.86
   },
   "two_part": {
-   "with": 62,
+   "with": 63,
    "without": 12,
-   "medWith": 16.5,
+   "medWith": 16,
    "medWithout": 18.5,
-   "lift": 0.89
+   "lift": 0.86
   }
  }
 }

@@ -1558,7 +1558,7 @@
     {
       "id": 102,
       "series": "shinsotsu-industry",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・商社・卸売業界】初任給25.9万円、3年以内に辞める人26.4%｜20代の年収と離職率の早見表",
       "template": "C",
@@ -1587,7 +1587,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-17",
+      "publishedTitle": "【28卒・商社・卸売業界】月給は全産業より低いのに、ボーナスは高い｜30代前半116.7万円、年収と離職率の早見表",
+      "url": "https://note.com/wise_ivy1277/n/n4de9931dfd3d",
+      "coverStyle": "split"
     },
     {
       "id": 103,
