@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>自動応答の練習台</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #fff; color: #222;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    font-size: 17px; line-height: 1.6;
+  }
+  header { border-bottom: 1px solid #ddd; padding: 12px 16px; }
+  h1 { font-size: 21px; margin: 0 auto; color: #2c5f4f; max-width: 760px; }
+  nav { border-bottom: 1px solid #ddd; background: #fff; position: sticky; top: 0; z-index: 5; }
+  .nav-in { max-width: 760px; margin: 0 auto; display: flex; }
+  nav button {
+    flex: 1; background: none; border: none; border-bottom: 3px solid transparent;
+    font-size: 16px; padding: 12px 4px; min-height: 50px; color: #555; cursor: pointer; font-family: inherit;
+  }
+  nav button.active { color: #2c5f4f; border-bottom-color: #2c5f4f; font-weight: bold; }
+  main { max-width: 760px; margin: 0 auto; padding: 16px; }
+  section { display: none; }
+  section.active { display: block; }
+  h2 { font-size: 19px; margin: 22px 0 8px; color: #2c5f4f; }
+  .muted { color: #666; font-size: 15px; }
+  label { display: block; font-weight: bold; margin: 10px 0 4px; }
+  input[type=text], textarea {
+    font-size: 17px; font-family: inherit; padding: 10px; border: 1px solid #bbb; border-radius: 6px;
+    background: #fff; color: #222; width: 100%; min-height: 46px;
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  .btn {
+    font-size: 16px; font-family: inherit; min-height: 48px; padding: 8px 16px; border-radius: 6px;
+    border: 1px solid #2c5f4f; background: #fff; color: #2c5f4f; cursor: pointer;
+  }
+  .btn.main { background: #2c5f4f; color: #fff; }
+  .btn.small { min-height: 44px; padding: 6px 12px; font-size: 15px; }
+  .btn.danger { border-color: #a33; color: #a33; }
+  .btn:disabled { opacity: 0.35; cursor: default; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+
+  /* チャット */
+  .phone { border: 1px solid #ccc; border-radius: 14px; overflow: hidden; max-width: 520px; margin: 0 auto; }
+  .phone-head { background: #2c5f4f; color: #fff; padding: 10px 14px; font-weight: bold; }
+  #chatLog { height: 52vh; min-height: 300px; overflow-y: auto; padding: 12px; background: #f3f5f4; }
+  .msg { display: flex; margin: 8px 0; }
+  .msg.user { justify-content: flex-end; }
+  .msg.shop { justify-content: flex-start; }
+  .bubble {
+    max-width: 80%; padding: 9px 13px; border-radius: 16px; white-space: pre-wrap; word-break: break-word; font-size: 16px;
+  }
+  .msg.user .bubble { background: #2c5f4f; color: #fff; border-bottom-right-radius: 4px; }
+  .msg.shop .bubble { background: #fff; border: 1px solid #ddd; border-bottom-left-radius: 4px; }
+  .who { font-size: 12px; color: #777; margin: 0 4px; }
+  .msg.user .who { text-align: right; }
+  .hit { font-size: 12px; color: #777; margin: 2px 4px 0; }
+  .chat-empty { color: #777; text-align: center; margin-top: 40px; font-size: 15px; }
+  .chat-in { display: flex; gap: 8px; padding: 10px; border-top: 1px solid #ccc; background: #fff; }
+  .chat-in input { flex: 1; }
+
+  /* ルール */
+  .rule { border: 1px solid #ccc; border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .rule-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .rule-head b { color: #2c5f4f; }
+  .wrap { overflow-x: auto; border: 1px solid #ccc; border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 8px; text-align: left; font-size: 15px; vertical-align: top; }
+  th { background: #f2f4f3; }
+  td.num { text-align: right; white-space: nowrap; }
+  td.pre { white-space: pre-wrap; }
+  ul.miss { padding-left: 22px; }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff;
+    padding: 10px 20px; border-radius: 24px; font-size: 16px; display: none; z-index: 40; max-width: 90%;
+  }
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    nav button { font-size: 14px; }
+    main { padding: 12px; }
+  }
+</style>
+</head>
+<body>
+<header><h1>自動応答の練習台</h1></header>
+<nav>
+  <div class="nav-in">
+    <button type="button" data-tab="chat" class="active">チャット</button>
+    <button type="button" data-tab="rules">返事のルール</button>
+    <button type="button" data-tab="result">試した結果</button>
+    <button type="button" data-tab="data">データ</button>
+  </div>
+</nav>
+<main>
+
+  <section id="tab-chat" class="active">
+    <p class="muted">お客さんのつもりで、下の入力欄に文章を打ってください。登録したルールに合う返事が返ってきます。</p>
+    <div class="phone">
+      <div class="phone-head">お店の公式アカウント（練習用）</div>
+      <div id="chatLog"></div>
+      <div class="chat-in">
+        <input type="text" id="chatInput" placeholder="例：営業時間は？" autocomplete="off">
+        <button type="button" class="btn main" id="sendBtn">送る</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:center">
+      <button type="button" class="btn small" id="clearChat">チャットの画面を空にする</button>
+    </div>
+  </section>
+
+  <section id="tab-rules">
+    <h2>返事のルール</h2>
+    <p class="muted">「このことばが入っていたら → この返事」を登録します。ことばは「、」で区切ると複数入れられます。2つ以上のルールに当てはまるときは、上にあるルールを使います。</p>
+    <div id="ruleList"></div>
+    <div class="row">
+      <button type="button" class="btn main" id="addRule">＋ ルールを追加する</button>
+    </div>
+
+    <h2>お答えできないときの返事</h2>
+    <p class="muted">どのルールにも当てはまらないときに返す文章です。</p>
+    <textarea id="fallback"></textarea>
+
+    <h2>ルールの一覧（表）</h2>
+    <div class="row">
+      <button type="button" class="btn" id="copyTable">この表をコピーする</button>
+    </div>
+    <p class="muted">コピーしたあと、表計算ソフトやメモに貼り付けられます。</p>
+    <div class="wrap"><table id="ruleTable"></table></div>
+  </section>
+
+  <section id="tab-result">
+    <h2>どのルールが何回使われたか</h2>
+    <div class="wrap"><table id="countTable"></table></div>
+
+    <h2>当てはまらなかった文章</h2>
+    <p class="muted">ここに出た文章は、ルールの抜けかもしれません。必要ならルールにことばを足してください。</p>
+    <div id="missArea"></div>
+    <div class="row">
+      <button type="button" class="btn" id="resetResult">試した結果をゼロに戻す</button>
+    </div>
+  </section>
+
+  <section id="tab-data">
+    <h2>バックアップ</h2>
+    <p>データはこのブラウザの中に保存されています。念のため、ときどきファイルに書き出しておくと安心です。</p>
+    <div class="row">
+      <button type="button" class="btn" id="exportBtn">データをファイルに書き出す</button>
+      <button type="button" class="btn" id="importBtn">ファイルを読み込んで元に戻す</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    </div>
+    <h2>サンプル</h2>
+    <p>使い方を試すために、見本のルールを入れられます。</p>
+    <div class="row">
+      <button type="button" class="btn" id="sampleBtn">サンプルデータを入れる</button>
+    </div>
+    <h2>全部消す</h2>
+    <p>ルール・チャット・試した結果をすべて消します。元には戻せません。</p>
+    <div class="row">
+      <button type="button" class="btn danger" id="wipeBtn">データを全部消す</button>
+    </div>
+  </section>
+
+</main>
+<div id="toast"></div>
+
+<script>
+(function () {
+  var KEY = 'auto_reply_sim_v1';
+  var DEFAULT_FALLBACK = '申し訳ありません。そのご質問には自動でお答えできません。スタッフが確認して、あらためてお返事します。';
+  var data = blank();
+
+  function blank() {
+    return { rules: [], fallback: DEFAULT_FALLBACK, chat: [], misses: [], fallbackCount: 0, nextId: 1 };
+  }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.display = 'none'; }, 2500);
+  }
+
+  function normalizeData(d) {
+    var b = blank();
+    if (!d || typeof d !== 'object') return b;
+    if (Array.isArray(d.rules)) {
+      b.rules = d.rules.map(function (r) {
+        return {
+          id: Number(r.id) || 0,
+          words: Array.isArray(r.words) ? r.words.map(String) : [],
+          reply: String(r.reply == null ? '' : r.reply),
+          count: Number(r.count) || 0
+        };
+      });
+    }
+    if (typeof d.fallback === 'string') b.fallback = d.fallback;
+    if (Array.isArray(d.chat)) b.chat = d.chat;
+    if (Array.isArray(d.misses)) b.misses = d.misses.map(String);
+    b.fallbackCount = Number(d.fallbackCount) || 0;
+    var max = 0;
+    b.rules.forEach(function (r) { if (r.id > max) max = r.id; });
+    b.rules.forEach(function (r) { if (!r.id) r.id = ++max; });
+    b.nextId = max + 1;
+    return b;
+  }
+  function load() {
+    try {
+      var s = localStorage.getItem(KEY);
+      if (s) data = normalizeData(JSON.parse(s));
+    } catch (e) { data = blank(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch (e) { alert('保存できませんでした。ブラウザの保存場所がいっぱいか、保存が禁止されています。'); }
+  }
+
+  /* ---------- ことばの照らし合わせ ---------- */
+  // 全角と半角、大文字と小文字、カタカナとひらがな、空白のちがいは気にせずに比べる
+  function norm(s) {
+    s = String(s || '');
+    if (s.normalize) s = s.normalize('NFKC');
+    s = s.toLowerCase().replace(/\s+/g, '');
+    s = s.replace(/[\u30a1-\u30f6]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0x60); });
+    return s;
+  }
+  function splitWords(s) {
+    return String(s || '').split(/[、,，\n]+/).map(function (w) { return w.trim(); }).filter(function (w) { return w; });
+  }
+  function findRule(text) {
+    var t = norm(text);
+    for (var i = 0; i < data.rules.length; i++) {
+      var r = data.rules[i];
+      for (var j = 0; j < r.words.length; j++) {
+        var w = norm(r.words[j]);
+        if (w && t.indexOf(w) >= 0) return { rule: r, index: i, word: r.words[j] };
+      }
+    }
+    return null;
+  }
+
+  /* ---------- チャット ---------- */
+  function renderChat() {
+    var log = $('chatLog');
+    if (!data.chat.length) {
+      log.innerHTML = '<div class="chat-empty">まだメッセージがありません。<br>下の入力欄から送ってみてください。</div>';
+      return;
+    }
+    var html = '';
+    data.chat.forEach(function (m) {
+      if (m.who === 'user') {
+        html += '<div class="msg user"><div><div class="who">お客さん</div><div class="bubble">' + esc(m.text) + '</div></div></div>';
+      } else {
+        html += '<div class="msg shop"><div><div class="who">お店</div><div class="bubble">' + esc(m.text) + '</div>' +
+          (m.note ? '<div class="hit">' + esc(m.note) + '</div>' : '') + '</div></div>';
+      }
+    });
+    log.innerHTML = html;
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function sendMessage() {
+    var input = $('chatInput');
+    var text = input.value.trim();
+    if (!text) return;
+    input.value = '';
+    data.chat.push({ who: 'user', text: text });
+    var hit = findRule(text);
+    if (hit) {
+      hit.rule.count = (Number(hit.rule.count) || 0) + 1;
+      data.chat.push({
+        who: 'shop',
+        text: hit.rule.reply || '（このルールには返事がまだ書かれていません）',
+        note: 'ルール' + (hit.index + 1) + ' を使いました（ことば：' + hit.word + '）'
+      });
+    } else {
+      data.fallbackCount = (Number(data.fallbackCount) || 0) + 1;
+      data.misses.push(text);
+      data.chat.push({
+        who: 'shop',
+        text: data.fallback || '（お答えできないときの返事がまだ書かれていません）',
+        note: 'どのルールにも当てはまりませんでした'
+      });
+    }
+    if (data.chat.length > 400) data.chat = data.chat.slice(data.chat.length - 400);
+    save();
+    renderChat();
+    input.focus();
+  }
+
+  /* ---------- ルール ---------- */
+  function renderRules() {
+    var html = '';
+    if (!data.rules.length) {
+      html = '<p class="muted">まだルールがありません。「＋ ルールを追加する」を押すか、「データ」の「サンプルデータを入れる」を押してください。</p>';
+    }
+    data.rules.forEach(function (r, i) {
+      html += '<div class="rule" data-id="' + r.id + '">' +
+        '<div class="rule-head"><b>ルール ' + (i + 1) + (i === 0 ? '（いちばん優先）' : '') + '</b>' +
+        '<div>' +
+        '<button type="button" class="btn small" data-act="up"' + (i === 0 ? ' disabled' : '') + '>↑ 上へ</button> ' +
+        '<button type="button" class="btn small" data-act="down"' + (i === data.rules.length - 1 ? ' disabled' : '') + '>↓ 下へ</button> ' +
+        '<button type="button" class="btn small danger" data-act="del">消す</button>' +
+        '</div></div>' +
+        '<label>このことばが入っていたら（「、」で区切って複数入れられます）</label>' +
+        '<input type="text" class="r-words" placeholder="例：営業時間、何時まで、開いてる" value="' + esc(r.words.join('、')) + '">' +
+        '<label>この返事を返す</label>' +
+        '<textarea class="r-reply" placeholder="例：営業時間は10時〜19時です。">' + esc(r.reply) + '</textarea>' +
+        '</div>';
+    });
+    $('ruleList').innerHTML = html;
+    $('fallback').value = data.fallback;
+    renderRuleTable();
+  }
+
+  function renderRuleTable() {
+    var html = '<thead><tr><th>ことば</th><th>返事</th></tr></thead><tbody>';
+    data.rules.forEach(function (r) {
+      html += '<tr><td>' + esc(r.words.join('、')) + '</td><td class="pre">' + esc(r.reply) + '</td></tr>';
+    });
+    html += '<tr><td>（どれにも当てはまらないとき）</td><td class="pre">' + esc(data.fallback) + '</td></tr>';
+    html += '</tbody>';
+    $('ruleTable').innerHTML = html;
+  }
+
+  function ruleIndexById(id) {
+    for (var i = 0; i < data.rules.length; i++) if (String(data.rules[i].id) === String(id)) return i;
+    return -1;
+  }
+
+  function tsvCell(s) {
+    s = String(s == null ? '' : s);
+    if (/[\t\n\r"]/.test(s)) return '"' + s.replace(/"/g, '""') + '"';
+    return s;
+  }
+  function tableText() {
+    var out = ['ことば\t返事'];
+    data.rules.forEach(function (r) {
+      out.push(tsvCell(r.words.join('、')) + '\t' + tsvCell(r.reply));
+    });
+    out.push(tsvCell('（どれにも当てはまらないとき）') + '\t' + tsvCell(data.fallback));
+    return out.join('\n');
+  }
+
+  function copyText(t) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = t;
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.left = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { }
+      document.body.removeChild(ta);
+      toast(ok ? 'コピーしました' : 'コピーできませんでした。表を選んで、手でコピーしてください');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { toast('コピーしました'); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------- 試した結果 ---------- */
+  function renderResult() {
+    var html = '<thead><tr><th>ルール</th><th>ことば</th><th>使われた回数</th></tr></thead><tbody>';
+    data.rules.forEach(function (r, i) {
+      html += '<tr><td>ルール ' + (i + 1) + '</td><td>' + esc(r.words.join('、') || '（ことばなし）') + '</td><td class="num">' + (Number(r.count) || 0) + ' 回</td></tr>';
+    });
+    html += '<tr><td colspan="2">どれにも当てはまらなかった</td><td class="num">' + (Number(data.fallbackCount) || 0) + ' 回</td></tr>';
+    html += '</tbody>';
+    $('countTable').innerHTML = html;
+
+    if (!data.misses.length) {
+      $('missArea').innerHTML = '<p class="muted">いまのところ、ありません。</p>';
+    } else {
+      var m = '<ul class="miss">';
+      for (var i = data.misses.length - 1; i >= 0; i--) m += '<li>' + esc(data.misses[i]) + '</li>';
+      m += '</ul>';
+      $('missArea').innerHTML = m;
+    }
+  }
+
+  /* ---------- タブ ---------- */
+  function showTab(name) {
+    var btns = document.querySelectorAll('nav button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].className = btns[i].getAttribute('data-tab') === name ? 'active' : '';
+    }
+    var secs = document.querySelectorAll('main section');
+    for (var j = 0; j < secs.length; j++) {
+      secs[j].className = secs[j].id === 'tab-' + name ? 'active' : '';
+    }
+    if (name === 'chat') renderChat();
+    if (name === 'rules') renderRules();
+    if (name === 'result') renderResult();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- データ ---------- */
+  function exportData() {
+    var d = new Date();
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '自動応答バックアップ_' + d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('ファイルに書き出しました');
+  }
+
+  function importData(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var d = JSON.parse(reader.result);
+        if (!d || !Array.isArray(d.rules)) throw new Error('形式がちがいます');
+        if (!confirm('いまのデータを、読み込んだファイルの内容に置きかえます。よろしいですか？')) return;
+        data = normalizeData(d);
+        save();
+        renderChat(); renderRules(); renderResult();
+        toast('読み込みました');
+      } catch (e) {
+        alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function insertSample() {
+    if ((data.rules.length || data.chat.length) &&
+      !confirm('いまのデータを消して、サンプルデータに置きかえます。よろしいですか？')) return;
+    data = blank();
+    var list = [
+      [['予約', '予約したい', '席を取りたい'], 'ご予約ありがとうございます。ご希望の「日にち・時間・人数・お名前」をこのままメッセージでお送りください。スタッフが確認してお返事します。'],
+      [['キャンセル', '取り消し', '行けなくなった'], 'キャンセルのご連絡ありがとうございます。「ご予約の日時とお名前」をお送りください。前日までのご連絡ならキャンセル料はかかりません。'],
+      [['営業時間', '何時まで', '何時から', '開いてる'], '営業時間は 11:00〜21:00（ラストオーダー 20:30）です。'],
+      [['定休日', '休み', 'お休み'], '定休日は毎週水曜日です。祝日の場合は営業し、翌日をお休みにしています。'],
+      [['場所', '住所', '行き方', 'アクセス', 'どこ'], 'お店は駅の北口から歩いて5分、商店街の中ほどにあります。くわしい地図はプロフィールのページをご覧ください。'],
+      [['駐車場', '車'], '専用の駐車場は2台分あります。満車のときは、近くのコインパーキングをご利用ください。'],
+      [['支払い', 'カード', '電子マネー', '現金'], 'お支払いは、現金・クレジットカード・主な電子マネーがご利用いただけます。'],
+      [['ありがとう', '助かりました'], 'こちらこそ、ありがとうございます。ご来店を心よりお待ちしています。']
+    ];
+    list.forEach(function (x) {
+      data.rules.push({ id: data.nextId++, words: x[0], reply: x[1], count: 0 });
+    });
+    data.fallback = DEFAULT_FALLBACK;
+    save();
+    renderChat(); renderRules(); renderResult();
+    toast('サンプルデータを入れました。チャットで試してみてください');
+  }
+
+  function wipeAll() {
+    if (!confirm('ルール・チャット・試した結果をすべて消します。元には戻せません。本当に消してよいですか？')) return;
+    data = blank();
+    save();
+    renderChat(); renderRules(); renderResult();
+    toast('すべて消しました');
+  }
+
+  /* ---------- 画面の動き ---------- */
+  document.querySelector('nav').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) showTab(b.getAttribute('data-tab'));
+  });
+
+  $('sendBtn').addEventListener('click', sendMessage);
+  $('chatInput').addEventListener('keydown', function (e) {
+    // 日本語の変換を決めるときのEnterでは送らない
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
+      e.preventDefault();
+      sendMessage();
+    }
+  });
+  $('clearChat').addEventListener('click', function () {
+    if (!data.chat.length) return;
+    if (!confirm('チャットの画面を空にします（ルールと試した結果は残ります）。よろしいですか？')) return;
+    data.chat = [];
+    save();
+    renderChat();
+  });
+
+  $('addRule').addEventListener('click', function () {
+    data.rules.push({ id: data.nextId++, words: [], reply: '', count: 0 });
+    save();
+    renderRules();
+    var inputs = $('ruleList').querySelectorAll('.r-words');
+    if (inputs.length) inputs[inputs.length - 1].focus();
+  });
+
+  $('ruleList').addEventListener('input', function (e) {
+    var box = e.target.closest('.rule');
+    if (!box) return;
+    var i = ruleIndexById(box.getAttribute('data-id'));
+    if (i < 0) return;
+    if (e.target.classList.contains('r-words')) data.rules[i].words = splitWords(e.target.value);
+    if (e.target.classList.contains('r-reply')) data.rules[i].reply = e.target.value;
+    save();
+    renderRuleTable();
+  });
+
+  $('ruleList').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var box = b.closest('.rule');
+    if (!box) return;
+    var i = ruleIndexById(box.getAttribute('data-id'));
+    if (i < 0) return;
+    var act = b.getAttribute('data-act');
+    var tmp;
+    if (act === 'up' && i > 0) {
+      tmp = data.rules[i - 1]; data.rules[i - 1] = data.rules[i]; data.rules[i] = tmp;
+    } else if (act === 'down' && i < data.rules.length - 1) {
+      tmp = data.rules[i + 1]; data.rules[i + 1] = data.rules[i]; data.rules[i] = tmp;
+    } else if (act === 'del') {
+      if (!confirm('ルール ' + (i + 1) + ' を消します。よろしいですか？')) return;
+      data.rules.splice(i, 1);
+    } else {
+      return;
+    }
+    save();
+    renderRules();
+  });
+
+  $('fallback').addEventListener('input', function () {
+    data.fallback = $('fallback').value;
+    save();
+    renderRuleTable();
+  });
+
+  $('copyTable').addEventListener('click', function () { copyText(tableText()); });
+
+  $('resetResult').addEventListener('click', function () {
+    if (!confirm('使われた回数と、当てはまらなかった文章の一覧をゼロに戻します。よろしいですか？')) return;
+    data.rules.forEach(function (r) { r.count = 0; });
+    data.fallbackCount = 0;
+    data.misses = [];
+    save();
+    renderResult();
+    toast('ゼロに戻しました');
+  });
+
+  $('exportBtn').addEventListener('click', exportData);
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function () {
+    if ($('importFile').files && $('importFile').files[0]) importData($('importFile').files[0]);
+    $('importFile').value = '';
+  });
+  $('sampleBtn').addEventListener('click', insertSample);
+  $('wipeBtn').addEventListener('click', wipeAll);
+
+  /* ---------- はじめに ---------- */
+  load();
+  renderChat();
+  renderRules();
+  renderResult();
+})();
+</script>
+</body>
+</html>

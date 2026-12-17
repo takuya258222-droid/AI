@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>くじ引き・グループ分け</title>
+<style>
+:root{--main:#2f6f73;--sub:#b04a3a;--line:#dfe5e5;--pale:#eef4f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:#222;background:#fff}
+header{border-bottom:3px solid var(--main);padding:14px 16px}
+header h1{margin:0 auto;max-width:860px;font-size:22px;color:var(--main)}
+main{max-width:860px;margin:0 auto;padding:4px 14px 60px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+h2{font-size:19px;margin:0 0 12px;color:var(--main)}
+label{display:block;font-size:15px;color:#555;margin-bottom:4px}
+input,textarea{width:100%;min-width:0;font-size:17px;padding:10px 12px;border:1px solid #b9c4c4;border-radius:8px;background:#fff;color:#222;font-family:inherit;min-height:48px}
+textarea{min-height:180px;resize:vertical;line-height:1.5}
+button{font-size:17px;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;font-family:inherit}
+button.primary{background:var(--main);color:#fff;font-weight:bold}
+button.big{font-size:22px;min-height:64px;padding:12px 28px}
+button.danger{border-color:var(--sub);color:var(--sub)}
+button:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;align-items:center}
+.center{justify-content:center}
+.note{font-size:15px;color:#666;margin:8px 0 0}
+.count{font-weight:bold;color:var(--main);margin-top:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.tabs button{flex:1 1 150px}
+.tabs button.on{background:var(--main);color:#fff;font-weight:bold}
+.stage{background:var(--pale);border-radius:14px;min-height:170px;display:flex;align-items:center;justify-content:center;text-align:center;padding:16px;margin-bottom:12px}
+#pickName{font-size:clamp(34px,9vw,72px);font-weight:bold;line-height:1.25;word-break:break-all;color:#889}
+#pickName.rolling{color:#667}
+#pickName.decided{color:var(--main);animation:pop .45s ease-out}
+@keyframes pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:scale(1)}}
+.check{display:flex;align-items:center;gap:10px;font-size:17px;color:#222;min-height:48px;margin:8px 0 0;cursor:pointer}
+.check input{width:26px;height:26px;min-height:0;flex:0 0 auto}
+ol.order{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:8px}
+ol.order li{border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:20px;font-weight:bold;display:flex;gap:10px;align-items:baseline;word-break:break-all}
+ol.order li span{color:var(--main);font-size:16px;white-space:nowrap}
+.groups{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
+.group{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.group h3{margin:0;background:var(--main);color:#fff;font-size:17px;padding:8px 12px}
+.group ul{margin:0;padding:10px 12px 10px 32px;font-size:19px;word-break:break-all}
+.inline{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap}
+.inline>div{flex:0 1 180px}
+#picked{margin-top:10px}
+#msg{color:var(--main);font-weight:bold;min-height:1.6em}
+</style>
+</head>
+<body>
+<header><h1>くじ引き・グループ分け</h1></header>
+<main>
+
+<section class="card">
+  <h2>名前を登録する（1行に1人）</h2>
+  <label for="names">名前をまとめて貼り付けられます</label>
+  <textarea id="names" placeholder="佐藤&#10;鈴木&#10;高橋"></textarea>
+  <div class="count" id="count"></div>
+  <p class="note">入力したらそのまま保存されます。空いた行は数えません。</p>
+</section>
+
+<section class="card">
+  <div class="tabs" id="tabs">
+    <button data-tab="pick">1人選ぶ</button>
+    <button data-tab="order">順番を決める</button>
+    <button data-tab="group">グループに分ける</button>
+  </div>
+
+  <div id="panel-pick">
+    <div class="stage"><div id="pickName">？</div></div>
+    <div class="btns center"><button class="primary big" id="btnPick">1人選ぶ</button></div>
+    <label class="check"><input type="checkbox" id="exclude">一度選ばれた人は、次から外す</label>
+    <div id="picked"></div>
+    <div class="btns"><button id="btnResetPicked">選ばれた人をリセットする</button></div>
+  </div>
+
+  <div id="panel-order" style="display:none">
+    <div class="btns center"><button class="primary big" id="btnOrder">順番を決める</button></div>
+    <div style="margin-top:14px"><ol class="order" id="orderList"></ol></div>
+    <div class="btns"><button id="btnCopyOrder" style="display:none">結果を文章でコピーする</button></div>
+  </div>
+
+  <div id="panel-group" style="display:none">
+    <div class="inline">
+      <div><label for="groupCount">グループの数</label><input type="number" id="groupCount" inputmode="numeric" min="1" value="2"></div>
+      <button class="primary big" id="btnGroup">グループに分ける</button>
+    </div>
+    <div style="margin-top:14px" class="groups" id="groupList"></div>
+    <div class="btns"><button id="btnCopyGroup" style="display:none">結果を文章でコピーする</button></div>
+  </div>
+  <div id="msg"></div>
+</section>
+
+<section class="card">
+  <h2>データの管理</h2>
+  <div class="btns">
+    <button id="btnExport">データをファイルに書き出す</button>
+    <button id="btnImport">ファイルを読み込んで元に戻す</button>
+    <button id="btnSample">サンプルデータを入れる</button>
+    <button class="danger" id="btnClear">データを全部消す</button>
+  </div>
+  <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+  <p class="note">名前と結果はこのブラウザの中に保存されています。ときどき「書き出す」でバックアップを取っておくと安心です。</p>
+</section>
+
+</main>
+<script>
+(function(){
+'use strict';
+var KEY='kujibiki-v1';
+function $(id){return document.getElementById(id);}
+function def(){return {text:'',exclude:true,picked:[],lastPick:'',order:[],groups:[],groupCount:2,tab:'pick'};}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function strArr(a){return Array.isArray(a)?a.filter(function(x){return typeof x==='string';}):[];}
+function normalize(o){
+  var d=def();
+  if(o&&typeof o==='object'){
+    if(typeof o.text==='string')d.text=o.text;
+    if(typeof o.exclude==='boolean')d.exclude=o.exclude;
+    d.picked=strArr(o.picked);
+    if(typeof o.lastPick==='string')d.lastPick=o.lastPick;
+    d.order=strArr(o.order);
+    if(Array.isArray(o.groups))d.groups=o.groups.map(strArr).filter(function(g){return g.length;});
+    var n=parseInt(o.groupCount,10);
+    if(isFinite(n)&&n>=1)d.groupCount=n;
+    if(o.tab==='pick'||o.tab==='order'||o.tab==='group')d.tab=o.tab;
+  }
+  return d;
+}
+function load(){
+  try{var s=localStorage.getItem(KEY);if(s)return normalize(JSON.parse(s));}catch(e){}
+  return def();
+}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(data));}
+  catch(e){alert('保存できませんでした。ブラウザの設定（プライベートモードなど）を確認してください。');}
+}
+var data=load();
+var busy=false;
+var msgTimer=null;
+
+function showMsg(t){
+  $('msg').textContent=t;
+  clearTimeout(msgTimer);
+  msgTimer=setTimeout(function(){$('msg').textContent='';},3000);
+}
+function members(){
+  return data.text.split(/\r?\n/).map(function(s){return s.trim();}).filter(function(s){return s!=='';});
+}
+/* まだ選ばれていない人（同じ名前が2人いても正しく数える） */
+function remaining(){
+  var used=data.picked.slice();
+  return members().filter(function(n){
+    var i=used.indexOf(n);
+    if(i>=0){used.splice(i,1);return false;}
+    return true;
+  });
+}
+/* かたよりのない乱数（0以上n未満の整数） */
+function rnd(n){
+  if(n<=1)return 0;
+  if(window.crypto&&window.crypto.getRandomValues){
+    var a=new Uint32Array(1),lim=Math.floor(4294967296/n)*n;
+    do{window.crypto.getRandomValues(a);}while(a[0]>=lim);
+    return a[0]%n;
+  }
+  return Math.floor(Math.random()*n);
+}
+function shuffle(arr){
+  var a=arr.slice();
+  for(var i=a.length-1;i>0;i--){
+    var j=rnd(i+1),t=a[i];a[i]=a[j];a[j]=t;
+  }
+  return a;
+}
+
+/* ---------- 表示 ---------- */
+function renderCount(){
+  var n=members().length;
+  $('count').textContent='いま '+n+' 人';
+}
+function renderTabs(){
+  var btns=$('tabs').querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){
+    var t=btns[i].getAttribute('data-tab');
+    btns[i].className=t===data.tab?'on':'';
+    $('panel-'+t).style.display=t===data.tab?'':'none';
+  }
+}
+function renderPick(){
+  $('exclude').checked=data.exclude;
+  if(!busy){
+    var el=$('pickName');
+    if(data.lastPick){el.textContent=data.lastPick;el.className='decided';}
+    else{el.textContent='？';el.className='';}
+  }
+  var h='';
+  if(data.exclude){
+    var rest=remaining().length,all=members().length;
+    h='<div class="count">まだ選ばれていない人：'+rest+' 人 ／ '+all+' 人</div>';
+    if(data.picked.length){
+      h+='<div class="note">これまでに選ばれた人：'+data.picked.map(function(n,i){return (i+1)+'. '+esc(n);}).join('　')+'</div>';
+    }
+  }else{
+    h='<div class="note">毎回、全員の中から選びます（同じ人がまた選ばれることがあります）。</div>';
+  }
+  $('picked').innerHTML=h;
+  $('btnResetPicked').style.display=(data.exclude&&data.picked.length)?'':'none';
+}
+function renderOrder(){
+  var h='';
+  data.order.forEach(function(n,i){h+='<li><span>'+(i+1)+'番</span>'+esc(n)+'</li>';});
+  $('orderList').innerHTML=h;
+  $('btnCopyOrder').style.display=data.order.length?'':'none';
+}
+function renderGroups(){
+  $('groupCount').value=data.groupCount;
+  var h='';
+  data.groups.forEach(function(g,i){
+    h+='<div class="group"><h3>グループ'+(i+1)+'（'+g.length+'人）</h3><ul>'+g.map(function(n){return '<li>'+esc(n)+'</li>';}).join('')+'</ul></div>';
+  });
+  $('groupList').innerHTML=h;
+  $('btnCopyGroup').style.display=data.groups.length?'':'none';
+}
+function renderAll(){
+  $('names').value=data.text;
+  renderCount();renderTabs();renderPick();renderOrder();renderGroups();
+}
+
+/* ---------- 1人選ぶ ---------- */
+function setBusy(b){
+  busy=b;
+  ['btnPick','btnOrder','btnGroup','btnResetPicked','btnSample','btnClear','btnImport'].forEach(function(id){$(id).disabled=b;});
+}
+function pick(){
+  if(busy)return;
+  var all=members();
+  if(!all.length){alert('先に名前を登録してください（1行に1人）。');return;}
+  var cands=data.exclude?remaining():all;
+  if(!cands.length){
+    alert('全員が選ばれました。「選ばれた人をリセットする」を押すと、もう一度最初から選べます。');
+    return;
+  }
+  var winner=cands[rnd(cands.length)];
+  var el=$('pickName');
+  var steps=cands.length>1?24:6,i=0,prev='';
+  setBusy(true);
+  el.className='rolling';
+  function tick(){
+    if(i<steps){
+      var name=cands[rnd(cands.length)];
+      if(cands.length>1&&name===prev)name=cands[(cands.indexOf(name)+1)%cands.length];
+      prev=name;
+      el.textContent=name;
+      i++;
+      setTimeout(tick,50+i*i*0.35);
+    }else{
+      el.textContent=winner;
+      el.className='';
+      void el.offsetWidth;
+      el.className='decided';
+      data.lastPick=winner;
+      if(data.exclude)data.picked.push(winner);
+      save();
+      setBusy(false);
+      renderPick();
+    }
+  }
+  tick();
+}
+
+/* ---------- 順番・グループ ---------- */
+function decideOrder(){
+  if(busy)return;
+  var all=members();
+  if(!all.length){alert('先に名前を登録してください（1行に1人）。');return;}
+  data.order=shuffle(all);
+  save();renderOrder();
+}
+function decideGroups(){
+  if(busy)return;
+  var all=members();
+  if(!all.length){alert('先に名前を登録してください（1行に1人）。');return;}
+  var n=parseInt($('groupCount').value,10);
+  if(!isFinite(n)||n<1){alert('グループの数を、1以上の数字で入れてください。');return;}
+  if(n>all.length){alert('グループの数（'+n+'）が人数（'+all.length+'人）より多いです。数を減らしてください。');return;}
+  var s=shuffle(all),groups=[];
+  for(var i=0;i<n;i++)groups.push([]);
+  s.forEach(function(name,idx){groups[idx%n].push(name);});
+  data.groupCount=n;
+  data.groups=groups;
+  save();renderGroups();
+}
+function orderText(){
+  return '【順番】\n'+data.order.map(function(n,i){return (i+1)+'番：'+n;}).join('\n');
+}
+function groupText(){
+  return '【グループ分け】\n'+data.groups.map(function(g,i){return 'グループ'+(i+1)+'（'+g.length+'人）：'+g.join('、');}).join('\n');
+}
+function copyText(text){
+  function fallback(){
+    var ta=document.createElement('textarea');
+    ta.value=text;
+    ta.setAttribute('readonly','');
+    ta.style.position='fixed';ta.style.top='0';ta.style.left='0';ta.style.opacity='0';
+    document.body.appendChild(ta);
+    ta.focus();ta.select();
+    var ok=false;
+    try{ok=document.execCommand('copy');}catch(e){ok=false;}
+    ta.remove();
+    if(ok){showMsg('コピーしました。メールやチャットに貼り付けられます。');}
+    else{window.prompt('下の文章をコピーしてください。',text);}
+  }
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){
+      showMsg('コピーしました。メールやチャットに貼り付けられます。');
+    },fallback);
+  }else{
+    fallback();
+  }
+}
+
+/* ---------- データの管理 ---------- */
+function exportData(){
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  var url=URL.createObjectURL(blob);
+  a.href=url;
+  a.download='くじ引き_バックアップ_'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+}
+function importData(file){
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var o=JSON.parse(fr.result);
+      if(!o||typeof o!=='object'||typeof o.text!=='string')throw new Error('x');
+      if(!confirm('今のデータを、読み込んだファイルの内容に置きかえます。よろしいですか？'))return;
+      data=normalize(o);
+      save();renderAll();
+      alert('読み込みました。');
+    }catch(e){
+      alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+    }
+  };
+  fr.readAsText(file);
+}
+function sample(){
+  if(members().length&&!confirm('今の名前を、サンプルの名前（12人）に置きかえます。よろしいですか？'))return;
+  var tab=data.tab;
+  data=def();
+  data.tab=tab;
+  data.text=['佐藤','鈴木','高橋','田中','伊藤','渡辺','山本','中村','小林','加藤','吉田','山田'].join('\n');
+  data.groupCount=3;
+  save();renderAll();
+  showMsg('サンプルの名前を入れました');
+}
+function clearAll(){
+  if(!confirm('名前と結果をすべて消します。元には戻せません。本当に消してよいですか？'))return;
+  data=def();
+  save();renderAll();
+}
+
+$('names').addEventListener('input',function(){
+  data.text=this.value;
+  save();renderCount();renderPick();
+});
+$('tabs').addEventListener('click',function(e){
+  var t=e.target.getAttribute('data-tab');
+  if(!t||busy)return;
+  data.tab=t;save();renderTabs();
+});
+$('btnPick').addEventListener('click',pick);
+$('exclude').addEventListener('change',function(){
+  data.exclude=this.checked;
+  save();renderPick();
+});
+$('btnResetPicked').addEventListener('click',function(){
+  if(!confirm('選ばれた人の記録をリセットして、全員をもう一度くじに入れます。よろしいですか？'))return;
+  data.picked=[];data.lastPick='';
+  save();renderPick();
+});
+$('btnOrder').addEventListener('click',decideOrder);
+$('btnGroup').addEventListener('click',decideGroups);
+$('groupCount').addEventListener('change',function(){
+  var n=parseInt(this.value,10);
+  if(isFinite(n)&&n>=1){data.groupCount=n;save();}
+});
+$('btnCopyOrder').addEventListener('click',function(){copyText(orderText());});
+$('btnCopyGroup').addEventListener('click',function(){copyText(groupText());});
+$('btnExport').addEventListener('click',exportData);
+$('btnImport').addEventListener('click',function(){$('fileInput').click();});
+$('fileInput').addEventListener('change',function(){
+  if(this.files&&this.files[0])importData(this.files[0]);
+  this.value='';
+});
+$('btnSample').addEventListener('click',sample);
+$('btnClear').addEventListener('click',clearAll);
+
+renderAll();
+})();
+</script>
+</body>
+</html>

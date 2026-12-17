@@ -1,0 +1,1047 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>予約管理</title>
+<style>
+:root{
+  --main:#2b6658;
+  --main-soft:#e7f1ee;
+  --warn:#b3402e;
+  --warn-soft:#fbeeeb;
+  --line:#d9dee2;
+  --sub:#5b6770;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  font-size:17px;
+  line-height:1.6;
+  color:#222;
+  background:#fff;
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);padding:16px 0 14px}
+header.top h1{margin:0 0 12px;font-size:24px;color:var(--main)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1 1 150px;border:1px solid var(--line);border-radius:10px;padding:10px 14px}
+.stat-label{display:block;font-size:15px;color:var(--sub)}
+.stat-num{font-size:28px;font-weight:bold;color:var(--main);line-height:1.2}
+.stat-unit{font-size:15px;color:var(--sub);margin-left:4px}
+
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0 0}
+nav.tabs button{flex:1 1 auto;border:1px solid var(--line);background:#fff;color:#222;border-radius:8px 8px 0 0;border-bottom:3px solid transparent}
+nav.tabs button.on{border-bottom-color:var(--main);color:var(--main);font-weight:bold;background:var(--main-soft)}
+
+main{padding:18px 0 80px}
+h2{font-size:20px;margin:18px 0 10px}
+h3{font-size:18px;margin:18px 0 8px}
+p.help{color:var(--sub);font-size:15px;margin:4px 0 12px}
+
+button{
+  font:inherit;min-height:48px;padding:10px 18px;border-radius:8px;
+  border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;
+}
+button.primary{background:var(--main);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9cc4b9;outline-offset:1px}
+input,select,textarea{
+  font:inherit;width:100%;min-height:48px;padding:10px 12px;
+  border:1px solid #9aa5ad;border-radius:8px;background:#fff;color:#222;
+}
+input[type=checkbox]{width:24px;height:24px;min-height:0;padding:0;vertical-align:middle;margin-right:6px}
+textarea{min-height:80px}
+label{display:block;font-weight:bold;margin:14px 0 4px}
+.hidden{display:none !important}
+
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar button{flex:1 1 110px}
+.toolbar input{flex:1 1 180px;width:auto}
+
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:8px}
+.week button{padding:6px 2px;min-height:84px;border-color:var(--line);color:#222;line-height:1.35;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.week button .wd{font-weight:bold}
+.week button .md{font-size:15px}
+.week button .cnt{font-size:14px;color:var(--main);font-weight:bold}
+.week button.closed{background:#f3f4f5;color:var(--sub)}
+.week button.closed .cnt{color:var(--sub);font-weight:normal}
+.week button.today{border-color:var(--main);border-width:2px}
+.week button.sel{background:var(--main);color:#fff;border-color:var(--main)}
+.week button.sel .cnt{color:#fff}
+
+.day-head{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:16px}
+.day-head h2{margin:0}
+
+.slot{display:flex;border-top:1px solid var(--line);min-height:56px}
+.slot:last-child{border-bottom:1px solid var(--line)}
+.slot-time{flex:0 0 68px;padding:14px 4px 0;font-weight:bold;color:var(--sub)}
+.slot-body{flex:1 1 auto;padding:4px 0;display:flex;flex-direction:column;gap:4px}
+.slot-free{width:100%;border:1px dashed var(--line);color:var(--sub);text-align:left;background:#fff}
+.slot-res{width:100%;text-align:left;background:var(--main-soft);border-color:var(--main);color:#222}
+.slot-res strong{color:var(--main)}
+.slot-cont{padding:10px 18px;background:var(--main-soft);border-radius:8px;color:var(--sub);font-size:15px}
+.notice{border:1px solid var(--line);background:#f3f4f5;border-radius:10px;padding:16px;color:var(--sub)}
+
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card.cancel{background:#f6f6f6;color:var(--sub)}
+.card-title{font-size:19px;font-weight:bold}
+.card-sub{font-size:15px;color:var(--sub)}
+.badge{display:inline-block;font-size:14px;padding:2px 10px;border-radius:999px;background:var(--main-soft);color:var(--main);font-weight:bold}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.card-ctrl{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;align-items:center}
+.card-ctrl select{flex:1 1 160px;width:auto}
+.card-ctrl button{flex:1 1 100px}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:20px;text-align:center;color:var(--sub)}
+
+.box{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.box h3{margin:0 0 6px}
+.two{display:flex;gap:12px}
+.two > div{flex:1 1 0}
+.days{display:flex;flex-wrap:wrap;gap:6px}
+.days label{margin:0;font-weight:normal;border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-height:48px;cursor:pointer}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn-row button{flex:1 1 120px}
+.menu-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0}
+.menu-row .btn-row{margin-top:0}
+
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;z-index:10}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:520px;margin:auto}
+.modal-box h2{margin-top:0;color:var(--main)}
+.form-err{color:var(--warn);font-weight:bold;margin-top:12px}
+.form-err:not(:empty){border:1px solid var(--warn);background:var(--warn-soft);border-radius:8px;padding:10px 12px}
+.end-info{margin-top:10px;padding:10px 12px;background:var(--main-soft);border-radius:8px}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:8px;max-width:90%;display:none;z-index:20}
+
+@media (max-width:560px){
+  body{font-size:16px}
+  .week button{min-height:78px;font-size:14px}
+  .week button .md,.week button .cnt{font-size:12px}
+  .slot-time{flex-basis:56px}
+  .two{flex-direction:column;gap:0}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <h1>予約管理</h1>
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-label">今日の予約</span>
+        <span class="stat-num" id="statToday">0</span><span class="stat-unit">件</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">今週の予約</span>
+        <span class="stat-num" id="statWeek">0</span><span class="stat-unit">件</span>
+      </div>
+      <div class="stat">
+        <span class="stat-label">今月の売上見込み</span>
+        <span class="stat-num" id="statMonth">0</span><span class="stat-unit">円</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="画面の切り替え">
+    <button type="button" data-tab="cal" class="on">予約表</button>
+    <button type="button" data-tab="settings">設定</button>
+    <button type="button" data-tab="backup">バックアップ</button>
+  </nav>
+
+  <main>
+    <!-- 予約表 -->
+    <section id="tab-cal">
+      <div class="toolbar">
+        <button type="button" data-action="week-prev">← 前の週</button>
+        <button type="button" data-action="week-today">今日にもどる</button>
+        <button type="button" data-action="week-next">次の週 →</button>
+        <input type="date" id="jumpDate" aria-label="日付を選んで移動する">
+      </div>
+      <div class="week" id="weekGrid"></div>
+      <p class="help">日付を押すと、その日の時間割が下に出ます。数字はその日の予約件数です（キャンセルは数えません）。</p>
+
+      <div class="day-head">
+        <h2 id="dayTitle"></h2>
+        <button type="button" class="primary" data-action="res-new">＋ この日に予約を入れる</button>
+      </div>
+      <h3>時間割（30分きざみ）</h3>
+      <div id="timetable"></div>
+
+      <h3>この日の予約一覧</h3>
+      <div id="dayList"></div>
+    </section>
+
+    <!-- 設定 -->
+    <section id="tab-settings" class="hidden">
+      <h2>設定</h2>
+      <div class="box">
+        <h3>営業時間と定休日</h3>
+        <form id="setForm" novalidate>
+          <div class="two">
+            <div>
+              <label for="sOpen">営業の開始</label>
+              <input type="time" id="sOpen" step="1800">
+            </div>
+            <div>
+              <label for="sClose">営業の終了</label>
+              <input type="time" id="sClose" step="1800">
+            </div>
+          </div>
+          <label>定休日（休みの曜日にチェック）</label>
+          <div class="days" id="sDays"></div>
+          <div class="form-err" id="setErr" role="alert"></div>
+          <div class="btn-row">
+            <button type="submit" class="primary">営業時間と定休日を保存する</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="box">
+        <h3>メニュー</h3>
+        <p class="help">メニューの「所要時間」から、予約の終了時間を自動で計算します。</p>
+        <div id="menuList"></div>
+        <form id="menuForm" novalidate>
+          <h3 id="menuFormTitle" style="margin-top:18px">メニューを追加する</h3>
+          <label for="mName">メニューの名前</label>
+          <input type="text" id="mName" placeholder="例：カット">
+          <div class="two">
+            <div>
+              <label for="mMinutes">所要時間（分）</label>
+              <input type="text" inputmode="numeric" id="mMinutes" placeholder="例：60">
+            </div>
+            <div>
+              <label for="mPrice">料金（円）</label>
+              <input type="text" inputmode="numeric" id="mPrice" placeholder="例：4500">
+            </div>
+          </div>
+          <div class="form-err" id="menuErr" role="alert"></div>
+          <div class="btn-row">
+            <button type="submit" class="primary" id="menuSubmit">メニューを追加する</button>
+            <button type="button" id="menuCancel" class="hidden" data-action="menu-cancel">直すのをやめる</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- バックアップ -->
+    <section id="tab-backup" class="hidden">
+      <h2>バックアップとデータの管理</h2>
+      <div class="box">
+        <h3>データをファイルに書き出す</h3>
+        <p class="help">今のデータを1つのファイルにして保存します。ときどき書き出しておくと安心です。</p>
+        <button type="button" class="primary" data-action="export">データをファイルに書き出す</button>
+      </div>
+      <div class="box">
+        <h3>ファイルを読み込んで元に戻す</h3>
+        <p class="help">書き出したファイルを選ぶと、そのときの状態に戻ります。今のデータは置きかわります。</p>
+        <button type="button" data-action="import">ファイルを読み込んで元に戻す</button>
+        <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+      </div>
+      <div class="box">
+        <h3>サンプルデータを入れる</h3>
+        <p class="help">ためしに使ってみるための見本のデータ（美容室の例）を入れます。</p>
+        <button type="button" data-action="sample">サンプルデータを入れる</button>
+      </div>
+      <div class="box">
+        <h3>データを全部消す</h3>
+        <p class="help">予約も設定もすべて消します。元には戻せません。</p>
+        <button type="button" class="danger" data-action="clear">データを全部消す</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 予約の登録・修正 -->
+<div class="modal" id="resModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="resModalTitle">
+    <h2 id="resModalTitle">予約を入れる</h2>
+    <form id="resForm" novalidate>
+      <label for="rDate">日付</label>
+      <input type="date" id="rDate">
+      <div class="two">
+        <div>
+          <label for="rStart">開始時間</label>
+          <select id="rStart"></select>
+        </div>
+        <div>
+          <label for="rMenu">メニュー</label>
+          <select id="rMenu"></select>
+        </div>
+      </div>
+      <div class="end-info" id="rEnd"></div>
+      <label for="rName">お客さんの名前</label>
+      <input type="text" id="rName" placeholder="例：山田 花子">
+      <label for="rPhone">電話</label>
+      <input type="tel" id="rPhone" placeholder="例：090-1234-5678">
+      <label for="rMemo">メモ</label>
+      <textarea id="rMemo" placeholder="例：はじめてのお客さん"></textarea>
+      <div class="form-err" id="resErr" role="alert"></div>
+      <div class="btn-row">
+        <button type="submit" class="primary">予約を保存する</button>
+        <button type="button" data-action="modal-close">やめる</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'yoyaku_kanri_data_v1';
+  var DAYS = ['日', '月', '火', '水', '木', '金', '土'];
+  var STATUS = { booked: '予約済み', visited: '来店済み', cancel: 'キャンセル' };
+
+  var data = defaults();
+  var selDate = today();
+  var weekStart = mondayOf(selDate);
+  var editResId = null;
+  var editMenuId = null;
+
+  function $(id){ return document.getElementById(id); }
+
+  function defaults(){
+    return { settings: { open: '10:00', close: '19:00', closed: [], menus: [] }, res: [] };
+  }
+
+  /* ---------- 便利な部品 ---------- */
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function fmtDate(d){
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function today(){ return fmtDate(new Date()); }
+  function parseDate(s){
+    var p = String(s).split('-');
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function addDays(s, n){
+    var d = parseDate(s);
+    d.setDate(d.getDate() + n);
+    return fmtDate(d);
+  }
+  function mondayOf(s){
+    var d = parseDate(s);
+    var back = (d.getDay() + 6) % 7;
+    return addDays(s, -back);
+  }
+  function showDate(s){
+    var d = parseDate(s);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + DAYS[d.getDay()] + '）';
+  }
+  function toMin(hm){
+    var p = String(hm).split(':');
+    return Number(p[0]) * 60 + Number(p[1]);
+  }
+  function toHM(m){
+    return pad(Math.floor(m / 60)) + ':' + pad(m % 60);
+  }
+  function isTime(s){ return /^\d{1,2}:\d{2}$/.test(String(s)); }
+  function isDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(String(s)); }
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function fmt(n){ return Number(n).toLocaleString('ja-JP'); }
+  /* 全角の数字で入力されても読めるようにする。0以上の整数でなければ NaN */
+  function num(v){
+    var s = String(v == null ? '' : v).trim();
+    s = s.replace(/[０-９]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/[,，円分]/g, '');
+    if (!/^\d+$/.test(s)) return NaN;
+    return parseInt(s, 10);
+  }
+  var toastTimer = null;
+  function toast(text){
+    var t = $('toast');
+    t.textContent = text;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.style.display = 'none'; }, 2600);
+  }
+
+  /* ---------- 保存と読み込み ---------- */
+  function normalize(d){
+    var out = defaults();
+    if (!d || typeof d !== 'object') return out;
+    var s = d.settings || {};
+    if (isTime(s.open)) out.settings.open = toHM(toMin(s.open));
+    if (isTime(s.close)) out.settings.close = toHM(toMin(s.close));
+    if (toMin(out.settings.open) >= toMin(out.settings.close)) {
+      out.settings.open = '10:00';
+      out.settings.close = '19:00';
+    }
+    if (Array.isArray(s.closed)) {
+      s.closed.forEach(function(n){
+        n = Number(n);
+        if (n >= 0 && n <= 6 && out.settings.closed.indexOf(n) < 0) out.settings.closed.push(n);
+      });
+    }
+    if (Array.isArray(s.menus)) {
+      s.menus.forEach(function(m){
+        if (!m || typeof m !== 'object') return;
+        out.settings.menus.push({
+          id: String(m.id || uid()),
+          name: String(m.name || ''),
+          minutes: Number(m.minutes) > 0 ? Number(m.minutes) : 30,
+          price: Number(m.price) || 0
+        });
+      });
+    }
+    if (Array.isArray(d.res)) {
+      d.res.forEach(function(r){
+        if (!r || typeof r !== 'object') return;
+        if (!isDate(r.date) || !isTime(r.start)) return;
+        out.res.push({
+          id: String(r.id || uid()),
+          date: String(r.date),
+          start: toHM(toMin(r.start)),
+          menuId: String(r.menuId || ''),
+          menuName: String(r.menuName || ''),
+          minutes: Number(r.minutes) > 0 ? Number(r.minutes) : 30,
+          price: Number(r.price) || 0,
+          name: String(r.name || ''),
+          phone: String(r.phone || ''),
+          memo: String(r.memo || ''),
+          status: STATUS[r.status] ? r.status : 'booked'
+        });
+      });
+    }
+    return out;
+  }
+  function load(){
+    try {
+      var s = localStorage.getItem(KEY);
+      if (s) data = normalize(JSON.parse(s));
+    } catch (e) {
+      data = defaults();
+    }
+  }
+  function save(){
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {
+      alert('ブラウザの中に保存できませんでした。念のため「バックアップ」からデータをファイルに書き出してください。');
+    }
+  }
+
+  function findRes(id){
+    for (var i = 0; i < data.res.length; i++) if (data.res[i].id === id) return data.res[i];
+    return null;
+  }
+  function findMenu(id){
+    var ms = data.settings.menus;
+    for (var i = 0; i < ms.length; i++) if (ms[i].id === id) return ms[i];
+    return null;
+  }
+  function isClosedDay(dateStr){
+    return data.settings.closed.indexOf(parseDate(dateStr).getDay()) >= 0;
+  }
+  function endOf(r){ return toMin(r.start) + r.minutes; }
+
+  /* ---------- 重なり・営業時間のチェック。問題があれば理由の文を返す ---------- */
+  function check(r){
+    var s = data.settings;
+    var st = toMin(r.start);
+    var en = st + r.minutes;
+    var o = toMin(s.open);
+    var c = toMin(s.close);
+    var dow = parseDate(r.date).getDay();
+    if (s.closed.indexOf(dow) >= 0) {
+      return '登録できません：' + showDate(r.date) + 'は定休日（' + DAYS[dow] + '曜日）です。';
+    }
+    if (st < o || st >= c) {
+      return '登録できません：開始時間（' + toHM(st) + '）が営業時間（' + s.open + '〜' + s.close + '）の外です。';
+    }
+    if (en > c) {
+      return '登録できません：終了時間が ' + toHM(en) + ' になり、営業時間（' + s.close + ' まで）を過ぎてしまいます。';
+    }
+    for (var i = 0; i < data.res.length; i++) {
+      var x = data.res[i];
+      if (x.id === r.id || x.date !== r.date || x.status === 'cancel') continue;
+      var xs = toMin(x.start);
+      var xe = xs + x.minutes;
+      if (st < xe && en > xs) {
+        return '登録できません：' + toHM(xs) + '〜' + toHM(xe) + ' の「' + x.name + ' 様」の予約と時間が重なっています。';
+      }
+    }
+    return '';
+  }
+
+  /* ---------- 画面の表示 ---------- */
+  function renderStats(){
+    var t = today();
+    var ws = mondayOf(t);
+    var we = addDays(ws, 6);
+    var month = t.slice(0, 7);
+    var nToday = 0, nWeek = 0, sum = 0;
+    data.res.forEach(function(r){
+      if (r.status === 'cancel') return;
+      if (r.date === t) nToday++;
+      if (r.date >= ws && r.date <= we) nWeek++;
+      if (r.date.slice(0, 7) === month) sum += r.price;
+    });
+    $('statToday').textContent = fmt(nToday);
+    $('statWeek').textContent = fmt(nWeek);
+    $('statMonth').textContent = fmt(sum);
+  }
+
+  function renderWeek(){
+    var t = today();
+    var h = '';
+    for (var i = 0; i < 7; i++) {
+      var ds = addDays(weekStart, i);
+      var d = parseDate(ds);
+      var closed = isClosedDay(ds);
+      var count = data.res.filter(function(r){ return r.date === ds && r.status !== 'cancel'; }).length;
+      var cls = [];
+      if (closed) cls.push('closed');
+      if (ds === t) cls.push('today');
+      if (ds === selDate) cls.push('sel');
+      var label = closed && count === 0 ? '定休日' : count + '件';
+      h += '<button type="button" class="' + cls.join(' ') + '" data-action="pick-day" data-date="' + ds + '"' +
+           ' aria-label="' + esc(showDate(ds)) + ' ' + label + '">';
+      h += '<span class="wd">' + DAYS[d.getDay()] + '</span>';
+      h += '<span class="md">' + (d.getMonth() + 1) + '/' + d.getDate() + '</span>';
+      h += '<span class="cnt">' + label + '</span>';
+      h += '</button>';
+    }
+    $('weekGrid').innerHTML = h;
+    $('jumpDate').value = selDate;
+  }
+
+  function renderDay(){
+    var s = data.settings;
+    var o = toMin(s.open);
+    var c = toMin(s.close);
+    var d = parseDate(selDate);
+    $('dayTitle').textContent = d.getFullYear() + '年' + showDate(selDate) + (selDate === today() ? '　今日' : '');
+
+    var dayRes = data.res.filter(function(r){ return r.date === selDate; });
+    dayRes.sort(function(a, b){ return toMin(a.start) - toMin(b.start); });
+    var active = dayRes.filter(function(r){ return r.status !== 'cancel'; });
+
+    /* 時間割 */
+    var h = '';
+    if (isClosedDay(selDate)) {
+      h = '<div class="notice">この日は定休日です。予約は入れられません。</div>';
+    } else {
+      for (var t = o; t < c; t += 30) {
+        var hits = [];
+        for (var i = 0; i < active.length; i++) {
+          var st = toMin(active[i].start);
+          if (st < t + 30 && st + active[i].minutes > t) hits.push(active[i]);
+        }
+        h += '<div class="slot"><div class="slot-time">' + toHM(t) + '</div><div class="slot-body">';
+        if (hits.length === 0) {
+          h += '<button type="button" class="slot-free" data-action="res-new-at" data-time="' + toHM(t) + '">空き（押すと予約を入れられます）</button>';
+        } else {
+          for (var k = 0; k < hits.length; k++) {
+            var r = hits[k];
+            var rs = toMin(r.start);
+            if (rs >= t || t === o) {
+              h += '<button type="button" class="slot-res" data-action="res-edit" data-id="' + esc(r.id) + '">';
+              h += '<strong>' + toHM(rs) + '〜' + toHM(rs + r.minutes) + '</strong>　' + esc(r.name) + ' 様　' + esc(r.menuName);
+              if (r.status === 'visited') h += '　<span class="badge">来店済み</span>';
+              h += '</button>';
+            } else {
+              h += '<div class="slot-cont">（つづき）' + esc(r.name) + ' 様　〜' + toHM(rs + r.minutes) + '</div>';
+            }
+          }
+        }
+        h += '</div></div>';
+      }
+    }
+    $('timetable').innerHTML = h;
+
+    /* 一覧 */
+    var g = '';
+    if (dayRes.length === 0) {
+      g = '<div class="empty">この日の予約はまだありません。</div>';
+    } else {
+      dayRes.forEach(function(r){
+        var rs = toMin(r.start);
+        g += '<div class="card' + (r.status === 'cancel' ? ' cancel' : '') + '">';
+        g += '<div class="card-title">' + toHM(rs) + '〜' + toHM(rs + r.minutes) + '　' + esc(r.name) + ' 様 ';
+        g += '<span class="badge' + (r.status === 'cancel' ? ' warn' : '') + '">' + STATUS[r.status] + '</span></div>';
+        g += '<div>' + esc(r.menuName) + '（' + r.minutes + '分・' + fmt(r.price) + '円）</div>';
+        var sub = [];
+        if (r.phone) sub.push('電話：' + esc(r.phone));
+        if (r.memo) sub.push('メモ：' + esc(r.memo));
+        if (sub.length) g += '<div class="card-sub">' + sub.join('　') + '</div>';
+        g += '<div class="card-ctrl">';
+        g += '<select class="status-sel" data-id="' + esc(r.id) + '" aria-label="' + esc(r.name) + ' 様の状態">';
+        ['booked', 'visited', 'cancel'].forEach(function(key){
+          g += '<option value="' + key + '"' + (r.status === key ? ' selected' : '') + '>状態：' + STATUS[key] + '</option>';
+        });
+        g += '</select>';
+        g += '<button type="button" data-action="res-edit" data-id="' + esc(r.id) + '">内容を直す</button>';
+        g += '<button type="button" class="danger" data-action="res-delete" data-id="' + esc(r.id) + '">消す</button>';
+        g += '</div></div>';
+      });
+    }
+    $('dayList').innerHTML = g;
+  }
+
+  function renderSettings(){
+    var s = data.settings;
+    $('sOpen').value = s.open;
+    $('sClose').value = s.close;
+    var h = '';
+    /* 月曜はじまりで並べる */
+    [1, 2, 3, 4, 5, 6, 0].forEach(function(n){
+      h += '<label><input type="checkbox" value="' + n + '"' + (s.closed.indexOf(n) >= 0 ? ' checked' : '') + '>' + DAYS[n] + '曜日</label>';
+    });
+    $('sDays').innerHTML = h;
+    renderMenus();
+  }
+
+  function renderMenus(){
+    var ms = data.settings.menus;
+    var h = '';
+    if (ms.length === 0) {
+      h = '<div class="empty">まだメニューがありません。下の欄から追加してください。</div>';
+    } else {
+      ms.forEach(function(m){
+        h += '<div class="menu-row"><div><strong>' + esc(m.name) + '</strong><div class="card-sub">' + m.minutes + '分　' + fmt(m.price) + '円</div></div>';
+        h += '<div class="btn-row"><button type="button" data-action="menu-edit" data-id="' + esc(m.id) + '">直す</button>';
+        h += '<button type="button" class="danger" data-action="menu-delete" data-id="' + esc(m.id) + '">消す</button></div></div>';
+      });
+    }
+    $('menuList').innerHTML = h;
+  }
+
+  function renderAll(){
+    renderStats();
+    renderWeek();
+    renderDay();
+    renderSettings();
+  }
+
+  function showTab(name){
+    ['cal', 'settings', 'backup'].forEach(function(t){
+      $('tab-' + t).classList.toggle('hidden', t !== name);
+    });
+    var btns = document.querySelectorAll('nav.tabs button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('on', btns[i].getAttribute('data-tab') === name);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  function goDate(ds){
+    if (!isDate(ds)) return;
+    selDate = ds;
+    weekStart = mondayOf(ds);
+    renderWeek();
+    renderDay();
+  }
+
+  /* ---------- 予約の登録・修正 ---------- */
+  function fillStartOptions(selected){
+    var o = toMin(data.settings.open);
+    var c = toMin(data.settings.close);
+    var list = [];
+    for (var t = o; t < c; t += 30) list.push(toHM(t));
+    if (selected && list.indexOf(selected) < 0) {
+      list.push(selected);
+      list.sort();
+    }
+    $('rStart').innerHTML = list.map(function(x){
+      return '<option value="' + x + '">' + x + '</option>';
+    }).join('');
+    if (selected) $('rStart').value = selected;
+  }
+
+  function fillMenuOptions(r){
+    var ms = data.settings.menus;
+    var h = '';
+    ms.forEach(function(m){
+      h += '<option value="' + esc(m.id) + '">' + esc(m.name) + '（' + m.minutes + '分・' + fmt(m.price) + '円）</option>';
+    });
+    if (r && !findMenu(r.menuId)) {
+      h = '<option value="' + esc(r.menuId) + '">' + esc(r.menuName) + '（' + r.minutes + '分・' + fmt(r.price) + '円）※今は無いメニュー</option>' + h;
+    }
+    $('rMenu').innerHTML = h;
+    if (r) $('rMenu').value = r.menuId;
+  }
+
+  /* 予約フォームで選ばれているメニューの内容を返す */
+  function chosenMenu(){
+    var val = $('rMenu').value;
+    var m = findMenu(val);
+    if (m) return { menuId: m.id, menuName: m.name, minutes: m.minutes, price: m.price };
+    var old = editResId ? findRes(editResId) : null;
+    if (old && old.menuId === val) {
+      return { menuId: old.menuId, menuName: old.menuName, minutes: old.minutes, price: old.price };
+    }
+    return null;
+  }
+
+  function updateEndInfo(){
+    var m = chosenMenu();
+    var start = $('rStart').value;
+    if (!m || !start) { $('rEnd').textContent = '終了時間：メニューと開始時間を選ぶと自動で出ます'; return; }
+    $('rEnd').textContent = '終了時間：' + toHM(toMin(start) + m.minutes) + '（' + m.minutes + '分・' + fmt(m.price) + '円）';
+  }
+
+  function openRes(id, time){
+    var r = id ? findRes(id) : null;
+    if (!r && data.settings.menus.length === 0) {
+      alert('先に「設定」の画面でメニューを登録してください。');
+      showTab('settings');
+      return;
+    }
+    editResId = r ? r.id : null;
+    $('resModalTitle').textContent = r ? '予約の内容を直す' : '予約を入れる';
+    $('rDate').value = r ? r.date : selDate;
+    fillStartOptions(r ? r.start : (time || ''));
+    fillMenuOptions(r);
+    $('rName').value = r ? r.name : '';
+    $('rPhone').value = r ? r.phone : '';
+    $('rMemo').value = r ? r.memo : '';
+    $('resErr').textContent = '';
+    updateEndInfo();
+    $('resModal').classList.add('open');
+    $('rName').focus();
+  }
+
+  function submitRes(e){
+    e.preventDefault();
+    var date = $('rDate').value;
+    var start = $('rStart').value;
+    var name = $('rName').value.trim();
+    var menu = chosenMenu();
+    var err = '';
+    if (!isDate(date)) err = '日付を選んでください。';
+    else if (!isTime(start)) err = '開始時間を選んでください。';
+    else if (!menu) err = 'メニューを選んでください。';
+    else if (!name) err = 'お客さんの名前を入れてください。';
+    if (err) { $('resErr').textContent = err; return; }
+
+    var old = editResId ? findRes(editResId) : null;
+    var r = {
+      id: old ? old.id : uid(),
+      date: date,
+      start: start,
+      menuId: menu.menuId,
+      menuName: menu.menuName,
+      minutes: menu.minutes,
+      price: menu.price,
+      name: name,
+      phone: $('rPhone').value.trim(),
+      memo: $('rMemo').value.trim(),
+      status: old ? old.status : 'booked'
+    };
+    if (r.status !== 'cancel') {
+      err = check(r);
+      if (err) { $('resErr').textContent = err; return; }
+    }
+    if (old) {
+      for (var i = 0; i < data.res.length; i++) {
+        if (data.res[i].id === old.id) { data.res[i] = r; break; }
+      }
+    } else {
+      data.res.push(r);
+    }
+    save();
+    closeModal();
+    selDate = r.date;
+    weekStart = mondayOf(selDate);
+    renderAll();
+    toast(old ? '予約の内容を直しました' : '予約を登録しました（' + showDate(r.date) + ' ' + r.start + '〜' + toHM(endOf(r)) + '）');
+  }
+
+  function changeStatus(id, status){
+    var r = findRes(id);
+    if (!r || !STATUS[status]) return;
+    if (r.status === 'cancel' && status !== 'cancel') {
+      var trial = {};
+      for (var k in r) trial[k] = r[k];
+      trial.status = status;
+      var err = check(trial);
+      if (err) {
+        alert('キャンセルを取りやめることができません。\n' + err);
+        renderDay();
+        return;
+      }
+    }
+    r.status = status;
+    save();
+    renderAll();
+    toast('状態を「' + STATUS[status] + '」にしました');
+  }
+
+  function deleteRes(id){
+    var r = findRes(id);
+    if (!r) return;
+    if (!confirm(showDate(r.date) + ' ' + r.start + ' の「' + r.name + ' 様」の予約を消します。\n本当に消してよいですか？\n（記録を残したいときは、消さずに状態を「キャンセル」にしてください）')) return;
+    data.res = data.res.filter(function(x){ return x.id !== id; });
+    save();
+    renderAll();
+    toast('予約を消しました');
+  }
+
+  function closeModal(){
+    $('resModal').classList.remove('open');
+  }
+
+  /* ---------- 設定 ---------- */
+  function submitSettings(e){
+    e.preventDefault();
+    var open = $('sOpen').value;
+    var close = $('sClose').value;
+    var err = '';
+    if (!isTime(open) || !isTime(close)) err = '営業の開始と終了の時間を入れてください。';
+    else if (toMin(open) >= toMin(close)) err = '営業の終了は、開始よりあとの時間にしてください。';
+    if (err) { $('setErr').textContent = err; return; }
+    $('setErr').textContent = '';
+    var closed = [];
+    var boxes = $('sDays').querySelectorAll('input[type=checkbox]');
+    for (var i = 0; i < boxes.length; i++) {
+      if (boxes[i].checked) closed.push(Number(boxes[i].value));
+    }
+    data.settings.open = toHM(toMin(open));
+    data.settings.close = toHM(toMin(close));
+    data.settings.closed = closed;
+    save();
+    renderAll();
+    toast('営業時間と定休日を保存しました');
+  }
+
+  function resetMenuForm(){
+    editMenuId = null;
+    $('mName').value = '';
+    $('mMinutes').value = '';
+    $('mPrice').value = '';
+    $('menuErr').textContent = '';
+    $('menuFormTitle').textContent = 'メニューを追加する';
+    $('menuSubmit').textContent = 'メニューを追加する';
+    $('menuCancel').classList.add('hidden');
+  }
+
+  function editMenu(id){
+    var m = findMenu(id);
+    if (!m) return;
+    editMenuId = id;
+    $('mName').value = m.name;
+    $('mMinutes').value = m.minutes;
+    $('mPrice').value = m.price;
+    $('menuErr').textContent = '';
+    $('menuFormTitle').textContent = 'メニューを直す';
+    $('menuSubmit').textContent = 'この内容で保存する';
+    $('menuCancel').classList.remove('hidden');
+    $('mName').focus();
+  }
+
+  function submitMenu(e){
+    e.preventDefault();
+    var name = $('mName').value.trim();
+    var minutes = num($('mMinutes').value);
+    var price = num($('mPrice').value);
+    var err = '';
+    if (!name) err = 'メニューの名前を入れてください。';
+    else if (isNaN(minutes) || minutes <= 0) err = '所要時間は1以上の数字（分）で入れてください。';
+    else if (isNaN(price)) err = '料金は0以上の数字で入れてください。';
+    if (err) { $('menuErr').textContent = err; return; }
+    var m = editMenuId ? findMenu(editMenuId) : null;
+    if (m) {
+      m.name = name; m.minutes = minutes; m.price = price;
+      toast('メニューを直しました（すでに入っている予約の内容は変わりません）');
+    } else {
+      data.settings.menus.push({ id: uid(), name: name, minutes: minutes, price: price });
+      toast('メニューを追加しました');
+    }
+    save();
+    resetMenuForm();
+    renderMenus();
+  }
+
+  function deleteMenu(id){
+    var m = findMenu(id);
+    if (!m) return;
+    if (!confirm('メニュー「' + m.name + '」を消します。すでに入っている予約はそのまま残ります。\n本当に消してよいですか？')) return;
+    data.settings.menus = data.settings.menus.filter(function(x){ return x.id !== id; });
+    save();
+    if (editMenuId === id) resetMenuForm();
+    renderMenus();
+    toast('メニューを消しました');
+  }
+
+  /* ---------- バックアップ ---------- */
+  function exportData(){
+    var text = JSON.stringify({ app: '予約管理', exportedAt: new Date().toISOString(), settings: data.settings, res: data.res }, null, 2);
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '予約管理バックアップ_' + today() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast('データをファイルに書き出しました');
+  }
+
+  function importData(file){
+    var fr = new FileReader();
+    fr.onload = function(){
+      var d;
+      try { d = JSON.parse(fr.result); } catch (e) { d = null; }
+      if (!d || typeof d.settings !== 'object' || d.settings === null || !Array.isArray(d.res)) {
+        alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+        return;
+      }
+      if (!confirm('ファイルの内容（予約 ' + d.res.length + ' 件）に置きかえます。今のデータは消えます。\nよろしいですか？')) return;
+      data = normalize(d);
+      save();
+      resetMenuForm();
+      selDate = today();
+      weekStart = mondayOf(selDate);
+      renderAll();
+      showTab('cal');
+      toast('ファイルを読み込みました');
+    };
+    fr.onerror = function(){
+      alert('ファイルを読めませんでした。もう一度ためしてください。');
+    };
+    fr.readAsText(file);
+  }
+
+  function loadSample(){
+    if (data.res.length > 0 || data.settings.menus.length > 0) {
+      if (!confirm('今のデータ（予約と設定）を消して、サンプルデータに置きかえます。\nよろしいですか？')) return;
+    }
+    var menus = [
+      { id: 'm1', name: 'カット', minutes: 60, price: 4500 },
+      { id: 'm2', name: 'カット＋カラー', minutes: 120, price: 9800 },
+      { id: 'm3', name: 'パーマ', minutes: 90, price: 8500 },
+      { id: 'm4', name: '前髪カット', minutes: 30, price: 1000 }
+    ];
+    var closed = [1];
+    var names = ['佐藤 花子', '鈴木 一郎', '高橋 美咲', '田中 健', '伊藤 さくら', '渡辺 大輔', '山本 由美', '中村 翔', '小林 恵', '加藤 直子'];
+    var memos = ['', 'はじめてのお客さん', '', '電話で予約', '', '前回と同じ仕上がりで'];
+    var patternA = [['10:00', 0], ['13:00', 1], ['16:30', 3]];
+    var patternB = [['11:00', 2], ['15:00', 0], ['17:30', 3]];
+    var res = [];
+    var t = today();
+    var dayNo = 0;
+    var count = 0;
+    for (var i = -3; i <= 7; i++) {
+      var ds = addDays(t, i);
+      if (closed.indexOf(parseDate(ds).getDay()) >= 0) continue;
+      var pat = dayNo % 2 === 0 ? patternA : patternB;
+      dayNo++;
+      for (var k = 0; k < pat.length; k++) {
+        var m = menus[pat[k][1]];
+        var status = ds < t ? 'visited' : 'booked';
+        if (i === 2 && k === 1) status = 'cancel';
+        res.push({
+          id: 'r' + count,
+          date: ds,
+          start: pat[k][0],
+          menuId: m.id,
+          menuName: m.name,
+          minutes: m.minutes,
+          price: m.price,
+          name: names[count % names.length],
+          phone: '090-0000-' + ('000' + (count + 1)).slice(-4),
+          memo: memos[count % memos.length],
+          status: status
+        });
+        count++;
+      }
+    }
+    data = { settings: { open: '10:00', close: '19:00', closed: closed, menus: menus }, res: res };
+    save();
+    resetMenuForm();
+    selDate = isClosedDay(t) ? addDays(t, 1) : t;
+    weekStart = mondayOf(selDate);
+    renderAll();
+    showTab('cal');
+    toast('サンプルデータを入れました');
+  }
+
+  function clearAll(){
+    if (!confirm('予約も設定も、すべてのデータを消します。元には戻せません。\n本当に消してよいですか？')) return;
+    data = defaults();
+    save();
+    resetMenuForm();
+    selDate = today();
+    weekStart = mondayOf(selDate);
+    renderAll();
+    showTab('cal');
+    toast('データを全部消しました');
+  }
+
+  /* ---------- ボタンなどの動き ---------- */
+  document.addEventListener('click', function(e){
+    var tabBtn = e.target.closest('nav.tabs button');
+    if (tabBtn) { showTab(tabBtn.getAttribute('data-tab')); return; }
+
+    var b = e.target.closest('[data-action]');
+    if (!b) return;
+    var act = b.getAttribute('data-action');
+    var id = b.getAttribute('data-id');
+    if (act === 'week-prev') { weekStart = addDays(weekStart, -7); selDate = addDays(selDate, -7); renderWeek(); renderDay(); }
+    else if (act === 'week-next') { weekStart = addDays(weekStart, 7); selDate = addDays(selDate, 7); renderWeek(); renderDay(); }
+    else if (act === 'week-today') goDate(today());
+    else if (act === 'pick-day') goDate(b.getAttribute('data-date'));
+    else if (act === 'res-new') {
+      if (isClosedDay(selDate)) alert(showDate(selDate) + 'は定休日のため、予約を入れられません。ほかの日を選んでください。');
+      else openRes(null, '');
+    }
+    else if (act === 'res-new-at') openRes(null, b.getAttribute('data-time'));
+    else if (act === 'res-edit') openRes(id, '');
+    else if (act === 'res-delete') deleteRes(id);
+    else if (act === 'modal-close') closeModal();
+    else if (act === 'menu-edit') editMenu(id);
+    else if (act === 'menu-delete') deleteMenu(id);
+    else if (act === 'menu-cancel') resetMenuForm();
+    else if (act === 'export') exportData();
+    else if (act === 'import') $('importFile').click();
+    else if (act === 'sample') loadSample();
+    else if (act === 'clear') clearAll();
+  });
+
+  document.addEventListener('change', function(e){
+    var el = e.target;
+    if (el.classList && el.classList.contains('status-sel')) {
+      changeStatus(el.getAttribute('data-id'), el.value);
+    }
+  });
+
+  $('resForm').addEventListener('submit', submitRes);
+  $('setForm').addEventListener('submit', submitSettings);
+  $('menuForm').addEventListener('submit', submitMenu);
+  $('rStart').addEventListener('change', updateEndInfo);
+  $('rMenu').addEventListener('change', updateEndInfo);
+  $('jumpDate').addEventListener('change', function(){
+    if (this.value) goDate(this.value);
+  });
+  $('importFile').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if (f) importData(f);
+    this.value = '';
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeModal();
+  });
+
+  /* ---------- はじまり ---------- */
+  load();
+  renderAll();
+})();
+</script>
+</body>
+</html>

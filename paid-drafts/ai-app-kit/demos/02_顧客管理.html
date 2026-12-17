@@ -1,0 +1,829 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>顧客管理</title>
+<style>
+  :root {
+    --main: #2f5d8a;
+    --main-dark: #234668;
+    --main-pale: #e9f0f7;
+    --warn: #b3422e;
+    --warn-pale: #fbece8;
+    --text: #2b2f33;
+    --sub: #677078;
+    --line: #dde2e6;
+    --bg: #f6f7f8;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 17px;
+    line-height: 1.6;
+  }
+  header { background: #fff; border-bottom: 1px solid var(--line); }
+  header h1 { margin: 0; padding: 12px 16px 8px; font-size: 22px; color: var(--main-dark); text-align: center; letter-spacing: 0.1em; }
+  nav { display: grid; grid-template-columns: repeat(3, 1fr); max-width: 900px; margin: 0 auto; }
+  nav button {
+    border: none; border-bottom: 4px solid transparent; border-radius: 0;
+    background: #fff; color: var(--sub); min-height: 52px; font-size: 16px; padding: 6px 4px;
+  }
+  nav button[aria-current="true"] { color: var(--main-dark); border-bottom-color: var(--main); font-weight: bold; }
+  main { max-width: 900px; margin: 0 auto; padding: 12px; }
+  section.card, .panel {
+    background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-bottom: 12px;
+  }
+  h2 { margin: 0 0 12px; font-size: 19px; color: var(--main-dark); }
+  h3 { margin: 0 0 10px; font-size: 17px; color: var(--main-dark); }
+  button {
+    font: inherit; min-height: 48px; padding: 8px 16px; border-radius: 10px;
+    border: 1px solid var(--main); background: #fff; color: var(--main-dark); cursor: pointer;
+  }
+  button:active { background: var(--main-pale); }
+  button.primary { background: var(--main); color: #fff; font-weight: bold; }
+  button.primary:active { background: var(--main-dark); }
+  button.danger { border-color: var(--warn); color: var(--warn); }
+  button.small { min-height: 44px; padding: 6px 12px; font-size: 15px; }
+  button.block { display: block; width: 100%; }
+  input, select, textarea {
+    font: inherit; font-size: 17px; width: 100%; min-height: 48px; padding: 8px 10px;
+    border: 1px solid #b7bfc6; border-radius: 10px; background: #fff; color: var(--text);
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid #a9c4de; outline-offset: 1px; }
+  label { display: block; font-size: 15px; color: var(--sub); margin-bottom: 4px; }
+  .field { margin-bottom: 12px; }
+  .row2 { display: grid; grid-template-columns: 1fr; gap: 0 10px; }
+  @media (min-width: 600px) { .row2 { grid-template-columns: 1fr 1fr; } }
+  .row2s { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .btnrow { display: flex; flex-wrap: wrap; gap: 8px; }
+  .btnrow .grow { flex: 1; }
+  .hidden { display: none !important; }
+  .empty { color: var(--sub); text-align: center; padding: 14px 0; margin: 0; }
+  .note { font-size: 14px; color: var(--sub); margin: 10px 0 0; }
+  .lead { margin: 0 0 12px; color: var(--sub); font-size: 15px; }
+
+  /* 顧客のカード（一覧用） */
+  .cust {
+    display: block; width: 100%; text-align: left; background: #fff; color: var(--text);
+    border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 10px; min-height: 0;
+  }
+  .cust:active { background: var(--main-pale); }
+  .cust .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .cust .name { font-size: 19px; font-weight: bold; word-break: break-all; }
+  .cust .company { font-size: 15px; color: var(--sub); word-break: break-all; }
+  .cust .meta { font-size: 15px; color: var(--sub); margin-top: 4px; }
+  .cust .late { color: var(--warn); font-weight: bold; }
+  .badges { display: flex; gap: 6px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end; }
+  .badge {
+    display: inline-block; font-size: 13px; line-height: 1; padding: 6px 8px; border-radius: 999px;
+    border: 1px solid var(--main); color: var(--main-dark); background: #fff; white-space: nowrap;
+  }
+  .badge.fill { background: var(--main); color: #fff; }
+  .badge.gray { border-color: #b7bfc6; color: var(--sub); }
+
+  /* 絞り込み */
+  .filters { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .filters .search { grid-column: 1 / -1; }
+  .count { font-size: 15px; color: var(--sub); margin: 0 0 10px; }
+
+  /* 数字 */
+  .tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (min-width: 600px) { .tiles { grid-template-columns: repeat(4, 1fr); } }
+  .tile { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+  .tile .cap { font-size: 14px; color: var(--sub); }
+  .tile .num { font-size: 30px; font-weight: bold; line-height: 1.3; color: var(--main-dark); }
+  .tile .num small { font-size: 15px; font-weight: normal; color: var(--sub); }
+  .tile.accent { background: var(--main-pale); border-color: var(--main-pale); }
+  .tiles.two { grid-template-columns: 1fr 1fr; margin-bottom: 10px; }
+
+  /* 詳細 */
+  .detail-name { font-size: 24px; font-weight: bold; margin: 0; word-break: break-all; }
+  .detail-company { color: var(--sub); margin: 0 0 8px; word-break: break-all; }
+  .info { margin: 10px 0; }
+  .info div { padding: 6px 0; border-top: 1px solid var(--line); word-break: break-all; }
+  .info span.k { display: inline-block; min-width: 4.5em; color: var(--sub); font-size: 15px; }
+  .info a { color: var(--main-dark); }
+  .memo-text { white-space: pre-wrap; word-break: break-all; }
+  .next-state { margin: 0 0 10px; font-weight: bold; }
+  .next-state.late { color: var(--warn); }
+  .log { border-top: 1px solid var(--line); padding: 10px 0; }
+  .log:first-child { border-top: none; padding-top: 0; }
+  .log .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .log .when { font-weight: bold; }
+  .log .body { white-space: pre-wrap; word-break: break-all; margin-top: 2px; }
+  .databtns { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 600px) { .databtns { grid-template-columns: 1fr 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>顧客管理</h1>
+  <nav>
+    <button type="button" data-view="today" aria-current="true">今日やること</button>
+    <button type="button" data-view="list" aria-current="false">顧客一覧</button>
+    <button type="button" data-view="stats" aria-current="false">数字とデータ</button>
+  </nav>
+</header>
+
+<main>
+
+  <!-- 今日やること -->
+  <div id="viewToday">
+    <section class="card">
+      <h2>今日やること</h2>
+      <p class="lead" id="todayLead"></p>
+      <div id="todayList"></div>
+    </section>
+    <button type="button" class="primary block" data-new="1">＋ 新しい顧客を登録する</button>
+  </div>
+
+  <!-- 顧客一覧 -->
+  <div id="viewList" class="hidden">
+    <section class="card">
+      <h2>顧客一覧</h2>
+      <button type="button" class="primary block" data-new="1" style="margin-bottom:14px">＋ 新しい顧客を登録する</button>
+      <div class="filters">
+        <div class="search">
+          <label for="q">名前・会社名でさがす</label>
+          <input type="search" id="q" placeholder="例：山田" autocomplete="off">
+        </div>
+        <div>
+          <label for="fStatus">状態でしぼる</label>
+          <select id="fStatus">
+            <option value="">すべて</option>
+            <option>見込み</option><option>商談中</option><option>成約</option><option>休眠</option>
+          </select>
+        </div>
+        <div>
+          <label for="fRank">ランクでしぼる</label>
+          <select id="fRank">
+            <option value="">すべて</option>
+            <option>A</option><option>B</option><option>C</option>
+          </select>
+        </div>
+      </div>
+      <p class="count" id="listCount"></p>
+      <div id="listResults"></div>
+    </section>
+  </div>
+
+  <!-- 数字とデータ -->
+  <div id="viewStats" class="hidden">
+    <section class="card">
+      <h2>数字</h2>
+      <div class="tiles two">
+        <div class="tile accent"><div class="cap">顧客の合計</div><div class="num" id="stTotal">0<small>人</small></div></div>
+        <div class="tile accent"><div class="cap">今月の新規登録</div><div class="num" id="stNew">0<small>人</small></div></div>
+      </div>
+      <div class="tiles" id="stStatus"></div>
+    </section>
+    <section class="card">
+      <h2>データの管理</h2>
+      <div class="databtns">
+        <button type="button" id="exportBtn">データをファイルに書き出す（バックアップ）</button>
+        <button type="button" id="importBtn">ファイルを読み込んで元に戻す</button>
+        <button type="button" id="sampleBtn">サンプルデータを入れる</button>
+        <button type="button" id="clearBtn" class="danger">データを全部消す</button>
+      </div>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+      <p class="note">入力したデータは、このブラウザの中だけに保存されます。ときどき「書き出す」でバックアップを取っておくと安心です。</p>
+    </section>
+  </div>
+
+  <!-- 顧客の詳細 -->
+  <div id="viewDetail" class="hidden">
+    <button type="button" id="backBtn" class="small" style="margin-bottom:12px">← もどる</button>
+    <section class="card">
+      <div id="detailInfo"></div>
+      <div class="btnrow">
+        <button type="button" id="editBtn" class="grow">内容を直す</button>
+        <button type="button" id="deleteBtn" class="danger">この顧客を消す</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>次に連絡する日</h3>
+      <p class="next-state" id="nextState"></p>
+      <div class="field">
+        <label for="nextDate">日付をえらぶ</label>
+        <input type="date" id="nextDate">
+      </div>
+      <div class="btnrow">
+        <button type="button" class="small" data-plus="7">1週間後</button>
+        <button type="button" class="small" data-plus="14">2週間後</button>
+        <button type="button" class="small" data-plus="30">1か月後</button>
+        <button type="button" class="small" id="nextClear">決めない</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>やり取りを記録する</h3>
+      <form id="logForm" autocomplete="off">
+        <div class="row2s">
+          <div class="field">
+            <label for="logDate">日付</label>
+            <input type="date" id="logDate" required>
+          </div>
+          <div class="field">
+            <label for="logType">内容</label>
+            <select id="logType">
+              <option>電話</option><option>メール</option><option>訪問</option><option>その他</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="logMemo">メモ（何を話したか）</label>
+          <textarea id="logMemo" placeholder="例：見積もりを送った。来週返事をもらう。"></textarea>
+        </div>
+        <button type="submit" class="primary block">記録する</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h3>これまでのやり取り（新しい順）</h3>
+      <div id="logList"></div>
+    </section>
+  </div>
+
+  <!-- 顧客の登録・編集 -->
+  <div id="viewForm" class="hidden">
+    <section class="card">
+      <h2 id="formTitle">新しい顧客を登録する</h2>
+      <form id="custForm" autocomplete="off">
+        <div class="row2">
+          <div class="field">
+            <label for="cName">名前（必ず入れてください）</label>
+            <input type="text" id="cName" maxlength="60" required placeholder="例：山田 太郎">
+          </div>
+          <div class="field">
+            <label for="cCompany">会社名</label>
+            <input type="text" id="cCompany" maxlength="80" placeholder="例：山田商店">
+          </div>
+          <div class="field">
+            <label for="cPhone">電話</label>
+            <input type="tel" id="cPhone" maxlength="30" placeholder="例：090-1234-5678">
+          </div>
+          <div class="field">
+            <label for="cEmail">メール</label>
+            <input type="email" id="cEmail" maxlength="100" placeholder="例：yamada@example.com">
+          </div>
+        </div>
+        <div class="row2s">
+          <div class="field">
+            <label for="cRank">ランク</label>
+            <select id="cRank"><option>A</option><option selected>B</option><option>C</option></select>
+          </div>
+          <div class="field">
+            <label for="cStatus">状態</label>
+            <select id="cStatus"><option>見込み</option><option>商談中</option><option>成約</option><option>休眠</option></select>
+          </div>
+        </div>
+        <div class="field">
+          <label for="cNext">次に連絡する日（あとで決めてもよい）</label>
+          <input type="date" id="cNext">
+        </div>
+        <div class="field">
+          <label for="cMemo">メモ</label>
+          <textarea id="cMemo" placeholder="例：紹介で知り合った。平日の午後が連絡しやすい。"></textarea>
+        </div>
+        <div class="btnrow">
+          <button type="submit" class="primary grow">保存する</button>
+          <button type="button" id="formCancel">やめる</button>
+        </div>
+      </form>
+    </section>
+  </div>
+
+</main>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'crm_data_v1';
+  var STATUSES = ['見込み', '商談中', '成約', '休眠'];
+  var RANKS = ['A', 'B', 'C'];
+  var LOGTYPES = ['電話', 'メール', '訪問', 'その他'];
+  var WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function dateStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayStr() { return dateStr(new Date()); }
+  function toDate(s) { return new Date(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10))); }
+  function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return dateStr(d); }
+  function daysFromToday(s) { return Math.round((toDate(s) - toDate(todayStr())) / 86400000); }
+  function isDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function jpDate(s) {
+    var d = toDate(s);
+    return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WEEK[d.getDay()] + '）';
+  }
+  function jpShort(s) {
+    var d = toDate(s);
+    return (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WEEK[d.getDay()] + '）';
+  }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function str(v) { return typeof v === 'string' ? v : ''; }
+  var idCount = 0;
+  function newId(prefix) {
+    idCount += 1;
+    return prefix + Date.now().toString(36) + '_' + idCount + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  /* ---------- データの読み書き ---------- */
+  function normalize(d) {
+    if (!d || typeof d !== 'object' || !Array.isArray(d.customers)) { return null; }
+    var out = { customers: [] };
+    d.customers.forEach(function (c) {
+      if (!c || typeof c !== 'object') { return; }
+      var name = str(c.name).trim();
+      if (!name) { return; }
+      var logs = [];
+      if (Array.isArray(c.logs)) {
+        c.logs.forEach(function (l, i) {
+          if (!l || typeof l !== 'object' || !isDate(l.date)) { return; }
+          logs.push({
+            id: str(l.id) || newId('l'),
+            date: l.date,
+            type: LOGTYPES.indexOf(l.type) >= 0 ? l.type : 'その他',
+            memo: str(l.memo),
+            t: isFinite(Number(l.t)) ? Number(l.t) : i
+          });
+        });
+      }
+      out.customers.push({
+        id: str(c.id) || newId('c'),
+        name: name,
+        company: str(c.company),
+        phone: str(c.phone),
+        email: str(c.email),
+        rank: RANKS.indexOf(c.rank) >= 0 ? c.rank : 'B',
+        status: STATUSES.indexOf(c.status) >= 0 ? c.status : '見込み',
+        memo: str(c.memo),
+        nextDate: isDate(c.nextDate) ? c.nextDate : '',
+        createdAt: isDate(c.createdAt) ? c.createdAt : todayStr(),
+        logs: logs
+      });
+    });
+    return out;
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var d = normalize(JSON.parse(raw));
+        if (d) { return d; }
+      }
+    } catch (err) { /* 読めないときは空で始める */ }
+    return { customers: [] };
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (err) {
+      alert('保存できませんでした。ブラウザの保存領域がいっぱいか、保存が禁止されている可能性があります。');
+    }
+  }
+
+  var data = load();
+  var view = 'today';     // today / list / stats
+  var detailId = null;    // 詳細を開いている顧客
+  var formOpen = false;   // 登録・編集の画面を開いているか
+  var editId = null;      // 編集中の顧客（新規のときは null）
+
+  function findCust(id) {
+    var found = null;
+    data.customers.forEach(function (c) { if (c.id === id) { found = c; } });
+    return found;
+  }
+
+  function lastLog(c) {
+    if (!c.logs.length) { return null; }
+    return sortedLogs(c)[0];
+  }
+  function sortedLogs(c) {
+    return c.logs.slice().sort(function (a, b) {
+      if (a.date !== b.date) { return a.date < b.date ? 1 : -1; }
+      return b.t - a.t;
+    });
+  }
+
+  /* ---------- 表示の部品 ---------- */
+  function nextLabel(c) {
+    if (!c.nextDate) { return ''; }
+    var diff = daysFromToday(c.nextDate);
+    if (diff < 0) { return '<span class="late">次の連絡：' + jpShort(c.nextDate) + '（' + (-diff) + '日おくれ）</span>'; }
+    if (diff === 0) { return '<span class="late">次の連絡：今日</span>'; }
+    return '次の連絡：' + jpShort(c.nextDate) + '（あと' + diff + '日）';
+  }
+
+  function custCard(c) {
+    var last = lastLog(c);
+    var meta = [];
+    var nl = nextLabel(c);
+    if (nl) { meta.push(nl); }
+    if (last) { meta.push('最後のやり取り：' + jpShort(last.date) + ' ' + esc(last.type)); }
+    return '<button type="button" class="cust" data-open="' + esc(c.id) + '">' +
+      '<div class="top">' +
+        '<div>' +
+          '<div class="name">' + esc(c.name) + '</div>' +
+          (c.company ? '<div class="company">' + esc(c.company) + '</div>' : '') +
+        '</div>' +
+        '<div class="badges">' +
+          '<span class="badge fill">ランク' + esc(c.rank) + '</span>' +
+          '<span class="badge">' + esc(c.status) + '</span>' +
+        '</div>' +
+      '</div>' +
+      (meta.length ? '<div class="meta">' + meta.join('<br>') + '</div>' : '') +
+      '</button>';
+  }
+
+  /* ---------- 今日やること ---------- */
+  function renderToday() {
+    var today = todayStr();
+    var due = data.customers.filter(function (c) { return c.nextDate && c.nextDate <= today; });
+    due.sort(function (a, b) {
+      if (a.nextDate !== b.nextDate) { return a.nextDate < b.nextDate ? -1 : 1; }
+      return a.rank < b.rank ? -1 : (a.rank > b.rank ? 1 : 0);
+    });
+    $('todayLead').textContent = jpDate(today) + '　連絡する相手：' + due.length + '人（おくれている順）';
+    if (data.customers.length === 0) {
+      $('todayList').innerHTML = '<p class="empty">まだ顧客が登録されていません。<br>下のボタンから登録するか、「数字とデータ」の「サンプルデータを入れる」をためしてください。</p>';
+    } else if (due.length === 0) {
+      $('todayList').innerHTML = '<p class="empty">今日連絡する相手はいません。</p>';
+    } else {
+      $('todayList').innerHTML = due.map(custCard).join('');
+    }
+  }
+
+  /* ---------- 顧客一覧 ---------- */
+  function renderList() {
+    var q = $('q').value.trim().toLowerCase();
+    var st = $('fStatus').value;
+    var rk = $('fRank').value;
+    var list = data.customers.filter(function (c) {
+      if (st && c.status !== st) { return false; }
+      if (rk && c.rank !== rk) { return false; }
+      if (q) {
+        var hay = (c.name + ' ' + c.company).toLowerCase();
+        if (hay.indexOf(q) < 0) { return false; }
+      }
+      return true;
+    });
+    list.sort(function (a, b) { return a.name.localeCompare(b.name, 'ja'); });
+    $('listCount').textContent = '全' + data.customers.length + '人のうち ' + list.length + '人を表示';
+    if (list.length === 0) {
+      $('listResults').innerHTML = '<p class="empty">' + (data.customers.length === 0 ? 'まだ顧客が登録されていません。' : '条件に合う顧客はいません。') + '</p>';
+    } else {
+      $('listResults').innerHTML = list.map(custCard).join('');
+    }
+  }
+
+  /* ---------- 数字 ---------- */
+  function renderStats() {
+    var ym = todayStr().slice(0, 7);
+    var counts = {};
+    STATUSES.forEach(function (s) { counts[s] = 0; });
+    var newCount = 0;
+    data.customers.forEach(function (c) {
+      counts[c.status] += 1;
+      if (c.createdAt.slice(0, 7) === ym) { newCount += 1; }
+    });
+    $('stTotal').innerHTML = data.customers.length + '<small>人</small>';
+    $('stNew').innerHTML = newCount + '<small>人</small>';
+    $('stStatus').innerHTML = STATUSES.map(function (s) {
+      return '<div class="tile"><div class="cap">' + s + '</div><div class="num">' + counts[s] + '<small>人</small></div></div>';
+    }).join('');
+  }
+
+  /* ---------- 詳細 ---------- */
+  function renderDetail() {
+    var c = findCust(detailId);
+    if (!c) { detailId = null; return; }
+    var rows = '';
+    rows += '<div><span class="k">電話</span>' + (c.phone ? '<a href="tel:' + esc(c.phone.replace(/[^0-9+]/g, '')) + '">' + esc(c.phone) + '</a>' : '—') + '</div>';
+    rows += '<div><span class="k">メール</span>' + (c.email ? '<a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' : '—') + '</div>';
+    rows += '<div><span class="k">登録日</span>' + jpDate(c.createdAt) + '</div>';
+    rows += '<div><span class="k">メモ</span><span class="memo-text">' + (c.memo ? esc(c.memo) : '—') + '</span></div>';
+    $('detailInfo').innerHTML =
+      '<p class="detail-name">' + esc(c.name) + '</p>' +
+      '<p class="detail-company">' + (c.company ? esc(c.company) : '（会社名なし）') + '</p>' +
+      '<div class="badges" style="justify-content:flex-start">' +
+        '<span class="badge fill">ランク' + esc(c.rank) + '</span>' +
+        '<span class="badge">' + esc(c.status) + '</span>' +
+      '</div>' +
+      '<div class="info">' + rows + '</div>';
+
+    var ns = $('nextState');
+    ns.classList.remove('late');
+    if (!c.nextDate) {
+      ns.textContent = 'まだ決まっていません。';
+    } else {
+      var diff = daysFromToday(c.nextDate);
+      if (diff < 0) { ns.textContent = jpDate(c.nextDate) + '　' + (-diff) + '日おくれています。'; ns.classList.add('late'); }
+      else if (diff === 0) { ns.textContent = jpDate(c.nextDate) + '　今日です。'; ns.classList.add('late'); }
+      else { ns.textContent = jpDate(c.nextDate) + '　あと' + diff + '日。'; }
+    }
+    $('nextDate').value = c.nextDate;
+
+    var logs = sortedLogs(c);
+    if (logs.length === 0) {
+      $('logList').innerHTML = '<p class="empty">まだ記録がありません。</p>';
+    } else {
+      $('logList').innerHTML = logs.map(function (l) {
+        return '<div class="log">' +
+          '<div class="head">' +
+            '<div><span class="when">' + jpDate(l.date) + '</span>　<span class="badge">' + esc(l.type) + '</span></div>' +
+            '<button type="button" class="small danger" data-dellog="' + esc(l.id) + '">消す</button>' +
+          '</div>' +
+          (l.memo ? '<div class="body">' + esc(l.memo) + '</div>' : '') +
+          '</div>';
+      }).join('');
+    }
+  }
+
+  /* ---------- 画面の切り替え ---------- */
+  function show() {
+    var mode = formOpen ? 'form' : (detailId ? 'detail' : view);
+    $('viewToday').classList.toggle('hidden', mode !== 'today');
+    $('viewList').classList.toggle('hidden', mode !== 'list');
+    $('viewStats').classList.toggle('hidden', mode !== 'stats');
+    $('viewDetail').classList.toggle('hidden', mode !== 'detail');
+    $('viewForm').classList.toggle('hidden', mode !== 'form');
+    var tabs = document.querySelectorAll('nav button[data-view]');
+    Array.prototype.forEach.call(tabs, function (b) {
+      b.setAttribute('aria-current', b.getAttribute('data-view') === view ? 'true' : 'false');
+    });
+  }
+
+  function renderAll() {
+    renderToday();
+    renderList();
+    renderStats();
+    if (detailId) { renderDetail(); }
+    show();
+  }
+
+  function openDetail(id) {
+    if (!findCust(id)) { return; }
+    detailId = id;
+    formOpen = false;
+    $('logDate').value = todayStr();
+    $('logType').value = '電話';
+    $('logMemo').value = '';
+    renderAll();
+    window.scrollTo(0, 0);
+  }
+
+  function openForm(id) {
+    var c = id ? findCust(id) : null;
+    editId = c ? c.id : null;
+    formOpen = true;
+    $('formTitle').textContent = c ? '顧客の内容を直す' : '新しい顧客を登録する';
+    $('cName').value = c ? c.name : '';
+    $('cCompany').value = c ? c.company : '';
+    $('cPhone').value = c ? c.phone : '';
+    $('cEmail').value = c ? c.email : '';
+    $('cRank').value = c ? c.rank : 'B';
+    $('cStatus').value = c ? c.status : '見込み';
+    $('cNext').value = c ? c.nextDate : '';
+    $('cMemo').value = c ? c.memo : '';
+    show();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- データ管理 ---------- */
+  function exportData() {
+    var text = JSON.stringify({ app: '顧客管理', version: 1, exportedAt: new Date().toISOString(), customers: data.customers }, null, 2);
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '顧客管理バックアップ_' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  function importData(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var d = null;
+      try { d = normalize(JSON.parse(String(reader.result))); } catch (err) { d = null; }
+      if (!d) {
+        alert('このファイルは読み込めませんでした。この顧客管理で書き出したファイルを選んでください。');
+        return;
+      }
+      if (!confirm('ファイルの中身（' + d.customers.length + '人）で、今のデータを置きかえます。よろしいですか？')) { return; }
+      data = d;
+      save();
+      detailId = null;
+      formOpen = false;
+      renderAll();
+      alert('読み込みました。');
+    };
+    reader.onerror = function () { alert('ファイルを読めませんでした。'); };
+    reader.readAsText(file);
+  }
+
+  function addSample() {
+    if (data.customers.length > 0 && !confirm('今あるデータに、サンプルデータを追加します。よろしいですか？')) { return; }
+    var S = [
+      ['山田 太郎', '山田商店', '090-1111-2222', 'yamada@example.com', 'A', '商談中', '紹介で知り合った。平日の午後が連絡しやすい。', -5, -40,
+        [[-12, '訪問', '店舗で新サービスの説明をした。興味あり。'], [-6, 'メール', '見積もりを送った。']]],
+      ['佐藤 花子', '', '080-2222-3333', 'sato@example.com', 'B', '見込み', 'イベントで名刺交換。', -2, -9,
+        [[-9, 'その他', 'イベントで名刺交換。資料を送る約束をした。']]],
+      ['鈴木 一郎', '鈴木工務店', '03-1234-5678', 'suzuki@example.com', 'A', '成約', '毎月の定期契約。', 0, -200,
+        [[-60, '訪問', '契約の更新について相談。'], [-30, '電話', '更新で合意。請求書を送る。'], [-3, 'メール', '来月の予定を確認した。']]],
+      ['高橋 美咲', 'たかはし美容室', '090-3333-4444', '', 'B', '商談中', '', 3, -20,
+        [[-4, '電話', 'プランBで検討中。週明けにもう一度電話する。']]],
+      ['田中 健', '田中食品株式会社', '06-2345-6789', 'tanaka@example.com', 'A', '見込み', '担当の田中さんは火曜が休み。', -8, -3,
+        [[-3, 'メール', '問い合わせへの返信。まだ返事なし。']]],
+      ['伊藤 由美', '', '080-4444-5555', 'ito@example.com', 'C', '休眠', '半年ほど連絡なし。', 30, -300,
+        [[-180, '電話', '今は必要ないとのこと。']]],
+      ['渡辺 誠', '渡辺デザイン事務所', '090-5555-6666', 'watanabe@example.com', 'B', '成約', '', 14, -120,
+        [[-20, '訪問', '納品。満足してもらえた。']]],
+      ['中村 さくら', 'カフェさくら', '045-345-6789', '', 'C', '見込み', 'チラシを見て電話をくれた。', 7, -1,
+        [[-1, '電話', '初めての問い合わせ。料金を説明した。']]],
+      ['小林 大輔', '小林運送', '090-6666-7777', 'kobayashi@example.com', 'B', '商談中', '', -1, -15,
+        [[-15, '訪問', '初回の打ち合わせ。'], [-7, 'メール', '提案書を送付。']]],
+      ['加藤 恵', '', '080-7777-8888', 'kato@example.com', 'C', '休眠', '', null, -400, []],
+      ['吉田 修', '吉田会計事務所', '03-9876-5432', 'yoshida@example.com', 'A', '成約', '紹介をよくしてくれる。', 21, -250,
+        [[-10, '電話', '知人を紹介してくれるとのこと。お礼を伝えた。']]],
+      ['松本 あかり', '松本フラワー', '090-8888-9999', '', 'B', '見込み', '', 1, -5,
+        [[-5, 'メール', '資料を送った。']]]
+    ];
+    var base = Date.now();
+    var n = 0;
+    S.forEach(function (s) {
+      var logs = s[9].map(function (l) {
+        n += 1;
+        return { id: newId('l'), date: addDays(l[0]), type: l[1], memo: l[2], t: base + n };
+      });
+      data.customers.push({
+        id: newId('c'), name: s[0], company: s[1], phone: s[2], email: s[3], rank: s[4], status: s[5], memo: s[6],
+        nextDate: s[7] === null ? '' : addDays(s[7]),
+        createdAt: addDays(s[8]),
+        logs: logs
+      });
+    });
+    save();
+    renderAll();
+    alert('サンプルデータを入れました。「今日やること」を見てみてください。');
+  }
+
+  function clearAll() {
+    if (!confirm('登録した顧客とやり取りの記録を全部消します。元には戻せません。本当に消してよいですか？')) { return; }
+    data = { customers: [] };
+    save();
+    detailId = null;
+    formOpen = false;
+    renderAll();
+  }
+
+  /* ---------- ボタンなどの動き ---------- */
+  document.addEventListener('click', function (ev) {
+    var t = ev.target;
+    if (!t || !t.closest) { return; }
+
+    var tab = t.closest('nav button[data-view]');
+    if (tab) {
+      view = tab.getAttribute('data-view');
+      detailId = null;
+      formOpen = false;
+      renderAll();
+      window.scrollTo(0, 0);
+      return;
+    }
+    var open = t.closest('[data-open]');
+    if (open) { openDetail(open.getAttribute('data-open')); return; }
+
+    if (t.closest('[data-new]')) { openForm(null); return; }
+
+    var plus = t.closest('[data-plus]');
+    if (plus && detailId) {
+      var c1 = findCust(detailId);
+      if (c1) { c1.nextDate = addDays(Number(plus.getAttribute('data-plus'))); save(); renderAll(); }
+      return;
+    }
+    var del = t.closest('[data-dellog]');
+    if (del && detailId) {
+      var c2 = findCust(detailId);
+      if (c2 && confirm('この記録を消します。よろしいですか？')) {
+        var lid = del.getAttribute('data-dellog');
+        c2.logs = c2.logs.filter(function (l) { return l.id !== lid; });
+        save();
+        renderAll();
+      }
+      return;
+    }
+  });
+
+  $('backBtn').addEventListener('click', function () { detailId = null; renderAll(); window.scrollTo(0, 0); });
+  $('editBtn').addEventListener('click', function () { if (detailId) { openForm(detailId); } });
+  $('deleteBtn').addEventListener('click', function () {
+    var c = findCust(detailId);
+    if (!c) { return; }
+    if (!confirm('「' + c.name + '」さんと、そのやり取りの記録を消します。元には戻せません。よろしいですか？')) { return; }
+    data.customers = data.customers.filter(function (x) { return x.id !== c.id; });
+    save();
+    detailId = null;
+    renderAll();
+    window.scrollTo(0, 0);
+  });
+
+  $('nextDate').addEventListener('change', function () {
+    var c = findCust(detailId);
+    if (!c) { return; }
+    c.nextDate = isDate(this.value) ? this.value : '';
+    save();
+    renderAll();
+  });
+  $('nextClear').addEventListener('click', function () {
+    var c = findCust(detailId);
+    if (!c) { return; }
+    c.nextDate = '';
+    save();
+    renderAll();
+  });
+
+  $('logForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var c = findCust(detailId);
+    if (!c) { return; }
+    var date = $('logDate').value;
+    if (!isDate(date)) { alert('日付を入れてください。'); return; }
+    c.logs.push({ id: newId('l'), date: date, type: $('logType').value, memo: $('logMemo').value.trim(), t: Date.now() });
+    save();
+    $('logMemo').value = '';
+    $('logDate').value = todayStr();
+    renderAll();
+    if (c.nextDate && c.nextDate <= todayStr()) {
+      alert('記録しました。\n次に連絡する日が今日以前のままです。上の「次に連絡する日」を決め直してください。');
+    }
+  });
+
+  $('custForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var name = $('cName').value.trim();
+    if (!name) { alert('名前を入れてください。'); $('cName').focus(); return; }
+    var vals = {
+      name: name,
+      company: $('cCompany').value.trim(),
+      phone: $('cPhone').value.trim(),
+      email: $('cEmail').value.trim(),
+      rank: $('cRank').value,
+      status: $('cStatus').value,
+      nextDate: isDate($('cNext').value) ? $('cNext').value : '',
+      memo: $('cMemo').value.trim()
+    };
+    var c = editId ? findCust(editId) : null;
+    if (c) {
+      Object.keys(vals).forEach(function (k) { c[k] = vals[k]; });
+    } else {
+      c = { id: newId('c'), createdAt: todayStr(), logs: [] };
+      Object.keys(vals).forEach(function (k) { c[k] = vals[k]; });
+      data.customers.push(c);
+    }
+    save();
+    formOpen = false;
+    editId = null;
+    openDetail(c.id);
+  });
+  $('formCancel').addEventListener('click', function () {
+    formOpen = false;
+    editId = null;
+    renderAll();
+    window.scrollTo(0, 0);
+  });
+
+  $('q').addEventListener('input', renderList);
+  $('fStatus').addEventListener('change', renderList);
+  $('fRank').addEventListener('change', renderList);
+
+  $('exportBtn').addEventListener('click', exportData);
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (f) { importData(f); }
+    this.value = '';
+  });
+  $('sampleBtn').addEventListener('click', addSample);
+  $('clearBtn').addEventListener('click', clearAll);
+
+  renderAll();
+})();
+</script>
+</body>
+</html>

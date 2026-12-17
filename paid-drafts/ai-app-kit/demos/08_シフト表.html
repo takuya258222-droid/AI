@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>シフト表</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #fff; color: #222;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    font-size: 17px; line-height: 1.6;
+  }
+  header { border-bottom: 1px solid #ddd; padding: 12px 16px; }
+  h1 { font-size: 22px; margin: 0 auto; color: #24476b; max-width: 1100px; }
+  main { max-width: 1100px; margin: 0 auto; padding: 16px; }
+  h2 { font-size: 19px; margin: 28px 0 8px; color: #24476b; border-left: 5px solid #24476b; padding-left: 10px; }
+  .muted { color: #666; font-size: 15px; }
+  .btn {
+    font-size: 16px; font-family: inherit; min-height: 48px; padding: 8px 16px; border-radius: 6px;
+    border: 1px solid #24476b; background: #fff; color: #24476b; cursor: pointer;
+  }
+  .btn.main { background: #24476b; color: #fff; }
+  .btn.small { min-height: 44px; padding: 6px 12px; font-size: 15px; }
+  .btn.danger { border-color: #b3261e; color: #b3261e; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: 10px 0; }
+  #weekLabel { font-size: 19px; font-weight: bold; margin: 10px 0; }
+  .wrap { overflow-x: auto; border: 1px solid #ccc; border-radius: 6px; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { border: 1px solid #ccc; padding: 4px; text-align: center; font-size: 15px; }
+  th { background: #f2f4f7; font-weight: bold; }
+  #shiftTable th.name, #shiftTable td.name {
+    position: sticky; left: 0; background: #f2f4f7; min-width: 6.5em; max-width: 9em; text-align: left; padding: 6px 8px; z-index: 1;
+  }
+  #shiftTable th.short { background: #b3261e; color: #fff; }
+  #shiftTable th .cnt { display: block; font-size: 13px; font-weight: normal; }
+  .cell {
+    display: block; width: 100%; min-width: 88px; min-height: 48px; border: none; background: none;
+    font-size: 15px; font-family: inherit; cursor: pointer; color: #222; padding: 4px; border-radius: 4px;
+  }
+  .cell:hover, .cell:focus { background: #e6edf5; }
+  .cell.on { font-weight: bold; color: #24476b; }
+  .cell.off { color: #999; }
+  td.ng { background: #eee; }
+  .cell small { display: block; font-size: 12px; font-weight: normal; color: #b3261e; }
+  label { font-weight: bold; }
+  input[type=text], input[type=number], input[type=time] {
+    font-size: 17px; font-family: inherit; padding: 8px; border: 1px solid #bbb; border-radius: 6px;
+    min-height: 46px; background: #fff; color: #222;
+  }
+  .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; max-width: 560px; }
+  .form-grid input { width: 100%; }
+  .days { display: flex; gap: 6px; flex-wrap: wrap; margin: 6px 0; }
+  .days label {
+    border: 1px solid #bbb; border-radius: 6px; padding: 8px 10px; min-height: 46px; min-width: 52px;
+    display: inline-flex; align-items: center; gap: 4px; font-weight: normal; cursor: pointer;
+  }
+  .days input { width: 20px; height: 20px; }
+  .need-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; max-width: 560px; }
+  .need-grid div { text-align: center; }
+  .need-grid input { width: 100%; text-align: center; padding: 8px 2px; }
+  #sumTable td, #sumTable th, #staffTable td, #staffTable th { padding: 8px; }
+  #sumTable td.num { text-align: right; }
+  #sumTable tfoot td { font-weight: bold; background: #f2f4f7; }
+  #modalBack {
+    display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 30;
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  #modal { background: #fff; border-radius: 10px; padding: 20px; width: 100%; max-width: 380px; }
+  #modal h3 { margin: 0 0 12px; font-size: 19px; }
+  #modal .times { display: flex; gap: 10px; align-items: flex-end; margin-bottom: 14px; }
+  #modal .times div { flex: 1; }
+  #modal input[type=time] { width: 100%; }
+  #modal .btn { width: 100%; margin-top: 8px; }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff;
+    padding: 10px 20px; border-radius: 24px; font-size: 16px; display: none; z-index: 40; max-width: 90%;
+  }
+  .print-title { display: none; }
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+  @page { size: A4 landscape; margin: 10mm; }
+  @media print {
+    .no-print, header, #modalBack, #toast { display: none !important; }
+    body { font-size: 11pt; }
+    main { max-width: none; padding: 0; }
+    .print-title { display: block; font-size: 15pt; font-weight: bold; margin: 0 0 6px; }
+    .wrap { overflow: visible; border: none; }
+    table { width: 100%; table-layout: fixed; }
+    th, td { font-size: 10.5pt; padding: 2px; border: 1px solid #000; }
+    #shiftTable th.name, #shiftTable td.name { position: static; max-width: none; background: #fff; }
+    #shiftTable th { background: #fff; color: #000; }
+    #shiftTable th.short { background: #fff; color: #000; }
+    #shiftTable th .cnt { display: none; }
+    td.ng { background: #fff; }
+    .cell { min-width: 0; min-height: 0; padding: 3px 0; font-size: 10.5pt; color: #000 !important; }
+    .cell small { display: none; }
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+<header class="no-print"><h1>シフト表</h1></header>
+<main>
+
+  <div class="no-print">
+    <div class="row">
+      <button type="button" class="btn small" id="prevWeek">← 前の週</button>
+      <button type="button" class="btn small" id="thisWeek">今週</button>
+      <button type="button" class="btn small" id="nextWeek">次の週 →</button>
+    </div>
+    <div id="weekLabel"></div>
+    <div class="row">
+      <button type="button" class="btn" id="copyPrev">先週をコピー</button>
+      <button type="button" class="btn" id="printBtn">シフト表を印刷する</button>
+    </div>
+    <p class="muted">マスを押すと、開始時間と終了時間を入れられます。必要な人数に足りない曜日は、見出しが赤くなります。灰色のマスは「働けない曜日」です。</p>
+  </div>
+
+  <div id="printArea">
+    <div class="print-title" id="printTitle"></div>
+    <div class="wrap">
+      <table id="shiftTable"></table>
+    </div>
+  </div>
+
+  <div class="no-print">
+    <h2>集計（この週）</h2>
+    <div class="wrap">
+      <table id="sumTable"></table>
+    </div>
+    <p class="muted">給料の見込みは「働いた時間 × 時給」です。休憩時間や交通費は入っていません。</p>
+
+    <h2>必要人数（曜日ごとに、最低何人必要か）</h2>
+    <div class="need-grid" id="needGrid"></div>
+
+    <h2>スタッフの登録</h2>
+    <div class="form-grid">
+      <div>
+        <label for="sName">名前</label><br>
+        <input type="text" id="sName" placeholder="例：山田 花子">
+      </div>
+      <div>
+        <label for="sWage">時給（円）</label><br>
+        <input type="number" id="sWage" min="0" step="10" inputmode="numeric" placeholder="例：1100">
+      </div>
+    </div>
+    <div style="margin-top:12px"><label>働ける曜日</label></div>
+    <div class="days" id="sDays"></div>
+    <div class="row">
+      <button type="button" class="btn main" id="saveStaff">スタッフを登録する</button>
+      <button type="button" class="btn" id="cancelEdit" style="display:none">直すのをやめる</button>
+    </div>
+    <div class="wrap">
+      <table id="staffTable"></table>
+    </div>
+
+    <h2>データ</h2>
+    <p class="muted">データはこのブラウザの中に保存されています。念のため、ときどきファイルに書き出しておくと安心です。</p>
+    <div class="row">
+      <button type="button" class="btn" id="exportBtn">データをファイルに書き出す</button>
+      <button type="button" class="btn" id="importBtn">ファイルを読み込んで元に戻す</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    </div>
+    <div class="row">
+      <button type="button" class="btn" id="sampleBtn">サンプルデータを入れる</button>
+      <button type="button" class="btn danger" id="wipeBtn">データを全部消す</button>
+    </div>
+  </div>
+</main>
+
+<div id="modalBack" class="no-print">
+  <div id="modal">
+    <h3 id="modalTitle"></h3>
+    <div class="times">
+      <div><label for="mStart">開始時間</label><br><input type="time" id="mStart" step="300"></div>
+      <div><label for="mEnd">終了時間</label><br><input type="time" id="mEnd" step="300"></div>
+    </div>
+    <button type="button" class="btn main" id="mSave">この時間で決める</button>
+    <button type="button" class="btn" id="mOff">休みにする</button>
+    <button type="button" class="btn" id="mCancel">何もせず閉じる</button>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  var KEY = 'shift_app_v1';
+  var DAYS = ['月', '火', '水', '木', '金', '土', '日'];
+  var data = blank();
+  var cur = null;          // 表示している週の月曜日
+  var editingId = null;    // 直しているスタッフ
+  var modalTarget = null;  // { staffId, day }
+
+  function blank() { return { staff: [], shifts: {}, need: [0, 0, 0, 0, 0, 0, 0], nextId: 1 }; }
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function mondayOf(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    x.setDate(x.getDate() - (x.getDay() + 6) % 7);
+    return x;
+  }
+  function addDays(d, n) { return new Date(d.getFullYear(), d.getMonth(), d.getDate() + n); }
+  function weekKey() { return ymd(cur); }
+  function yen(n) { return Math.round(n).toLocaleString('ja-JP') + '円'; }
+  function toMin(t) { var p = String(t).split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+  function showTime(t) { var p = String(t).split(':'); return Number(p[0]) + ':' + p[1]; }
+  function hoursOf(sh) {
+    if (!sh || !sh.s || !sh.e) return 0;
+    var m = toMin(sh.e) - toMin(sh.s);
+    if (m <= 0) m += 24 * 60;   // 日付をまたぐ場合
+    return m / 60;
+  }
+  function fmtH(h) { return (Math.round(h * 100) / 100) + '時間'; }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.display = 'none'; }, 2500);
+  }
+
+  function normalize(d) {
+    var b = blank();
+    if (!d || typeof d !== 'object') return b;
+    if (Array.isArray(d.staff)) b.staff = d.staff;
+    if (d.shifts && typeof d.shifts === 'object') b.shifts = d.shifts;
+    if (Array.isArray(d.need) && d.need.length === 7) b.need = d.need.map(function (n) { return Number(n) || 0; });
+    var max = 0;
+    b.staff.forEach(function (s) {
+      if (!Array.isArray(s.days) || s.days.length !== 7) s.days = [true, true, true, true, true, true, true];
+      s.wage = Number(s.wage) || 0;
+      if (Number(s.id) > max) max = Number(s.id);
+    });
+    b.nextId = Math.max(Number(d.nextId) || 1, max + 1);
+    return b;
+  }
+  function load() {
+    try {
+      var s = localStorage.getItem(KEY);
+      if (s) data = normalize(JSON.parse(s));
+    } catch (e) { data = blank(); }
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify(data)); }
+    catch (e) { alert('保存できませんでした。ブラウザの保存場所がいっぱいか、保存が禁止されています。'); }
+  }
+
+  function getShift(key, staffId, day) {
+    var w = data.shifts[key];
+    if (!w || !w[staffId]) return null;
+    return w[staffId][day] || null;
+  }
+  function setShift(key, staffId, day, val) {
+    if (!data.shifts[key]) data.shifts[key] = {};
+    if (!data.shifts[key][staffId]) data.shifts[key][staffId] = {};
+    if (val) data.shifts[key][staffId][day] = val;
+    else delete data.shifts[key][staffId][day];
+  }
+  function findStaff(id) {
+    for (var i = 0; i < data.staff.length; i++) if (String(data.staff[i].id) === String(id)) return data.staff[i];
+    return null;
+  }
+
+  /* ---------- 表示 ---------- */
+  function renderAll() {
+    renderWeekLabel();
+    renderTable();
+    renderSummary();
+    renderNeed();
+    renderStaff();
+  }
+
+  function renderWeekLabel() {
+    var end = addDays(cur, 6);
+    var txt = cur.getFullYear() + '年' + (cur.getMonth() + 1) + '月' + cur.getDate() + '日（月）〜 ' +
+      (end.getMonth() + 1) + '月' + end.getDate() + '日（日）';
+    $('weekLabel').textContent = txt + ' の週';
+    $('printTitle').textContent = 'シフト表　' + txt;
+  }
+
+  function renderTable() {
+    var key = weekKey();
+    var html = '<thead><tr><th class="name">スタッフ</th>';
+    for (var d = 0; d < 7; d++) {
+      var date = addDays(cur, d);
+      var cnt = 0;
+      data.staff.forEach(function (s) { if (getShift(key, s.id, d)) cnt++; });
+      var need = Number(data.need[d]) || 0;
+      var short = cnt < need;
+      html += '<th class="' + (short ? 'short' : '') + '">' + DAYS[d] + ' ' + (date.getMonth() + 1) + '/' + date.getDate() +
+        '<span class="cnt">' + cnt + '人 / 必要' + need + '人' + (short ? '（不足）' : '') + '</span></th>';
+    }
+    html += '</tr></thead><tbody>';
+    if (!data.staff.length) {
+      html += '<tr><td colspan="8" style="padding:20px">まだスタッフがいません。下の「スタッフの登録」から追加するか、「サンプルデータを入れる」を押してください。</td></tr>';
+    }
+    data.staff.forEach(function (s) {
+      html += '<tr><td class="name">' + esc(s.name) + '</td>';
+      for (var d = 0; d < 7; d++) {
+        var sh = getShift(key, s.id, d);
+        var ok = !!s.days[d];
+        var inner, cls;
+        if (sh) {
+          inner = esc(showTime(sh.s)) + '〜' + esc(showTime(sh.e)) + (ok ? '' : '<small>働けない曜日</small>');
+          cls = 'cell on';
+        } else {
+          inner = ok ? '休み' : '−';
+          cls = 'cell off';
+        }
+        html += '<td class="' + (ok ? '' : 'ng') + '"><button type="button" class="' + cls + '" data-s="' + esc(s.id) + '" data-d="' + d + '">' + inner + '</button></td>';
+      }
+      html += '</tr>';
+    });
+    html += '</tbody>';
+    $('shiftTable').innerHTML = html;
+  }
+
+  function renderSummary() {
+    var key = weekKey();
+    var html = '<thead><tr><th>名前</th><th>時給</th><th>週の合計時間</th><th>給料の見込み</th></tr></thead><tbody>';
+    var totalH = 0, totalPay = 0;
+    data.staff.forEach(function (s) {
+      var h = 0;
+      for (var d = 0; d < 7; d++) h += hoursOf(getShift(key, s.id, d));
+      var pay = h * (Number(s.wage) || 0);
+      totalH += h; totalPay += pay;
+      html += '<tr><td style="text-align:left">' + esc(s.name) + '</td><td class="num">' + yen(s.wage) + '</td><td class="num">' + fmtH(h) + '</td><td class="num">' + yen(pay) + '</td></tr>';
+    });
+    if (!data.staff.length) html += '<tr><td colspan="4">スタッフがいません。</td></tr>';
+    html += '</tbody><tfoot><tr><td colspan="2">お店全体の人件費の合計</td><td class="num">' + fmtH(totalH) + '</td><td class="num">' + yen(totalPay) + '</td></tr></tfoot>';
+    $('sumTable').innerHTML = html;
+  }
+
+  function renderNeed() {
+    var html = '';
+    for (var d = 0; d < 7; d++) {
+      html += '<div><label for="need' + d + '">' + DAYS[d] + '</label><br>' +
+        '<input type="number" id="need' + d + '" data-need="' + d + '" min="0" step="1" inputmode="numeric" value="' + (Number(data.need[d]) || 0) + '"></div>';
+    }
+    $('needGrid').innerHTML = html;
+  }
+
+  function renderStaff() {
+    var html = '<thead><tr><th>名前</th><th>時給</th><th>働ける曜日</th><th>操作</th></tr></thead><tbody>';
+    data.staff.forEach(function (s) {
+      var ds = '';
+      for (var d = 0; d < 7; d++) if (s.days[d]) ds += DAYS[d];
+      html += '<tr><td style="text-align:left">' + esc(s.name) + '</td><td>' + yen(s.wage) + '</td><td>' + (ds || 'なし') + '</td>' +
+        '<td><button type="button" class="btn small" data-edit="' + esc(s.id) + '">直す</button> ' +
+        '<button type="button" class="btn small danger" data-del="' + esc(s.id) + '">消す</button></td></tr>';
+    });
+    if (!data.staff.length) html += '<tr><td colspan="4">まだ登録がありません。</td></tr>';
+    html += '</tbody>';
+    $('staffTable').innerHTML = html;
+  }
+
+  function renderDayChecks(days) {
+    var html = '';
+    for (var d = 0; d < 7; d++) {
+      html += '<label><input type="checkbox" data-day="' + d + '"' + (days[d] ? ' checked' : '') + '>' + DAYS[d] + '</label>';
+    }
+    $('sDays').innerHTML = html;
+  }
+
+  function resetStaffForm() {
+    editingId = null;
+    $('sName').value = '';
+    $('sWage').value = '';
+    renderDayChecks([true, true, true, true, true, true, true]);
+    $('saveStaff').textContent = 'スタッフを登録する';
+    $('cancelEdit').style.display = 'none';
+  }
+
+  /* ---------- マスの入力 ---------- */
+  function openModal(staffId, day) {
+    var s = findStaff(staffId);
+    if (!s) return;
+    modalTarget = { staffId: s.id, day: day };
+    var date = addDays(cur, day);
+    $('modalTitle').textContent = s.name + ' さん　' + (date.getMonth() + 1) + '/' + date.getDate() + '（' + DAYS[day] + '）';
+    var sh = getShift(weekKey(), s.id, day);
+    $('mStart').value = sh ? sh.s : '09:00';
+    $('mEnd').value = sh ? sh.e : '17:00';
+    $('modalBack').style.display = 'flex';
+  }
+  function closeModal() {
+    $('modalBack').style.display = 'none';
+    modalTarget = null;
+  }
+
+  /* ---------- データ ---------- */
+  function exportData() {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'シフト表バックアップ_' + ymd(new Date()) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('ファイルに書き出しました');
+  }
+
+  function importData(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var d = JSON.parse(reader.result);
+        if (!d || !Array.isArray(d.staff) || typeof d.shifts !== 'object') throw new Error('形式がちがいます');
+        if (!confirm('いまのデータを、読み込んだファイルの内容に置きかえます。よろしいですか？')) return;
+        data = normalize(d);
+        save();
+        resetStaffForm();
+        renderAll();
+        toast('読み込みました');
+      } catch (e) {
+        alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function insertSample() {
+    if ((data.staff.length || Object.keys(data.shifts).length) &&
+      !confirm('いまのデータを消して、サンプルデータに置きかえます。よろしいですか？')) return;
+    data = blank();
+    var list = [
+      ['佐藤 美咲', 1150, [1, 1, 1, 1, 1, 0, 0], '09:00', '15:00'],
+      ['鈴木 大輔', 1200, [1, 1, 0, 1, 1, 1, 0], '10:00', '18:00'],
+      ['高橋 さくら', 1100, [0, 0, 1, 1, 1, 1, 1], '17:00', '22:00'],
+      ['田中 健太', 1100, [1, 0, 1, 0, 1, 1, 1], '12:00', '20:00'],
+      ['伊藤 由美', 1250, [1, 1, 1, 0, 0, 1, 1], '09:00', '14:00'],
+      ['渡辺 翔', 1080, [0, 1, 0, 1, 0, 1, 1], '17:00', '22:00'],
+      ['山本 彩', 1080, [0, 0, 0, 0, 1, 1, 1], '11:00', '19:00'],
+      ['中村 悠斗', 1120, [1, 1, 1, 1, 0, 0, 0], '13:00', '21:00'],
+      ['小林 真理', 1300, [1, 0, 1, 0, 1, 0, 1], '09:00', '17:00'],
+      ['加藤 蓮', 1080, [0, 1, 0, 0, 0, 1, 1], '16:00', '22:00']
+    ];
+    list.forEach(function (x) {
+      data.staff.push({ id: data.nextId++, name: x[0], wage: x[1], days: x[2].map(function (v) { return !!v; }) });
+    });
+    data.need = [4, 4, 4, 4, 5, 6, 6];
+    var thisKey = ymd(mondayOf(new Date()));
+    var prevKey = ymd(addDays(mondayOf(new Date()), -7));
+    data.staff.forEach(function (s, i) {
+      var x = list[i];
+      for (var d = 0; d < 7; d++) {
+        if (!s.days[d]) continue;
+        // 先週は働ける日すべて、今週は少し休みを入れて「不足」が見えるようにする
+        setShift(prevKey, s.id, d, { s: x[3], e: x[4] });
+        if ((i + d) % 4 !== 0) setShift(thisKey, s.id, d, { s: x[3], e: x[4] });
+      }
+    });
+    save();
+    cur = mondayOf(new Date());
+    resetStaffForm();
+    renderAll();
+    toast('サンプルデータを入れました');
+  }
+
+  function wipeAll() {
+    if (!confirm('スタッフもシフトも、すべてのデータを消します。元には戻せません。本当に消してよいですか？')) return;
+    data = blank();
+    save();
+    resetStaffForm();
+    renderAll();
+    toast('すべて消しました');
+  }
+
+  /* ---------- 画面の動き ---------- */
+  $('prevWeek').addEventListener('click', function () { cur = addDays(cur, -7); renderAll(); });
+  $('nextWeek').addEventListener('click', function () { cur = addDays(cur, 7); renderAll(); });
+  $('thisWeek').addEventListener('click', function () { cur = mondayOf(new Date()); renderAll(); });
+
+  $('copyPrev').addEventListener('click', function () {
+    var key = weekKey();
+    var prevKey = ymd(addDays(cur, -7));
+    var prev = data.shifts[prevKey];
+    var hasPrev = false;
+    if (prev) Object.keys(prev).forEach(function (sid) { if (Object.keys(prev[sid]).length) hasPrev = true; });
+    if (!hasPrev) { alert('先週のシフトが入っていないので、コピーできません。'); return; }
+    var now = data.shifts[key];
+    var hasNow = false;
+    if (now) Object.keys(now).forEach(function (sid) { if (Object.keys(now[sid]).length) hasNow = true; });
+    if (hasNow && !confirm('この週にはすでにシフトが入っています。先週の内容で上書きしてよいですか？')) return;
+    data.shifts[key] = JSON.parse(JSON.stringify(prev));
+    save();
+    renderAll();
+    toast('先週のシフトをコピーしました');
+  });
+
+  $('printBtn').addEventListener('click', function () { window.print(); });
+
+  $('shiftTable').addEventListener('click', function (e) {
+    var b = e.target.closest('.cell');
+    if (!b) return;
+    openModal(b.getAttribute('data-s'), Number(b.getAttribute('data-d')));
+  });
+
+  $('mSave').addEventListener('click', function () {
+    if (!modalTarget) return;
+    var s = $('mStart').value, en = $('mEnd').value;
+    if (!s || !en) { alert('開始時間と終了時間の両方を入れてください。'); return; }
+    if (s === en) { alert('開始時間と終了時間が同じです。'); return; }
+    setShift(weekKey(), modalTarget.staffId, modalTarget.day, { s: s, e: en });
+    save();
+    closeModal();
+    renderTable();
+    renderSummary();
+  });
+  $('mOff').addEventListener('click', function () {
+    if (!modalTarget) return;
+    setShift(weekKey(), modalTarget.staffId, modalTarget.day, null);
+    save();
+    closeModal();
+    renderTable();
+    renderSummary();
+  });
+  $('mCancel').addEventListener('click', closeModal);
+  $('modalBack').addEventListener('click', function (e) { if (e.target === $('modalBack')) closeModal(); });
+
+  $('needGrid').addEventListener('change', function (e) {
+    var t = e.target;
+    if (!t.hasAttribute('data-need')) return;
+    var v = Math.max(0, Math.floor(Number(t.value) || 0));
+    data.need[Number(t.getAttribute('data-need'))] = v;
+    t.value = v;
+    save();
+    renderTable();
+  });
+
+  $('saveStaff').addEventListener('click', function () {
+    var name = $('sName').value.trim();
+    var wage = Number($('sWage').value);
+    if (!name) { alert('名前を入れてください。'); return; }
+    if (!$('sWage').value || isNaN(wage) || wage < 0) { alert('時給を数字で入れてください。'); return; }
+    var days = [];
+    var boxes = $('sDays').querySelectorAll('input[type=checkbox]');
+    for (var i = 0; i < boxes.length; i++) days.push(boxes[i].checked);
+    if (editingId !== null) {
+      var s = findStaff(editingId);
+      if (s) { s.name = name; s.wage = wage; s.days = days; }
+      toast('スタッフの内容を直しました');
+    } else {
+      data.staff.push({ id: data.nextId++, name: name, wage: wage, days: days });
+      toast(name + ' さんを登録しました');
+    }
+    save();
+    resetStaffForm();
+    renderAll();
+  });
+
+  $('cancelEdit').addEventListener('click', resetStaffForm);
+
+  $('staffTable').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var id = b.getAttribute('data-edit');
+    var s;
+    if (id) {
+      s = findStaff(id);
+      if (!s) return;
+      editingId = s.id;
+      $('sName').value = s.name;
+      $('sWage').value = s.wage;
+      renderDayChecks(s.days);
+      $('saveStaff').textContent = 'この内容で直す';
+      $('cancelEdit').style.display = '';
+      $('sName').scrollIntoView({ block: 'center' });
+      $('sName').focus();
+      return;
+    }
+    id = b.getAttribute('data-del');
+    if (id) {
+      s = findStaff(id);
+      if (!s) return;
+      if (!confirm(s.name + ' さんを消します。この人のシフトも消えます。よろしいですか？')) return;
+      data.staff = data.staff.filter(function (x) { return String(x.id) !== String(id); });
+      Object.keys(data.shifts).forEach(function (k) { delete data.shifts[k][id]; });
+      save();
+      resetStaffForm();
+      renderAll();
+      toast('消しました');
+    }
+  });
+
+  $('exportBtn').addEventListener('click', exportData);
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function () {
+    if ($('importFile').files && $('importFile').files[0]) importData($('importFile').files[0]);
+    $('importFile').value = '';
+  });
+  $('sampleBtn').addEventListener('click', insertSample);
+  $('wipeBtn').addEventListener('click', wipeAll);
+
+  /* ---------- はじめに ---------- */
+  load();
+  cur = mondayOf(new Date());
+  resetStaffForm();
+  renderAll();
+})();
+</script>
+</body>
+</html>

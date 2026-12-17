@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>集中タイマー</title>
+<style>
+:root{--main:#2f6f73;--main-dark:#235457;--soft:#eaf2f2;--line:#d8dee0;--text:#1f2a2c;--sub:#5f6b6e;--warn:#b04632}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:var(--text);background:#fff}
+[hidden]{display:none!important}
+header.top{border-bottom:3px solid var(--main);padding:14px 16px}
+header.top .in,main{max-width:760px;margin:0 auto}
+header.top h1{margin:0;font-size:23px;color:var(--main-dark)}
+header.top p{margin:2px 0 0;color:var(--sub);font-size:15px}
+main{padding:4px 14px 80px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0;background:#fff}
+h2{font-size:19px;margin:0 0 10px;color:var(--main-dark)}
+h3{font-size:17px;margin:16px 0 6px}
+p{margin:6px 0}
+ul{list-style:none;margin:0;padding:0}
+.note{color:var(--sub);font-size:15px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{font:inherit;font-size:17px;width:100%;min-height:50px;padding:10px 12px;border:1px solid #aeb8bb;border-radius:10px;background:#fff;color:var(--text)}
+textarea{min-height:120px;line-height:1.5}
+input[type=checkbox]{width:24px;height:24px;min-height:0;padding:0;flex:none;accent-color:var(--main)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #9cc5c7;outline-offset:1px}
+button{font:inherit;font-size:17px;font-weight:600;min-height:50px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--main);background:#fff;color:var(--main-dark);cursor:pointer}
+button.primary{background:var(--main);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button.small{min-height:44px;padding:6px 12px;font-size:15px}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .grow{flex:1 1 160px;width:auto}
+.mt{margin-top:12px}
+.empty{color:var(--sub);padding:8px 0}
+.big{font-size:40px;font-weight:700;color:var(--main-dark);line-height:1.2}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tabs button{flex:1;padding:10px 4px}
+.tabs button.on{background:var(--main);color:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2a2c;color:#fff;padding:12px 18px;border-radius:10px;font-size:16px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:50;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+body{transition:background-color .4s}
+body.is-break{background:var(--soft)}
+body.alarm{background:var(--main);animation:blink 1s ease-in-out 5}
+@keyframes blink{0%,100%{background:var(--main)}50%{background:#fff}}
+body.alarm header.top{background:#fff}
+#banner{border:3px solid var(--main);background:#fff;border-radius:14px;padding:16px;margin:16px 0;text-align:center}
+#banner .msg{font-size:22px;font-weight:700;color:var(--main-dark)}
+#timerCard{text-align:center}
+#modeLabel{display:inline-block;font-weight:700;font-size:18px;border-radius:24px;padding:4px 20px;background:var(--main);color:#fff}
+body.is-break #modeLabel{background:#fff;color:var(--main-dark);border:2px solid var(--main)}
+#time{font-size:96px;font-weight:700;line-height:1.1;color:var(--main-dark);font-variant-numeric:tabular-nums;letter-spacing:2px;margin:10px 0 0}
+@media(max-width:420px){#time{font-size:76px}}
+#doing{min-height:28px;color:var(--sub)}
+#timerCard .row{justify-content:center}
+#timerCard .row button{flex:1 1 130px;min-height:60px;font-size:20px}
+.two{display:flex;gap:12px}
+.two>div{flex:1}
+.stats{display:flex;gap:10px;flex-wrap:wrap}
+.stats div{flex:1 1 140px;background:var(--soft);border-radius:12px;padding:12px;text-align:center}
+.stats .lbl{font-size:15px;color:var(--sub)}
+#chart{display:flex;align-items:flex-end;gap:6px;height:210px;margin-top:10px;border-bottom:2px solid var(--line)}
+#chart .col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+#chart .val{font-size:13px;color:var(--sub);white-space:nowrap}
+#chart .barv{width:70%;max-width:48px;background:var(--main);border-radius:6px 6px 0 0;opacity:.55}
+#chart .col.today .barv{opacity:1}
+#chartLabels{display:flex;gap:6px;margin-top:4px}
+#chartLabels div{flex:1;text-align:center;font-size:13px;color:var(--sub);min-width:0}
+#chartLabels div.today{font-weight:700;color:var(--main-dark)}
+#recList li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;align-items:center;justify-content:space-between}
+#recList .rt{flex:1;word-break:break-word}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<h1>集中タイマー</h1>
+<p>25分集中して5分休む。時間を区切って、何にどれだけ使ったかも残せます。</p>
+</div></header>
+<main>
+
+<div id="banner" hidden>
+<div class="msg" id="bannerMsg"></div>
+<div class="row mt" style="justify-content:center"><button type="button" id="btnBannerOk" class="primary">わかりました</button></div>
+</div>
+
+<section class="card" id="timerCard">
+<div id="modeLabel">集中</div>
+<div id="time" aria-live="off">25:00</div>
+<p id="doing"></p>
+<div style="text-align:left">
+<label for="task">これから何をやりますか？</label>
+<input type="text" id="task" placeholder="例：企画書を書く" autocomplete="off">
+</div>
+<div class="row mt">
+<button type="button" id="btnStart" class="primary">開始</button>
+<button type="button" id="btnPause" hidden>一時停止</button>
+<button type="button" id="btnReset">やり直し</button>
+</div>
+<p class="note mt">終わると音と画面の色でお知らせします。音が出るか心配なときは <button type="button" id="btnTestSound" class="small">音を試す</button></p>
+</section>
+
+<section class="card">
+<h2>時間の設定</h2>
+<div class="two">
+<div><label for="focusMin">集中（分）</label><input type="text" id="focusMin" inputmode="numeric" autocomplete="off"></div>
+<div><label for="breakMin">休み（分）</label><input type="text" id="breakMin" inputmode="numeric" autocomplete="off"></div>
+</div>
+<p class="note" id="settingNote">タイマーが止まっているときに変えられます。</p>
+</section>
+
+<section class="card">
+<h2>今日の集中</h2>
+<div id="todayStats" class="stats"></div>
+<h3>直近7日間の合計時間</h3>
+<div id="chart"></div>
+<div id="chartLabels"></div>
+<p class="note" id="weekTotal"></p>
+</section>
+
+<section class="card">
+<h2>作業の記録</h2>
+<ul id="recList"></ul>
+</section>
+
+<section class="card">
+<h2>データの管理</h2>
+<p class="note">入力した内容は、このブラウザの中に自動で保存されています。もしものときのために、ときどきファイルに書き出しておくと安心です。</p>
+<div class="row">
+<button type="button" id="btnExport">ファイルに書き出す</button>
+<button type="button" id="btnImport">ファイルから読み込む</button>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+</div>
+<div class="row mt">
+<button type="button" id="btnSample">サンプルデータを入れる</button>
+<button type="button" id="btnClear" class="danger">データを全部消す</button>
+</div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+</main>
+<script>
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9);}
+function pad2(n){return String(n).padStart(2,'0');}
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function yen(n){return Number(n).toLocaleString('ja-JP')+'円';}
+function parseYen(s){
+  s=String(s).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[,，、円¥￥\s]/g,'');
+  if(!/^\d+$/.test(s))return NaN;
+  return parseInt(s,10);
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){const d=normalize(JSON.parse(raw));if(d)return d;}
+  }catch(e){}
+  return fresh();
+}
+function saveState(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));}
+  catch(e){toast('保存できませんでした（ブラウザの保存が使えない設定になっています）');}
+}
+let toastTimer=null;
+function toast(msg){
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2600);
+}
+function exportData(){
+  const body=JSON.stringify({app:KEY,exportedAt:new Date().toISOString(),data:state},null,2);
+  const url=URL.createObjectURL(new Blob([body],{type:'application/json'}));
+  const a=document.createElement('a');
+  a.href=url;a.download=FILE_PREFIX+'_'+todayStr()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  toast('ファイルに書き出しました');
+}
+function importData(file){
+  const r=new FileReader();
+  r.onload=function(){
+    let d=null;
+    try{const j=JSON.parse(r.result);d=normalize(j&&j.data?j.data:j);}catch(e){d=null;}
+    if(!d){alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');return;}
+    if(!confirm('いまのデータを、読み込んだファイルの内容に置きかえます。よろしいですか？'))return;
+    state=d;saveState();afterReplace();toast('ファイルから読み込みました');
+  };
+  r.onerror=function(){alert('ファイルを読み込めませんでした。');};
+  r.readAsText(file);
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.position='fixed';ta.style.top='0';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  ta.remove();
+  toast(ok?'コピーしました':'コピーできませんでした。文章を長押しして選び、コピーしてください');
+}
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast('コピーしました');},function(){fallbackCopy(text);});
+  }else{fallbackCopy(text);}
+}
+function setupDataButtons(){
+  $('btnExport').addEventListener('click',exportData);
+  $('btnImport').addEventListener('click',function(){$('fileImport').click();});
+  $('fileImport').addEventListener('change',function(e){const f=e.target.files[0];if(f)importData(f);e.target.value='';});
+  $('btnSample').addEventListener('click',function(){
+    if(hasData()&&!confirm('いまのデータを消して、サンプルデータに入れかえます。よろしいですか？'))return;
+    state=sample();saveState();afterReplace();toast('サンプルデータを入れました');
+  });
+  $('btnClear').addEventListener('click',function(){
+    if(!confirm('データを全部消します。消すと元に戻せません。本当に消してよいですか？'))return;
+    state=fresh();saveState();afterReplace();toast('データを全部消しました');
+  });
+}
+
+const KEY='shuchu_timer_app_v1';
+const FILE_PREFIX='集中タイマー記録';
+const WEEK='日月火水木金土';
+
+function fresh(){return {focusMin:25,breakMin:5,records:[]};}
+
+function clampMin(v,def,max){v=Math.floor(Number(v));if(!(v>=1))return def;return Math.min(v,max);}
+
+function normalize(d){
+  if(!d||!Array.isArray(d.records))return null;
+  const records=d.records.filter(function(r){return r&&/^\d{4}-\d{2}-\d{2}$/.test(String(r.date))&&Number(r.minutes)>0;}).map(function(r){
+    return {id:String(r.id||uid()),task:String(r.task||'（内容なし）'),minutes:Math.round(Number(r.minutes)),date:String(r.date),time:typeof r.time==='string'?r.time:''};
+  });
+  return {focusMin:clampMin(d.focusMin,25,180),breakMin:clampMin(d.breakMin,5,60),records:records};
+}
+
+function dayOffset(n){const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return todayStr(d);}
+
+function sample(){
+  const plan=[
+    [6,['資料を読む','メールの返信']],
+    [5,['企画書を書く','企画書を書く','英語の勉強']],
+    [4,['英語の勉強']],
+    [3,['企画書を書く','資料を読む','経費の精算','英語の勉強']],
+    [2,['プレゼンの準備','プレゼンの準備']],
+    [1,['英語の勉強','企画書を書く','プレゼンの準備']],
+    [0,['メールの返信','企画書を書く']]
+  ];
+  const records=[];
+  plan.forEach(function(p){
+    p[1].forEach(function(t,i){
+      records.push({id:uid(),task:t,minutes:25,date:dayOffset(p[0]),time:pad2(9+i)+':30'});
+    });
+  });
+  return {focusMin:25,breakMin:5,records:records};
+}
+
+let state=loadState();
+
+/* タイマーの状態（記録だけを保存し、動いている途中のタイマーは保存しません） */
+let mode='focus';       /* focus=集中  break=休み */
+let status='idle';      /* idle=止まっている  running=動いている  paused=一時停止 */
+let remain=state.focusMin*60;
+let endAt=0;
+let timerId=null;
+let runTask='';
+let runMin=0;
+let audioCtx=null;
+const baseTitle=document.title;
+
+function hasData(){return state.records.length>0;}
+function fullSec(){return (mode==='focus'?state.focusMin:state.breakMin)*60;}
+function mmss(s){return pad2(Math.floor(s/60))+':'+pad2(s%60);}
+function hm(min){
+  const h=Math.floor(min/60),m=min%60;
+  if(h&&m)return h+'時間'+m+'分';
+  if(h)return h+'時間';
+  return m+'分';
+}
+
+/* ---------- 音 ---------- */
+function initAudio(){
+  try{
+    if(!audioCtx){
+      const AC=window.AudioContext||window.webkitAudioContext;
+      if(AC)audioCtx=new AC();
+    }
+    if(audioCtx&&audioCtx.state==='suspended')audioCtx.resume();
+  }catch(e){}
+}
+function beep(){
+  if(!audioCtx)return;
+  try{
+    const t0=audioCtx.currentTime+0.05;
+    [0,0.4,0.8,1.6,2.0,2.4].forEach(function(d,i){
+      const o=audioCtx.createOscillator(),g=audioCtx.createGain();
+      o.type='sine';
+      o.frequency.value=(i%3===2)?1175:880;
+      g.gain.setValueAtTime(0.0001,t0+d);
+      g.gain.exponentialRampToValueAtTime(0.5,t0+d+0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001,t0+d+0.33);
+      o.connect(g);g.connect(audioCtx.destination);
+      o.start(t0+d);o.stop(t0+d+0.36);
+    });
+  }catch(e){}
+}
+
+let shownDay='';
+
+/* ---------- タイマー ---------- */
+function showBanner(msg){
+  $('bannerMsg').textContent=msg;
+  $('banner').hidden=false;
+  document.body.classList.remove('alarm');
+  void document.body.offsetWidth;
+  document.body.classList.add('alarm');
+}
+function hideBanner(){
+  $('banner').hidden=true;
+  document.body.classList.remove('alarm');
+}
+
+function runClock(){
+  endAt=Date.now()+remain*1000;
+  status='running';
+  clearInterval(timerId);
+  timerId=setInterval(tick,250);
+}
+
+function start(){
+  initAudio();
+  hideBanner();
+  if(status==='running')return;
+  if(status==='idle'){
+    if(mode==='focus'){runTask=$('task').value.trim();runMin=state.focusMin;}
+    remain=fullSec();
+  }
+  runClock();
+  renderTimer();
+}
+
+function pause(){
+  if(status!=='running')return;
+  remain=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+  status='paused';
+  clearInterval(timerId);
+  renderTimer();
+}
+
+function reset(){
+  if(status!=='idle'&&mode==='focus'){
+    if(!confirm('いまの集中をやめて、最初からやり直します。よろしいですか？（この回は記録に残りません）'))return;
+  }
+  clearInterval(timerId);
+  mode='focus';status='idle';remain=fullSec();
+  hideBanner();
+  renderTimer();
+}
+
+function tick(){
+  if(status!=='running')return;
+  remain=Math.max(0,Math.ceil((endAt-Date.now())/1000));
+  if(remain<=0)finish();
+  else renderTime();
+}
+
+function finish(){
+  clearInterval(timerId);
+  beep();
+  if(mode==='focus'){
+    const now=new Date();
+    state.records.push({id:uid(),task:runTask||'（内容なし）',minutes:runMin,date:todayStr(now),time:pad2(now.getHours())+':'+pad2(now.getMinutes())});
+    saveState();
+    $('task').value='';
+    mode='break';status='idle';remain=fullSec();
+    showBanner('集中おつかれさまでした！ '+state.breakMin+'分休みましょう。');
+    runClock();               /* 休みはそのまま自動で始まります */
+    renderTimer();renderStats();
+  }else{
+    mode='focus';status='idle';remain=fullSec();
+    showBanner('休みが終わりました。次の集中を始めましょう。');
+    renderTimer();
+  }
+}
+
+/* ---------- 画面 ---------- */
+function renderTime(){
+  $('time').textContent=mmss(remain);
+  document.title=(status==='idle')?baseTitle:(mmss(remain)+' '+(mode==='focus'?'集中':'休み')+(status==='paused'?'（停止中）':''));
+}
+
+function renderTimer(){
+  if(status==='idle')remain=fullSec();
+  document.body.classList.toggle('is-break',mode==='break');
+  $('modeLabel').textContent=(mode==='focus'?'集中':'休み')+(status==='paused'?'（一時停止中）':'');
+  $('btnStart').hidden=(status==='running');
+  $('btnPause').hidden=(status!=='running');
+  $('btnStart').textContent=(status==='paused')?'再開':(mode==='focus'?'開始':'休みを開始');
+  $('btnReset').textContent=(mode==='break')?'休みをやめる':'やり直し';
+  const idleFocus=(status==='idle'&&mode==='focus');
+  $('task').disabled=!idleFocus;
+  $('focusMin').disabled=(status!=='idle');
+  $('breakMin').disabled=(status!=='idle');
+  $('settingNote').textContent=(status==='idle')?'タイマーが止まっているときに変えられます。（集中は1〜180分、休みは1〜60分）':'タイマーが動いている間は変えられません。「やり直し」で止めると変えられます。';
+  if(mode==='focus'&&status!=='idle')$('doing').textContent='いまやること：'+(runTask||'（内容なし）');
+  else if(mode==='break')$('doing').textContent='ゆっくり休みましょう。';
+  else $('doing').textContent='';
+  renderTime();
+}
+
+function renderSettings(){
+  $('focusMin').value=String(state.focusMin);
+  $('breakMin').value=String(state.breakMin);
+}
+
+function renderStats(){
+  const today=todayStr();
+  shownDay=today;
+  let cnt=0,min=0;
+  state.records.forEach(function(r){if(r.date===today){cnt++;min+=r.minutes;}});
+  $('todayStats').innerHTML='<div><div class="lbl">今日の集中回数</div><div class="big">'+cnt+'回</div></div>'
+    +'<div><div class="lbl">今日の合計時間</div><div class="big">'+hm(min)+'</div></div>';
+
+  const days=[];
+  for(let i=6;i>=0;i--){
+    const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-i);
+    days.push({key:todayStr(d),label:(d.getMonth()+1)+'/'+d.getDate(),wd:WEEK[d.getDay()],min:0,today:i===0});
+  }
+  state.records.forEach(function(r){
+    const x=days.find(function(d){return d.key===r.date;});
+    if(x)x.min+=r.minutes;
+  });
+  const max=Math.max.apply(null,days.map(function(d){return d.min;}));
+  let total=0;
+  $('chart').innerHTML=days.map(function(d){
+    total+=d.min;
+    const h=max>0?Math.round(d.min/max*160):0;
+    return '<div class="col'+(d.today?' today':'')+'"><div class="val">'+(d.min?d.min+'分':'')+'</div>'
+      +'<div class="barv" style="height:'+(d.min?Math.max(h,4):0)+'px"></div></div>';
+  }).join('');
+  $('chartLabels').innerHTML=days.map(function(d){
+    return '<div'+(d.today?' class="today"':'')+'>'+d.label+'<br>'+(d.today?'今日':d.wd)+'</div>';
+  }).join('');
+  $('weekTotal').textContent='7日間の合計：'+hm(total);
+
+  const recs=state.records.slice().reverse().slice(0,50);
+  if(!recs.length){
+    $('recList').innerHTML='<li class="empty">まだ記録がありません。集中が1回終わると、ここに残ります。</li>';
+    return;
+  }
+  $('recList').innerHTML=recs.map(function(r){
+    const p=r.date.split('-');
+    return '<li><div class="rt"><strong>'+esc(r.task)+'</strong><div class="note">'+Number(p[1])+'月'+Number(p[2])+'日'+(r.time?' '+esc(r.time):'')+'　／　'+r.minutes+'分</div></div>'
+      +'<button type="button" class="small danger" data-del="'+esc(r.id)+'">消す</button></li>';
+  }).join('')+(state.records.length>50?'<li class="note">（新しいものから50件を表示しています）</li>':'');
+}
+
+function renderAll(){renderSettings();renderTimer();renderStats();}
+
+function afterReplace(){
+  clearInterval(timerId);
+  mode='focus';status='idle';
+  hideBanner();
+  $('task').value='';
+  renderAll();
+}
+
+/* ---------- 操作 ---------- */
+function changeSetting(inputId,key,def,max){
+  const v=parseYen($(inputId).value);
+  if(!(v>=1)){alert('1以上の数字で入れてください。');$(inputId).value=String(state[key]);return;}
+  state[key]=clampMin(v,def,max);
+  $(inputId).value=String(state[key]);
+  saveState();
+  renderTimer();
+}
+
+$('btnStart').addEventListener('click',start);
+$('btnPause').addEventListener('click',pause);
+$('btnReset').addEventListener('click',reset);
+$('btnBannerOk').addEventListener('click',hideBanner);
+$('btnTestSound').addEventListener('click',function(){initAudio();beep();if(!audioCtx)toast('このブラウザでは音を出せないようです');});
+$('task').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();start();}});
+$('focusMin').addEventListener('change',function(){changeSetting('focusMin','focusMin',25,180);});
+$('breakMin').addEventListener('change',function(){changeSetting('breakMin','breakMin',5,60);});
+$('recList').addEventListener('click',function(e){
+  const b=e.target.closest('button[data-del]');
+  if(!b)return;
+  const id=b.getAttribute('data-del');
+  const r=state.records.find(function(x){return x.id===id;});
+  if(!r)return;
+  if(!confirm('記録「'+r.task+'（'+r.minutes+'分）」を消します。よろしいですか？'))return;
+  state.records=state.records.filter(function(x){return x.id!==id;});
+  saveState();renderStats();
+});
+/* 画面に戻ってきたとき、すぐに残り時間を合わせる */
+document.addEventListener('visibilitychange',function(){if(!document.hidden){tick();checkDay();}});
+/* 日付が変わったら、「今日」の数字と棒グラフを新しい日のものにする */
+function checkDay(){if(todayStr()!==shownDay)renderStats();}
+setInterval(checkDay,15000);
+window.addEventListener('focus',checkDay);
+
+setupDataButtons();
+renderAll();
+</script>
+</body>
+</html>

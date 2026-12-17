@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>出欠表</title>
+<style>
+:root{--main:#2f6f73;--main-dark:#235457;--soft:#eaf2f2;--line:#d8dee0;--text:#1f2a2c;--sub:#5f6b6e;--warn:#b04632}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:var(--text);background:#fff}
+[hidden]{display:none!important}
+header.top{border-bottom:3px solid var(--main);padding:14px 16px}
+header.top .in,main{max-width:760px;margin:0 auto}
+header.top h1{margin:0;font-size:23px;color:var(--main-dark)}
+header.top p{margin:2px 0 0;color:var(--sub);font-size:15px}
+main{padding:4px 14px 80px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0;background:#fff}
+h2{font-size:19px;margin:0 0 10px;color:var(--main-dark)}
+h3{font-size:17px;margin:16px 0 6px}
+p{margin:6px 0}
+ul{list-style:none;margin:0;padding:0}
+.note{color:var(--sub);font-size:15px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{font:inherit;font-size:17px;width:100%;min-height:50px;padding:10px 12px;border:1px solid #aeb8bb;border-radius:10px;background:#fff;color:var(--text)}
+textarea{min-height:120px;line-height:1.5}
+input[type=checkbox]{width:24px;height:24px;min-height:0;padding:0;flex:none;accent-color:var(--main)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #9cc5c7;outline-offset:1px}
+button{font:inherit;font-size:17px;font-weight:600;min-height:50px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--main);background:#fff;color:var(--main-dark);cursor:pointer}
+button.primary{background:var(--main);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button.small{min-height:44px;padding:6px 12px;font-size:15px}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .grow{flex:1 1 160px;width:auto}
+.mt{margin-top:12px}
+.empty{color:var(--sub);padding:8px 0}
+.big{font-size:40px;font-weight:700;color:var(--main-dark);line-height:1.2}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tabs button{flex:1;padding:10px 4px}
+.tabs button.on{background:var(--main);color:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2a2c;color:#fff;padding:12px 18px;border-radius:10px;font-size:16px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:50;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.stats{display:flex;gap:8px;flex-wrap:wrap}
+.stats div{flex:1 1 90px;background:var(--soft);border-radius:12px;padding:10px 6px;text-align:center}
+.stats div.wide{flex:1 1 100%}
+.stats .lbl{font-size:15px;color:var(--sub)}
+.stats .big{font-size:36px}
+#evInfo dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 14px}
+#evInfo dt{color:var(--sub)}
+#evInfo dd{margin:0;font-weight:600;word-break:break-word}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.chips span{background:var(--soft);border-radius:8px;padding:4px 10px}
+.filter{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}
+.filter button{flex:1 1 70px;padding:8px 4px}
+.filter button.on{background:var(--main);color:#fff}
+li.person{border-top:1px solid var(--line);padding:12px 0}
+li.person .pname{font-size:19px;font-weight:700;margin-bottom:6px;word-break:break-word}
+.seg{display:flex;gap:6px;margin-bottom:8px}
+.seg button{flex:1;padding:8px 4px;border-color:#aeb8bb;color:var(--sub);font-weight:400}
+.seg button.on{background:var(--main);border-color:var(--main);color:#fff;font-weight:700}
+.seg button.on[data-st="no"],.seg button.on[data-st="none"]{background:#fff;color:var(--main-dark);border:2.5px solid var(--main)}
+li.gate{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+li.gate .gname{flex:1 1 150px;font-size:19px;font-weight:700;word-break:break-word}
+li.gate .gname small{display:block;font-size:14px;font-weight:400;color:var(--sub)}
+li.gate .gbtn{display:flex;gap:6px;flex:1 1 240px}
+li.gate .gbtn button{flex:1;padding:8px 4px;min-height:56px}
+li.gate .gbtn button.on{background:var(--main);color:#fff}
+li.gate.in .gname{color:var(--sub)}
+label.chk{display:flex;align-items:center;gap:8px;font-weight:400;margin:10px 0}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<h1>出欠表</h1>
+<p>出欠の取りまとめから、当日の受付まで。</p>
+<div class="tabs">
+<button type="button" data-tab="list" class="on">出欠をまとめる</button>
+<button type="button" data-tab="gate">当日の受付</button>
+</div>
+</div></header>
+<main>
+
+<section class="card">
+<h2>イベント</h2>
+<div id="evPick">
+<label for="evSel">イベントを選ぶ</label>
+<select id="evSel"></select>
+</div>
+<div id="evInfo"></div>
+<div class="row mt" id="evButtons">
+<button type="button" class="small" id="btnEditEv">内容を直す</button>
+<button type="button" class="small" id="btnNewEv">新しいイベントを作る</button>
+<button type="button" class="small danger" id="btnDelEv">このイベントを消す</button>
+</div>
+<div id="evForm" hidden>
+<h3 id="evFormTitle">新しいイベントを登録</h3>
+<label for="evName">イベントの名前</label>
+<input type="text" id="evName" placeholder="例：部の忘年会" autocomplete="off">
+<label for="evDate">日時</label>
+<input type="datetime-local" id="evDate">
+<label for="evPlace">場所</label>
+<input type="text" id="evPlace" placeholder="例：駅前の居酒屋 さくら" autocomplete="off">
+<label for="evFee">会費（1人あたり・円）</label>
+<input type="text" id="evFee" inputmode="numeric" placeholder="例：5000（無料なら0）" autocomplete="off">
+<div class="row mt">
+<button type="button" class="primary grow" id="btnSaveEv">イベントを登録</button>
+<button type="button" id="btnCancelEv">やめる</button>
+</div>
+</div>
+</section>
+
+<div id="tab-list">
+<div id="listBody">
+<section class="card">
+<h2>いまの出欠</h2>
+<div id="summary" class="stats"></div>
+<h3 id="noneTitle">未回答の人</h3>
+<div id="noneList"></div>
+</section>
+
+<section class="card">
+<h2>参加者を追加</h2>
+<label for="pName">名前</label>
+<div class="row">
+<input type="text" id="pName" class="grow" placeholder="例：佐藤 花子" autocomplete="off">
+<button type="button" class="primary" id="btnAddP">追加</button>
+</div>
+<label for="bulk">名前をまとめて貼り付けて追加（1行に1人）</label>
+<textarea id="bulk" placeholder="佐藤 花子&#10;鈴木 一郎&#10;高橋 さくら"></textarea>
+<div class="row mt">
+<button type="button" class="primary grow" id="btnBulk">まとめて追加</button>
+</div>
+<p class="note">追加した人は、はじめは「未回答」になります。</p>
+</section>
+
+<section class="card">
+<h2>参加者の一覧</h2>
+<label for="search1">名前でさがす</label>
+<input type="text" id="search1" placeholder="名前の一部を入れる" autocomplete="off">
+<div class="filter" id="filter">
+<button type="button" data-f="all" class="on">全員</button>
+<button type="button" data-f="yes">出席</button>
+<button type="button" data-f="no">欠席</button>
+<button type="button" data-f="none">未回答</button>
+</div>
+<ul id="people"></ul>
+</section>
+</div>
+</div>
+
+<div id="tab-gate" hidden>
+<div id="gateBody">
+<section class="card">
+<h2>受付の状況</h2>
+<div id="gateSummary" class="stats"></div>
+<h3 id="notInTitle">まだ来ていない人</h3>
+<div id="notInList"></div>
+</section>
+<section class="card">
+<h2>受付する</h2>
+<label for="search2">名前でさがす</label>
+<input type="text" id="search2" placeholder="名前の一部を入れる" autocomplete="off">
+<label class="chk"><input type="checkbox" id="showNone"><span>「未回答」の人も表示する（飛び入りの受付用）</span></label>
+<ul id="gate"></ul>
+</section>
+</div>
+</div>
+
+<section class="card">
+<h2>データの管理</h2>
+<p class="note">入力した内容は、このブラウザの中に自動で保存されています。もしものときのために、ときどきファイルに書き出しておくと安心です。</p>
+<div class="row">
+<button type="button" id="btnExport">ファイルに書き出す</button>
+<button type="button" id="btnImport">ファイルから読み込む</button>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+</div>
+<div class="row mt">
+<button type="button" id="btnSample">サンプルデータを入れる</button>
+<button type="button" id="btnClear" class="danger">データを全部消す</button>
+</div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+</main>
+<script>
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9);}
+function pad2(n){return String(n).padStart(2,'0');}
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function yen(n){return Number(n).toLocaleString('ja-JP')+'円';}
+function parseYen(s){
+  s=String(s).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[,，、円¥￥\s]/g,'');
+  if(!/^\d+$/.test(s))return NaN;
+  return parseInt(s,10);
+}
+function loadState(){
+  try{
+    const raw=localStorage.getItem(KEY);
+    if(raw){const d=normalize(JSON.parse(raw));if(d)return d;}
+  }catch(e){}
+  return fresh();
+}
+function saveState(){
+  try{localStorage.setItem(KEY,JSON.stringify(state));}
+  catch(e){toast('保存できませんでした（ブラウザの保存が使えない設定になっています）');}
+}
+let toastTimer=null;
+function toast(msg){
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2600);
+}
+function exportData(){
+  const body=JSON.stringify({app:KEY,exportedAt:new Date().toISOString(),data:state},null,2);
+  const url=URL.createObjectURL(new Blob([body],{type:'application/json'}));
+  const a=document.createElement('a');
+  a.href=url;a.download=FILE_PREFIX+'_'+todayStr()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  toast('ファイルに書き出しました');
+}
+function importData(file){
+  const r=new FileReader();
+  r.onload=function(){
+    let d=null;
+    try{const j=JSON.parse(r.result);d=normalize(j&&j.data?j.data:j);}catch(e){d=null;}
+    if(!d){alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');return;}
+    if(!confirm('いまのデータを、読み込んだファイルの内容に置きかえます。よろしいですか？'))return;
+    state=d;saveState();afterReplace();toast('ファイルから読み込みました');
+  };
+  r.onerror=function(){alert('ファイルを読み込めませんでした。');};
+  r.readAsText(file);
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.position='fixed';ta.style.top='0';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  ta.remove();
+  toast(ok?'コピーしました':'コピーできませんでした。文章を長押しして選び、コピーしてください');
+}
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast('コピーしました');},function(){fallbackCopy(text);});
+  }else{fallbackCopy(text);}
+}
+function setupDataButtons(){
+  $('btnExport').addEventListener('click',exportData);
+  $('btnImport').addEventListener('click',function(){$('fileImport').click();});
+  $('fileImport').addEventListener('change',function(e){const f=e.target.files[0];if(f)importData(f);e.target.value='';});
+  $('btnSample').addEventListener('click',function(){
+    if(hasData()&&!confirm('いまのデータを消して、サンプルデータに入れかえます。よろしいですか？'))return;
+    state=sample();saveState();afterReplace();toast('サンプルデータを入れました');
+  });
+  $('btnClear').addEventListener('click',function(){
+    if(!confirm('データを全部消します。消すと元に戻せません。本当に消してよいですか？'))return;
+    state=fresh();saveState();afterReplace();toast('データを全部消しました');
+  });
+}
+
+const KEY='shukketsu_app_v1';
+const FILE_PREFIX='出欠表データ';
+const ST_LABEL={yes:'出席',no:'欠席',none:'未回答'};
+
+function fresh(){return {events:[],current:null};}
+
+function normalize(d){
+  if(!d||!Array.isArray(d.events))return null;
+  const events=d.events.filter(function(e){return e&&typeof e.name==='string';}).map(function(e){
+    const people=(Array.isArray(e.people)?e.people:[]).filter(function(p){return p&&typeof p.name==='string';}).map(function(p){
+      return {id:String(p.id||uid()),name:p.name,status:(p.status==='yes'||p.status==='no')?p.status:'none',
+        memo:typeof p.memo==='string'?p.memo:'',checkedIn:!!p.checkedIn,paid:!!p.paid};
+    });
+    const fee=Math.round(Number(e.fee));
+    return {id:String(e.id||uid()),name:e.name,datetime:typeof e.datetime==='string'?e.datetime:'',
+      place:typeof e.place==='string'?e.place:'',fee:fee>0?fee:0,people:people};
+  });
+  let current=null;
+  if(events.some(function(e){return e.id===String(d.current);}))current=String(d.current);
+  else if(events.length)current=events[0].id;
+  return {events:events,current:current};
+}
+
+function sample(){
+  const d=new Date();d.setDate(d.getDate()+14);
+  const rows=[
+    ['佐藤 花子','yes','幹事'],['鈴木 一郎','yes',''],['高橋 さくら','yes','20時ごろ到着'],['田中 健太','yes',''],
+    ['伊藤 美咲','yes','お酒は飲まない'],['渡辺 大輔','yes',''],['山本 由美','no','出張のため'],['中村 翔','yes',''],
+    ['小林 真由美','none','電話したが留守'],['加藤 誠','yes',''],['吉田 恵','yes','甲殻類アレルギー'],['山田 太郎','none',''],
+    ['佐々木 優子','yes',''],['山口 拓也','no',''],['松本 香織','yes',''],['井上 浩','none','返事は来週'],
+    ['木村 愛','yes',''],['林 直樹','yes','車で来る'],['斎藤 彩','none',''],['清水 亮','yes',''],
+    ['山崎 千尋','no','家の用事'],['森 和也','yes',''],['池田 奈々','none',''],['橋本 学','yes','']
+  ];
+  const ev={id:uid(),name:'部の忘年会',datetime:todayStr(d)+'T19:00',place:'駅前の居酒屋 さくら（2階の個室）',fee:5000,
+    people:rows.map(function(r){return {id:uid(),name:r[0],status:r[1],memo:r[2],checkedIn:false,paid:false};})};
+  return {events:[ev],current:ev.id};
+}
+
+let state=loadState();
+let tab='list';
+let filter='all';
+let formMode=null;   /* null=とじている  new=新しく作る  edit=直す */
+
+function hasData(){return state.events.length>0;}
+function cur(){return state.events.find(function(e){return e.id===state.current;})||null;}
+function person(ev,id){return ev.people.find(function(p){return p.id===id;})||null;}
+function fmtDT(s){
+  if(!s)return '未定';
+  const m=/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(s);
+  if(!m)return s;
+  const d=new Date(Number(m[1]),Number(m[2])-1,Number(m[3]));
+  return Number(m[1])+'年'+Number(m[2])+'月'+Number(m[3])+'日（'+'日月火水木金土'[d.getDay()]+'）'+m[4]+':'+m[5];
+}
+function match(name,q){return !q||name.toLowerCase().replace(/\s/g,'').indexOf(q.toLowerCase().replace(/\s/g,''))>=0;}
+
+/* ---------- 画面：イベント ---------- */
+function renderEvent(){
+  const ev=cur();
+  $('evPick').hidden=state.events.length<2;
+  $('evSel').innerHTML=state.events.map(function(e){
+    return '<option value="'+esc(e.id)+'"'+(e.id===state.current?' selected':'')+'>'+esc(e.name)+'</option>';
+  }).join('');
+  if(!ev){
+    $('evInfo').innerHTML='<p class="empty">まだイベントがありません。下に入力して登録するか、いちばん下の「サンプルデータを入れる」を押してください。</p>';
+    if(formMode!=='new'){formMode='new';fillForm(null);}
+  }else{
+    $('evInfo').innerHTML='<dl><dt>名前</dt><dd>'+esc(ev.name)+'</dd><dt>日時</dt><dd>'+esc(fmtDT(ev.datetime))+'</dd>'
+      +'<dt>場所</dt><dd>'+(ev.place?esc(ev.place):'未定')+'</dd><dt>会費</dt><dd>'+(ev.fee?'1人 '+yen(ev.fee):'なし')+'</dd></dl>';
+  }
+  $('evInfo').hidden=(formMode==='edit');
+  $('evButtons').hidden=(!ev||formMode!==null);
+  $('evForm').hidden=(formMode===null);
+  $('evFormTitle').textContent=(formMode==='edit')?'イベントの内容を直す':'新しいイベントを登録';
+  $('btnSaveEv').textContent=(formMode==='edit')?'この内容に直す':'イベントを登録';
+  $('btnCancelEv').hidden=(!ev);
+}
+
+function fillForm(ev){
+  $('evName').value=ev?ev.name:'';
+  $('evDate').value=ev?ev.datetime:'';
+  $('evPlace').value=ev?ev.place:'';
+  $('evFee').value=ev?String(ev.fee):'';
+}
+
+/* ---------- 画面：出欠をまとめる ---------- */
+function renderSummary(ev){
+  let yes=0,no=0,none=0;
+  ev.people.forEach(function(p){if(p.status==='yes')yes++;else if(p.status==='no')no++;else none++;});
+  $('summary').innerHTML='<div><div class="lbl">出席</div><div class="big">'+yes+'</div></div>'
+    +'<div><div class="lbl">欠席</div><div class="big">'+no+'</div></div>'
+    +'<div><div class="lbl">未回答</div><div class="big">'+none+'</div></div>'
+    +'<div class="wide"><div class="lbl">会費の合計見込み（出席 '+yes+'人 × '+yen(ev.fee)+'）</div><div class="big">'+yen(yes*ev.fee)+'</div></div>';
+  const noneP=ev.people.filter(function(p){return p.status==='none';});
+  $('noneTitle').textContent='未回答の人（'+noneP.length+'人）';
+  if(!ev.people.length){
+    $('noneList').innerHTML='<p class="empty">まだ参加者が登録されていません。</p>';
+  }else if(!noneP.length){
+    $('noneList').innerHTML='<p class="empty">全員から返事をもらいました。</p>';
+  }else{
+    $('noneList').innerHTML='<div class="chips">'+noneP.map(function(p){return '<span>'+esc(p.name)+'</span>';}).join('')+'</div>'
+      +'<button type="button" class="small" id="btnCopyNone">未回答の人の名前をコピー</button>';
+  }
+}
+
+function renderPeople(ev){
+  const q=$('search1').value.trim();
+  document.querySelectorAll('#filter button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-f')===filter);});
+  if(!ev.people.length){
+    $('people').innerHTML='<li class="empty">まだ参加者が登録されていません。上の「参加者を追加」から入れてください。</li>';
+    return;
+  }
+  const list=ev.people.filter(function(p){return (filter==='all'||p.status===filter)&&match(p.name,q);});
+  if(!list.length){
+    $('people').innerHTML='<li class="empty">あてはまる人がいません。</li>';
+    return;
+  }
+  $('people').innerHTML=list.map(function(p){
+    const id=esc(p.id);
+    return '<li class="person"><div class="pname">'+esc(p.name)+'</div>'
+      +'<div class="seg">'
+      +['yes','no','none'].map(function(s){
+          return '<button type="button" data-st="'+s+'" data-id="'+id+'"'+(p.status===s?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+ST_LABEL[s]+'</button>';
+        }).join('')
+      +'</div>'
+      +'<div class="row"><input type="text" class="grow" data-memo="'+id+'" value="'+esc(p.memo)+'" placeholder="メモ（例：遅れて来る）" aria-label="'+esc(p.name)+'さんのメモ" autocomplete="off">'
+      +'<button type="button" class="small danger" data-del="'+id+'">消す</button></div></li>';
+  }).join('');
+}
+
+/* ---------- 画面：当日の受付 ---------- */
+function renderGateSummary(ev){
+  const yesP=ev.people.filter(function(p){return p.status==='yes';});
+  const inN=yesP.filter(function(p){return p.checkedIn;}).length;
+  const paidN=yesP.filter(function(p){return p.paid;}).length;
+  const notIn=yesP.filter(function(p){return !p.checkedIn;});
+  $('gateSummary').innerHTML='<div><div class="lbl">まだ来ていない</div><div class="big">'+notIn.length+'</div></div>'
+    +'<div><div class="lbl">受付済み</div><div class="big">'+inN+'<span style="font-size:18px">／'+yesP.length+'</span></div></div>'
+    +'<div class="wide"><div class="lbl">受け取った会費（'+paidN+'人分）／見込み '+yen(yesP.length*ev.fee)+'</div><div class="big">'+yen(paidN*ev.fee)+'</div></div>';
+  $('notInTitle').textContent='まだ来ていない人（'+notIn.length+'人）';
+  if(!yesP.length){
+    $('notInList').innerHTML='<p class="empty">「出席」の人がまだいません。「出欠をまとめる」で出欠を入れてください。</p>';
+  }else if(!notIn.length){
+    $('notInList').innerHTML='<p class="empty">出席の人は全員そろいました。</p>';
+  }else{
+    $('notInList').innerHTML='<div class="chips">'+notIn.map(function(p){return '<span>'+esc(p.name)+'</span>';}).join('')+'</div>';
+  }
+}
+
+function renderGate(ev){
+  const q=$('search2').value.trim();
+  const showNone=$('showNone').checked;
+  const list=ev.people.filter(function(p){return (p.status==='yes'||(showNone&&p.status==='none'))&&match(p.name,q);});
+  if(!list.length){
+    $('gate').innerHTML='<li class="empty">あてはまる人がいません。</li>';
+    return;
+  }
+  $('gate').innerHTML=list.map(function(p){
+    const id=esc(p.id);
+    const sub=(p.status==='none'?'未回答':'')+(p.status==='none'&&p.memo?'・':'')+(p.memo?esc(p.memo):'');
+    return '<li class="gate'+(p.checkedIn?' in':'')+'"><div class="gname">'+esc(p.name)+(sub?'<small>'+sub+'</small>':'')+'</div>'
+      +'<div class="gbtn">'
+      +'<button type="button" data-in="'+id+'"'+(p.checkedIn?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+(p.checkedIn?'✓ 受付済み':'受付する')+'</button>'
+      +'<button type="button" data-paid="'+id+'"'+(p.paid?' class="on" aria-pressed="true"':' aria-pressed="false"')+'>'+(p.paid?'✓ 会費を受け取った':'会費を受け取る')+'</button>'
+      +'</div></li>';
+  }).join('');
+}
+
+function renderBody(){
+  const ev=cur();
+  $('listBody').hidden=!ev;
+  $('gateBody').hidden=!ev;
+  if(!ev)return;
+  renderSummary(ev);renderPeople(ev);renderGateSummary(ev);renderGate(ev);
+}
+
+function renderAll(){renderEvent();renderBody();}
+
+function showTab(name){
+  tab=name;
+  $('tab-list').hidden=(name!=='list');
+  $('tab-gate').hidden=(name!=='gate');
+  document.querySelectorAll('.tabs button').forEach(function(b){b.classList.toggle('on',b.getAttribute('data-tab')===name);});
+  renderBody();
+}
+
+function afterReplace(){
+  formMode=null;filter='all';
+  $('search1').value='';$('search2').value='';$('pName').value='';$('bulk').value='';$('showNone').checked=false;
+  renderAll();
+}
+
+/* ---------- 操作：イベント ---------- */
+function saveEvent(){
+  const name=$('evName').value.trim();
+  if(!name){alert('イベントの名前を入れてください。');$('evName').focus();return;}
+  const feeText=$('evFee').value.trim();
+  let fee=0;
+  if(feeText){
+    fee=parseYen(feeText);
+    if(isNaN(fee)){alert('会費は数字で入れてください。（例：5000）');$('evFee').focus();return;}
+  }
+  const data={name:name,datetime:$('evDate').value||'',place:$('evPlace').value.trim(),fee:fee};
+  const ev=cur();
+  if(formMode==='edit'&&ev){
+    ev.name=data.name;ev.datetime=data.datetime;ev.place=data.place;ev.fee=data.fee;
+    toast('イベントの内容を直しました');
+  }else{
+    const ne={id:uid(),name:data.name,datetime:data.datetime,place:data.place,fee:data.fee,people:[]};
+    state.events.push(ne);state.current=ne.id;
+    toast('イベントを登録しました');
+  }
+  formMode=null;
+  saveState();renderAll();
+}
+
+$('evSel').addEventListener('change',function(){
+  state.current=this.value;formMode=null;
+  saveState();renderAll();
+});
+$('btnEditEv').addEventListener('click',function(){const ev=cur();if(!ev)return;formMode='edit';fillForm(ev);renderEvent();});
+$('btnNewEv').addEventListener('click',function(){formMode='new';fillForm(null);renderEvent();$('evName').focus();});
+$('btnCancelEv').addEventListener('click',function(){formMode=null;renderEvent();});
+$('btnSaveEv').addEventListener('click',saveEvent);
+$('btnDelEv').addEventListener('click',function(){
+  const ev=cur();if(!ev)return;
+  if(!confirm('イベント「'+ev.name+'」を、参加者 '+ev.people.length+'人の出欠ごと消します。元に戻せません。よろしいですか？'))return;
+  state.events=state.events.filter(function(e){return e.id!==ev.id;});
+  state.current=state.events.length?state.events[0].id:null;
+  formMode=null;
+  saveState();renderAll();
+  toast('イベントを消しました');
+});
+
+/* ---------- 操作：参加者 ---------- */
+function addNames(names){
+  const ev=cur();if(!ev)return {added:0,dup:0};
+  let added=0,dup=0;
+  names.forEach(function(n){
+    n=n.replace(/[\s　]+/g,' ').trim();
+    if(!n)return;
+    if(ev.people.some(function(p){return p.name===n;})){dup++;return;}
+    ev.people.push({id:uid(),name:n,status:'none',memo:'',checkedIn:false,paid:false});
+    added++;
+  });
+  if(added){saveState();renderBody();}
+  return {added:added,dup:dup};
+}
+
+function addOne(){
+  const inp=$('pName');
+  if(!inp.value.trim()){inp.focus();return;}
+  const r=addNames([inp.value]);
+  if(r.dup){alert('同じ名前の人がもう登録されています。同じ名前の人がいるときは「（営業部）」などを付けて区別してください。');return;}
+  inp.value='';inp.focus();
+  toast('追加しました');
+}
+
+$('btnAddP').addEventListener('click',addOne);
+$('pName').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addOne();}});
+$('btnBulk').addEventListener('click',function(){
+  const names=$('bulk').value.split(/[\r\n,，、\t]+/);
+  if(!names.some(function(n){return n.trim();})){alert('名前を貼り付けてください。（1行に1人）');return;}
+  const r=addNames(names);
+  if(r.added)$('bulk').value='';
+  if(r.dup)alert(r.added+'人を追加しました。\n'+r.dup+'人は、同じ名前がもう登録されていたので追加していません。');
+  else toast(r.added+'人を追加しました');
+});
+
+$('search1').addEventListener('input',function(){const ev=cur();if(ev)renderPeople(ev);});
+$('search2').addEventListener('input',function(){const ev=cur();if(ev)renderGate(ev);});
+$('showNone').addEventListener('change',function(){const ev=cur();if(ev)renderGate(ev);});
+$('filter').addEventListener('click',function(e){
+  const b=e.target.closest('button[data-f]');
+  if(!b)return;
+  filter=b.getAttribute('data-f');
+  const ev=cur();if(ev)renderPeople(ev);
+});
+
+$('people').addEventListener('click',function(e){
+  const ev=cur();if(!ev)return;
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.hasAttribute('data-st')){
+    const p=person(ev,b.getAttribute('data-id'));
+    if(!p)return;
+    p.status=b.getAttribute('data-st');
+    saveState();renderBody();
+  }else if(b.hasAttribute('data-del')){
+    const p=person(ev,b.getAttribute('data-del'));
+    if(!p)return;
+    if(!confirm(p.name+'さんを一覧から消します。よろしいですか？'))return;
+    ev.people=ev.people.filter(function(x){return x.id!==p.id;});
+    saveState();renderBody();
+  }
+});
+/* メモは、入力し終わったとき（ほかの場所を押したとき）に保存 */
+$('people').addEventListener('change',function(e){
+  const ev=cur();if(!ev)return;
+  const inp=e.target.closest('input[data-memo]');
+  if(!inp)return;
+  const p=person(ev,inp.getAttribute('data-memo'));
+  if(!p)return;
+  p.memo=inp.value.trim();
+  saveState();
+});
+$('noneList').addEventListener('click',function(e){
+  if(!e.target.closest('#btnCopyNone'))return;
+  const ev=cur();if(!ev)return;
+  copyText(ev.people.filter(function(p){return p.status==='none';}).map(function(p){return p.name;}).join('\n'));
+});
+
+/* ---------- 操作：当日の受付 ---------- */
+$('gate').addEventListener('click',function(e){
+  const ev=cur();if(!ev)return;
+  const b=e.target.closest('button');
+  if(!b)return;
+  let p=null;
+  if(b.hasAttribute('data-in')){
+    p=person(ev,b.getAttribute('data-in'));
+    if(!p)return;
+    p.checkedIn=!p.checkedIn;
+  }else if(b.hasAttribute('data-paid')){
+    p=person(ev,b.getAttribute('data-paid'));
+    if(!p)return;
+    p.paid=!p.paid;
+  }else return;
+  if(p.status==='none'&&(p.checkedIn||p.paid)){
+    p.status='yes';
+    toast(p.name+'さんを「出席」に変えました');
+  }
+  saveState();renderBody();
+});
+
+document.querySelector('.tabs').addEventListener('click',function(e){
+  const b=e.target.closest('button[data-tab]');
+  if(b)showTab(b.getAttribute('data-tab'));
+});
+
+setupDataButtons();
+renderAll();
+</script>
+</body>
+</html>

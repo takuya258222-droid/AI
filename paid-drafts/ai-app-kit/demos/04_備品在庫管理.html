@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>備品・在庫管理</title>
+<style>
+:root{
+  --main:#1f5f7a;
+  --main-soft:#e8f1f5;
+  --warn:#b3402e;
+  --warn-soft:#fbeeeb;
+  --line:#d9dee2;
+  --sub:#5b6770;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  font-size:17px;
+  line-height:1.6;
+  color:#222;
+  background:#fff;
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);padding:16px 0 14px}
+header.top h1{margin:0 0 12px;font-size:24px;color:var(--main)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1 1 150px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;background:#fff}
+.stat-label{display:block;font-size:15px;color:var(--sub)}
+.stat-num{font-size:30px;font-weight:bold;color:var(--main);line-height:1.2}
+.stat.alert .stat-num{color:var(--warn)}
+.stat-unit{font-size:15px;color:var(--sub);margin-left:4px}
+
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0 0}
+nav.tabs button{flex:1 1 auto;border:1px solid var(--line);background:#fff;color:#222;border-radius:8px 8px 0 0;border-bottom:3px solid transparent}
+nav.tabs button.on{border-bottom-color:var(--main);color:var(--main);font-weight:bold;background:var(--main-soft)}
+
+main{padding:18px 0 80px}
+h2{font-size:20px;margin:6px 0 12px}
+p.help{color:var(--sub);font-size:15px;margin:4px 0 12px}
+
+button{
+  font:inherit;min-height:48px;padding:10px 18px;border-radius:8px;
+  border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;
+}
+button.primary{background:var(--main);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #8fb8c9;outline-offset:1px}
+input,select,textarea{
+  font:inherit;width:100%;min-height:48px;padding:10px 12px;
+  border:1px solid #9aa5ad;border-radius:8px;background:#fff;color:#222;
+}
+textarea{min-height:80px}
+label{display:block;font-weight:bold;margin:14px 0 4px}
+.hidden{display:none !important}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar input,.toolbar select{flex:1 1 220px;width:auto}
+
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px;background:#fff}
+.card.low{border-color:var(--warn);border-left-width:6px}
+.card-head{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card-name{font-size:20px;font-weight:bold}
+.card-sub{font-size:15px;color:var(--sub)}
+.card-qty{text-align:right;min-width:120px}
+.qty-num{font-size:30px;font-weight:bold;line-height:1.2}
+.badge{display:inline-block;font-size:14px;padding:2px 10px;border-radius:999px;background:var(--main-soft);color:var(--main);font-weight:bold}
+.badge.warn{background:var(--warn-soft);color:var(--warn)}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn-row button{flex:1 1 120px}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--sub)}
+
+.log{border-bottom:1px solid var(--line);padding:12px 0;display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+.log-main{flex:1 1 260px}
+.log-qty{font-size:20px;font-weight:bold}
+.log-undo{flex:0 0 auto}
+
+.modal{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.45);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto;z-index:10}
+.modal.open{display:flex}
+.modal-box{background:#fff;border-radius:12px;padding:20px;width:100%;max-width:520px;margin:auto}
+.modal-box h2{margin-top:0;color:var(--main)}
+.form-err{color:var(--warn);font-weight:bold;margin-top:12px;min-height:1em}
+.two{display:flex;gap:12px}
+.two > div{flex:1 1 0}
+
+.box{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.box h3{margin:0 0 6px;font-size:18px}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:8px;max-width:90%;display:none;z-index:20}
+
+@media (max-width:560px){
+  body{font-size:16px}
+  .card-qty{text-align:left}
+  .two{flex-direction:column;gap:0}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top">
+    <h1>備品・在庫管理</h1>
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-label">品目の数</span>
+        <span class="stat-num" id="statItems">0</span><span class="stat-unit">品目</span>
+      </div>
+      <div class="stat" id="statOrderBox">
+        <span class="stat-label">発注が必要な品目</span>
+        <span class="stat-num" id="statOrder">0</span><span class="stat-unit">品目</span>
+      </div>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="画面の切り替え">
+    <button type="button" data-tab="items" class="on">品目</button>
+    <button type="button" data-tab="order">発注リスト</button>
+    <button type="button" data-tab="history">履歴</button>
+    <button type="button" data-tab="backup">バックアップ</button>
+  </nav>
+
+  <main>
+    <!-- 品目 -->
+    <section id="tab-items">
+      <div class="toolbar">
+        <button type="button" class="primary" data-action="item-new">＋ 品目を登録する</button>
+        <input type="search" id="searchBox" placeholder="品名や分類でさがす" aria-label="品名や分類でさがす">
+      </div>
+      <div id="itemList"></div>
+    </section>
+
+    <!-- 発注リスト -->
+    <section id="tab-order" class="hidden">
+      <h2>発注リスト</h2>
+      <p class="help">今の数が「発注点」を下回っている品目だけを、足りない数が多い順に並べています。</p>
+      <div id="orderList"></div>
+    </section>
+
+    <!-- 履歴 -->
+    <section id="tab-history" class="hidden">
+      <h2>入庫・出庫の履歴</h2>
+      <div class="toolbar">
+        <select id="historyItem" aria-label="履歴を見る品目"></select>
+      </div>
+      <p class="help">新しい順に並んでいます。まちがえて記録したときは「取り消す」を押すと、数も元に戻ります。</p>
+      <div id="historyList"></div>
+    </section>
+
+    <!-- バックアップ -->
+    <section id="tab-backup" class="hidden">
+      <h2>バックアップとデータの管理</h2>
+      <div class="box">
+        <h3>データをファイルに書き出す</h3>
+        <p class="help">今のデータを1つのファイルにして保存します。ときどき書き出しておくと安心です。</p>
+        <button type="button" class="primary" data-action="export">データをファイルに書き出す</button>
+      </div>
+      <div class="box">
+        <h3>ファイルを読み込んで元に戻す</h3>
+        <p class="help">書き出したファイルを選ぶと、そのときの状態に戻ります。今のデータは置きかわります。</p>
+        <button type="button" data-action="import">ファイルを読み込んで元に戻す</button>
+        <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+      </div>
+      <div class="box">
+        <h3>サンプルデータを入れる</h3>
+        <p class="help">ためしに使ってみるための見本のデータを入れます。</p>
+        <button type="button" data-action="sample">サンプルデータを入れる</button>
+      </div>
+      <div class="box">
+        <h3>データを全部消す</h3>
+        <p class="help">品目も履歴もすべて消します。元には戻せません。</p>
+        <button type="button" class="danger" data-action="clear">データを全部消す</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<!-- 品目の登録・修正 -->
+<div class="modal" id="itemModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="itemModalTitle">
+    <h2 id="itemModalTitle">品目を登録する</h2>
+    <form id="itemForm" novalidate>
+      <label for="fName">品名</label>
+      <input type="text" id="fName" placeholder="例：コピー用紙 A4">
+      <label for="fCategory">分類</label>
+      <input type="text" id="fCategory" list="categoryList" placeholder="例：事務用品">
+      <datalist id="categoryList"></datalist>
+      <label for="fPlace">置き場所</label>
+      <input type="text" id="fPlace" placeholder="例：倉庫の棚2段目">
+      <div class="two">
+        <div>
+          <label for="fQty">今の数</label>
+          <input type="text" inputmode="decimal" id="fQty" placeholder="例：10">
+        </div>
+        <div>
+          <label for="fUnit">単位</label>
+          <input type="text" id="fUnit" placeholder="例：箱、個、本">
+        </div>
+      </div>
+      <label for="fReorder">発注点（これを下回ったら発注する数）</label>
+      <input type="text" inputmode="decimal" id="fReorder" placeholder="例：3">
+      <div class="form-err" id="itemErr" role="alert"></div>
+      <div class="btn-row">
+        <button type="submit" class="primary">保存する</button>
+        <button type="button" data-action="modal-close">やめる</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 入庫・出庫 -->
+<div class="modal" id="moveModal">
+  <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="moveModalTitle">
+    <h2 id="moveModalTitle">入庫</h2>
+    <p class="help" id="moveNow"></p>
+    <form id="moveForm" novalidate>
+      <label for="mQty" id="mQtyLabel">数</label>
+      <input type="text" inputmode="decimal" id="mQty" placeholder="例：2">
+      <label for="mDate">日付</label>
+      <input type="date" id="mDate">
+      <label for="mPerson">担当者</label>
+      <input type="text" id="mPerson" placeholder="例：田中">
+      <label for="mMemo">メモ</label>
+      <input type="text" id="mMemo" placeholder="例：会議用に持ち出し">
+      <div class="form-err" id="moveErr" role="alert"></div>
+      <div class="btn-row">
+        <button type="submit" class="primary">記録する</button>
+        <button type="button" data-action="modal-close">やめる</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'bihin_zaiko_data_v1';
+  var data = { items: [], logs: [], lastPerson: '' };
+  var currentTab = 'items';
+  var editItemId = null;
+  var moveItemId = null;
+  var moveType = 'in';
+
+  function $(id){ return document.getElementById(id); }
+
+  /* ---------- 便利な部品 ---------- */
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function today(){
+    var d = new Date();
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function round2(n){ return Math.round(n * 100) / 100; }
+  function fmt(n){ return Number(n).toLocaleString('ja-JP'); }
+  function showDate(s){
+    if (!s) return '';
+    var p = String(s).split('-');
+    if (p.length !== 3) return s;
+    return Number(p[0]) + '年' + Number(p[1]) + '月' + Number(p[2]) + '日';
+  }
+  /* 全角の数字で入力されても読めるようにする。数字でなければ NaN を返す */
+  function num(v){
+    var s = String(v == null ? '' : v).trim();
+    s = s.replace(/[０-９．]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/[,，]/g, '');
+    if (s === '' || !/^\d+(\.\d+)?$/.test(s)) return NaN;
+    return round2(parseFloat(s));
+  }
+  var toastTimer = null;
+  function toast(text){
+    var t = $('toast');
+    t.textContent = text;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.style.display = 'none'; }, 2600);
+  }
+
+  /* ---------- 保存と読み込み ---------- */
+  function normalize(d){
+    var out = { items: [], logs: [], lastPerson: '' };
+    if (!d || typeof d !== 'object') return out;
+    if (Array.isArray(d.items)) {
+      d.items.forEach(function(it){
+        if (!it || typeof it !== 'object') return;
+        out.items.push({
+          id: String(it.id || uid()),
+          name: String(it.name || ''),
+          category: String(it.category || ''),
+          place: String(it.place || ''),
+          qty: Number(it.qty) || 0,
+          reorder: Number(it.reorder) || 0,
+          unit: String(it.unit || '')
+        });
+      });
+    }
+    if (Array.isArray(d.logs)) {
+      d.logs.forEach(function(l){
+        if (!l || typeof l !== 'object') return;
+        out.logs.push({
+          id: String(l.id || uid()),
+          itemId: String(l.itemId || ''),
+          type: (l.type === 'out' || l.type === 'adjust') ? l.type : 'in',
+          qty: Number(l.qty) || 0,
+          date: String(l.date || ''),
+          person: String(l.person || ''),
+          memo: String(l.memo || ''),
+          at: Number(l.at) || 0
+        });
+      });
+    }
+    out.lastPerson = String(d.lastPerson || '');
+    return out;
+  }
+  function load(){
+    try {
+      var s = localStorage.getItem(KEY);
+      if (s) data = normalize(JSON.parse(s));
+    } catch (e) {
+      data = { items: [], logs: [], lastPerson: '' };
+    }
+  }
+  function save(){
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {
+      alert('ブラウザの中に保存できませんでした。念のため「バックアップ」からデータをファイルに書き出してください。');
+    }
+  }
+
+  function findItem(id){
+    for (var i = 0; i < data.items.length; i++) {
+      if (data.items[i].id === id) return data.items[i];
+    }
+    return null;
+  }
+  function isLow(it){ return it.qty < it.reorder; }
+
+  /* ---------- 画面の表示 ---------- */
+  function renderStats(){
+    var low = data.items.filter(isLow).length;
+    $('statItems').textContent = fmt(data.items.length);
+    $('statOrder').textContent = fmt(low);
+    $('statOrderBox').className = 'stat' + (low > 0 ? ' alert' : '');
+  }
+
+  function itemCard(it, simple){
+    var low = isLow(it);
+    var sub = [];
+    if (it.category) sub.push('分類：' + esc(it.category));
+    if (it.place) sub.push('置き場所：' + esc(it.place));
+    var h = '';
+    h += '<div class="card' + (low ? ' low' : '') + '">';
+    h += '<div class="card-head">';
+    h += '<div><div class="card-name">' + esc(it.name) + '</div>';
+    h += '<div class="card-sub">' + sub.join('　') + '</div>';
+    if (low) {
+      h += '<div><span class="badge warn">発注が必要（あと ' + fmt(round2(it.reorder - it.qty)) + esc(it.unit) + ' 足りません）</span></div>';
+    }
+    h += '</div>';
+    h += '<div class="card-qty"><div class="card-sub">今の数</div>';
+    h += '<span class="qty-num">' + fmt(it.qty) + '</span> ' + esc(it.unit);
+    h += '<div class="card-sub">発注点：' + fmt(it.reorder) + esc(it.unit) + '</div></div>';
+    h += '</div>';
+    h += '<div class="btn-row">';
+    h += '<button type="button" class="primary" data-action="move-in" data-id="' + esc(it.id) + '">入庫（入れた）</button>';
+    h += '<button type="button" class="primary" data-action="move-out" data-id="' + esc(it.id) + '">出庫（出した）</button>';
+    h += '<button type="button" data-action="item-history" data-id="' + esc(it.id) + '">履歴を見る</button>';
+    if (!simple) {
+      h += '<button type="button" data-action="item-edit" data-id="' + esc(it.id) + '">内容を直す</button>';
+      h += '<button type="button" class="danger" data-action="item-delete" data-id="' + esc(it.id) + '">この品目を消す</button>';
+    }
+    h += '</div></div>';
+    return h;
+  }
+
+  function renderItems(){
+    var kw = $('searchBox').value.trim().toLowerCase();
+    var list = data.items.filter(function(it){
+      if (!kw) return true;
+      return (it.name + ' ' + it.category + ' ' + it.place).toLowerCase().indexOf(kw) >= 0;
+    });
+    list.sort(function(a, b){
+      return (a.category || '').localeCompare(b.category || '', 'ja') || a.name.localeCompare(b.name, 'ja');
+    });
+    var h = '';
+    if (data.items.length === 0) {
+      h = '<div class="empty">まだ品目がありません。<br>「＋ 品目を登録する」を押して、最初の品目を登録してください。<br>ためしに使うときは「バックアップ」の中の「サンプルデータを入れる」が便利です。</div>';
+    } else if (list.length === 0) {
+      h = '<div class="empty">「' + esc($('searchBox').value.trim()) + '」に合う品目は見つかりませんでした。</div>';
+    } else {
+      h = list.map(function(it){ return itemCard(it, false); }).join('');
+    }
+    $('itemList').innerHTML = h;
+  }
+
+  function renderOrder(){
+    var list = data.items.filter(isLow);
+    list.sort(function(a, b){
+      return (b.reorder - b.qty) - (a.reorder - a.qty) || a.name.localeCompare(b.name, 'ja');
+    });
+    var h = '';
+    if (list.length === 0) {
+      h = '<div class="empty">いま発注が必要な品目はありません。</div>';
+    } else {
+      h = list.map(function(it){ return itemCard(it, true); }).join('');
+    }
+    $('orderList').innerHTML = h;
+  }
+
+  function renderHistorySelect(){
+    var sel = $('historyItem');
+    var keep = sel.value;
+    var items = data.items.slice().sort(function(a, b){ return a.name.localeCompare(b.name, 'ja'); });
+    var h = '<option value="">すべての品目</option>';
+    items.forEach(function(it){
+      h += '<option value="' + esc(it.id) + '">' + esc(it.name) + '</option>';
+    });
+    sel.innerHTML = h;
+    if (keep && findItem(keep)) sel.value = keep; else sel.value = '';
+  }
+
+  function renderHistory(){
+    var itemId = $('historyItem').value;
+    var logs = data.logs.filter(function(l){ return !itemId || l.itemId === itemId; });
+    logs.sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return b.at - a.at;
+    });
+    var h = '';
+    if (logs.length === 0) {
+      h = '<div class="empty">まだ履歴がありません。</div>';
+    } else {
+      logs.forEach(function(l){
+        var it = findItem(l.itemId);
+        var name = it ? it.name : '（消した品目）';
+        var unit = it ? it.unit : '';
+        var label, sign;
+        if (l.type === 'in') { label = '入庫'; sign = '＋' + fmt(l.qty); }
+        else if (l.type === 'out') { label = '出庫'; sign = '－' + fmt(l.qty); }
+        else { label = '数の修正'; sign = (l.qty >= 0 ? '＋' : '－') + fmt(Math.abs(l.qty)); }
+        h += '<div class="log"><div class="log-main">';
+        h += '<div>' + esc(showDate(l.date)) + '　<span class="badge' + (l.type === 'out' ? ' warn' : '') + '">' + label + '</span></div>';
+        h += '<div><strong>' + esc(name) + '</strong>　<span class="log-qty">' + sign + '</span> ' + esc(unit) + '</div>';
+        var sub = [];
+        if (l.person) sub.push('担当者：' + esc(l.person));
+        if (l.memo) sub.push('メモ：' + esc(l.memo));
+        if (sub.length) h += '<div class="card-sub">' + sub.join('　') + '</div>';
+        h += '</div>';
+        if (it) {
+          h += '<div class="log-undo"><button type="button" class="danger" data-action="log-undo" data-id="' + esc(l.id) + '">取り消す</button></div>';
+        }
+        h += '</div>';
+      });
+    }
+    $('historyList').innerHTML = h;
+  }
+
+  function renderAll(){
+    renderStats();
+    renderItems();
+    renderOrder();
+    renderHistorySelect();
+    renderHistory();
+  }
+
+  function showTab(name){
+    currentTab = name;
+    ['items', 'order', 'history', 'backup'].forEach(function(t){
+      $('tab-' + t).classList.toggle('hidden', t !== name);
+    });
+    var btns = document.querySelectorAll('nav.tabs button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('on', btns[i].getAttribute('data-tab') === name);
+    }
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- 品目の登録・修正 ---------- */
+  function openItemForm(id){
+    editItemId = id || null;
+    var it = id ? findItem(id) : null;
+    $('itemModalTitle').textContent = it ? '品目の内容を直す' : '品目を登録する';
+    $('fName').value = it ? it.name : '';
+    $('fCategory').value = it ? it.category : '';
+    $('fPlace').value = it ? it.place : '';
+    $('fQty').value = it ? it.qty : '';
+    $('fUnit').value = it ? it.unit : '個';
+    $('fReorder').value = it ? it.reorder : '';
+    $('itemErr').textContent = '';
+    var cats = {};
+    data.items.forEach(function(x){ if (x.category) cats[x.category] = true; });
+    $('categoryList').innerHTML = Object.keys(cats).map(function(c){
+      return '<option value="' + esc(c) + '"></option>';
+    }).join('');
+    $('itemModal').classList.add('open');
+    $('fName').focus();
+  }
+
+  function submitItem(e){
+    e.preventDefault();
+    var name = $('fName').value.trim();
+    var qty = num($('fQty').value);
+    var reorder = num($('fReorder').value);
+    var err = '';
+    if (!name) err = '品名を入れてください。';
+    else if (isNaN(qty)) err = '「今の数」は0以上の数字で入れてください。';
+    else if (isNaN(reorder)) err = '「発注点」は0以上の数字で入れてください。';
+    if (err) { $('itemErr').textContent = err; return; }
+
+    var it = editItemId ? findItem(editItemId) : null;
+    if (it) {
+      var diff = round2(qty - it.qty);
+      it.name = name;
+      it.category = $('fCategory').value.trim();
+      it.place = $('fPlace').value.trim();
+      it.unit = $('fUnit').value.trim();
+      it.reorder = reorder;
+      if (diff !== 0) {
+        it.qty = qty;
+        data.logs.push({
+          id: uid(), itemId: it.id, type: 'adjust', qty: diff,
+          date: today(), person: '', memo: '品目の画面で数を直した', at: Date.now()
+        });
+      }
+      toast('品目の内容を直しました');
+    } else {
+      data.items.push({
+        id: uid(),
+        name: name,
+        category: $('fCategory').value.trim(),
+        place: $('fPlace').value.trim(),
+        qty: qty,
+        reorder: reorder,
+        unit: $('fUnit').value.trim()
+      });
+      toast('品目を登録しました');
+    }
+    save();
+    closeModals();
+    renderAll();
+  }
+
+  function deleteItem(id){
+    var it = findItem(id);
+    if (!it) return;
+    if (!confirm('「' + it.name + '」を消します。この品目の履歴もいっしょに消えます。\n本当に消してよいですか？')) return;
+    data.items = data.items.filter(function(x){ return x.id !== id; });
+    data.logs = data.logs.filter(function(l){ return l.itemId !== id; });
+    save();
+    renderAll();
+    toast('品目を消しました');
+  }
+
+  /* ---------- 入庫・出庫 ---------- */
+  function openMove(id, type){
+    var it = findItem(id);
+    if (!it) return;
+    moveItemId = id;
+    moveType = type;
+    $('moveModalTitle').textContent = (type === 'in' ? '入庫（入れた）：' : '出庫（出した）：') + it.name;
+    $('moveNow').textContent = '今の数：' + fmt(it.qty) + it.unit;
+    $('mQtyLabel').textContent = type === 'in' ? '入れた数' : '出した数';
+    $('mQty').value = '';
+    $('mDate').value = today();
+    $('mPerson').value = data.lastPerson || '';
+    $('mMemo').value = '';
+    $('moveErr').textContent = '';
+    $('moveModal').classList.add('open');
+    $('mQty').focus();
+  }
+
+  function submitMove(e){
+    e.preventDefault();
+    var it = findItem(moveItemId);
+    if (!it) { closeModals(); return; }
+    var q = num($('mQty').value);
+    var date = $('mDate').value;
+    var err = '';
+    if (isNaN(q) || q <= 0) err = '数は1以上の数字で入れてください。';
+    else if (!date) err = '日付を入れてください。';
+    else if (moveType === 'out' && q > it.qty) err = '今の数（' + fmt(it.qty) + it.unit + '）より多く出すことはできません。';
+    if (err) { $('moveErr').textContent = err; return; }
+
+    it.qty = round2(it.qty + (moveType === 'in' ? q : -q));
+    var person = $('mPerson').value.trim();
+    data.logs.push({
+      id: uid(), itemId: it.id, type: moveType, qty: q,
+      date: date, person: person, memo: $('mMemo').value.trim(), at: Date.now()
+    });
+    data.lastPerson = person;
+    save();
+    closeModals();
+    renderAll();
+    var text = (moveType === 'in' ? '入庫' : '出庫') + 'を記録しました（今の数：' + fmt(it.qty) + it.unit + '）';
+    if (isLow(it)) text += '　※発注が必要です';
+    toast(text);
+  }
+
+  function undoLog(id){
+    var log = null;
+    for (var i = 0; i < data.logs.length; i++) {
+      if (data.logs[i].id === id) { log = data.logs[i]; break; }
+    }
+    if (!log) return;
+    var it = findItem(log.itemId);
+    if (!it) return;
+    var back;
+    if (log.type === 'in') back = -log.qty;
+    else if (log.type === 'out') back = log.qty;
+    else back = -log.qty;
+    var after = round2(it.qty + back);
+    if (after < 0) {
+      alert('この記録を取り消すと、数が0より少なくなってしまうため取り消せません。');
+      return;
+    }
+    if (!confirm('この記録を取り消します。「' + it.name + '」の数は ' + fmt(it.qty) + ' から ' + fmt(after) + ' に戻ります。\nよろしいですか？')) return;
+    it.qty = after;
+    data.logs = data.logs.filter(function(l){ return l.id !== id; });
+    save();
+    renderAll();
+    toast('記録を取り消しました');
+  }
+
+  function closeModals(){
+    $('itemModal').classList.remove('open');
+    $('moveModal').classList.remove('open');
+  }
+
+  /* ---------- バックアップ ---------- */
+  function exportData(){
+    var text = JSON.stringify({ app: '備品在庫管理', exportedAt: new Date().toISOString(), items: data.items, logs: data.logs, lastPerson: data.lastPerson }, null, 2);
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '備品在庫バックアップ_' + today() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast('データをファイルに書き出しました');
+  }
+
+  function importData(file){
+    var fr = new FileReader();
+    fr.onload = function(){
+      var d;
+      try {
+        d = JSON.parse(fr.result);
+      } catch (e) {
+        d = null;
+      }
+      if (!d || !Array.isArray(d.items) || !Array.isArray(d.logs)) {
+        alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+        return;
+      }
+      if (!confirm('ファイルの内容（品目 ' + d.items.length + ' 件）に置きかえます。今のデータは消えます。\nよろしいですか？')) return;
+      data = normalize(d);
+      save();
+      renderAll();
+      showTab('items');
+      toast('ファイルを読み込みました');
+    };
+    fr.onerror = function(){
+      alert('ファイルを読めませんでした。もう一度ためしてください。');
+    };
+    fr.readAsText(file);
+  }
+
+  function addDays(n){
+    var d = new Date();
+    d.setDate(d.getDate() + n);
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+
+  function loadSample(){
+    if (data.items.length > 0 || data.logs.length > 0) {
+      if (!confirm('今のデータを消して、サンプルデータに置きかえます。\nよろしいですか？')) return;
+    }
+    var now = Date.now();
+    var items = [
+      { id: 's1', name: 'コピー用紙 A4', category: '事務用品', place: '倉庫 棚1段目', qty: 2, reorder: 5, unit: '箱' },
+      { id: 's2', name: 'ボールペン（黒）', category: '事務用品', place: '受付の引き出し', qty: 24, reorder: 10, unit: '本' },
+      { id: 's3', name: 'プリンターのトナー（黒）', category: '事務用品', place: '倉庫 棚2段目', qty: 1, reorder: 2, unit: '本' },
+      { id: 's4', name: 'トイレットペーパー', category: '消耗品', place: '給湯室の上の棚', qty: 18, reorder: 12, unit: 'ロール' },
+      { id: 's5', name: 'ハンドソープ（詰め替え）', category: '消耗品', place: '給湯室の下の棚', qty: 0, reorder: 2, unit: '袋' },
+      { id: 's6', name: 'ゴミ袋 45L', category: '消耗品', place: '給湯室の下の棚', qty: 6, reorder: 3, unit: 'パック' },
+      { id: 's7', name: '紙袋（中）', category: '商品まわり', place: 'レジの下', qty: 40, reorder: 50, unit: '枚' },
+      { id: 's8', name: 'レジロール紙', category: '商品まわり', place: 'レジの下', qty: 8, reorder: 4, unit: '巻' }
+    ];
+    var logs = [
+      { id: 'l1', itemId: 's1', type: 'in', qty: 5, date: addDays(-20), person: '田中', memo: '定期の発注分', at: now - 9000 },
+      { id: 'l2', itemId: 's1', type: 'out', qty: 2, date: addDays(-12), person: '佐藤', memo: '2階のコピー機に補充', at: now - 8000 },
+      { id: 'l3', itemId: 's1', type: 'out', qty: 1, date: addDays(-3), person: '鈴木', memo: '会議の資料用', at: now - 7000 },
+      { id: 'l4', itemId: 's3', type: 'out', qty: 1, date: addDays(-6), person: '田中', memo: 'プリンターの交換', at: now - 6000 },
+      { id: 'l5', itemId: 's5', type: 'out', qty: 1, date: addDays(-2), person: '佐藤', memo: '洗面所に補充', at: now - 5000 },
+      { id: 'l6', itemId: 's7', type: 'out', qty: 60, date: addDays(-1), person: '鈴木', memo: '週末のセールで使用', at: now - 4000 },
+      { id: 'l7', itemId: 's4', type: 'in', qty: 12, date: addDays(-8), person: '田中', memo: 'まとめ買い', at: now - 3000 },
+      { id: 'l8', itemId: 's8', type: 'in', qty: 5, date: addDays(-15), person: '佐藤', memo: '', at: now - 2000 }
+    ];
+    data = { items: items, logs: logs, lastPerson: '田中' };
+    save();
+    renderAll();
+    showTab('items');
+    toast('サンプルデータを入れました');
+  }
+
+  function clearAll(){
+    if (!confirm('品目も履歴も、すべてのデータを消します。元には戻せません。\n本当に消してよいですか？')) return;
+    data = { items: [], logs: [], lastPerson: '' };
+    save();
+    renderAll();
+    showTab('items');
+    toast('データを全部消しました');
+  }
+
+  /* ---------- ボタンなどの動き ---------- */
+  document.addEventListener('click', function(e){
+    var tabBtn = e.target.closest('nav.tabs button');
+    if (tabBtn) { showTab(tabBtn.getAttribute('data-tab')); return; }
+
+    var b = e.target.closest('[data-action]');
+    if (!b) return;
+    var act = b.getAttribute('data-action');
+    var id = b.getAttribute('data-id');
+    if (act === 'item-new') openItemForm(null);
+    else if (act === 'item-edit') openItemForm(id);
+    else if (act === 'item-delete') deleteItem(id);
+    else if (act === 'move-in') openMove(id, 'in');
+    else if (act === 'move-out') openMove(id, 'out');
+    else if (act === 'item-history') {
+      renderHistorySelect();
+      $('historyItem').value = id;
+      renderHistory();
+      showTab('history');
+    }
+    else if (act === 'log-undo') undoLog(id);
+    else if (act === 'modal-close') closeModals();
+    else if (act === 'export') exportData();
+    else if (act === 'import') $('importFile').click();
+    else if (act === 'sample') loadSample();
+    else if (act === 'clear') clearAll();
+  });
+
+  $('itemForm').addEventListener('submit', submitItem);
+  $('moveForm').addEventListener('submit', submitMove);
+  $('searchBox').addEventListener('input', renderItems);
+  $('historyItem').addEventListener('change', renderHistory);
+  $('importFile').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if (f) importData(f);
+    this.value = '';
+  });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') closeModals();
+  });
+
+  /* ---------- はじまり ---------- */
+  load();
+  renderAll();
+})();
+</script>
+</body>
+</html>

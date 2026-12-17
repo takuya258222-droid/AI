@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>案件ボード</title>
+<style>
+  :root {
+    --main: #3b5b7a;
+    --main-dark: #2a4460;
+    --main-pale: #eaf0f5;
+    --red: #c0392b;
+    --red-pale: #fdecea;
+    --yellow: #c79a00;
+    --yellow-pale: #fff7d6;
+    --text: #2b2f33;
+    --sub: #677078;
+    --line: #dde2e6;
+    --bg: #f6f7f8;
+  }
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Meiryo", sans-serif;
+    font-size: 17px;
+    line-height: 1.55;
+  }
+  header { background: #fff; border-bottom: 1px solid var(--line); padding: 12px 16px; text-align: center; }
+  header h1 { margin: 0; font-size: 22px; color: var(--main-dark); letter-spacing: 0.1em; }
+  main { max-width: 1280px; margin: 0 auto; padding: 12px; }
+  button {
+    font: inherit; min-height: 48px; padding: 8px 16px; border-radius: 10px;
+    border: 1px solid var(--main); background: #fff; color: var(--main-dark); cursor: pointer;
+  }
+  button:active { background: var(--main-pale); }
+  button.primary { background: var(--main); color: #fff; font-weight: bold; }
+  button.primary:active { background: var(--main-dark); }
+  button.danger { border-color: var(--red); color: var(--red); }
+  button:disabled { opacity: 0.35; cursor: default; }
+  input, select, textarea {
+    font: inherit; font-size: 17px; width: 100%; min-height: 48px; padding: 8px 10px;
+    border: 1px solid #b7bfc6; border-radius: 10px; background: #fff; color: var(--text);
+  }
+  textarea { min-height: 84px; resize: vertical; }
+  input:focus, select:focus, textarea:focus, button:focus-visible { outline: 3px solid #a9c0d6; outline-offset: 1px; }
+  label { display: block; font-size: 15px; color: var(--sub); margin-bottom: 4px; }
+  .field { margin-bottom: 12px; }
+  .hidden { display: none !important; }
+
+  /* 上の数字 */
+  .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 12px; }
+  @media (min-width: 700px) { .stats { grid-template-columns: repeat(5, 1fr); } }
+  .stat { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 8px 12px; }
+  .stat .cap { font-size: 14px; color: var(--sub); }
+  .stat .num { font-size: 26px; font-weight: bold; line-height: 1.25; color: var(--main-dark); }
+  .stat .num small { font-size: 14px; font-weight: normal; color: var(--sub); }
+  .stat.late { grid-column: 1 / -1; }
+  @media (min-width: 700px) { .stat.late { grid-column: auto; } }
+  .stat.late.has { background: var(--red-pale); border-color: var(--red); }
+  .stat.late.has .num, .stat.late.has .cap { color: var(--red); }
+
+  /* 操作の行 */
+  .toolbar { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 8px; align-items: end; }
+  @media (min-width: 700px) { .toolbar { grid-template-columns: auto 280px 1fr; } }
+  .legend { font-size: 14px; color: var(--sub); margin: 0 0 12px; }
+  .stats-note { font-size: 15px; color: var(--sub); margin: -4px 0 12px; }
+  .stats-note.narrowed { color: var(--main-dark); font-weight: bold; }
+  .legend .chip { display: inline-block; width: 14px; height: 14px; border-radius: 3px; vertical-align: -2px; margin: 0 4px 0 10px; border: 1px solid; }
+  .legend .chip.r { background: var(--red-pale); border-color: var(--red); }
+  .legend .chip.y { background: var(--yellow-pale); border-color: var(--yellow); }
+
+  /* ボード */
+  .board { display: grid; grid-template-columns: 1fr; gap: 12px; align-items: start; }
+  @media (min-width: 900px) { .board { grid-template-columns: repeat(4, 1fr); } }
+  .col { background: #eceff2; border: 2px solid transparent; border-radius: 12px; padding: 10px; min-height: 120px; }
+  .col.over { border-color: var(--main); background: var(--main-pale); }
+  .col-head { display: flex; justify-content: space-between; align-items: center; margin: 0 4px 10px; }
+  .col-head h2 { margin: 0; font-size: 18px; color: var(--main-dark); }
+  .col-head .cnt { background: #fff; border-radius: 999px; padding: 2px 12px; font-size: 15px; color: var(--sub); }
+  .col .none { color: var(--sub); font-size: 15px; text-align: center; padding: 14px 0; margin: 0; }
+
+  /* カード */
+  .card {
+    background: #fff; border: 1px solid var(--line); border-left: 6px solid #c5ccd2;
+    border-radius: 10px; padding: 10px 10px 10px 12px; margin-bottom: 10px;
+  }
+  .card.dragging { opacity: 0.4; }
+  .card.late { background: var(--red-pale); border-color: var(--red); }
+  .card.soon { background: var(--yellow-pale); border-color: var(--yellow); }
+  .card-top { display: flex; gap: 8px; align-items: flex-start; }
+  .grip {
+    flex-shrink: 0; width: 40px; height: 44px; display: flex; align-items: center; justify-content: center;
+    color: var(--sub); font-size: 20px; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none;
+    border: 1px dashed #b7bfc6; border-radius: 8px; background: rgba(255,255,255,0.6);
+  }
+  .card-title { flex: 1; font-size: 18px; font-weight: bold; word-break: break-all; }
+  .pri { flex-shrink: 0; font-size: 13px; line-height: 1; padding: 6px 8px; border-radius: 999px; border: 1px solid var(--main); color: var(--main-dark); background: #fff; white-space: nowrap; }
+  .pri.high { background: var(--main); color: #fff; }
+  .pri.low { border-color: #b7bfc6; color: var(--sub); }
+  .card-meta { font-size: 15px; margin-top: 6px; }
+  .card-meta .pri { display: inline-block; margin-right: 8px; vertical-align: 1px; }
+  .card-meta .who { font-weight: bold; }
+  .card-meta .due { color: var(--sub); }
+  .card.late .card-meta .due { color: var(--red); font-weight: bold; }
+  .card.soon .card-meta .due { color: #7a5d00; font-weight: bold; }
+  .card-memo { font-size: 15px; color: var(--sub); margin-top: 4px; white-space: pre-wrap; word-break: break-all; }
+  .card-btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .card-btns button { flex: 1 1 auto; min-height: 44px; padding: 4px 6px; font-size: 14px; white-space: nowrap; background: rgba(255,255,255,0.8); }
+  .ghost { position: fixed; z-index: 1000; pointer-events: none; opacity: 0.85; box-shadow: 0 6px 18px rgba(0,0,0,0.25); margin: 0; }
+
+  /* データ管理 */
+  .data { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px; margin-top: 16px; }
+  .data h2 { margin: 0 0 12px; font-size: 18px; color: var(--main-dark); }
+  .databtns { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 700px) { .databtns { grid-template-columns: repeat(4, 1fr); } }
+  .note { font-size: 14px; color: var(--sub); margin: 10px 0 0; }
+
+  /* 入力の窓 */
+  .overlay {
+    position: fixed; inset: 0; background: rgba(30, 40, 50, 0.45); z-index: 500;
+    display: flex; align-items: flex-start; justify-content: center; padding: 12px; overflow-y: auto;
+  }
+  .dialog { background: #fff; border-radius: 14px; padding: 18px; width: 100%; max-width: 520px; margin: auto 0; }
+  .dialog h2 { margin: 0 0 12px; font-size: 20px; color: var(--main-dark); }
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .dlg-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+  .dlg-btns .grow { flex: 1; }
+  @media (max-width: 560px) {
+    .dlg-btns { flex-direction: column; }
+    .dlg-btns button { width: 100%; }
+    .dlg-btns .grow { flex: none; }
+  }
+</style>
+</head>
+<body>
+<header><h1>案件ボード</h1></header>
+
+<main>
+  <div class="stats" id="stats"></div>
+  <p class="stats-note" id="statsNote"></p>
+
+  <div class="toolbar">
+    <button type="button" class="primary" id="addBtn">＋ カードを追加する</button>
+    <div>
+      <label for="filter">担当者でしぼる</label>
+      <select id="filter"><option value="">全員</option></select>
+    </div>
+  </div>
+  <p class="legend">色の意味：<span class="chip r"></span>期限を過ぎている<span class="chip y"></span>期限まで3日以内　（「完了」の列のカードには色を付けません）</p>
+
+  <div class="board" id="board"></div>
+
+  <div class="data">
+    <h2>データの管理</h2>
+    <div class="databtns">
+      <button type="button" id="exportBtn">データをファイルに書き出す</button>
+      <button type="button" id="importBtn">ファイルを読み込んで元に戻す</button>
+      <button type="button" id="sampleBtn">サンプルデータを入れる</button>
+      <button type="button" id="clearBtn" class="danger">データを全部消す</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    <p class="note">入力したデータは、このブラウザの中だけに保存されます。チームで同じ内容を見たいときは、「書き出す」で作ったファイルを相手に渡し、相手の画面で「読み込む」をしてください。</p>
+  </div>
+</main>
+
+<!-- カードの追加・編集 -->
+<div class="overlay hidden" id="overlay">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+    <h2 id="dlgTitle">カードを追加する</h2>
+    <form id="cardForm" autocomplete="off">
+      <div class="field">
+        <label for="fTitle">件名（必ず入れてください）</label>
+        <input type="text" id="fTitle" maxlength="80" required placeholder="例：A社へ見積もりを送る">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="fAssignee">担当者</label>
+          <input type="text" id="fAssignee" maxlength="30" list="assigneeList" placeholder="例：佐藤">
+          <datalist id="assigneeList"></datalist>
+        </div>
+        <div class="field">
+          <label for="fDue">期限</label>
+          <input type="date" id="fDue">
+        </div>
+        <div class="field">
+          <label for="fPriority">優先度</label>
+          <select id="fPriority"><option value="高">高</option><option value="中" selected>中</option><option value="低">低</option></select>
+        </div>
+        <div class="field">
+          <label for="fCol">列</label>
+          <select id="fCol"></select>
+        </div>
+      </div>
+      <div class="field">
+        <label for="fMemo">メモ</label>
+        <textarea id="fMemo" placeholder="例：先方の担当は山田さん"></textarea>
+      </div>
+      <div class="dlg-btns">
+        <button type="submit" class="primary grow">保存する</button>
+        <button type="button" id="dlgCancel">やめる</button>
+        <button type="button" id="dlgDelete" class="danger hidden">このカードを消す</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var KEY = 'kanban_data_v1';
+  var COLS = ['未着手', '進行中', '確認待ち', '完了'];
+  var DONE = COLS.length - 1;
+  var PRIS = ['高', '中', '低'];
+  var WEEK = ['日', '月', '火', '水', '木', '金', '土'];
+
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function dateStr(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function todayStr() { return dateStr(new Date()); }
+  function toDate(s) { return new Date(Number(s.slice(0, 4)), Number(s.slice(5, 7)) - 1, Number(s.slice(8, 10))); }
+  function addDays(n) { var d = new Date(); d.setDate(d.getDate() + n); return dateStr(d); }
+  function daysFromToday(s) { return Math.round((toDate(s) - toDate(todayStr())) / 86400000); }
+  function isDate(s) { return typeof s === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(s); }
+  function str(v) { return typeof v === 'string' ? v : ''; }
+  function esc(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  var idCount = 0;
+  function newId() {
+    idCount += 1;
+    return 'k' + Date.now().toString(36) + '_' + idCount + '_' + Math.random().toString(36).slice(2, 7);
+  }
+
+  /* ---------- データの読み書き ---------- */
+  function normalize(d) {
+    if (!d || typeof d !== 'object' || !Array.isArray(d.cards)) { return null; }
+    var out = { cards: [] };
+    d.cards.forEach(function (c) {
+      if (!c || typeof c !== 'object') { return; }
+      var title = str(c.title).trim();
+      if (!title) { return; }
+      var col = Math.round(Number(c.col));
+      if (!isFinite(col) || col < 0 || col > DONE) { col = 0; }
+      out.cards.push({
+        id: str(c.id) || newId(),
+        title: title,
+        assignee: str(c.assignee).trim(),
+        due: isDate(c.due) ? c.due : '',
+        priority: PRIS.indexOf(c.priority) >= 0 ? c.priority : '中',
+        memo: str(c.memo),
+        col: col
+      });
+    });
+    return out;
+  }
+
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (raw) {
+        var d = normalize(JSON.parse(raw));
+        if (d) { return d; }
+      }
+    } catch (err) { /* 読めないときは空で始める */ }
+    return { cards: [] };
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (err) {
+      alert('保存できませんでした。ブラウザの保存領域がいっぱいか、保存が禁止されている可能性があります。');
+    }
+  }
+
+  var data = load();
+  var filter = '';      // しぼり込み中の担当者（空は全員）
+  var editId = null;    // 編集中のカード
+  var dragId = null;    // つかんでいるカード
+
+  function findCard(id) {
+    var found = null;
+    data.cards.forEach(function (c) { if (c.id === id) { found = c; } });
+    return found;
+  }
+
+  /* 期限の状態：late=期限切れ / soon=3日以内 / 空=どちらでもない */
+  function dueState(c) {
+    if (!c.due || c.col === DONE) { return ''; }
+    var diff = daysFromToday(c.due);
+    if (diff < 0) { return 'late'; }
+    if (diff <= 3) { return 'soon'; }
+    return '';
+  }
+
+  function dueLabel(c) {
+    if (!c.due) { return '期限なし'; }
+    var d = toDate(c.due);
+    var base = '期限 ' + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WEEK[d.getDay()] + '）';
+    if (c.col === DONE) { return base; }
+    var diff = daysFromToday(c.due);
+    if (diff < 0) { return base + '　' + (-diff) + '日すぎています'; }
+    if (diff === 0) { return base + '　今日まで'; }
+    return base + '　あと' + diff + '日';
+  }
+
+  function assignees() {
+    var seen = {};
+    var list = [];
+    data.cards.forEach(function (c) {
+      if (c.assignee && !seen[c.assignee]) { seen[c.assignee] = true; list.push(c.assignee); }
+    });
+    list.sort(function (a, b) { return a.localeCompare(b, 'ja'); });
+    return list;
+  }
+
+  function visibleCards() {
+    return data.cards.filter(function (c) { return !filter || c.assignee === filter; });
+  }
+
+  /* ---------- 画面の表示 ---------- */
+  function renderFilter() {
+    var names = assignees();
+    if (filter && names.indexOf(filter) < 0) { filter = ''; }
+    $('filter').innerHTML = '<option value="">全員</option>' + names.map(function (n) {
+      return '<option value="' + esc(n) + '">' + esc(n) + '</option>';
+    }).join('');
+    $('filter').value = filter;
+    $('assigneeList').innerHTML = names.map(function (n) { return '<option value="' + esc(n) + '"></option>'; }).join('');
+  }
+
+  function renderStats(cards) {
+    var counts = COLS.map(function () { return 0; });
+    var late = 0;
+    cards.forEach(function (c) {
+      counts[c.col] += 1;
+      if (dueState(c) === 'late') { late += 1; }
+    });
+    var html = COLS.map(function (name, i) {
+      return '<div class="stat"><div class="cap">' + name + '</div><div class="num">' + counts[i] + '<small>件</small></div></div>';
+    }).join('');
+    html += '<div class="stat late' + (late > 0 ? ' has' : '') + '"><div class="cap">期限切れ</div><div class="num">' + late + '<small>件</small></div></div>';
+    $('stats').innerHTML = html;
+    var note = $('statsNote');
+    if (filter) {
+      note.textContent = '上の数字は、担当「' + filter + '」さんの分だけの件数です（全員分は ' + data.cards.length + '件）。';
+      note.classList.add('narrowed');
+    } else {
+      note.textContent = '上の数字は、全員分の件数です。';
+      note.classList.remove('narrowed');
+    }
+  }
+
+  function cardHtml(c) {
+    var st = dueState(c);
+    var priCls = c.priority === '高' ? 'pri high' : (c.priority === '低' ? 'pri low' : 'pri');
+    return '<div class="card' + (st ? ' ' + st : '') + '" draggable="true" data-id="' + esc(c.id) + '">' +
+      '<div class="card-top">' +
+        '<div class="grip" title="つかんで動かす" aria-hidden="true">≡</div>' +
+        '<div class="card-title">' + esc(c.title) + '</div>' +
+      '</div>' +
+      '<div class="card-meta"><span class="' + priCls + '">優先度 ' + esc(c.priority) + '</span><span class="who">' + (c.assignee ? '担当：' + esc(c.assignee) : '担当者なし') + '</span>　<span class="due">' + dueLabel(c) + '</span></div>' +
+      (c.memo ? '<div class="card-memo">' + esc(c.memo) + '</div>' : '') +
+      '<div class="card-btns">' +
+        '<button type="button" data-act="prev"' + (c.col === 0 ? ' disabled' : '') + '>◀ 前の列へ</button>' +
+        '<button type="button" data-act="next"' + (c.col === DONE ? ' disabled' : '') + '>次の列へ ▶</button>' +
+        '<button type="button" data-act="edit">直す</button>' +
+      '</div>' +
+      '</div>';
+  }
+
+  function renderBoard(cards) {
+    var priOrder = { '高': 0, '中': 1, '低': 2 };
+    var html = COLS.map(function (name, i) {
+      var list = cards.filter(function (c) { return c.col === i; });
+      list.sort(function (a, b) {
+        if (a.due !== b.due) {
+          if (!a.due) { return 1; }
+          if (!b.due) { return -1; }
+          return a.due < b.due ? -1 : 1;
+        }
+        return priOrder[a.priority] - priOrder[b.priority];
+      });
+      return '<div class="col" data-col="' + i + '">' +
+        '<div class="col-head"><h2>' + name + '</h2><span class="cnt">' + list.length + '件</span></div>' +
+        (list.length ? list.map(cardHtml).join('') : '<p class="none">カードはありません</p>') +
+        '</div>';
+    }).join('');
+    $('board').innerHTML = html;
+  }
+
+  function render() {
+    renderFilter();
+    var cards = visibleCards();
+    renderStats(cards);
+    renderBoard(cards);
+  }
+
+  /* ---------- カードを動かす ---------- */
+  function moveCard(id, col) {
+    var c = findCard(id);
+    if (!c) { return; }
+    if (col < 0 || col > DONE || c.col === col) { return; }
+    c.col = col;
+    save();
+    render();
+  }
+
+  function clearOver() {
+    var cols = document.querySelectorAll('.col.over');
+    Array.prototype.forEach.call(cols, function (el) { el.classList.remove('over'); });
+  }
+
+  var board = $('board');
+
+  /* マウスでつかんで動かす */
+  board.addEventListener('dragstart', function (ev) {
+    var el = ev.target && ev.target.closest ? ev.target.closest('.card') : null;
+    if (!el) { return; }
+    dragId = el.getAttribute('data-id');
+    el.classList.add('dragging');
+    if (ev.dataTransfer) {
+      ev.dataTransfer.effectAllowed = 'move';
+      try { ev.dataTransfer.setData('text/plain', dragId); } catch (err) { /* 何もしない */ }
+    }
+  });
+  board.addEventListener('dragover', function (ev) {
+    if (!dragId) { return; }
+    var col = ev.target && ev.target.closest ? ev.target.closest('.col') : null;
+    if (!col) { return; }
+    ev.preventDefault();
+    if (ev.dataTransfer) { ev.dataTransfer.dropEffect = 'move'; }
+    if (!col.classList.contains('over')) { clearOver(); col.classList.add('over'); }
+  });
+  board.addEventListener('drop', function (ev) {
+    if (!dragId) { return; }
+    var col = ev.target && ev.target.closest ? ev.target.closest('.col') : null;
+    ev.preventDefault();
+    var id = dragId;
+    dragId = null;
+    clearOver();
+    if (col) {
+      var c = findCard(id);
+      var to = Number(col.getAttribute('data-col'));
+      if (c && c.col !== to) { moveCard(id, to); return; }
+    }
+    render();
+  });
+  board.addEventListener('dragend', function () {
+    dragId = null;
+    clearOver();
+    var els = document.querySelectorAll('.card.dragging');
+    Array.prototype.forEach.call(els, function (el) { el.classList.remove('dragging'); });
+  });
+
+  /* 指でつかんで動かす（カード左の「≡」をつかむ） */
+  var touch = null;
+  var EDGE = 80;   // 画面の上下の端からこの幅に入ったら、画面を自動で動かす
+  function markOver(x, y) {
+    var under = document.elementFromPoint(x, y);
+    var col = under && under.closest ? under.closest('.col') : null;
+    clearOver();
+    if (col) { col.classList.add('over'); }
+  }
+  function autoScroll() {
+    if (!touch) { return; }
+    var h = window.innerHeight;
+    var dy = 0;
+    if (touch.y < EDGE) { dy = -Math.ceil((EDGE - touch.y) / 5) - 2; }
+    else if (touch.y > h - EDGE) { dy = Math.ceil((touch.y - (h - EDGE)) / 5) + 2; }
+    if (dy !== 0) {
+      window.scrollBy(0, dy);
+      markOver(touch.x, touch.y);
+    }
+  }
+  function touchMove(ev) {
+    if (!touch || ev.pointerId !== touch.pointerId) { return; }
+    ev.preventDefault();
+    touch.x = ev.clientX;
+    touch.y = ev.clientY;
+    touch.ghost.style.left = (ev.clientX - touch.offX) + 'px';
+    touch.ghost.style.top = (ev.clientY - touch.offY) + 'px';
+    markOver(ev.clientX, ev.clientY);
+  }
+  function touchEnd(ev) {
+    if (!touch || ev.pointerId !== touch.pointerId) { return; }
+    var t = touch;
+    touch = null;
+    clearInterval(t.timer);
+    document.removeEventListener('pointermove', touchMove);
+    document.removeEventListener('pointerup', touchEnd);
+    document.removeEventListener('pointercancel', touchEnd);
+    if (t.ghost.parentNode) { t.ghost.parentNode.removeChild(t.ghost); }
+    t.card.classList.remove('dragging');
+    clearOver();
+    if (ev.type === 'pointerup') {
+      var under = document.elementFromPoint(ev.clientX, ev.clientY);
+      var col = under && under.closest ? under.closest('.col') : null;
+      if (col) { moveCard(t.id, Number(col.getAttribute('data-col'))); }
+    }
+  }
+  board.addEventListener('pointerdown', function (ev) {
+    if (ev.pointerType === 'mouse' || touch) { return; }
+    var grip = ev.target && ev.target.closest ? ev.target.closest('.grip') : null;
+    if (!grip) { return; }
+    var card = grip.closest('.card');
+    if (!card) { return; }
+    ev.preventDefault();
+    var rect = card.getBoundingClientRect();
+    var ghost = card.cloneNode(true);
+    ghost.classList.add('ghost');
+    ghost.removeAttribute('draggable');
+    ghost.style.width = rect.width + 'px';
+    ghost.style.left = rect.left + 'px';
+    ghost.style.top = rect.top + 'px';
+    document.body.appendChild(ghost);
+    card.classList.add('dragging');
+    touch = {
+      pointerId: ev.pointerId, id: card.getAttribute('data-id'), card: card, ghost: ghost,
+      offX: ev.clientX - rect.left, offY: ev.clientY - rect.top,
+      x: ev.clientX, y: ev.clientY, timer: setInterval(autoScroll, 16)
+    };
+    document.addEventListener('pointermove', touchMove, { passive: false });
+    document.addEventListener('pointerup', touchEnd);
+    document.addEventListener('pointercancel', touchEnd);
+  });
+
+  /* カードのボタン */
+  board.addEventListener('click', function (ev) {
+    var btn = ev.target && ev.target.closest ? ev.target.closest('button[data-act]') : null;
+    if (!btn) { return; }
+    var cardEl = btn.closest('.card');
+    if (!cardEl) { return; }
+    var id = cardEl.getAttribute('data-id');
+    var c = findCard(id);
+    if (!c) { return; }
+    var act = btn.getAttribute('data-act');
+    if (act === 'prev') { moveCard(id, c.col - 1); }
+    else if (act === 'next') { moveCard(id, c.col + 1); }
+    else if (act === 'edit') { openDialog(id); }
+  });
+
+  /* ---------- 追加・編集の窓 ---------- */
+  function openDialog(id) {
+    var c = id ? findCard(id) : null;
+    editId = c ? c.id : null;
+    $('dlgTitle').textContent = c ? 'カードを直す' : 'カードを追加する';
+    $('fTitle').value = c ? c.title : '';
+    $('fAssignee').value = c ? c.assignee : filter;
+    $('fDue').value = c ? c.due : '';
+    $('fPriority').value = c ? c.priority : '中';
+    $('fCol').value = String(c ? c.col : 0);
+    $('fMemo').value = c ? c.memo : '';
+    $('dlgDelete').classList.toggle('hidden', !c);
+    $('overlay').classList.remove('hidden');
+    formStart = formSnapshot();
+    if (!c) { $('fTitle').focus(); }
+  }
+  /* 窓を開いたときの内容をおぼえておき、書きかけがあるかどうかを調べる */
+  var formStart = '';
+  function formSnapshot() {
+    return [$('fTitle').value, $('fAssignee').value, $('fDue').value, $('fPriority').value, $('fCol').value, $('fMemo').value].join('\u0001');
+  }
+  function closeIfOk() {
+    if (formSnapshot() !== formStart && !confirm('書きかけの内容は保存されません。窓を閉じてよいですか？')) { return; }
+    closeDialog();
+  }
+  function closeDialog() {
+    editId = null;
+    $('overlay').classList.add('hidden');
+  }
+
+  $('cardForm').addEventListener('submit', function (ev) {
+    ev.preventDefault();
+    var title = $('fTitle').value.trim();
+    if (!title) { alert('件名を入れてください。'); $('fTitle').focus(); return; }
+    var col = Number($('fCol').value);
+    if (!isFinite(col) || col < 0 || col > DONE) { col = 0; }
+    var vals = {
+      title: title,
+      assignee: $('fAssignee').value.trim(),
+      due: isDate($('fDue').value) ? $('fDue').value : '',
+      priority: PRIS.indexOf($('fPriority').value) >= 0 ? $('fPriority').value : '中',
+      memo: $('fMemo').value.trim(),
+      col: col
+    };
+    var c = editId ? findCard(editId) : null;
+    if (!c) {
+      c = { id: newId() };
+      data.cards.push(c);
+    }
+    Object.keys(vals).forEach(function (k) { c[k] = vals[k]; });
+    save();
+    closeDialog();
+    render();
+  });
+  $('dlgCancel').addEventListener('click', closeDialog);
+  $('dlgDelete').addEventListener('click', function () {
+    var c = editId ? findCard(editId) : null;
+    if (!c) { return; }
+    if (!confirm('「' + c.title + '」のカードを消します。よろしいですか？')) { return; }
+    data.cards = data.cards.filter(function (x) { return x.id !== c.id; });
+    save();
+    closeDialog();
+    render();
+  });
+  $('overlay').addEventListener('click', function (ev) {
+    if (ev.target === this) { closeIfOk(); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape' && !$('overlay').classList.contains('hidden')) { closeIfOk(); }
+  });
+
+  /* ---------- データ管理 ---------- */
+  function exportData() {
+    var text = JSON.stringify({ app: '案件ボード', version: 1, exportedAt: new Date().toISOString(), cards: data.cards }, null, 2);
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '案件ボードバックアップ_' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 2000);
+  }
+
+  function importData(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      var d = null;
+      try { d = normalize(JSON.parse(String(reader.result))); } catch (err) { d = null; }
+      if (!d) {
+        alert('このファイルは読み込めませんでした。この案件ボードで書き出したファイルを選んでください。');
+        return;
+      }
+      if (!confirm('ファイルの中身（' + d.cards.length + '件）で、今のデータを置きかえます。よろしいですか？')) { return; }
+      data = d;
+      filter = '';
+      save();
+      render();
+      alert('読み込みました。');
+    };
+    reader.onerror = function () { alert('ファイルを読めませんでした。'); };
+    reader.readAsText(file);
+  }
+
+  function addSample() {
+    if (data.cards.length > 0 && !confirm('今あるデータに、サンプルデータを追加します。よろしいですか？')) { return; }
+    var S = [
+      ['A社へ見積もりを送る', '佐藤', -2, '高', '先方の担当は山田さん。金額は部長に確認ずみ。', 0],
+      ['新商品のチラシ案を作る', '鈴木', 2, '中', 'A4片面。写真は3枚まで。', 0],
+      ['来月の勉強会の会場を予約', '田中', 10, '低', '', 0],
+      ['取引先リストの整理', '高橋', null, '低', '古い連絡先を消す。', 0],
+      ['B社ホームページの修正', '鈴木', -1, '高', 'トップページの写真を差し替え。', 1],
+      ['請求書の発行（今月分）', '高橋', 1, '高', '', 1],
+      ['採用ページの文章を書く', '佐藤', 6, '中', '', 1],
+      ['C社との契約書の確認', '田中', 3, '中', '法務の返事待ち。', 2],
+      ['パンフレットの校正', '鈴木', 0, '中', '部長の確認待ち。', 2],
+      ['展示会の申し込み', '田中', -6, '中', '申し込み完了。受付メールあり。', 3],
+      ['D社への納品', '佐藤', -3, '高', '', 3],
+      ['経費精算（先月分）', '高橋', -10, '低', '', 3]
+    ];
+    S.forEach(function (s) {
+      data.cards.push({
+        id: newId(), title: s[0], assignee: s[1], due: s[2] === null ? '' : addDays(s[2]),
+        priority: s[3], memo: s[4], col: s[5]
+      });
+    });
+    save();
+    render();
+  }
+
+  function clearAll() {
+    if (!confirm('カードを全部消します。元には戻せません。本当に消してよいですか？')) { return; }
+    data = { cards: [] };
+    filter = '';
+    save();
+    render();
+  }
+
+  /* ---------- 最初の準備 ---------- */
+  $('fCol').innerHTML = COLS.map(function (name, i) { return '<option value="' + i + '">' + name + '</option>'; }).join('');
+  $('addBtn').addEventListener('click', function () { openDialog(null); });
+  $('filter').addEventListener('change', function () { filter = this.value; render(); });
+  $('exportBtn').addEventListener('click', exportData);
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function () {
+    var f = this.files && this.files[0];
+    if (f) { importData(f); }
+    this.value = '';
+  });
+  $('sampleBtn').addEventListener('click', addSample);
+  $('clearBtn').addEventListener('click', clearAll);
+
+  render();
+})();
+</script>
+</body>
+</html>

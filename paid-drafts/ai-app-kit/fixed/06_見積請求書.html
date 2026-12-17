@@ -1,0 +1,1196 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見積書・請求書づくり</title>
+<style>
+:root{
+  --main:#2f4f7f;
+  --main-soft:#e9eef6;
+  --warn:#b3402e;
+  --warn-soft:#fbeeeb;
+  --line:#d9dee2;
+  --sub:#5b6770;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;
+  font-size:17px;
+  line-height:1.6;
+  color:#222;
+  background:#fff;
+}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);padding:16px 0 12px}
+header.top h1{margin:0;font-size:24px;color:var(--main)}
+header.top p{margin:4px 0 0;color:var(--sub);font-size:15px}
+
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0 0}
+nav.tabs button{flex:1 1 auto;border:1px solid var(--line);background:#fff;color:#222;border-radius:8px 8px 0 0;border-bottom:3px solid transparent}
+nav.tabs button.on{border-bottom-color:var(--main);color:var(--main);font-weight:bold;background:var(--main-soft)}
+
+main{padding:18px 0 80px}
+h2{font-size:20px;margin:6px 0 12px}
+h3{font-size:18px;margin:20px 0 8px}
+p.help{color:var(--sub);font-size:15px;margin:4px 0 12px}
+
+button{
+  font:inherit;min-height:48px;padding:10px 18px;border-radius:8px;
+  border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;
+}
+button.primary{background:var(--main);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9db4d6;outline-offset:1px}
+input,select,textarea{
+  font:inherit;width:100%;min-height:48px;padding:10px 12px;
+  border:1px solid #9aa5ad;border-radius:8px;background:#fff;color:#222;
+}
+textarea{min-height:84px}
+label{display:block;font-weight:bold;margin:14px 0 4px}
+.hidden{display:none !important}
+
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar button{flex:1 1 180px}
+.toolbar input,.toolbar select{flex:1 1 200px;width:auto}
+.btn-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.btn-row button{flex:1 1 140px}
+.two{display:flex;gap:12px}
+.two > div{flex:1 1 0}
+
+.card{border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:12px}
+.card-top{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.card-title{font-size:19px;font-weight:bold}
+.card-sub{font-size:15px;color:var(--sub)}
+.card-total{font-size:22px;font-weight:bold;white-space:nowrap}
+.badge{display:inline-block;font-size:14px;padding:2px 10px;border-radius:999px;background:var(--main-soft);color:var(--main);font-weight:bold}
+.badge.inv{background:var(--main);color:#fff}
+.card .btn-row button{flex:1 1 auto;white-space:nowrap}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:24px;text-align:center;color:var(--sub)}
+.box{border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+.box h3{margin:0 0 6px}
+
+/* 明細の入力 */
+.irow{border:1px solid var(--line);border-radius:10px;padding:10px 12px 12px;margin-bottom:10px;display:flex;flex-wrap:wrap;gap:0 10px;align-items:flex-end}
+.irow label{margin:8px 0 2px;font-size:15px}
+.irow .f-name{flex:1 1 100%}
+.irow .f-s{flex:1 1 110px}
+.irow .f-del{flex:0 0 auto;margin-top:8px}
+.irow .i-warn{flex:1 1 100%;color:var(--warn);font-weight:bold;font-size:15px;margin-top:6px}
+.irow input.bad{border:2px solid var(--warn);background:var(--warn-soft)}
+.page-warn{border:1px solid var(--warn);background:var(--warn-soft);color:var(--warn);border-radius:8px;padding:10px 14px;margin-top:14px;font-weight:bold}
+#measure{position:absolute;left:-9999px;top:0;width:186mm;visibility:hidden}
+#measure .no-print{display:none !important}
+#measurePage{position:absolute;left:-9999px;top:0;width:1px;height:273mm;visibility:hidden}
+.i-amount{min-height:48px;padding:10px 4px;font-weight:bold;white-space:nowrap}
+.totals{margin-top:12px;display:flex;justify-content:flex-end}
+.totals table,.sh-sum table{border-collapse:collapse}
+.totals td{border-bottom:1px solid var(--line);padding:6px 10px}
+.totals td.r{text-align:right;white-space:nowrap}
+.totals tr.total td{font-weight:bold;font-size:20px;color:var(--main)}
+
+/* 書類そのもの（印刷される部分） */
+.sheet-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;padding:12px;background:#f3f4f5}
+.sheet{background:#fff;color:#000;padding:28px;min-width:640px;max-width:800px;margin:0 auto;font-size:14px;line-height:1.5}
+.sh-title{text-align:center;font-size:26px;letter-spacing:.4em;margin:0 0 20px;padding-bottom:8px;border-bottom:3px double var(--main);font-weight:bold}
+.sh-head{display:flex;justify-content:space-between;gap:24px}
+.sh-to{flex:1 1 56%}
+.sh-from{flex:0 0 40%;font-size:13px}
+.sh-toname{font-size:18px;font-weight:bold;border-bottom:1px solid #000;padding-bottom:4px;margin-bottom:6px}
+.sh-meta{text-align:right;margin-bottom:10px}
+.sh-myname{font-size:16px;font-weight:bold}
+.sh-totalbox{display:flex;justify-content:space-between;align-items:baseline;border-bottom:2px solid #000;margin:14px 0 8px;padding:4px 6px;font-weight:bold}
+.sh-totalbox .amt{font-size:24px}
+table.sh-items{width:100%;border-collapse:collapse;margin-top:18px}
+.sh-items th{background:var(--main-soft);border:1px solid #666;padding:5px 6px;font-size:13px}
+.sh-items td{border:1px solid #666;padding:5px 6px;vertical-align:top}
+.sh-items td.r,.sh-sum td.r{text-align:right;white-space:nowrap}
+.sh-items td.c{text-align:center;white-space:nowrap}
+.sh-sum{display:flex;justify-content:flex-end;margin-top:10px}
+.sh-sum table{min-width:56%}
+.sh-sum td{border:1px solid #666;padding:4px 8px}
+.sh-sum tr.total td{font-weight:bold;font-size:16px;background:var(--main-soft)}
+.sh-small{font-size:12px;margin-top:4px}
+.sh-block{margin-top:14px;border:1px solid #666;padding:8px 10px}
+.sh-block h4{margin:0 0 4px;font-size:13px}
+.pre{white-space:pre-wrap;word-break:break-word}
+/* 画面で見るときだけの詰め方（印刷のときの詰め方は、下の「印刷と同じ形」で決める） */
+@media screen{
+  .sheet.compact:not(.printlike){font-size:12px}
+  .sheet.compact:not(.printlike) .sh-items td,.sheet.compact:not(.printlike) .sh-items th{padding:3px 6px}
+}
+.hint{color:var(--sub)}
+
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:8px;max-width:90%;display:none;z-index:20}
+
+@media (max-width:560px){
+  body{font-size:16px}
+  .card .btn-row button{padding:10px 12px}
+  .two{flex-direction:column;gap:0}
+}
+
+/* 印刷と同じ形で高さをはかるための写し（画面には出ない） */
+
+.sheet.printlike{min-width:0;max-width:none;width:100%;padding:0 1mm;margin:0;font-size:var(--fs,10.5pt);line-height:var(--lh,1.5)}
+.sheet.printlike .sh-title{font-size:calc(26px * var(--k,1));margin-bottom:calc(20px * var(--k,1));padding-bottom:calc(8px * var(--k,1))}
+.sheet.printlike .sh-from{font-size:calc(13px * var(--k,1))}
+.sheet.printlike .sh-toname{font-size:calc(18px * var(--k,1));margin-bottom:calc(6px * var(--k,1))}
+.sheet.printlike .sh-meta{margin-bottom:calc(10px * var(--k,1))}
+.sheet.printlike .sh-myname{font-size:calc(16px * var(--k,1))}
+.sheet.printlike .sh-totalbox{margin:calc(14px * var(--k,1)) 0 calc(8px * var(--k,1))}
+.sheet.printlike .sh-totalbox .amt{font-size:calc(24px * var(--k,1))}
+.sheet.printlike table.sh-items{margin-top:calc(18px * var(--k,1))}
+.sheet.printlike .sh-items th{font-size:calc(13px * var(--k,1))}
+.sheet.printlike .sh-items th,.sheet.printlike .sh-items td{padding:var(--cp,5px) 6px;border:1px solid #444}
+.sheet.printlike .sh-sum{margin-top:calc(10px * var(--k,1))}
+.sheet.printlike .sh-sum td{padding:calc(4px * var(--k,1)) 8px;border:1px solid #444}
+.sheet.printlike .sh-sum tr.total td{font-size:calc(16px * var(--k,1))}
+.sheet.printlike .sh-small{font-size:calc(12px * var(--k,1));margin-top:calc(4px * var(--k,1))}
+.sheet.printlike .sh-block{margin-top:calc(14px * var(--k,1));padding:calc(8px * var(--k,1)) 10px;border:1px solid #444}
+.sheet.printlike .sh-block h4{font-size:calc(13px * var(--k,1));margin-bottom:calc(4px * var(--k,1))}
+.sheet.printlike .sh-items,.sheet.printlike .sh-sum table{border-collapse:separate;border-spacing:0}
+.sheet.printlike .sh-items th,.sheet.printlike .sh-items td,.sheet.printlike .sh-sum td{border-width:0 1px 1px 0}
+.sheet.printlike .sh-items th:first-child,.sheet.printlike .sh-items td:first-child,.sheet.printlike .sh-sum td:first-child{border-left-width:1px}
+.sheet.printlike .sh-items thead th,.sheet.printlike .sh-sum tr:first-child td{border-top-width:1px}
+
+/* 印刷のときは、書類だけをA4縦で出す */
+@page{size:A4 portrait;margin:12mm}
+@media print{
+  .no-print{display:none !important}
+  html,body{background:#fff}
+  .wrap{max-width:none;padding:0}
+  main{padding:0}
+  .sheet-wrap{overflow:visible;border:none;padding:0;background:#fff;border-radius:0}
+
+  .sheet{min-width:0;max-width:none;width:100%;padding:0 1mm;margin:0;font-size:var(--fs,10.5pt);line-height:var(--lh,1.5)}
+  .sheet .sh-title{font-size:calc(26px * var(--k,1));margin-bottom:calc(20px * var(--k,1));padding-bottom:calc(8px * var(--k,1))}
+  .sheet .sh-from{font-size:calc(13px * var(--k,1))}
+  .sheet .sh-toname{font-size:calc(18px * var(--k,1));margin-bottom:calc(6px * var(--k,1))}
+  .sheet .sh-meta{margin-bottom:calc(10px * var(--k,1))}
+  .sheet .sh-myname{font-size:calc(16px * var(--k,1))}
+  .sheet .sh-totalbox{margin:calc(14px * var(--k,1)) 0 calc(8px * var(--k,1))}
+  .sheet .sh-totalbox .amt{font-size:calc(24px * var(--k,1))}
+  .sheet table.sh-items{margin-top:calc(18px * var(--k,1))}
+  .sheet .sh-items th{font-size:calc(13px * var(--k,1))}
+  .sheet .sh-items th,.sheet .sh-items td{padding:var(--cp,5px) 6px;border:1px solid #444}
+  .sheet .sh-sum{margin-top:calc(10px * var(--k,1))}
+  .sheet .sh-sum td{padding:calc(4px * var(--k,1)) 8px;border:1px solid #444}
+  .sheet .sh-sum tr.total td{font-size:calc(16px * var(--k,1))}
+  .sheet .sh-small{font-size:calc(12px * var(--k,1));margin-top:calc(4px * var(--k,1))}
+  .sheet .sh-block{margin-top:calc(14px * var(--k,1));padding:calc(8px * var(--k,1)) 10px;border:1px solid #444}
+  .sheet .sh-block h4{font-size:calc(13px * var(--k,1));margin-bottom:calc(4px * var(--k,1))}
+  .sheet .sh-items,.sheet .sh-sum table{border-collapse:separate;border-spacing:0}
+  .sheet .sh-items th,.sheet .sh-items td,.sheet .sh-sum td{border-width:0 1px 1px 0}
+  .sheet .sh-items th:first-child,.sheet .sh-items td:first-child,.sheet .sh-sum td:first-child{border-left-width:1px}
+  .sheet .sh-items thead th,.sheet .sh-sum tr:first-child td{border-top-width:1px}
+  .sh-items th,.sh-sum tr.total td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .sh-items tr,.sh-block,.sh-sum{page-break-inside:avoid;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header class="top no-print">
+    <h1>見積書・請求書づくり</h1>
+    <p>見積書と請求書を作って、印刷やPDF保存ができます。</p>
+  </header>
+
+  <nav class="tabs no-print" aria-label="画面の切り替え">
+    <button type="button" data-tab="list" class="on">書類の一覧</button>
+    <button type="button" data-tab="edit">書類を作る・直す</button>
+    <button type="button" data-tab="profile">自分の情報</button>
+    <button type="button" data-tab="backup">バックアップ</button>
+  </nav>
+
+  <main>
+    <!-- 一覧 -->
+    <section id="tab-list" class="no-print">
+      <div class="toolbar">
+        <button type="button" class="primary" data-action="new-estimate">＋ 見積書を作る</button>
+        <button type="button" class="primary" data-action="new-invoice">＋ 請求書を作る</button>
+      </div>
+      <div class="toolbar">
+        <select id="listFilter" aria-label="書類の種類でしぼる">
+          <option value="">すべての書類</option>
+          <option value="estimate">見積書だけ</option>
+          <option value="invoice">請求書だけ</option>
+        </select>
+        <input type="search" id="listSearch" placeholder="宛先・件名・番号でさがす" aria-label="宛先・件名・番号でさがす">
+      </div>
+      <div id="docList"></div>
+    </section>
+
+    <!-- 作成・修正 -->
+    <section id="tab-edit" class="hidden">
+      <div id="editEmpty" class="no-print">
+        <div class="empty">
+          いま開いている書類はありません。<br>新しく作るか、「書類の一覧」から開いてください。
+          <div class="btn-row">
+            <button type="button" class="primary" data-action="new-estimate">＋ 見積書を作る</button>
+            <button type="button" class="primary" data-action="new-invoice">＋ 請求書を作る</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="editBody" class="hidden">
+        <div id="editForm" class="no-print">
+          <h2 id="editTitle">書類を作る</h2>
+          <div class="two">
+            <div>
+              <label for="fType">種類</label>
+              <select id="fType">
+                <option value="estimate">見積書</option>
+                <option value="invoice">請求書</option>
+              </select>
+            </div>
+            <div>
+              <label for="fNumber">書類番号（自動で連番になります）</label>
+              <input type="text" id="fNumber">
+            </div>
+          </div>
+          <div class="two">
+            <div>
+              <label for="fDate">発行日</label>
+              <input type="date" id="fDate">
+            </div>
+            <div>
+              <label for="fDue" id="fDueLabel">有効期限</label>
+              <input type="date" id="fDue">
+            </div>
+          </div>
+          <div class="two">
+            <div>
+              <label for="fToCompany">宛先（会社名）</label>
+              <input type="text" id="fToCompany" placeholder="例：株式会社あおぞら商事">
+            </div>
+            <div>
+              <label for="fToPerson">宛先（担当者名）</label>
+              <input type="text" id="fToPerson" placeholder="例：山田 太郎">
+            </div>
+          </div>
+          <label for="fSubject">件名</label>
+          <input type="text" id="fSubject" placeholder="例：ホームページ制作の件">
+
+          <h3>明細</h3>
+          <p class="help">単価は税抜きの金額を入れてください。金額と消費税は自動で計算します。</p>
+          <div id="rows"></div>
+          <button type="button" data-action="row-add">＋ 明細の行を追加する</button>
+          <div class="totals" id="totals"></div>
+
+          <label for="fNote">備考（書類の下に入ります。空でもかまいません）</label>
+          <textarea id="fNote" placeholder="例：お振込手数料はご負担をお願いいたします。"></textarea>
+
+          <div id="pageWarn" class="page-warn hidden" role="alert"></div>
+          <div class="btn-row">
+            <button type="button" class="primary" data-action="e-save">保存する</button>
+            <button type="button" class="primary" data-action="e-print">印刷する（PDF保存）</button>
+          </div>
+          <div class="btn-row">
+            <button type="button" id="btnToInvoice" data-action="e-invoice">請求書にする</button>
+            <button type="button" data-action="e-copy">コピーして新しい書類を作る</button>
+            <button type="button" class="danger" data-action="e-delete">この書類を消す</button>
+          </div>
+
+          <h3>仕上がり（この形で印刷されます）</h3>
+          <p class="help">PDFにしたいときは、「印刷する」を押したあと、印刷画面の「送信先」や「プリンター」で「PDFに保存」を選んでください。</p>
+        </div>
+        <div class="sheet-wrap">
+          <div class="sheet" id="sheet"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 自分の情報 -->
+    <section id="tab-profile" class="hidden no-print">
+      <h2>自分の情報</h2>
+      <p class="help">一度登録すれば、すべての書類に自動で入ります。</p>
+      <form id="profileForm" novalidate>
+        <label for="pName">屋号・名前</label>
+        <input type="text" id="pName" placeholder="例：みどりデザイン事務所　緑川 さとし">
+        <label for="pAddress">住所</label>
+        <textarea id="pAddress" placeholder="例：〒100-0001&#10;東京都千代田区千代田1-1-1"></textarea>
+        <div class="two">
+          <div>
+            <label for="pTel">電話</label>
+            <input type="tel" id="pTel" placeholder="例：03-1234-5678">
+          </div>
+          <div>
+            <label for="pEmail">メール</label>
+            <input type="email" id="pEmail" placeholder="例：info@example.com">
+          </div>
+        </div>
+        <label for="pRegNo">登録番号（インボイスの番号。無ければ空のまま）</label>
+        <input type="text" id="pRegNo" placeholder="例：T1234567890123">
+        <label for="pBank">振込先（請求書に入ります）</label>
+        <textarea id="pBank" placeholder="例：〇〇銀行 △△支店&#10;普通 1234567&#10;ミドリカワ サトシ"></textarea>
+        <div class="btn-row">
+          <button type="submit" class="primary">自分の情報を保存する</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- バックアップ -->
+    <section id="tab-backup" class="hidden no-print">
+      <h2>バックアップとデータの管理</h2>
+      <div class="box">
+        <h3>データをファイルに書き出す</h3>
+        <p class="help">今のデータを1つのファイルにして保存します。ときどき書き出しておくと安心です。</p>
+        <button type="button" class="primary" data-action="export">データをファイルに書き出す</button>
+      </div>
+      <div class="box">
+        <h3>ファイルを読み込んで元に戻す</h3>
+        <p class="help">書き出したファイルを選ぶと、そのときの状態に戻ります。今のデータは置きかわります。</p>
+        <button type="button" data-action="import">ファイルを読み込んで元に戻す</button>
+        <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+      </div>
+      <div class="box">
+        <h3>サンプルデータを入れる</h3>
+        <p class="help">ためしに使ってみるための見本のデータを入れます。</p>
+        <button type="button" data-action="sample">サンプルデータを入れる</button>
+      </div>
+      <div class="box">
+        <h3>データを全部消す</h3>
+        <p class="help">書類も自分の情報もすべて消します。元には戻せません。</p>
+        <button type="button" class="danger" data-action="clear">データを全部消す</button>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="no-print" role="status"></div>
+<div id="measure" class="no-print" aria-hidden="true"></div>
+<div id="measurePage" class="no-print" aria-hidden="true"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  var KEY = 'mitsumori_seikyu_data_v1';
+  var TYPE = { estimate: '見積書', invoice: '請求書' };
+  var PREFIX = { estimate: '見積-', invoice: '請求-' };
+  var APP_TITLE = document.title;
+
+  var data = defaults();
+  var cur = null;      /* いま開いている書類（作業中のコピー） */
+  var dirty = false;   /* 保存していない変更があるか */
+
+  function $(id){ return document.getElementById(id); }
+
+  function defaults(){
+    return {
+      profile: { name: '', address: '', tel: '', email: '', regNo: '', bank: '' },
+      docs: [],
+      counters: { estimate: 0, invoice: 0 }
+    };
+  }
+
+  /* ---------- 便利な部品 ---------- */
+  function esc(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+  function pad(n){ return (n < 10 ? '0' : '') + n; }
+  function fmtDate(d){
+    return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+  }
+  function today(){ return fmtDate(new Date()); }
+  function addDays(n){
+    var d = new Date();
+    d.setDate(d.getDate() + n);
+    return fmtDate(d);
+  }
+  function endOfNextMonth(){
+    var d = new Date();
+    return fmtDate(new Date(d.getFullYear(), d.getMonth() + 2, 0));
+  }
+  function showDate(s){
+    var p = String(s || '').split('-');
+    if (p.length !== 3) return '';
+    return Number(p[0]) + '年' + Number(p[1]) + '月' + Number(p[2]) + '日';
+  }
+  function uid(){
+    return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+  }
+  function yen(n){ return '¥' + Math.round(n).toLocaleString('ja-JP'); }
+  function fmt(n){ return Number(n).toLocaleString('ja-JP'); }
+  /* 全角の数字やカンマが入っていても数字として読む。読めなければ 0 */
+  function num(v){
+    var s = String(v == null ? '' : v).trim();
+    s = s.replace(/[０-９．－]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/[,，¥￥円\s]/g, '');
+    var n = parseFloat(s);
+    return isFinite(n) ? n : 0;
+  }
+  /* 数字として読めない文字が入っていたら true（空は数字なしとして許す） */
+  function notNumber(v){
+    var s = String(v == null ? '' : v).trim();
+    s = s.replace(/[０-９．－]/g, function(c){ return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); });
+    s = s.replace(/[,，¥￥円\s]/g, '');
+    if (s === '') return false;
+    return !/^-?(\d+\.?\d*|\.\d+)$/.test(s);
+  }
+  function clone(o){ return JSON.parse(JSON.stringify(o)); }
+  var toastTimer = null;
+  function toast(text){
+    var t = $('toast');
+    t.textContent = text;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ t.style.display = 'none'; }, 2600);
+  }
+
+  /* ---------- 保存と読み込み ---------- */
+  function normalize(d){
+    var out = defaults();
+    if (!d || typeof d !== 'object') return out;
+    var p = d.profile || {};
+    ['name', 'address', 'tel', 'email', 'regNo', 'bank'].forEach(function(k){
+      out.profile[k] = String(p[k] || '');
+    });
+    if (Array.isArray(d.docs)) {
+      d.docs.forEach(function(x){
+        if (!x || typeof x !== 'object') return;
+        var doc = {
+          id: String(x.id || uid()),
+          type: x.type === 'invoice' ? 'invoice' : 'estimate',
+          number: String(x.number || ''),
+          date: String(x.date || ''),
+          due: String(x.due || ''),
+          toCompany: String(x.toCompany || ''),
+          toPerson: String(x.toPerson || ''),
+          subject: String(x.subject || ''),
+          note: String(x.note || ''),
+          updatedAt: Number(x.updatedAt) || 0,
+          items: []
+        };
+        if (Array.isArray(x.items)) {
+          x.items.forEach(function(it){
+            if (!it || typeof it !== 'object') return;
+            var tax = Number(it.tax);
+            doc.items.push({
+              name: String(it.name || ''),
+              qty: String(it.qty == null ? '' : it.qty),
+              price: String(it.price == null ? '' : it.price),
+              tax: (tax === 8 || tax === 0) ? tax : 10
+            });
+          });
+        }
+        if (doc.items.length === 0) doc.items.push(blankRow());
+        out.docs.push(doc);
+      });
+    }
+    var c = d.counters || {};
+    out.counters.estimate = Number(c.estimate) || 0;
+    out.counters.invoice = Number(c.invoice) || 0;
+    return out;
+  }
+  function load(){
+    try {
+      var s = localStorage.getItem(KEY);
+      if (s) data = normalize(JSON.parse(s));
+    } catch (e) {
+      data = defaults();
+    }
+  }
+  function save(){
+    try {
+      localStorage.setItem(KEY, JSON.stringify(data));
+    } catch (e) {
+      alert('ブラウザの中に保存できませんでした。念のため「バックアップ」からデータをファイルに書き出してください。');
+    }
+  }
+
+  function findDoc(id){
+    for (var i = 0; i < data.docs.length; i++) if (data.docs[i].id === id) return data.docs[i];
+    return null;
+  }
+  function blankRow(){ return { name: '', qty: '1', price: '', tax: 10 }; }
+
+  /* ---------- 書類番号（連番） ---------- */
+  function tailNumber(s){
+    var m = String(s || '').match(/(\d+)\s*$/);
+    return m ? parseInt(m[1], 10) : 0;
+  }
+  function nextNumber(type){
+    var max = data.counters[type] || 0;
+    data.docs.forEach(function(d){
+      if (d.type === type) max = Math.max(max, tailNumber(d.number));
+    });
+    var n = String(max + 1);
+    while (n.length < 4) n = '0' + n;
+    return PREFIX[type] + n;
+  }
+
+  /* ---------- 計算 ---------- */
+  function calc(doc){
+    var res = { rows: [], base: { 10: 0, 8: 0, 0: 0 }, has: { 10: false, 8: false, 0: false }, tax10: 0, tax8: 0, subtotal: 0, total: 0 };
+    doc.items.forEach(function(it){
+      var qty = num(it.qty);
+      var price = num(it.price);
+      var amount = Math.round(qty * price);
+      var tax = (it.tax === 8 || it.tax === 0) ? it.tax : 10;
+      var blank = !String(it.name).trim() && amount === 0;
+      res.rows.push({ name: it.name, qty: qty, price: price, tax: tax, amount: amount, blank: blank });
+      if (!blank) {
+        res.base[tax] += amount;
+        res.has[tax] = true;
+      }
+    });
+    res.tax10 = Math.floor(res.base[10] * 10 / 100);
+    res.tax8 = Math.floor(res.base[8] * 8 / 100);
+    res.subtotal = res.base[10] + res.base[8] + res.base[0];
+    res.total = res.subtotal + res.tax10 + res.tax8;
+    return res;
+  }
+
+  function sumTableHtml(c){
+    var h = '<table>';
+    h += '<tr><td>小計（税抜）</td><td class="r">' + yen(c.subtotal) + '</td></tr>';
+    if (c.has[10]) h += '<tr><td>消費税 10%（対象 ' + yen(c.base[10]) + '）</td><td class="r">' + yen(c.tax10) + '</td></tr>';
+    if (c.has[8]) h += '<tr><td>消費税 8%（対象 ' + yen(c.base[8]) + '）</td><td class="r">' + yen(c.tax8) + '</td></tr>';
+    if (c.has[0]) h += '<tr><td>消費税 対象外（対象 ' + yen(c.base[0]) + '）</td><td class="r">' + yen(0) + '</td></tr>';
+    h += '<tr class="total"><td>合計（税込）</td><td class="r">' + yen(c.total) + '</td></tr>';
+    h += '</table>';
+    return h;
+  }
+
+  /* ---------- 書類そのものの形 ---------- */
+  function sheetHtml(doc){
+    var p = data.profile;
+    var c = calc(doc);
+    var isInv = doc.type === 'invoice';
+    var h = '';
+    h += '<div class="sh-title">' + (isInv ? '御請求書' : '御見積書') + '</div>';
+    h += '<div class="sh-head">';
+
+    /* 左：宛先と金額 */
+    h += '<div class="sh-to">';
+    var company = String(doc.toCompany).trim();
+    var person = String(doc.toPerson).trim();
+    if (company && person) {
+      h += '<div class="sh-toname">' + esc(company) + '<br>' + esc(person) + ' 様</div>';
+    } else if (company) {
+      h += '<div class="sh-toname">' + esc(company) + ' 御中</div>';
+    } else if (person) {
+      h += '<div class="sh-toname">' + esc(person) + ' 様</div>';
+    } else {
+      h += '<div class="sh-toname"><span class="hint no-print">（宛先を入れてください）</span>&nbsp;</div>';
+    }
+    h += '<div>' + (isInv ? '下記のとおりご請求申し上げます。' : '下記のとおりお見積り申し上げます。') + '</div>';
+    if (String(doc.subject).trim()) h += '<div style="margin-top:8px">件名：' + esc(doc.subject) + '</div>';
+    h += '<div class="sh-totalbox"><span>' + (isInv ? 'ご請求金額' : 'お見積金額') + '（税込）</span><span class="amt">' + yen(c.total) + '</span></div>';
+    if (doc.due) h += '<div>' + (isInv ? 'お支払期限' : '有効期限') + '：' + esc(showDate(doc.due)) + '</div>';
+    h += '</div>';
+
+    /* 右：番号・日付と自分の情報 */
+    h += '<div class="sh-from">';
+    h += '<div class="sh-meta">';
+    if (doc.number) h += '<div>書類番号：' + esc(doc.number) + '</div>';
+    if (doc.date) h += '<div>発行日：' + esc(showDate(doc.date)) + '</div>';
+    h += '</div>';
+    if (p.name) h += '<div class="sh-myname">' + esc(p.name) + '</div>';
+    else h += '<div class="hint no-print">（「自分の情報」を登録すると、ここに自動で入ります）</div>';
+    if (p.address) h += '<div class="pre">' + esc(p.address) + '</div>';
+    if (p.tel) h += '<div>電話：' + esc(p.tel) + '</div>';
+    if (p.email) h += '<div>メール：' + esc(p.email) + '</div>';
+    if (p.regNo) h += '<div>登録番号：' + esc(p.regNo) + '</div>';
+    h += '</div>';
+    h += '</div>';
+
+    /* 明細 */
+    var shown = c.rows.filter(function(r){ return !r.blank; });
+    h += '<table class="sh-items"><thead><tr>';
+    h += '<th>品名</th><th style="width:11%">数量</th><th style="width:17%">単価</th><th style="width:11%">税率</th><th style="width:19%">金額</th>';
+    h += '</tr></thead><tbody>';
+    if (shown.length === 0) {
+      h += '<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>';
+    }
+    shown.forEach(function(r){
+      var taxLabel = r.tax === 0 ? '対象外' : (r.tax + '%' + (r.tax === 8 ? ' ※' : ''));
+      h += '<tr><td>' + esc(r.name) + '</td>';
+      h += '<td class="r">' + fmt(r.qty) + '</td>';
+      h += '<td class="r">' + yen(r.price) + '</td>';
+      h += '<td class="c">' + taxLabel + '</td>';
+      h += '<td class="r">' + yen(r.amount) + '</td></tr>';
+    });
+    h += '</tbody></table>';
+    if (c.has[8]) h += '<div class="sh-small">※は軽減税率（8%）の対象です。</div>';
+
+    h += '<div class="sh-sum">' + sumTableHtml(c) + '</div>';
+
+    if (isInv && p.bank) {
+      h += '<div class="sh-block"><h4>お振込先</h4><div class="pre">' + esc(p.bank) + '</div></div>';
+    }
+    if (String(doc.note).trim()) {
+      h += '<div class="sh-block"><h4>備考</h4><div class="pre">' + esc(doc.note) + '</div></div>';
+    }
+    return { html: h, rows: shown.length };
+  }
+
+  /* 印刷するときの文字の大きさと詰めぐあい（ゆったり → ぎっしり） */
+  var LEVELS = [
+    { fs: 10.5, lh: 1.5,  cp: 5 },
+    { fs: 10,   lh: 1.45, cp: 4 },
+    { fs: 9.5,  lh: 1.4,  cp: 3 },
+    { fs: 9,    lh: 1.4,  cp: 3 },
+    { fs: 8.5,  lh: 1.35, cp: 2 },
+    { fs: 8,    lh: 1.3,  cp: 2 },
+    { fs: 7.5,  lh: 1.25, cp: 1 },
+    { fs: 7,    lh: 1.2,  cp: 1 }
+  ];
+  var fitsOnePage = true;
+  function applyLevel(el, i){
+    var L = LEVELS[i];
+    el.style.setProperty('--fs', L.fs + 'pt');
+    el.style.setProperty('--lh', String(L.lh));
+    el.style.setProperty('--cp', L.cp + 'px');
+    el.style.setProperty('--k', String(Math.round(L.fs / 10.5 * 1000) / 1000));
+  }
+  /* A4の1枚に収まる、いちばんゆったりした詰めぐあいをさがす */
+  function fitLevel(html){
+    var box = $('measure');
+    box.innerHTML = '<div class="sheet printlike">' + html + '</div>';
+    var el = box.firstChild;
+    var limit = $('measurePage').offsetHeight - 10;
+    var res = { level: 3, fits: false };
+    for (var i = 0; i < LEVELS.length; i++) {
+      applyLevel(el, i);
+      if (el.offsetHeight <= limit) { res = { level: i, fits: true }; break; }
+    }
+    box.innerHTML = '';
+    return res;
+  }
+
+  function renderSheet(){
+    if (!cur) { $('sheet').innerHTML = ''; fitsOnePage = true; $('pageWarn').classList.add('hidden'); return; }
+    var s = sheetHtml(cur);
+    $('sheet').innerHTML = s.html;
+    $('sheet').className = 'sheet' + (s.rows > 12 ? ' compact' : '');
+    var fit = fitLevel(s.html);
+    applyLevel($('sheet'), fit.level);
+    fitsOnePage = fit.fits;
+    $('pageWarn').textContent = '明細や備考が多いため、文字を小さくしてもA4の1枚に収まりません。このまま印刷すると2ページになります。';
+    $('pageWarn').classList.toggle('hidden', fit.fits);
+  }
+
+  /* ---------- 一覧 ---------- */
+  function renderList(){
+    var filter = $('listFilter').value;
+    var kw = $('listSearch').value.trim().toLowerCase();
+    var list = data.docs.filter(function(d){
+      if (filter && d.type !== filter) return false;
+      if (!kw) return true;
+      return (d.number + ' ' + d.toCompany + ' ' + d.toPerson + ' ' + d.subject).toLowerCase().indexOf(kw) >= 0;
+    });
+    list.sort(function(a, b){
+      if (a.date !== b.date) return a.date < b.date ? 1 : -1;
+      return (b.updatedAt || 0) - (a.updatedAt || 0);
+    });
+    var h = '';
+    if (data.docs.length === 0) {
+      h = '<div class="empty">まだ書類がありません。<br>上の「＋ 見積書を作る」か「＋ 請求書を作る」を押してください。<br>はじめに「自分の情報」を登録しておくと便利です。</div>';
+    } else if (list.length === 0) {
+      h = '<div class="empty">条件に合う書類は見つかりませんでした。</div>';
+    } else {
+      list.forEach(function(d){
+        var c = calc(d);
+        var to = [d.toCompany, d.toPerson].filter(function(x){ return String(x).trim(); }).join('　');
+        h += '<div class="card"><div class="card-top"><div>';
+        h += '<div><span class="badge' + (d.type === 'invoice' ? ' inv' : '') + '">' + TYPE[d.type] + '</span>　' + esc(d.number) + '　<span class="card-sub">' + esc(showDate(d.date)) + '</span></div>';
+        h += '<div class="card-title">' + (to ? esc(to) + ' 宛' : '（宛先なし）') + '</div>';
+        if (d.subject) h += '<div class="card-sub">件名：' + esc(d.subject) + '</div>';
+        h += '</div><div class="card-total">' + yen(c.total) + '</div></div>';
+        h += '<div class="btn-row">';
+        h += '<button type="button" class="primary" data-action="open" data-id="' + esc(d.id) + '">開く・直す</button>';
+        h += '<button type="button" data-action="copy" data-id="' + esc(d.id) + '">コピーして新しく作る</button>';
+        if (d.type === 'estimate') h += '<button type="button" data-action="to-invoice" data-id="' + esc(d.id) + '">請求書にする</button>';
+        h += '<button type="button" class="danger" data-action="delete" data-id="' + esc(d.id) + '">消す</button>';
+        h += '</div></div>';
+      });
+    }
+    $('docList').innerHTML = h;
+  }
+
+  /* ---------- 作成・修正の画面 ---------- */
+  function rowHtml(it, i){
+    var h = '<div class="irow" data-idx="' + i + '">';
+    h += '<div class="f-name"><label>品名（' + (i + 1) + '行目）</label><input type="text" class="i-name" value="' + esc(it.name) + '" placeholder="例：デザイン制作費"></div>';
+    h += '<div class="f-s"><label>数量</label><input type="text" inputmode="decimal" class="i-qty" value="' + esc(it.qty) + '"></div>';
+    h += '<div class="f-s"><label>単価（円）</label><input type="text" inputmode="decimal" class="i-price" value="' + esc(it.price) + '" placeholder="例：10000"></div>';
+    h += '<div class="f-s"><label>税率</label><select class="i-tax">';
+    h += '<option value="10"' + (it.tax === 10 ? ' selected' : '') + '>10%</option>';
+    h += '<option value="8"' + (it.tax === 8 ? ' selected' : '') + '>8%</option>';
+    h += '<option value="0"' + (it.tax === 0 ? ' selected' : '') + '>対象外</option>';
+    h += '</select></div>';
+    h += '<div class="f-s"><label>金額</label><div class="i-amount">¥0</div></div>';
+    h += '<div class="f-del"><button type="button" class="danger" data-action="row-del" data-idx="' + i + '">この行を消す</button></div>';
+    h += '<div class="i-warn hidden" role="alert"></div>';
+    h += '</div>';
+    return h;
+  }
+
+  function renderRows(){
+    $('rows').innerHTML = cur.items.map(rowHtml).join('');
+  }
+
+  function updateLabels(){
+    var isInv = cur.type === 'invoice';
+    $('fDueLabel').textContent = isInv ? '支払期限' : '有効期限';
+    $('btnToInvoice').classList.toggle('hidden', isInv);
+    $('editTitle').textContent = TYPE[cur.type] + 'を' + (findDoc(cur.id) ? '直す' : '作る') + '（' + (cur.number || '番号なし') + '）';
+  }
+
+  function updateAmounts(){
+    var c = calc(cur);
+    var rows = $('rows').querySelectorAll('.irow');
+    for (var i = 0; i < rows.length; i++) {
+      if (c.rows[i]) rows[i].querySelector('.i-amount').textContent = yen(c.rows[i].amount);
+      var q = rows[i].querySelector('.i-qty');
+      var pr = rows[i].querySelector('.i-price');
+      var badQ = notNumber(q.value);
+      var badP = notNumber(pr.value);
+      q.classList.toggle('bad', badQ);
+      pr.classList.toggle('bad', badP);
+      var w = rows[i].querySelector('.i-warn');
+      var what = [];
+      if (badQ) what.push('数量');
+      if (badP) what.push('単価');
+      w.textContent = what.length ? what.join('と') + 'に数字でない文字が入っています。数字だけを入れてください（このままだと正しく計算できません）。' : '';
+      w.classList.toggle('hidden', what.length === 0);
+    }
+    $('totals').innerHTML = sumTableHtml(c);
+  }
+
+  /* 画面の入力欄から、作業中の書類に内容を写す */
+  function readForm(){
+    if (!cur) return;
+    cur.type = $('fType').value === 'invoice' ? 'invoice' : 'estimate';
+    cur.number = $('fNumber').value.trim();
+    cur.date = $('fDate').value;
+    cur.due = $('fDue').value;
+    cur.toCompany = $('fToCompany').value.trim();
+    cur.toPerson = $('fToPerson').value.trim();
+    cur.subject = $('fSubject').value.trim();
+    cur.note = $('fNote').value;
+    var items = [];
+    var rows = $('rows').querySelectorAll('.irow');
+    for (var i = 0; i < rows.length; i++) {
+      var t = Number(rows[i].querySelector('.i-tax').value);
+      items.push({
+        name: rows[i].querySelector('.i-name').value,
+        qty: rows[i].querySelector('.i-qty').value,
+        price: rows[i].querySelector('.i-price').value,
+        tax: (t === 8 || t === 0) ? t : 10
+      });
+    }
+    cur.items = items;
+  }
+
+  /* 作業中の書類の内容を、画面の入力欄に入れる */
+  function fillForm(){
+    var has = !!cur;
+    $('editEmpty').classList.toggle('hidden', has);
+    $('editBody').classList.toggle('hidden', !has);
+    if (!has) return;
+    $('fType').value = cur.type;
+    $('fNumber').value = cur.number;
+    $('fDate').value = cur.date;
+    $('fDue').value = cur.due;
+    $('fToCompany').value = cur.toCompany;
+    $('fToPerson').value = cur.toPerson;
+    $('fSubject').value = cur.subject;
+    $('fNote').value = cur.note;
+    renderRows();
+    updateLabels();
+    updateAmounts();
+    renderSheet();
+  }
+
+  function onFormInput(){
+    if (!cur) return;
+    readForm();
+    dirty = true;
+    updateLabels();
+    updateAmounts();
+    renderSheet();
+  }
+
+  function showTab(name){
+    ['list', 'edit', 'profile', 'backup'].forEach(function(t){
+      $('tab-' + t).classList.toggle('hidden', t !== name);
+    });
+    var btns = document.querySelectorAll('nav.tabs button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].classList.toggle('on', btns[i].getAttribute('data-tab') === name);
+    }
+    if (name === 'list') renderList();
+    if (name === 'edit') fillFormKeepInput();
+    window.scrollTo(0, 0);
+  }
+
+  /* 「書類を作る・直す」に戻ったとき、自分の情報の変更を書類に反映する */
+  function fillFormKeepInput(){
+    var has = !!cur;
+    $('editEmpty').classList.toggle('hidden', has);
+    $('editBody').classList.toggle('hidden', !has);
+    if (has) renderSheet();
+  }
+
+  /* ほかの書類に移る前に、保存していない変更があれば確認する */
+  function leaveCheck(){
+    if (cur && dirty) {
+      if (confirm('いま開いている書類に、保存していない変更があります。\n保存してから進みますか？\n\n「OK」＝保存する　／　「キャンセル」＝保存しないで進む')) {
+        saveCur(true);
+      }
+    }
+    dirty = false;
+  }
+
+  function newDoc(type){
+    leaveCheck();
+    cur = {
+      id: uid(),
+      type: type,
+      number: nextNumber(type),
+      date: today(),
+      due: type === 'invoice' ? endOfNextMonth() : addDays(30),
+      toCompany: '',
+      toPerson: '',
+      subject: '',
+      note: '',
+      updatedAt: 0,
+      items: [blankRow()]
+    };
+    dirty = false;
+    fillForm();
+    showTab('edit');
+    $('fToCompany').focus();
+  }
+
+  function openDoc(id){
+    var d = findDoc(id);
+    if (!d) return;
+    cur = clone(d);
+    if (!cur.items || cur.items.length === 0) cur.items = [blankRow()];
+    dirty = false;
+    fillForm();
+    showTab('edit');
+  }
+
+  function saveCur(quiet){
+    if (!cur) return;
+    readForm();
+    if (!cur.number) {
+      cur.number = nextNumber(cur.type);
+      $('fNumber').value = cur.number;
+    }
+    cur.updatedAt = Date.now();
+    var copy = clone(cur);
+    var found = false;
+    for (var i = 0; i < data.docs.length; i++) {
+      if (data.docs[i].id === copy.id) { data.docs[i] = copy; found = true; break; }
+    }
+    if (!found) data.docs.push(copy);
+    data.counters[cur.type] = Math.max(data.counters[cur.type] || 0, tailNumber(cur.number));
+    save();
+    dirty = false;
+    updateLabels();
+    renderSheet();
+    renderList();
+    if (!quiet) toast('保存しました。「書類の一覧」に残ります');
+  }
+
+  /* 一覧にある書類をもとに、新しい書類を作って開く */
+  function makeFrom(id, type, message){
+    var src = findDoc(id);
+    if (!src) return;
+    var nd = clone(src);
+    nd.id = uid();
+    nd.type = type;
+    nd.number = nextNumber(type);
+    nd.date = today();
+    if (type === 'invoice') nd.due = endOfNextMonth();
+    else nd.due = addDays(30);
+    nd.updatedAt = Date.now();
+    data.docs.push(nd);
+    data.counters[type] = Math.max(data.counters[type] || 0, tailNumber(nd.number));
+    save();
+    renderList();
+    openDoc(nd.id);
+    toast(message + '（' + nd.number + '）');
+  }
+
+  function deleteDoc(id){
+    var d = findDoc(id);
+    if (!d) return;
+    if (!confirm(TYPE[d.type] + '「' + d.number + '」を消します。元には戻せません。\n本当に消してよいですか？')) return;
+    data.docs = data.docs.filter(function(x){ return x.id !== id; });
+    save();
+    if (cur && cur.id === id) { cur = null; dirty = false; fillForm(); }
+    renderList();
+    toast('書類を消しました');
+  }
+
+  function printDoc(){
+    if (!cur) return;
+    saveCur(true);
+    showTab('edit');
+    renderSheet();
+    if (!fitsOnePage) {
+      if (!confirm('明細や備考が多いため、A4の1枚に収まりません。2ページになります。\nこのまま印刷しますか？')) return;
+    }
+    var to = cur.toCompany || cur.toPerson || '';
+    document.title = TYPE[cur.type] + '_' + cur.number + (to ? '_' + to : '');
+    window.print();
+  }
+
+  /* ---------- 自分の情報 ---------- */
+  function fillProfile(){
+    var p = data.profile;
+    $('pName').value = p.name;
+    $('pAddress').value = p.address;
+    $('pTel').value = p.tel;
+    $('pEmail').value = p.email;
+    $('pRegNo').value = p.regNo;
+    $('pBank').value = p.bank;
+  }
+
+  function submitProfile(e){
+    e.preventDefault();
+    data.profile = {
+      name: $('pName').value.trim(),
+      address: $('pAddress').value.trim(),
+      tel: $('pTel').value.trim(),
+      email: $('pEmail').value.trim(),
+      regNo: $('pRegNo').value.trim(),
+      bank: $('pBank').value.trim()
+    };
+    save();
+    renderSheet();
+    toast('自分の情報を保存しました。すべての書類に自動で入ります');
+  }
+
+  /* ---------- バックアップ ---------- */
+  function exportData(){
+    var text = JSON.stringify({ app: '見積書・請求書づくり', exportedAt: new Date().toISOString(), profile: data.profile, docs: data.docs, counters: data.counters }, null, 2);
+    var blob = new Blob([text], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '見積請求書バックアップ_' + today() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+    toast('データをファイルに書き出しました');
+  }
+
+  function resetScreen(){
+    cur = null;
+    dirty = false;
+    fillForm();
+    fillProfile();
+    renderList();
+    showTab('list');
+  }
+
+  function importData(file){
+    var fr = new FileReader();
+    fr.onload = function(){
+      var d;
+      try { d = JSON.parse(fr.result); } catch (e) { d = null; }
+      if (!d || !Array.isArray(d.docs) || typeof d.profile !== 'object' || d.profile === null) {
+        alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+        return;
+      }
+      if (!confirm('ファイルの内容（書類 ' + d.docs.length + ' 件）に置きかえます。今のデータは消えます。\nよろしいですか？')) return;
+      data = normalize(d);
+      save();
+      resetScreen();
+      toast('ファイルを読み込みました');
+    };
+    fr.onerror = function(){
+      alert('ファイルを読めませんでした。もう一度ためしてください。');
+    };
+    fr.readAsText(file);
+  }
+
+  function hasAnyData(){
+    var p = data.profile;
+    return data.docs.length > 0 || !!(p.name || p.address || p.tel || p.email || p.regNo || p.bank);
+  }
+
+  function loadSample(){
+    if (hasAnyData() || cur) {
+      if (!confirm('今のデータ（書類と自分の情報）を消して、サンプルデータに置きかえます。\nよろしいですか？')) return;
+    }
+    var now = Date.now();
+    data = {
+      profile: {
+        name: 'みどりデザイン事務所　緑川 さとし',
+        address: '〒100-0001\n東京都千代田区千代田1-1-1 みどりビル2階',
+        tel: '03-0000-0000',
+        email: 'info@example.com',
+        regNo: 'T1234567890123',
+        bank: 'みほん銀行 さくら支店\n普通 1234567\nミドリカワ サトシ'
+      },
+      docs: [
+        {
+          id: 'sample1', type: 'estimate', number: '見積-0001', date: addDays(-10), due: addDays(20),
+          toCompany: '株式会社あおぞら商事', toPerson: '山田 太郎', subject: 'ホームページ制作のお見積り',
+          note: '納期はご発注から約1か月です。', updatedAt: now - 3000,
+          items: [
+            { name: 'デザイン制作（トップページ）', qty: '1', price: '150000', tax: 10 },
+            { name: 'ページ作成（下層ページ）', qty: '5', price: '24000', tax: 10 },
+            { name: '写真撮影', qty: '2', price: '30000', tax: 10 }
+          ]
+        },
+        {
+          id: 'sample2', type: 'invoice', number: '請求-0001', date: addDays(-3), due: endOfNextMonth(),
+          toCompany: '喫茶こもれび', toPerson: '小林 恵', subject: '焼き菓子の納品分',
+          note: 'お振込手数料はご負担をお願いいたします。', updatedAt: now - 2000,
+          items: [
+            { name: '焼き菓子詰め合わせ', qty: '20', price: '1200', tax: 8 },
+            { name: 'ギフト用の箱', qty: '20', price: '150', tax: 10 },
+            { name: '配送料', qty: '1', price: '1500', tax: 10 },
+            { name: '収入印紙代（立替分）', qty: '1', price: '200', tax: 0 }
+          ]
+        }
+      ],
+      counters: { estimate: 1, invoice: 1 }
+    };
+    save();
+    resetScreen();
+    toast('サンプルデータを入れました');
+  }
+
+  function clearAll(){
+    if (!confirm('書類も自分の情報も、すべてのデータを消します。元には戻せません。\n本当に消してよいですか？')) return;
+    data = defaults();
+    save();
+    resetScreen();
+    toast('データを全部消しました');
+  }
+
+  /* ---------- ボタンなどの動き ---------- */
+  document.addEventListener('click', function(e){
+    var tabBtn = e.target.closest('nav.tabs button');
+    if (tabBtn) { showTab(tabBtn.getAttribute('data-tab')); return; }
+
+    var b = e.target.closest('[data-action]');
+    if (!b) return;
+    var act = b.getAttribute('data-action');
+    var id = b.getAttribute('data-id');
+
+    if (act === 'new-estimate') newDoc('estimate');
+    else if (act === 'new-invoice') newDoc('invoice');
+    else if (act === 'open') { leaveCheck(); openDoc(id); }
+    else if (act === 'copy') {
+      leaveCheck();
+      var src = findDoc(id);
+      if (src) makeFrom(id, src.type, 'コピーして新しい書類を作りました');
+    }
+    else if (act === 'to-invoice') { leaveCheck(); makeFrom(id, 'invoice', '同じ内容の請求書を作りました'); }
+    else if (act === 'delete') deleteDoc(id);
+    else if (act === 'e-save') saveCur(false);
+    else if (act === 'e-print') printDoc();
+    else if (act === 'e-copy') {
+      if (!cur) return;
+      saveCur(true);
+      makeFrom(cur.id, cur.type, 'コピーして新しい書類を作りました');
+    }
+    else if (act === 'e-invoice') {
+      if (!cur) return;
+      saveCur(true);
+      makeFrom(cur.id, 'invoice', '同じ内容の請求書を作りました');
+    }
+    else if (act === 'e-delete') {
+      if (!cur) return;
+      if (findDoc(cur.id)) {
+        deleteDoc(cur.id);
+        if (!cur) showTab('list');
+      } else {
+        if (!confirm('作りかけのこの書類を消します。よろしいですか？')) return;
+        cur = null;
+        dirty = false;
+        fillForm();
+        showTab('list');
+      }
+    }
+    else if (act === 'row-add') {
+      if (!cur) return;
+      readForm();
+      cur.items.push(blankRow());
+      dirty = true;
+      renderRows();
+      updateAmounts();
+      renderSheet();
+      var names = $('rows').querySelectorAll('.i-name');
+      if (names.length) names[names.length - 1].focus();
+    }
+    else if (act === 'row-del') {
+      if (!cur) return;
+      readForm();
+      var idx = Number(b.getAttribute('data-idx'));
+      cur.items.splice(idx, 1);
+      if (cur.items.length === 0) cur.items.push(blankRow());
+      dirty = true;
+      renderRows();
+      updateAmounts();
+      renderSheet();
+    }
+    else if (act === 'export') exportData();
+    else if (act === 'import') $('importFile').click();
+    else if (act === 'sample') loadSample();
+    else if (act === 'clear') clearAll();
+  });
+
+  /* 種類を変えたとき、まだ保存していない新しい書類なら番号も合わせる */
+  $('fType').addEventListener('change', function(){
+    if (!cur) return;
+    var t = this.value === 'invoice' ? 'invoice' : 'estimate';
+    var saved = findDoc(cur.id);
+    if (!saved) {
+      $('fNumber').value = nextNumber(t);
+      $('fDue').value = t === 'invoice' ? endOfNextMonth() : addDays(30);
+    } else {
+      /* 保存してある書類でも、種類を変えたら番号をその種類の連番にする（元の種類に戻したら元の番号に戻す） */
+      $('fNumber').value = saved.type === t ? saved.number : nextNumber(t);
+      toast('種類を' + TYPE[t] + 'に変えたので、番号を「' + $('fNumber').value + '」にしました');
+    }
+  });
+  $('editForm').addEventListener('input', onFormInput);
+  $('editForm').addEventListener('change', onFormInput);
+
+  $('profileForm').addEventListener('submit', submitProfile);
+  $('listFilter').addEventListener('change', renderList);
+  $('listSearch').addEventListener('input', renderList);
+  $('importFile').addEventListener('change', function(){
+    var f = this.files && this.files[0];
+    if (f) importData(f);
+    this.value = '';
+  });
+
+  window.addEventListener('afterprint', function(){
+    document.title = APP_TITLE;
+  });
+  window.addEventListener('beforeunload', function(e){
+    if (cur && dirty) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
+  /* ---------- はじまり ---------- */
+  load();
+  fillProfile();
+  fillForm();
+  renderList();
+})();
+</script>
+</body>
+</html>
