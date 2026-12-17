@@ -642,7 +642,7 @@
     {
       "id": 130,
       "series": "shinsotsu-map",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・コンサル業界】戦略・総合・IT・シンクタンク・独立系の5グループをカオスマップで一覧に｜新卒の狙い目",
       "template": "C",
@@ -686,7 +686,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-17",
+      "publishedTitle": "【28卒・コンサル業界】専門サービス業の30代前半は年収701万円。戦略・総合・IT・シンクタンク・独立系20社をカオスマップに",
+      "url": "https://note.com/wise_ivy1277/n/n3ba66f54679d",
+      "coverStyle": "impact"
     },
     {
       "id": 131,
