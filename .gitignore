@@ -7,3 +7,4 @@ test-results/
 config/note-auth.json
 config/a8-auth.json
 data/note-backups/*.png
+!paid-drafts/ai-app-kit/images/
