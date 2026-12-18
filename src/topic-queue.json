@@ -2,6 +2,157 @@
   "nextIndex": 0,
   "topics": [
     {
+      "id": 200,
+      "notBefore": "2026-12-19",
+      "title": "AIへの依頼文1通で家計簿アプリを作る手順｜コピペで使える全文と、試した結果",
+      "template": "D",
+      "images": [
+        "flow",
+        "list"
+      ],
+      "writeNote": "型D（手順）。依頼文は prompts/01_家計簿.txt を全文コードとして載せる。保存のしかた・開き方・サンプルデータ・バックアップ（書き出す→読み込む）・データの置き場所の注意（別のブラウザ・端末では見えない）。試した結果は test-results/01_家計簿.md（合格12・一部2・不合格0）と fix-results/01_家計簿.md から。 有料note P7（src/paid-products.json）への入口記事。数字・事実は paid-products.json の facts と paid-drafts/ai-app-kit/ の記録（test-results/, fix-results/, safety/RESULTS.md, safety/final-results/, addons/RESULTS.md, sets/*/RESULT.md, marketing.md）にあるものだけ。『このアカウントで試した記録』として書き、架空の人物・体験・購入者の声・売上は書かない。作ったAIはClaude。ChatGPT・Gemini・チャット画面への貼り付け・スマホ実機は試していないと必ず書く。無料記事だけで役に立つ内容にする（依頼文や言い回しを全文で載せてよい）。有料noteの案内は最後の■の末尾に [[NOTE:n41f37b0521ab|AIでアプリを作る依頼文20本（有料note）]] を含む2〜3行で1回だけ（ルール『有料noteへの案内』）。今だけ・限定などの押し売りの文は使わない。affiliateTags は空。",
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "S",
+      "slot": "night",
+      "stage": "潜在",
+      "affiliateTags": [],
+      "paidUpsell": "P7",
+      "hub": false,
+      "firstPersonAllowed": false,
+      "basis": "このアカウントでClaudeに作らせて確かめた記録（paid-drafts/ai-app-kit/）",
+      "sources": [
+        {
+          "name": "自分で作って確かめた記録（有料note『AIでアプリを作る依頼文20本』）",
+          "url": "https://note.com/wise_ivy1277/n/n41f37b0521ab"
+        }
+      ]
+    },
+    {
+      "id": 201,
+      "notBefore": "2026-12-21",
+      "title": "AIが作ったアプリ20本を417項目で確かめた｜合格393・一部23・不合格1の中身",
+      "template": "B",
+      "images": [
+        "number",
+        "bars"
+      ],
+      "writeNote": "型B（データ解説）。結論の数字＝417項目中 合格393。アプリ別の内訳はbarsで（test-results/*.md）。不具合はスマホの見た目に集中、頼んでいない追加表示で1件不合格、サンプル日付による見かけの不具合。依頼文に書いていないことはAIが決める（予算は毎月同額、消費税は税率ごとに切り捨て等）。同じAIが作って確かめた、という条件を明記。 有料note P7（src/paid-products.json）への入口記事。数字・事実は paid-products.json の facts と paid-drafts/ai-app-kit/ の記録（test-results/, fix-results/, safety/RESULTS.md, safety/final-results/, addons/RESULTS.md, sets/*/RESULT.md, marketing.md）にあるものだけ。『このアカウントで試した記録』として書き、架空の人物・体験・購入者の声・売上は書かない。作ったAIはClaude。ChatGPT・Gemini・チャット画面への貼り付け・スマホ実機は試していないと必ず書く。無料記事だけで役に立つ内容にする（依頼文や言い回しを全文で載せてよい）。有料noteの案内は最後の■の末尾に [[NOTE:n41f37b0521ab|AIでアプリを作る依頼文20本（有料note）]] を含む2〜3行で1回だけ（ルール『有料noteへの案内』）。今だけ・限定などの押し売りの文は使わない。affiliateTags は空。",
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "S",
+      "slot": "night",
+      "stage": "潜在",
+      "affiliateTags": [],
+      "paidUpsell": "P7",
+      "hub": false,
+      "firstPersonAllowed": false,
+      "basis": "このアカウントでClaudeに作らせて確かめた記録（paid-drafts/ai-app-kit/）",
+      "sources": [
+        {
+          "name": "自分で作って確かめた記録（有料note『AIでアプリを作る依頼文20本』）",
+          "url": "https://note.com/wise_ivy1277/n/n41f37b0521ab"
+        }
+      ]
+    },
+    {
+      "id": 202,
+      "notBefore": "2026-12-23",
+      "title": "AIに直しを頼むときの言い回し｜「真っ白」「消えた」「はみ出す」など症状別にそのまま送れる文",
+      "template": "D",
+      "images": [
+        "grid",
+        "list"
+      ],
+      "writeNote": "型D。有料note第5章の『いつも最初に付ける1文』と症状別の表から、半分程度（6〜7症状）を全文で載せる（paid-drafts/AIアプリ依頼文20本.md 第5章）。直しの結果は fix-results/ から：52点中51点が1通目で直り、最後は52点すべて。2通かかった3本の理由。 有料note P7（src/paid-products.json）への入口記事。数字・事実は paid-products.json の facts と paid-drafts/ai-app-kit/ の記録（test-results/, fix-results/, safety/RESULTS.md, safety/final-results/, addons/RESULTS.md, sets/*/RESULT.md, marketing.md）にあるものだけ。『このアカウントで試した記録』として書き、架空の人物・体験・購入者の声・売上は書かない。作ったAIはClaude。ChatGPT・Gemini・チャット画面への貼り付け・スマホ実機は試していないと必ず書く。無料記事だけで役に立つ内容にする（依頼文や言い回しを全文で載せてよい）。有料noteの案内は最後の■の末尾に [[NOTE:n41f37b0521ab|AIでアプリを作る依頼文20本（有料note）]] を含む2〜3行で1回だけ（ルール『有料noteへの案内』）。今だけ・限定などの押し売りの文は使わない。affiliateTags は空。",
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "S",
+      "slot": "night",
+      "stage": "潜在",
+      "affiliateTags": [],
+      "paidUpsell": "P7",
+      "hub": false,
+      "firstPersonAllowed": false,
+      "basis": "このアカウントでClaudeに作らせて確かめた記録（paid-drafts/ai-app-kit/）",
+      "sources": [
+        {
+          "name": "自分で作って確かめた記録（有料note『AIでアプリを作る依頼文20本』）",
+          "url": "https://note.com/wise_ivy1277/n/n41f37b0521ab"
+        }
+      ]
+    },
+    {
+      "id": 203,
+      "notBefore": "2026-12-25",
+      "title": "AIが作ったアプリは安全？20本を延べ約1,400回開いて確かめたこと｜文字が動いたのは0件、それでも残った穴",
+      "template": "B",
+      "images": [
+        "number",
+        "bars"
+      ],
+      "writeNote": "型B。safety/RESULTS.md と safety/final-results/ から：入力欄68か所×5種類で命令が動いたのは0件、外への通信0件、書きかえたバックアップで3本が動いた→直した、保存場所がいっぱいのとき3本が黙って消えた→直した。読者が今日からできること：人からもらったファイルは読み込まない、週1回書き出す、空で開いたら何も入力せず読み込む。依頼文に足すとよい3行（有料note第8章）を全文で載せる。 有料note P7（src/paid-products.json）への入口記事。数字・事実は paid-products.json の facts と paid-drafts/ai-app-kit/ の記録（test-results/, fix-results/, safety/RESULTS.md, safety/final-results/, addons/RESULTS.md, sets/*/RESULT.md, marketing.md）にあるものだけ。『このアカウントで試した記録』として書き、架空の人物・体験・購入者の声・売上は書かない。作ったAIはClaude。ChatGPT・Gemini・チャット画面への貼り付け・スマホ実機は試していないと必ず書く。無料記事だけで役に立つ内容にする（依頼文や言い回しを全文で載せてよい）。有料noteの案内は最後の■の末尾に [[NOTE:n41f37b0521ab|AIでアプリを作る依頼文20本（有料note）]] を含む2〜3行で1回だけ（ルール『有料noteへの案内』）。今だけ・限定などの押し売りの文は使わない。affiliateTags は空。",
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "S",
+      "slot": "night",
+      "stage": "潜在",
+      "affiliateTags": [],
+      "paidUpsell": "P7",
+      "hub": false,
+      "firstPersonAllowed": false,
+      "basis": "このアカウントでClaudeに作らせて確かめた記録（paid-drafts/ai-app-kit/）",
+      "sources": [
+        {
+          "name": "自分で作って確かめた記録（有料note『AIでアプリを作る依頼文20本』）",
+          "url": "https://note.com/wise_ivy1277/n/n41f37b0521ab"
+        }
+      ]
+    },
+    {
+      "id": 204,
+      "notBefore": "2026-12-27",
+      "title": "顧客管理・予約・請求書は外注・既製品・AI自作のどれ？公開相場で比べる向き不向き",
+      "template": "C",
+      "images": [
+        "compare",
+        "bars"
+      ],
+      "writeNote": "型C（比較）。外注の金額は research_notes/AI活用の有料note設計/外注費用の相場.md の本文確認済みの数字と出典URLだけ（PRONIアイミツ・発注ナビ・クラウドワークス・kintone）。『◯万円得する』『◯万円相当』は書かない。AI自作が向かない場合（複数人で同時に使う、お客さんに入力してもらう、データをサーバーに置きたい）をはっきり書く。 有料note P7（src/paid-products.json）への入口記事。数字・事実は paid-products.json の facts と paid-drafts/ai-app-kit/ の記録（test-results/, fix-results/, safety/RESULTS.md, safety/final-results/, addons/RESULTS.md, sets/*/RESULT.md, marketing.md）にあるものだけ。『このアカウントで試した記録』として書き、架空の人物・体験・購入者の声・売上は書かない。作ったAIはClaude。ChatGPT・Gemini・チャット画面への貼り付け・スマホ実機は試していないと必ず書く。無料記事だけで役に立つ内容にする（依頼文や言い回しを全文で載せてよい）。有料noteの案内は最後の■の末尾に [[NOTE:n41f37b0521ab|AIでアプリを作る依頼文20本（有料note）]] を含む2〜3行で1回だけ（ルール『有料noteへの案内』）。今だけ・限定などの押し売りの文は使わない。affiliateTags は空。",
+      "series": "ai-career",
+      "status": "pending",
+      "priority": "S",
+      "slot": "night",
+      "stage": "潜在",
+      "affiliateTags": [],
+      "paidUpsell": "P7",
+      "hub": false,
+      "firstPersonAllowed": false,
+      "basis": "このアカウントでClaudeに作らせて確かめた記録（paid-drafts/ai-app-kit/）",
+      "sources": [
+        {
+          "name": "自分で作って確かめた記録（有料note『AIでアプリを作る依頼文20本』）",
+          "url": "https://note.com/wise_ivy1277/n/n41f37b0521ab"
+        },
+        {
+          "name": "PRONIアイミツ アプリ開発費用",
+          "url": "https://imitsu.jp/cost/app-developer/"
+        },
+        {
+          "name": "発注ナビ 顧客管理システム",
+          "url": "https://hnavi.co.jp/knowledge/blog/customer-management-system-cost/"
+        },
+        {
+          "name": "PRONIアイミツ 予約システム",
+          "url": "https://imitsu.jp/cost/web-system/article/reserve"
+        },
+        {
+          "name": "kintone 料金",
+          "url": "https://kintone.cybozu.co.jp/price/"
+        }
+      ]
+    },
+    {
       "id": 1,
       "series": "career-stories",
       "status": "published",

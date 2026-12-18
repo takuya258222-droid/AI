@@ -176,18 +176,20 @@ async function main() {
   // Inline affiliate text link inside a sentence: "[[LINK:n|アンカー]]" (n = 1-based affiliateLinks index).
   // The whole line is typed first, then the anchor is selected from the end and linked, so text typed
   // after the link never inherits the link mark. "（PR）" is added right after each anchor.
-  const LINK_TOKEN = /\[\[LINK:(\d+)\|([^\]]+)\]\]/g;
+  // Internal link to another note of this account: "[[NOTE:<noteKey>|アンカー]]" (no （PR）).
+  const LINK_TOKEN = /\[\[(LINK|NOTE):([^|\]]+)\|([^\]]+)\]\]/g;
   const typeWithLinks = async text => {
     const spans = []; let plain = '', last = 0, mm;
     const vis = t => [...t.replace(/\*\*/g, '')].length;
     LINK_TOKEN.lastIndex = 0;
     while ((mm = LINK_TOKEN.exec(text))) {
       plain += text.slice(last, mm.index);
-      const link = art.affiliateLinks?.[+mm[1] - 1];
+      const isNote = mm[1] === 'NOTE';
+      const url = isNote ? `https://note.com/wise_ivy1277/n/${mm[2]}` : art.affiliateLinks?.[+mm[2] - 1]?.url;
       const start = vis(plain);
-      plain += mm[2];
-      if (link) spans.push({ start, end: vis(plain), url: link.url });
-      if (link) plain += '（PR）';
+      plain += mm[3];
+      if (url) spans.push({ start, end: vis(plain), url });
+      if (url && !isNote) plain += '（PR）';
       last = LINK_TOKEN.lastIndex;
     }
     plain += text.slice(last);

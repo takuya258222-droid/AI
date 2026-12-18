@@ -30,10 +30,22 @@ for (const [re, why] of WARN) { const m = all.match(re); if (m) warns.push(`${wh
 if (/おすすめ/.test(art.body || '') && !/向いている|向いていない|向く人|向かない人/.test(art.body || '')) warns.push('「おすすめ」があるのに向き不向きの併記がない');
 if (!(art.sources || []).length) fails.push('sources が空');
 const body = art.body || '';
-const len = body.replace(/\[\[PR(:\d+)?\]\]/g, '').replace(/\[\[LINK:\d+\|([^\]]+)\]\]/g, '$1').length;
+const len = body.replace(/\[\[PR(:\d+)?\]\]/g, '').replace(/\[\[(?:LINK:\d+|NOTE:n[0-9a-f]{12})\|([^\]]+)\]\]/g, '$1').length;
 const inlineLinks = (body.match(/\[\[LINK:\d+\|[^\]]+\]\]/g) || []);
 for (const t of inlineLinks) { const n = +t.match(/LINK:(\d+)/)[1]; if (!(art.affiliateLinks || [])[n - 1]) fails.push(`テキストリンク ${t} の番号に対応する案件がない`); }
 if (inlineLinks.length > 2 && !art.hub) warns.push(`文中テキストリンクが ${inlineLinks.length} 個（2個まで）`);
+// Paid-note funnel: articles in a product's series must point to it once, near the end (src/paid-products.json).
+{
+  const prods = JSON.parse(require('fs').readFileSync(require('path').join(__dirname, 'paid-products.json'), 'utf8')).products.filter(p => p.status === 'on_sale');
+  const notes = body.match(/\[\[NOTE:([^|\]]+)\|[^\]]+\]\]/g) || [];
+  for (const t of notes) if (!/^\[\[NOTE:n[0-9a-f]{12}\|/.test(t)) fails.push(`記事リンク ${t} のキーが不正`);
+  for (const p of prods) if ((p.series || []).includes(art.series) || (p.topicIds || []).includes(art.id)) {
+    const at = body.indexOf(`[[NOTE:${p.key}|`);
+    if (at < 0) fails.push(`有料note「${p.short}」への案内がない（${p.funnelRule}）`);
+    else if (at < body.lastIndexOf('\n■')) fails.push(`有料noteへの案内は最後の■の中に置く`);
+  }
+  if (notes.length > 2) warns.push(`記事リンクが ${notes.length} 個（2個まで）`);
+}
 if (len < 3500) fails.push(`本文 ${len} 字（3,500字以上）`);
 const prMarks = (body.match(/^\[\[PR(:\d+)?\]\]$/gm) || []).length;
 const firstHead = body.indexOf('\n■'), firstPr = [body.indexOf('[[PR'), body.indexOf('[[LINK')].filter(x => x >= 0).sort((a, b) => a - b)[0] ?? -1;

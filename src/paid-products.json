@@ -1,0 +1,21 @@
+{
+  "note": "販売中の有料note。lint-article.js はここを読み、series か topicIds が合う記事に案内がないと失敗にする。案内の文と置き場所は docs/note-posting-rules.md「有料noteへの案内」。",
+  "products": [
+    {
+      "id": "P7",
+      "status": "on_sale",
+      "key": "n41f37b0521ab",
+      "url": "https://note.com/wise_ivy1277/n/n41f37b0521ab",
+      "title": "AIでアプリを作る依頼文20本｜家計簿・顧客管理・予約台帳の動く見本つき【非エンジニア向け】",
+      "short": "AIでアプリを作る依頼文20本",
+      "price": 1480,
+      "publishedAt": "2026-12-18",
+      "series": ["ai-career"],
+      "topicIds": [],
+      "anchor": "AIでアプリを作る依頼文20本（有料note）",
+      "funnelRule": "ai-career の記事は最後の■の末尾（まとめの文の前）に、案内を1回だけ置く",
+      "facts": "依頼文20本の全文と動くアプリ20本。Claudeに依頼文を1通渡して1回で書かせ、417項目を確認（合格393・一部23・不合格1）。直しを頼んだ52点はすべて直った。安全点検（入力した文字がプログラムとして動いたのは0件、外への通信0件）。チャット画面に貼った場合、ChatGPT・Gemini、スマホ実機は未確認。数字はこの欄と paid-drafts/ai-app-kit/ の記録だけを使う",
+      "kit": "paid-drafts/ai-app-kit/"
+    }
+  ]
+}
