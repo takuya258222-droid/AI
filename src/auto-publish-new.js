@@ -1,6 +1,7 @@
 // auto-publish-new.js — Creates and publishes a NEW note.com article
 // Usage: node auto-publish-new.js <path-to-article-json>
 // JSON: { title, body, hashtags, sectionImages[], affiliateLinks[{text,url}] }
+// JSON "series" also picks the magazine the note joins on the publish screen (series-config.json → magazines; see note-magazine.js).
 // Format: 目次 → 本文(■セクション+画像5-6枚) → アフィリンク(文字リンク) → PR表記
 
 const { chromium } = require("playwright");
@@ -22,6 +23,7 @@ const LP_URL = config.agentListPage || "https://takuya258222-droid.github.io/AI/
 const LINE_URL = config.lineUrl || "https://lin.ee/suBuQC6";
 
 const { execSync } = require("child_process");
+const { addToMagazine } = require("./note-magazine");
 const GEN_IMAGES_SCRIPT = path.join(__dirname, "gen-dynamic-images.js");
 if (fs.existsSync(GEN_IMAGES_SCRIPT) && art.body) {
   console.log("Auto-generating images from article body content...");
@@ -408,6 +410,11 @@ async function main() {
     }
   }
 
+  // Magazine: 記事の追加 → マガジン → 追加 for the magazine of this series (series-config.json → magazines).
+  // Only reachable once the settings screen is open; any failure is logged and publishing goes on.
+  let magDone = false;
+  if (page.url().includes('/publish')) { await addToMagazine(page, config, art.series); magDone = true; }
+
   // Publish
   let published = true;
   console.log("\nPublishing...");
@@ -422,6 +429,7 @@ async function main() {
     if (await pubBtn2.count() > 0) {
       await pubBtn2.click();
       await sleep(4000);
+      if (!magDone) await addToMagazine(page, config, art.series);
       const finalBtn = page.locator('button').filter({ hasText: /投稿する|更新する/ }).first();
       if (await finalBtn.count() > 0) {
         await finalBtn.click();

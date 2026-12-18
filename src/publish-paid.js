@@ -11,7 +11,7 @@
 //   node src/publish-paid.js verify <noteKey> <article.json>
 //       Read-only: re-reads the draft through the API and compares it with article.json.
 //
-// article.json: { title, price, refundable, hashtags[], cover, blocks[] }
+// article.json: { title, price, refundable, hashtags[], cover, blocks[], magazine? }  (magazine: a key of series-config.json → magazines, e.g. "ai-app")
 //   blocks: {t:'h2'|'h3'|'p'|'quote'|'code', text} {t:'ul'|'ol', items[]} {t:'img', path, alt}
 //           {t:'hr'} {t:'paywall'} (exactly one) {t:'file', path}
 //   inline markup in p / list items / quote: **bold**, [text](https://url), "\n" = soft break.
@@ -27,6 +27,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
+const { addToMagazine } = require('./note-magazine');
 
 const AUTH = path.join(__dirname, '../config/note-auth.json');
 const SHOT_DIR = process.env.PAID_SHOT_DIR || '/tmp/claude-0/s/166361927065/scratchpad/paid-publish';
@@ -512,6 +513,8 @@ async function cmdPublish(key, articlePath, dry) {
     const saleNone = await page.locator('input[name="sale_setting"]#none').isChecked().catch(() => null);
     console.log(`Paid settings: 有料=${await page.locator('#paid').isChecked()}  price=${priceNow}  返金申請の受け付け=${refundNow ? 'ON' : 'OFF'}  セール=${saleNone ? '設定しない' : '?'}`);
     if (refundNow !== wantRefund) await fail(`refund switch is ${refundNow}, wanted ${wantRefund}`);
+    // magazine (optional): article.json "magazine" (a key of series-config.json → magazines) or "series"; never blocks
+    if (art.magazine || art.series) await addToMagazine(page, JSON.parse(fs.readFileSync(path.join(__dirname, 'series-config.json'), 'utf8')), art.magazine || art.series, { dry });
     if (dry) {
       await page.evaluate(() => scrollTo(0, 0)); await sleep(400);
       await shot(page, '1-settings-full', { fullPage: true });

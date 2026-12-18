@@ -648,5 +648,26 @@
     ],
     "source": "reports/note読者の関心とアフィリエイトと有料記事.md (b)"
   },
-  "hashtagPolicy": "1記事20〜30個。シリーズの hashtagPool から記事に関係するもの＋記事固有のタグ（職種・業界・ツール名・悩み・世代）。本文と関係のないタグは付けない。noteの上限は45個以上（2026-12 確認）"
+  "hashtagPolicy": "1記事20〜30個。シリーズの hashtagPool から記事に関係するもの＋記事固有のタグ（職種・業界・ツール名・悩み・世代）。本文と関係のないタグは付けない。noteの上限は45個以上（2026-12 確認）",
+  "magazines": {
+    "shinsotsu": {
+      "id": 13215775,
+      "key": "mc539db13dfd3",
+      "url": "https://note.com/wise_ivy1277/m/mc539db13dfd3",
+      "name": "28卒の業界研究｜カオスマップと年収・離職率の早見表",
+      "series": [
+        "shinsotsu-map",
+        "shinsotsu-industry"
+      ]
+    },
+    "ai-app": {
+      "id": 13215773,
+      "key": "m04f02ac7b559",
+      "url": "https://note.com/wise_ivy1277/m/m04f02ac7b559",
+      "name": "AIに頼んで自分用のアプリを作る",
+      "series": [
+        "ai-career"
+      ]
+    }
+  }
 }
