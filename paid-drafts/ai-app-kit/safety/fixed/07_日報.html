@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>日報</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: #fff; color: #222;
+    font-family: "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif;
+    font-size: 17px; line-height: 1.6;
+  }
+  header { border-bottom: 1px solid #ddd; padding: 12px 16px; }
+  .head-in { max-width: 820px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  h1 { font-size: 22px; margin: 0; color: #1f4e5f; }
+  .streak { font-size: 15px; color: #555; text-align: right; }
+  .streak b { font-size: 24px; color: #1f4e5f; }
+  nav { border-bottom: 1px solid #ddd; background: #fff; position: sticky; top: 0; z-index: 5; }
+  .nav-in { max-width: 820px; margin: 0 auto; display: flex; }
+  nav button {
+    flex: 1; background: none; border: none; border-bottom: 3px solid transparent;
+    font-size: 16px; padding: 12px 4px; min-height: 50px; color: #555; cursor: pointer; font-family: inherit;
+  }
+  nav button.active { color: #1f4e5f; border-bottom-color: #1f4e5f; font-weight: bold; }
+  main { max-width: 820px; margin: 0 auto; padding: 16px; }
+  section { display: none; }
+  section.active { display: block; }
+  h2 { font-size: 19px; margin: 20px 0 8px; color: #1f4e5f; }
+  label { display: block; font-weight: bold; margin: 16px 0 4px; }
+  input[type=text], input[type=date], input[type=number], select, textarea {
+    font-size: 17px; font-family: inherit; padding: 10px; border: 1px solid #bbb; border-radius: 6px;
+    background: #fff; color: #222; width: 100%; min-height: 46px;
+  }
+  textarea { min-height: 80px; resize: vertical; }
+  .btn {
+    font-size: 17px; font-family: inherit; min-height: 48px; padding: 10px 18px; border-radius: 6px;
+    border: 1px solid #1f4e5f; background: #fff; color: #1f4e5f; cursor: pointer;
+  }
+  .btn.main { background: #1f4e5f; color: #fff; }
+  .btn.small { min-height: 44px; padding: 6px 12px; font-size: 15px; }
+  .btn.gray { border-color: #999; color: #555; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
+  .task { border: 1px solid #ddd; border-radius: 8px; padding: 10px; margin-bottom: 8px; background: #fafafa; }
+  .task-sub { display: flex; gap: 8px; align-items: center; margin-top: 8px; flex-wrap: wrap; }
+  .task-sub .t-min { width: 100px; }
+  .task-sub .t-cat { width: auto; flex: 1; min-width: 130px; }
+  .card { border: 1px solid #ddd; border-radius: 8px; padding: 12px 14px; margin-bottom: 12px; overflow-wrap: anywhere; word-break: break-word; min-width: 0; }
+  .card h3 { margin: 0 0 4px; font-size: 18px; }
+  .card ul { margin: 4px 0; padding-left: 22px; }
+  .muted { color: #666; font-size: 15px; }
+  .bar-row { display: flex; align-items: center; gap: 8px; margin: 6px 0; }
+  .bar-name { width: 5.5em; flex-shrink: 0; font-size: 15px; }
+  .bar-box { flex: 1; background: #eee; border-radius: 4px; height: 22px; overflow: hidden; }
+  .bar { background: #1f4e5f; height: 100%; }
+  .bar-val { width: 7em; flex-shrink: 0; font-size: 15px; text-align: right; white-space: nowrap; }
+  .total { font-size: 26px; font-weight: bold; color: #1f4e5f; }
+  #weekText { min-height: 220px; font-size: 15px; background: #fafafa; }
+  #toast {
+    position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #222; color: #fff;
+    padding: 10px 20px; border-radius: 24px; font-size: 16px; display: none; z-index: 20; max-width: 90%;
+  }
+  .danger { border-color: #a33; color: #a33; }
+  @media (max-width: 520px) {
+    body { font-size: 16px; }
+    nav button { font-size: 14px; }
+    .bar-name { width: 5em; }
+    .bar-val { width: 6.2em; font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="head-in">
+    <h1>日報</h1>
+    <div class="streak">続けて書いた日数<br><b id="streakNum">0</b> 日</div>
+  </div>
+</header>
+<nav>
+  <div class="nav-in">
+    <button type="button" data-tab="write" class="active">書く</button>
+    <button type="button" data-tab="list">一覧</button>
+    <button type="button" data-tab="week">週のまとめ</button>
+    <button type="button" data-tab="data">データ</button>
+  </div>
+</nav>
+<main>
+
+  <section id="tab-write" class="active">
+    <label for="fDate">日付</label>
+    <input type="date" id="fDate">
+    <div class="muted" id="editNote"></div>
+
+    <label>今日やったこと（1行ごとに、かかった時間と分類を入れます）</label>
+    <div id="taskList"></div>
+    <button type="button" class="btn" id="addTask">＋ 行を追加</button>
+
+    <label for="fGood">うまくいったこと</label>
+    <textarea id="fGood"></textarea>
+
+    <label for="fTrouble">困っていること</label>
+    <textarea id="fTrouble"></textarea>
+
+    <label for="fTomorrow">明日やること</label>
+    <textarea id="fTomorrow"></textarea>
+
+    <div class="row">
+      <button type="button" class="btn main" id="saveBtn">この日報を保存する</button>
+      <button type="button" class="btn gray" id="clearFormBtn">入力欄を空にする</button>
+    </div>
+  </section>
+
+  <section id="tab-list">
+    <h2>過去の日報（新しい順）</h2>
+    <div id="listArea"></div>
+  </section>
+
+  <section id="tab-week">
+    <h2>週を選ぶ</h2>
+    <div class="row">
+      <button type="button" class="btn small" id="prevWeek">← 前の週</button>
+      <button type="button" class="btn small" id="thisWeek">今週</button>
+      <button type="button" class="btn small" id="nextWeek">次の週 →</button>
+    </div>
+    <label for="weekPick">日付から選ぶ（その日をふくむ週を表示します）</label>
+    <input type="date" id="weekPick">
+    <h2 id="weekTitle"></h2>
+    <div id="weekArea"></div>
+    <h2>報告用の文章</h2>
+    <button type="button" class="btn main" id="copyBtn">この文章をコピーする</button>
+    <p class="muted">コピーしたあと、メールやチャットに貼り付けてください。</p>
+    <textarea id="weekText" readonly></textarea>
+  </section>
+
+  <section id="tab-data">
+    <h2>バックアップ</h2>
+    <p>データはこのブラウザの中に保存されています。念のため、ときどきファイルに書き出しておくと安心です。</p>
+    <div class="row">
+      <button type="button" class="btn" id="exportBtn">データをファイルに書き出す</button>
+      <button type="button" class="btn" id="importBtn">ファイルを読み込んで元に戻す</button>
+      <input type="file" id="importFile" accept=".json,application/json" style="display:none">
+    </div>
+    <h2>サンプル</h2>
+    <p>使い方を試すために、見本の日報を入れられます。</p>
+    <div class="row">
+      <button type="button" class="btn" id="sampleBtn">サンプルデータを入れる</button>
+    </div>
+    <h2>全部消す</h2>
+    <p>保存されている日報をすべて消します。元には戻せません。</p>
+    <div class="row">
+      <button type="button" class="btn danger" id="wipeBtn">データを全部消す</button>
+    </div>
+  </section>
+
+</main>
+<div id="toast"></div>
+
+<script>
+(function () {
+  var KEY = 'nippo_app_v1';
+  var CATS = ['会議', '資料作成', '顧客対応', '事務', '移動', 'その他'];
+  var WD = ['日', '月', '火', '水', '木', '金', '土'];
+  var data = { reports: {} };
+  var weekStart = null;
+  var formBase = '';   /* 開いたとき・保存したときの入力欄の中身（書きかけかどうかを見分けるため） */
+  var formDate = '';   /* いま書いている日付 */
+  function $(id) { return document.getElementById(id); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function ymd(d) { return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); }
+  function parseDate(s) { var p = String(s).split('-'); return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2])); }
+  function todayStr() { return ymd(new Date()); }
+  function jpDate(s) { var d = parseDate(s); return d.getFullYear() + '年' + (d.getMonth() + 1) + '月' + d.getDate() + '日（' + WD[d.getDay()] + '）'; }
+  function shortDate(s) { var d = parseDate(s); return (d.getMonth() + 1) + '/' + d.getDate() + '（' + WD[d.getDay()] + '）'; }
+  function fmtMin(m) {
+    m = Math.round(m || 0);
+    var h = Math.floor(m / 60), r = m % 60;
+    if (h && r) return h + '時間' + r + '分';
+    if (h) return h + '時間';
+    return r + '分';
+  }
+  function mondayOf(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var diff = (x.getDay() + 6) % 7;
+    x.setDate(x.getDate() - diff);
+    return x;
+  }
+  function lines(s) {
+    return String(s || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(function (x) { return x; });
+  }
+  function sumMin(r) {
+    var t = 0;
+    (r.tasks || []).forEach(function (k) { t += Number(k.minutes) || 0; });
+    return t;
+  }
+
+  var toastTimer = null;
+  function toast(msg) {
+    var t = $('toast');
+    t.textContent = msg;
+    t.style.display = 'block';
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { t.style.display = 'none'; }, 2500);
+  }
+
+  function emptyData() { return { reports: {} }; }
+  /* 読み込んだデータを1件ずつ確かめて、安全な形に作り直す。
+     こわれた日報・こわれた作業の行は読み飛ばし、その数を rep.skipped に数える。
+     項目が無いだけの古い形は、空としてあつかう（数えない）。 */
+  function normalize(o, rep) {
+    rep = rep || { skipped: 0 };
+    var d = emptyData();
+    if (!plain(o)) return d;
+    if (o.reports === undefined || o.reports === null) return d;
+    if (!plain(o.reports)) { rep.skipped++; return d; }
+    Object.keys(o.reports).forEach(function (k) {
+      var r = o.reports[k];
+      if (!okDay(k) || !plain(r)) { rep.skipped++; return; }
+      var tasks = [];
+      if (Array.isArray(r.tasks)) {
+        r.tasks.forEach(function (t) {
+          if (!plain(t)) { rep.skipped++; return; }
+          var m = t.minutes;
+          if (typeof m === 'string' && /^\s*\d+(\.\d+)?\s*$/.test(m)) m = Number(m);
+          if (m === undefined || m === null || m === '') m = 0;
+          else if (typeof m !== 'number' || !isFinite(m) || m < 0) { m = 0; rep.skipped++; }   /* 時間が読めない行は、0分として残し、読めなかった数に数える */
+          tasks.push({ text: okText(t.text) || '（内容なし）', minutes: m, cat: okText(t.cat) || 'その他' });
+        });
+      } else if (r.tasks !== undefined && r.tasks !== null) { rep.skipped++; }
+      d.reports[k] = { date: k, tasks: tasks, good: okText(r.good), trouble: okText(r.trouble), tomorrow: okText(r.tomorrow) };
+    });
+    return d;
+  }
+
+/* ---------- 安全のための部分：読めなかったデータを残す・保存できないときの知らせ ---------- */
+var KEEP_KEY=KEY+'__yomenakatta';   /* 読めなかったデータを、そのまま取っておく場所 */
+var keepRaw=null,keepSafe=false,keepMsg='',keepAsked=false,saveFailed=false;
+function plain(o){return !!o&&typeof o==='object'&&!Array.isArray(o);}
+/* 番号（id）：英数字と - _ だけを認める。それ以外は空文字を返す */
+function okId(v){
+  if(typeof v==='number'&&isFinite(v))v=String(v);
+  return (typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v))?v:'';
+}
+/* 数字：無いときは0。数字の形の文字は数字に直す。それ以外・マイナス・大きすぎる数は null（＝読めない） */
+function okNum(v,max){
+  if(v===undefined||v===null||v==='')return 0;
+  if(typeof v==='string'&&/^\s*\d+(\.\d+)?\s*$/.test(v))v=Number(v);
+  if(typeof v!=='number'||!isFinite(v)||v<0||v>max)return null;
+  return v;
+}
+function okText(v){
+  if(typeof v==='string')return v;
+  if(typeof v==='number'&&isFinite(v))return String(v);
+  return '';
+}
+function okDay(s){
+  var m=/^(\d{4,6})-(\d\d)-(\d\d)$/.exec(typeof s==='string'?s:'');
+  return !!m&&Number(m[2])>=1&&Number(m[2])<=12&&Number(m[3])>=1&&Number(m[3])<=31;
+}
+function keepBroken(raw,msg){
+  keepMsg=msg;
+  if(keepRaw!==null&&keepRaw.indexOf(raw)>=0)return;
+  keepRaw=(keepRaw===null?'':keepRaw+'\n\n＝＝＝＝＝ ここから、別のときに読めなかったデータ ＝＝＝＝＝\n\n')+raw;
+  try{localStorage.setItem(KEEP_KEY,keepRaw);keepSafe=true;}catch(e){keepSafe=false;}
+}
+function loadStored(){
+  var s=null;
+  try{s=localStorage.getItem(KEY);}catch(e){}
+  try{var k=localStorage.getItem(KEEP_KEY);if(k!==null){keepRaw=k;keepSafe=true;}}catch(e){}
+  if(!s)return emptyData();
+  var o=null,bad=false;
+  try{o=JSON.parse(s);}catch(e){bad=true;}
+  if(bad||!plain(o)){
+    keepBroken(s,'保存されていたデータを読めませんでした。いまは、何も入っていない状態で開いています。');
+    return emptyData();
+  }
+  var rep={skipped:0};
+  var d=normalize(o,rep);
+  if(rep.skipped>0){var n=rep.skipped;keepBroken(s,'保存されていたデータの中に、読めない日報（または読めない作業の行）が '+n+'件 ありました。その分は読み飛ばして、ほかの日報を表示しています。');}
+  return d;
+}
+function save(){
+  if(keepRaw!==null&&!keepSafe&&!keepAsked){
+    if(!confirm('読めなかったデータを、まだファイルに書き出していません。このまま保存すると、読めなかったデータはもう取り出せなくなります。\n\n「キャンセル」を押して、画面の上の「読めなかったデータをファイルに書き出す」を先に押してください。\nこのまま保存してよいときだけ「OK」を押してください。')){
+      saveFailed=true;renderNotice();return false;
+    }
+    keepAsked=true;
+  }
+  try{
+    localStorage.setItem(KEY,JSON.stringify(data));
+    saveFailed=false;renderNotice();
+    return true;
+  }catch(e){
+    saveFailed=true;renderNotice();
+    alert('保存できませんでした。ブラウザの保存場所がいっぱいか、保存が禁止されています。データをファイルに書き出してください。');
+    return false;
+  }
+}
+function exportBroken(){
+  if(keepRaw===null)return;
+  var t=new Date();
+  var blob=new Blob([keepRaw],{type:'text/plain'});
+  var a=document.createElement('a');
+  var url=URL.createObjectURL(blob);
+  a.href=url;
+  a.download='日報_読めなかったデータ_'+t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)+'.txt';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  keepSafe=true;
+}
+function dropBroken(){
+  if(!confirm('読めなかったデータを消して、この知らせを閉じます。ファイルに書き出していない場合は、もう取り出せません。消してよいですか？'))return;
+  keepRaw=null;keepMsg='';keepSafe=false;
+  try{localStorage.removeItem(KEEP_KEY);}catch(e){}
+  save();
+  renderNotice();
+}
+function renderNotice(){
+  var box=document.getElementById('safeNotice');
+  if(!box){
+    var host=document.querySelector('main')||document.body;
+    if(!host)return;
+    box=document.createElement('div');
+    box.id='safeNotice';
+    box.setAttribute('role','alert');
+    box.style.cssText='border:2px solid #c9792b;background:#fff6ea;color:#222;border-radius:8px;padding:12px 14px;margin:0 0 14px;font-size:16px;line-height:1.7;overflow-wrap:anywhere;word-break:break-word';
+    host.insertBefore(box,host.firstChild);
+  }
+  while(box.firstChild)box.removeChild(box.firstChild);
+  function line(text,bold){
+    var p=document.createElement('div');
+    p.textContent=text;
+    if(bold)p.style.fontWeight='bold';
+    box.appendChild(p);
+  }
+  function btn(text,fn){
+    var b=document.createElement('button');
+    b.type='button';
+    b.textContent=text;
+    b.className='btn small';
+    b.style.cssText='margin:8px 8px 0 0;max-width:100%;white-space:normal;font-size:15px;min-height:44px;padding:6px 12px';
+    b.addEventListener('click',fn);
+    box.appendChild(b);
+  }
+  var show=false;
+  if(true&&saveFailed){
+    line('まだ保存できていません。データをファイルに書き出してください。',true);
+    show=true;
+  }
+  if(keepRaw!==null){
+    line(keepMsg||'前に開いたとき、保存されていたデータの全部または一部を読めませんでした。',true);
+    line('読めなかったデータは、そのまま取ってあります。下のボタンでファイルに書き出して残せます。');
+    btn('読めなかったデータをファイルに書き出す',exportBroken);
+    btn('この知らせを消す',dropBroken);
+    show=true;
+  }
+  box.style.display=show?'':'none';
+}
+
+  function load() {
+    data = loadStored();
+  }
+
+  /* ---------- 書く ---------- */
+  function addTaskRow(t) {
+    t = t || { text: '', minutes: '', cat: CATS[0] };
+    var div = document.createElement('div');
+    div.className = 'task';
+    var opts = CATS.map(function (c) {
+      return '<option value="' + esc(c) + '"' + (c === t.cat ? ' selected' : '') + '>' + esc(c) + '</option>';
+    }).join('');
+    div.innerHTML =
+      '<input type="text" class="t-text" placeholder="やったこと（例：A社と打ち合わせ）" value="' + esc(t.text) + '">' +
+      '<div class="task-sub">' +
+      '<input type="number" class="t-min" min="0" step="5" inputmode="numeric" placeholder="時間" value="' + esc(t.minutes) + '">' +
+      '<span>分</span>' +
+      '<select class="t-cat">' + opts + '</select>' +
+      '<button type="button" class="btn small gray del-task">この行を消す</button>' +
+      '</div>';
+    $('taskList').appendChild(div);
+  }
+
+  function fillForm(r) {
+    $('fDate').value = r.date;
+    $('taskList').innerHTML = '';
+    (r.tasks || []).forEach(function (t) { addTaskRow(t); });
+    if (!r.tasks || !r.tasks.length) addTaskRow();
+    $('fGood').value = r.good || '';
+    $('fTrouble').value = r.trouble || '';
+    $('fTomorrow').value = r.tomorrow || '';
+    updateEditNote();
+    formBase = formSnapshot();
+    formDate = r.date;
+  }
+  /* 入力欄の中身を1つの文字にまとめる（日付はふくめない） */
+  function formSnapshot() {
+    var parts = [];
+    var rows = $('taskList').querySelectorAll('.task');
+    for (var i = 0; i < rows.length; i++) {
+      var text = rows[i].querySelector('.t-text').value.trim();
+      var min = rows[i].querySelector('.t-min').value.trim();
+      if (text || min) parts.push([text, min, rows[i].querySelector('.t-cat').value]);
+    }
+    return JSON.stringify([parts, $('fGood').value.trim(), $('fTrouble').value.trim(), $('fTomorrow').value.trim()]);
+  }
+  /* 保存していない書きかけの内容があるか */
+  function hasDraft() {
+    var now = formSnapshot();
+    return now !== formBase && now !== JSON.stringify([[], '', '', '']);
+  }
+
+  function blankForm(dateStr) {
+    fillForm({ date: dateStr, tasks: [], good: '', trouble: '', tomorrow: '' });
+  }
+
+  function updateEditNote() {
+    var d = $('fDate').value;
+    if (d && data.reports[d]) $('editNote').textContent = 'この日の日報は保存ずみです。直して保存すると上書きされます。';
+    else $('editNote').textContent = '';
+  }
+
+  function readForm() {
+    var tasks = [];
+    var rows = $('taskList').querySelectorAll('.task');
+    for (var i = 0; i < rows.length; i++) {
+      var text = rows[i].querySelector('.t-text').value.trim();
+      var min = Number(rows[i].querySelector('.t-min').value) || 0;
+      var cat = rows[i].querySelector('.t-cat').value;
+      if (min < 0) min = 0;
+      if (text || min) tasks.push({ text: text || '（内容なし）', minutes: min, cat: cat });
+    }
+    return {
+      date: $('fDate').value,
+      tasks: tasks,
+      good: $('fGood').value.trim(),
+      trouble: $('fTrouble').value.trim(),
+      tomorrow: $('fTomorrow').value.trim()
+    };
+  }
+
+  function saveReport() {
+    var r = readForm();
+    if (!r.date) { alert('日付を入れてください。'); return; }
+    if (!r.tasks.length && !r.good && !r.trouble && !r.tomorrow) {
+      alert('まだ何も書かれていません。やったことを1行は入れてください。');
+      return;
+    }
+    data.reports[r.date] = r;
+    var ok = save();
+    updateStreak();
+    updateEditNote();
+    formBase = formSnapshot();
+    formDate = r.date;
+    if (ok) toast(jpDate(r.date) + ' の日報を保存しました');
+  }
+
+  /* ---------- 続けた日数 ---------- */
+  function calcStreak() {
+    var d = new Date();
+    d = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    if (!data.reports[ymd(d)]) d.setDate(d.getDate() - 1);
+    var n = 0;
+    while (data.reports[ymd(d)]) { n++; d.setDate(d.getDate() - 1); }
+    return n;
+  }
+  function updateStreak() { $('streakNum').textContent = calcStreak(); }
+
+  /* ---------- 一覧 ---------- */
+  function renderList() {
+    var keys = Object.keys(data.reports).sort().reverse();
+    if (!keys.length) {
+      $('listArea').innerHTML = '<p class="muted">まだ日報がありません。「書く」から最初の1件を保存してください。</p>';
+      return;
+    }
+    var html = '';
+    keys.forEach(function (k) {
+      var r = data.reports[k];
+      html += '<div class="card"><h3>' + esc(jpDate(k)) + '</h3>';
+      html += '<div class="muted">合計 ' + esc(fmtMin(sumMin(r))) + '</div>';
+      if (r.tasks && r.tasks.length) {
+        html += '<ul>';
+        r.tasks.forEach(function (t) {
+          html += '<li>' + esc(t.text) + '（' + esc(t.cat) + '・' + esc(fmtMin(t.minutes)) + '）</li>';
+        });
+        html += '</ul>';
+      }
+      if (r.good) html += '<div><b>うまくいったこと：</b>' + esc(r.good).replace(/\n/g, '<br>') + '</div>';
+      if (r.trouble) html += '<div><b>困っていること：</b>' + esc(r.trouble).replace(/\n/g, '<br>') + '</div>';
+      if (r.tomorrow) html += '<div><b>明日やること：</b>' + esc(r.tomorrow).replace(/\n/g, '<br>') + '</div>';
+      html += '<div class="row">' +
+        '<button type="button" class="btn small" data-open="' + esc(k) + '">開いて直す</button>' +
+        '<button type="button" class="btn small danger" data-del="' + esc(k) + '">この日報を消す</button>' +
+        '</div></div>';
+    });
+    $('listArea').innerHTML = html;
+  }
+
+  /* ---------- 週のまとめ ---------- */
+  function weekDays() {
+    var arr = [];
+    for (var i = 0; i < 7; i++) {
+      var d = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + i);
+      arr.push(ymd(d));
+    }
+    return arr;
+  }
+
+  function renderWeek() {
+    var days = weekDays();
+    var title = jpDate(days[0]) + ' 〜 ' + shortDate(days[6]);
+    $('weekTitle').textContent = title;
+    $('weekPick').value = days[0];
+
+    var total = 0, count = 0;
+    var cat = {};
+    CATS.forEach(function (c) { cat[c] = 0; });
+    var taskHtml = '', troubleHtml = '';
+    var txtTasks = '', txtGood = '', txtTrouble = '', txtNext = '';
+
+    days.forEach(function (k) {
+      var r = data.reports[k];
+      if (!r) return;
+      count++;
+      if (r.tasks && r.tasks.length) {
+        taskHtml += '<div><b>' + esc(shortDate(k)) + '</b><ul>';
+        txtTasks += shortDate(k) + '\n';
+        r.tasks.forEach(function (t) {
+          var m = Number(t.minutes) || 0;
+          total += m;
+          if (cat[t.cat] === undefined) cat[t.cat] = 0;
+          cat[t.cat] += m;
+          taskHtml += '<li>' + esc(t.text) + '（' + esc(t.cat) + '・' + esc(fmtMin(m)) + '）</li>';
+          txtTasks += '・' + t.text + '（' + t.cat + '・' + fmtMin(m) + '）\n';
+        });
+        taskHtml += '</ul></div>';
+      }
+      lines(r.good).forEach(function (l) { txtGood += '・' + l + '（' + shortDate(k) + '）\n'; });
+      lines(r.trouble).forEach(function (l) {
+        troubleHtml += '<li>' + esc(l) + ' <span class="muted">' + esc(shortDate(k)) + '</span></li>';
+        txtTrouble += '・' + l + '（' + shortDate(k) + '）\n';
+      });
+      if (r.tomorrow) txtNext = lines(r.tomorrow).map(function (l) { return '・' + l; }).join('\n') + '\n';
+    });
+
+    var html = '';
+    if (!count) {
+      html = '<p class="muted">この週の日報はまだありません。</p>';
+      $('weekArea').innerHTML = html;
+      $('weekText').value = '【週報】' + title + '\nこの週の日報はありません。';
+      return;
+    }
+
+    html += '<div class="card"><div class="muted">この週の合計時間（日報 ' + count + '日分）</div><div class="total">' + esc(fmtMin(total)) + '</div></div>';
+
+    var max = 0;
+    Object.keys(cat).forEach(function (c) { if (cat[c] > max) max = cat[c]; });
+    html += '<div class="card"><h3>分類ごとの時間</h3>';
+    var txtCat = '';
+    Object.keys(cat).forEach(function (c) {
+      var v = cat[c];
+      var w = max ? Math.round(v / max * 100) : 0;
+      var pct = total ? Math.round(v / total * 100) : 0;
+      html += '<div class="bar-row"><div class="bar-name">' + esc(c) + '</div>' +
+        '<div class="bar-box"><div class="bar" style="width:' + w + '%"></div></div>' +
+        '<div class="bar-val">' + esc(fmtMin(v)) + '</div></div>';
+      if (v > 0) txtCat += '・' + c + '：' + fmtMin(v) + '（' + pct + '%）\n';
+    });
+    html += '</div>';
+
+    html += '<div class="card"><h3>やったことの一覧</h3>' + (taskHtml || '<p class="muted">記録がありません。</p>') + '</div>';
+    html += '<div class="card"><h3>困っていることの一覧</h3>' + (troubleHtml ? '<ul>' + troubleHtml + '</ul>' : '<p class="muted">とくにありません。</p>') + '</div>';
+    $('weekArea').innerHTML = html;
+
+    var txt = '【週報】' + title + '\n\n';
+    txt += '■ 合計時間\n' + fmtMin(total) + '（日報 ' + count + '日分）\n\n';
+    txt += '■ 分類ごとの時間\n' + (txtCat || '・記録なし\n') + '\n';
+    txt += '■ やったこと\n' + (txtTasks || '・記録なし\n') + '\n';
+    if (txtGood) txt += '■ うまくいったこと\n' + txtGood + '\n';
+    txt += '■ 困っていること\n' + (txtTrouble || '・とくにありません\n');
+    if (txtNext) txt += '\n■ 次にやること\n' + txtNext;
+    $('weekText').value = txt.replace(/\n+$/, '\n');
+  }
+
+  function copyText(t) {
+    function fallback() {
+      var ta = $('weekText');
+      ta.focus();
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { }
+      toast(ok ? 'コピーしました' : 'コピーできませんでした。下の文章を選んで、手でコピーしてください');
+    }
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(t).then(function () { toast('コピーしました'); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------- タブ ---------- */
+  function showTab(name) {
+    var btns = document.querySelectorAll('nav button');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].className = btns[i].getAttribute('data-tab') === name ? 'active' : '';
+    }
+    var secs = document.querySelectorAll('main section');
+    for (var j = 0; j < secs.length; j++) {
+      secs[j].className = secs[j].id === 'tab-' + name ? 'active' : '';
+    }
+    if (name === 'list') renderList();
+    if (name === 'week') renderWeek();
+    window.scrollTo(0, 0);
+  }
+
+  /* ---------- データ ---------- */
+  function exportData() {
+    var blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '日報バックアップ_' + todayStr() + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+    toast('ファイルに書き出しました');
+  }
+
+  function importData(file) {
+    var reader = new FileReader();
+    reader.onload = function () {
+      try {
+        var d = JSON.parse(reader.result);
+        if (!plain(d) || !plain(d.reports)) throw new Error('形式がちがいます');
+        var rep = { skipped: 0 };
+        var nd = normalize(d, rep);
+        if (rep.skipped > 0 && !Object.keys(nd.reports).length) {
+          alert('このファイルには、読める日報がありませんでした（読めない日報が ' + rep.skipped + '件）。いまのデータはそのままです。');
+          return;
+        }
+        if (!confirm('いまのデータを、読み込んだファイルの内容に置きかえます。' +
+          (rep.skipped > 0 ? '\n（ファイルの中に、読めない日報や作業の行が ' + rep.skipped + '件 あります。その分は読み飛ばします。）' : '') + '\nよろしいですか？')) return;
+        data = nd;
+        var ok = save();
+        afterDataChange();
+        if (ok) {
+          if (rep.skipped > 0) alert('読み込みました。読めない日報（または作業の行）が ' + rep.skipped + '件 ありました。その分は読み飛ばしました。');
+          else toast('読み込みました');
+        }
+      } catch (e) {
+        alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  function afterDataChange() {
+    updateStreak();
+    var t = todayStr();
+    if (data.reports[t]) fillForm(data.reports[t]); else blankForm(t);
+    renderList();
+    renderWeek();
+  }
+
+  function insertSample() {
+    if (Object.keys(data.reports).length && !confirm('サンプルの日報を追加します。同じ日付の日報があれば上書きされます。よろしいですか？')) return;
+    var samples = [
+      { tasks: [['週次の定例会議', 60, '会議'], ['提案書の下書き', 120, '資料作成'], ['メールの返信', 45, '事務']], good: '提案書の構成が早めに固まった', trouble: '', tomorrow: '提案書の数字を確認する' },
+      { tasks: [['A社への訪問', 90, '顧客対応'], ['A社までの移動', 60, '移動'], ['訪問の記録を作成', 30, '事務']], good: 'A社から追加の相談をもらえた', trouble: '見積もりの承認に時間がかかっている', tomorrow: '見積もりを上司に確認する' },
+      { tasks: [['提案書の仕上げ', 150, '資料作成'], ['チーム内の打ち合わせ', 30, '会議'], ['経費の精算', 40, '事務']], good: '', trouble: '経費の入力方法が分かりにくい', tomorrow: 'B社に電話する' },
+      { tasks: [['B社からの問い合わせ対応', 75, '顧客対応'], ['月次報告の資料作成', 120, '資料作成'], ['新人の質問対応', 30, 'その他']], good: '問い合わせにその日のうちに回答できた', trouble: '', tomorrow: '月次報告を提出する' },
+      { tasks: [['部門の会議', 90, '会議'], ['C社への訪問', 60, '顧客対応'], ['C社までの移動', 50, '移動']], good: 'C社との次回日程が決まった', trouble: '会議が長引いて作業時間が足りない', tomorrow: '議事録をまとめる' },
+      { tasks: [['議事録の作成', 45, '資料作成'], ['請求書の確認', 60, '事務'], ['顧客への電話', 40, '顧客対応']], good: '', trouble: '', tomorrow: '来週の予定を整理する' },
+      { tasks: [['来週の予定の整理', 30, '事務'], ['提案の打ち合わせ', 60, '会議'], ['資料の修正', 90, '資料作成']], good: '修正が1回で通った', trouble: '資料の最新版がどれか分かりにくい', tomorrow: '修正版を送付する' },
+      { tasks: [['修正版の送付と説明', 45, '顧客対応'], ['チームの定例会議', 60, '会議'], ['書類の整理', 30, '事務']], good: '説明がスムーズにできた', trouble: '', tomorrow: '次の提案の準備を始める' }
+    ];
+    var now = new Date();
+    for (var i = 0; i < samples.length; i++) {
+      var d = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (samples.length - 1 - i));
+      var k = ymd(d);
+      var s = samples[i];
+      data.reports[k] = {
+        date: k,
+        tasks: s.tasks.map(function (t) { return { text: t[0], minutes: t[1], cat: t[2] }; }),
+        good: s.good, trouble: s.trouble, tomorrow: s.tomorrow
+      };
+    }
+    var ok = save();
+    afterDataChange();
+    if (ok) toast('サンプルデータを入れました');
+  }
+
+  function wipeAll() {
+    if (!confirm('保存されている日報をすべて消します。元には戻せません。本当に消してよいですか？')) return;
+    data = { reports: {} };
+    var ok = save();
+    afterDataChange();
+    if (ok) toast('すべて消しました');
+  }
+
+  /* ---------- 画面の動き ---------- */
+  document.querySelector('nav').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) showTab(b.getAttribute('data-tab'));
+  });
+
+  $('addTask').addEventListener('click', function () {
+    addTaskRow();
+    var rows = $('taskList').querySelectorAll('.t-text');
+    rows[rows.length - 1].focus();
+  });
+
+  $('taskList').addEventListener('click', function (e) {
+    var b = e.target.closest('.del-task');
+    if (!b) return;
+    var row = b.closest('.task');
+    row.parentNode.removeChild(row);
+    if (!$('taskList').querySelector('.task')) addTaskRow();
+  });
+
+  $('fDate').addEventListener('change', function () {
+    var d = $('fDate').value;
+    if (d && data.reports[d]) {
+      if (d !== formDate && hasDraft()) {
+        if (!confirm(jpDate(d) + ' には、すでに保存してある日報があります。\nいま書きかけの内容は消えて、保存してある内容に入れ替わります。\n入れ替えてよいですか？\n\n「OK」＝入れ替える　／　「キャンセル」＝書きかけを残す')) {
+          $('fDate').value = formDate;
+          updateEditNote();
+          return;
+        }
+      }
+      fillForm(data.reports[d]);
+      toast('保存ずみの日報を開きました');
+    } else {
+      formDate = d;
+      updateEditNote();
+    }
+  });
+
+  $('saveBtn').addEventListener('click', saveReport);
+
+  $('clearFormBtn').addEventListener('click', function () {
+    if (!confirm('入力欄を空にします（保存ずみの日報は消えません）。よろしいですか？')) return;
+    var d = $('fDate').value || todayStr();
+    blankForm(d);
+    $('editNote').textContent = '';
+  });
+
+  $('listArea').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    var k = b.getAttribute('data-open');
+    if (k && data.reports[k]) {
+      fillForm(data.reports[k]);
+      showTab('write');
+      return;
+    }
+    k = b.getAttribute('data-del');
+    if (k && data.reports[k]) {
+      if (!confirm(jpDate(k) + ' の日報を消します。よろしいですか？')) return;
+      delete data.reports[k];
+      var ok = save();
+      updateStreak();
+      updateEditNote();
+      renderList();
+      if (ok) toast('消しました');
+    }
+  });
+
+  $('prevWeek').addEventListener('click', function () { weekStart.setDate(weekStart.getDate() - 7); renderWeek(); });
+  $('nextWeek').addEventListener('click', function () { weekStart.setDate(weekStart.getDate() + 7); renderWeek(); });
+  $('thisWeek').addEventListener('click', function () { weekStart = mondayOf(new Date()); renderWeek(); });
+  $('weekPick').addEventListener('change', function () {
+    if (!$('weekPick').value) return;
+    weekStart = mondayOf(parseDate($('weekPick').value));
+    renderWeek();
+  });
+  $('copyBtn').addEventListener('click', function () { copyText($('weekText').value); });
+
+  $('exportBtn').addEventListener('click', exportData);
+  $('importBtn').addEventListener('click', function () { $('importFile').click(); });
+  $('importFile').addEventListener('change', function () {
+    if ($('importFile').files && $('importFile').files[0]) importData($('importFile').files[0]);
+    $('importFile').value = '';
+  });
+  $('sampleBtn').addEventListener('click', insertSample);
+  $('wipeBtn').addEventListener('click', wipeAll);
+
+  /* ---------- はじめに ---------- */
+  load();
+  weekStart = mondayOf(new Date());
+  var t0 = todayStr();
+  if (data.reports[t0]) fillForm(data.reports[t0]); else blankForm(t0);
+  updateStreak();
+  renderNotice();
+})();
+</script>
+</body>
+</html>

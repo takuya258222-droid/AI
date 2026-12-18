@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>体重グラフ</title>
+<style>
+:root{--main:#2f6f73;--sub:#c9792b;--line:#dfe5e5;--pale:#eef4f4}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:#222;background:#fff}
+header{border-bottom:3px solid var(--main);padding:14px 16px}
+header h1{margin:0 auto;max-width:860px;font-size:22px;color:var(--main)}
+main{max-width:860px;margin:0 auto;padding:4px 14px 60px}
+.card{border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+h2{font-size:19px;margin:0 0 12px;color:var(--main)}
+label{display:block;font-size:15px;color:#555;margin-bottom:4px}
+input{width:100%;min-width:0;font-size:17px;padding:10px 12px;border:1px solid #b9c4c4;border-radius:8px;background:#fff;color:#222;font-family:inherit;min-height:48px}
+#fWeight{font-size:26px;font-weight:bold;min-height:60px}
+button{font-size:17px;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer;font-family:inherit}
+button.primary{background:var(--main);color:#fff;font-weight:bold}
+button.danger{border-color:#b04a3a;color:#b04a3a}
+button.small{padding:6px 12px;font-size:15px;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:12px}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.note{font-size:15px;color:#666;margin:8px 0 0}
+#msg{color:var(--main);font-weight:bold;min-height:1.6em}
+.hero{text-align:center;background:var(--pale);border-radius:12px;padding:16px 10px}
+.hero .k{font-size:16px;color:#444}
+.hero .v{font-size:46px;font-weight:bold;color:var(--main);line-height:1.2}
+.hero .v small{font-size:22px}
+.hero .s{font-size:16px;color:#444}
+.goalrow{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin-top:14px}
+.goalrow>div{flex:1;min-width:160px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.stat{background:var(--pale);border-radius:10px;padding:12px}
+.stat .k{font-size:14px;color:#555}
+.stat .v{font-size:24px;font-weight:bold;color:var(--main)}
+.stat .v .dn{display:inline-block;white-space:nowrap}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tabs button.on{background:var(--main);color:#fff;font-weight:bold}
+#chart{width:100%}
+#chart svg{display:block;width:100%;height:auto;touch-action:pan-y}
+#pointInfo{min-height:1.6em;font-weight:bold;color:var(--main)}
+.legend{font-size:14px;color:#555;display:flex;gap:16px;flex-wrap:wrap}
+.legend i{display:inline-block;width:26px;height:0;border-top:3px solid var(--main);vertical-align:middle;margin-right:6px}
+.legend i.g{border-top:3px dashed var(--sub)}
+ul.recs{list-style:none;margin:0;padding:0;max-height:420px;overflow-y:auto}
+ul.recs li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;border-top:1px solid var(--line);padding:10px 0}
+.recs .d{flex:0 0 auto;min-width:120px}
+.recs .w{font-weight:bold;font-size:19px;min-width:80px}
+.recs .df{font-size:15px;color:#555;min-width:70px}
+.recs .m{flex:1 1 140px;font-size:15px;color:#444}
+</style>
+</head>
+<body>
+<header><h1>体重グラフ</h1></header>
+<main>
+
+<section class="card" id="formCard">
+  <h2>今日の体重を入力</h2>
+  <div class="grid">
+    <div><label for="fWeight">体重（kg）</label><input type="number" id="fWeight" inputmode="decimal" step="0.1" min="0" placeholder="例：65.4"></div>
+    <div><label for="fDate">日付</label><input type="date" id="fDate"></div>
+  </div>
+  <div><label for="fMemo">ひとことメモ（体調など）</label><input type="text" id="fMemo" placeholder="例：よく眠れた"></div>
+  <div class="btns">
+    <button class="primary" id="btnSave">記録する</button>
+  </div>
+  <div id="msg"></div>
+  <p class="note" id="existNote"></p>
+</section>
+
+<section class="card">
+  <div class="hero">
+    <div class="k" id="heroK">目標まで</div>
+    <div class="v" id="heroV">—</div>
+    <div class="s" id="heroS"></div>
+  </div>
+  <div class="goalrow">
+    <div><label for="gInput">目標の体重（kg）</label><input type="number" id="gInput" inputmode="decimal" step="0.1" min="0" placeholder="例：62.0"></div>
+    <button class="primary" id="btnGoal">目標を決める</button>
+  </div>
+</section>
+
+<section class="card">
+  <h2>7日間の平均</h2>
+  <div class="stats">
+    <div class="stat"><div class="k">この7日間の平均</div><div class="v" id="sAvg">—</div></div>
+    <div class="stat"><div class="k">その前の7日間の平均</div><div class="v" id="sPrev">—</div></div>
+    <div class="stat"><div class="k">平均の差</div><div class="v" id="sDiff">—</div></div>
+  </div>
+  <p class="note">「この7日間」は今日をふくむ直近7日、「その前の7日間」はさらにその前の7日です。記録のある日だけで平均します。</p>
+</section>
+
+<section class="card">
+  <h2>グラフ</h2>
+  <div class="tabs" id="tabs">
+    <button data-range="30">直近30日</button>
+    <button data-range="90">直近90日</button>
+    <button data-range="all">全部</button>
+  </div>
+  <div id="chart"></div>
+  <div class="legend"><span><i></i>体重</span><span><i class="g"></i>目標</span></div>
+  <div id="pointInfo"></div>
+  <p class="note">グラフを押すと、その近くの日の体重が下に出ます。</p>
+</section>
+
+<section class="card">
+  <h2>記録の一覧</h2>
+  <ul class="recs" id="list"></ul>
+</section>
+
+<section class="card">
+  <h2>データの管理</h2>
+  <div class="btns">
+    <button id="btnExport">データをファイルに書き出す</button>
+    <button id="btnImport">ファイルを読み込んで元に戻す</button>
+    <button id="btnSample">サンプルデータを入れる</button>
+    <button class="danger" id="btnClear">データを全部消す</button>
+  </div>
+  <input type="file" id="fileInput" accept=".json,application/json" style="display:none">
+  <p class="note">データはこのブラウザの中に保存されています。ときどき「書き出す」でバックアップを取っておくと安心です。</p>
+</section>
+
+</main>
+<script>
+(function(){
+'use strict';
+var KEY='taiju-graph-v1';
+var WD=['日','月','火','水','木','金','土'];
+function $(id){return document.getElementById(id);}
+function def(){return {records:{},goal:null,range:'30'};}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function pad(n){return String(n).padStart(2,'0');}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function todayStr(){return ymd(new Date());}
+function dayNum(s){var p=s.split('-');return Math.round(Date.UTC(Number(p[0]),Number(p[1])-1,Number(p[2]))/86400000);}
+function numToStr(n){var d=new Date(n*86400000);return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());}
+function md(s){var p=s.split('-');return Number(p[1])+'/'+Number(p[2]);}
+function jdate(s){var p=s.split('-');var w=new Date(Number(p[0]),Number(p[1])-1,Number(p[2])).getDay();return Number(p[0])+'年'+Number(p[1])+'月'+Number(p[2])+'日（'+WD[w]+'）';}
+function kg(n){return (Math.round(n*10)/10).toFixed(1);}
+function signed(n){var r=Math.round(n*10)/10;return (r>0?'+':(r<0?'−':'±'))+Math.abs(r).toFixed(1);}
+var GOAL_MIN=20,GOAL_MAX=300;   /* 目標の体重として受けつける範囲（kg） */
+/* 体重として使える数字か（入力らんと同じ：0より大きく500より小さい） */
+function okWeight(v){
+  if(typeof v==='string'&&/^\s*\d+(\.\d+)?\s*$/.test(v))v=Number(v);
+  return (typeof v==='number'&&isFinite(v)&&v>0&&v<500)?v:null;
+}
+/* 読み込んだデータを1つずつ確かめて、安全な形に作り直す。読めなかった数は rep.skipped に数える */
+function normalize(o,rep){
+  rep=rep||{skipped:0};
+  var d=def();
+  if(!plain(o))return d;
+  if(o.records!==undefined&&o.records!==null){
+    if(plain(o.records)){
+      Object.keys(o.records).forEach(function(k){
+        var r=o.records[k];
+        var w=plain(r)?okWeight(r.w):null;
+        if(!/^\d{4}-\d{2}-\d{2}$/.test(k)||!okDay(k)||w===null){rep.skipped++;return;}
+        d.records[k]={w:w,memo:typeof r.memo==='string'?r.memo:''};
+      });
+    }else{rep.skipped++;}
+  }
+  if(o.goal!==undefined&&o.goal!==null&&o.goal!==''&&o.goal!==0){
+    var g=okWeight(o.goal);
+    if(g===null||g<GOAL_MIN||g>GOAL_MAX)rep.skipped++;else d.goal=g;
+  }
+  if(o.range==='30'||o.range==='90'||o.range==='all')d.range=o.range;
+  return d;
+}
+
+/* ---------- 安全のための部分：読めなかったデータを残す・保存できないときの知らせ ---------- */
+var KEEP_KEY=KEY+'__yomenakatta';   /* 読めなかったデータを、そのまま取っておく場所 */
+var keepRaw=null,keepSafe=false,keepMsg='',keepAsked=false,saveFailed=false;
+function plain(o){return !!o&&typeof o==='object'&&!Array.isArray(o);}
+/* 番号（id）：英数字と - _ だけを認める。それ以外は空文字を返す */
+function okId(v){
+  if(typeof v==='number'&&isFinite(v))v=String(v);
+  return (typeof v==='string'&&/^[A-Za-z0-9_-]{1,64}$/.test(v))?v:'';
+}
+/* 数字：無いときは0。数字の形の文字は数字に直す。それ以外・マイナス・大きすぎる数は null（＝読めない） */
+function okNum(v,max){
+  if(v===undefined||v===null||v==='')return 0;
+  if(typeof v==='string'&&/^\s*\d+(\.\d+)?\s*$/.test(v))v=Number(v);
+  if(typeof v!=='number'||!isFinite(v)||v<0||v>max)return null;
+  return v;
+}
+function okText(v){
+  if(typeof v==='string')return v;
+  if(typeof v==='number'&&isFinite(v))return String(v);
+  return '';
+}
+function okDay(s){
+  var m=/^(\d{4,6})-(\d\d)-(\d\d)$/.exec(typeof s==='string'?s:'');
+  return !!m&&Number(m[2])>=1&&Number(m[2])<=12&&Number(m[3])>=1&&Number(m[3])<=31;
+}
+function keepBroken(raw,msg){
+  keepMsg=msg;
+  if(keepRaw!==null&&keepRaw.indexOf(raw)>=0)return;
+  keepRaw=(keepRaw===null?'':keepRaw+'\n\n＝＝＝＝＝ ここから、別のときに読めなかったデータ ＝＝＝＝＝\n\n')+raw;
+  try{localStorage.setItem(KEEP_KEY,keepRaw);keepSafe=true;}catch(e){keepSafe=false;}
+}
+function loadStored(){
+  var s=null;
+  try{s=localStorage.getItem(KEY);}catch(e){}
+  try{var k=localStorage.getItem(KEEP_KEY);if(k!==null){keepRaw=k;keepSafe=true;}}catch(e){}
+  if(!s)return def();
+  var o=null,bad=false;
+  try{o=JSON.parse(s);}catch(e){bad=true;}
+  if(bad||!plain(o)){
+    keepBroken(s,'保存されていたデータを読めませんでした。いまは、何も入っていない状態で開いています。');
+    return def();
+  }
+  var rep={skipped:0};
+  var d=normalize(o,rep);
+  if(rep.skipped>0){var n=rep.skipped;keepBroken(s,'保存されていたデータのうち、'+n+'件を読めなかったので、その分は読み飛ばして開いています。');}
+  return d;
+}
+function save(){
+  if(keepRaw!==null&&!keepSafe&&!keepAsked){
+    if(!confirm('読めなかったデータを、まだファイルに書き出していません。このまま保存すると、読めなかったデータはもう取り出せなくなります。\n\n「キャンセル」を押して、画面の上の「読めなかったデータをファイルに書き出す」を先に押してください。\nこのまま保存してよいときだけ「OK」を押してください。')){
+      saveFailed=true;renderNotice();return false;
+    }
+    keepAsked=true;
+  }
+  try{
+    localStorage.setItem(KEY,JSON.stringify(data));
+    saveFailed=false;renderNotice();
+    return true;
+  }catch(e){
+    saveFailed=true;renderNotice();
+    alert('保存できませんでした。保存する場所がいっぱいかもしれません。データをファイルに書き出してください。（ブラウザの設定（プライベートモードなど）も確認してください）');
+    return false;
+  }
+}
+function exportBroken(){
+  if(keepRaw===null)return;
+  var t=new Date();
+  var blob=new Blob([keepRaw],{type:'text/plain'});
+  var a=document.createElement('a');
+  var url=URL.createObjectURL(blob);
+  a.href=url;
+  a.download='体重記録_読めなかったデータ_'+t.getFullYear()+'-'+('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2)+'.txt';
+  document.body.appendChild(a);a.click();document.body.removeChild(a);
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  keepSafe=true;
+}
+function dropBroken(){
+  if(!confirm('読めなかったデータを消して、この知らせを閉じます。ファイルに書き出していない場合は、もう取り出せません。消してよいですか？'))return;
+  keepRaw=null;keepMsg='';keepSafe=false;
+  try{localStorage.removeItem(KEEP_KEY);}catch(e){}
+  save();
+  renderNotice();
+}
+function renderNotice(){
+  var box=document.getElementById('safeNotice');
+  if(!box){
+    var host=document.querySelector('main')||document.body;
+    if(!host)return;
+    box=document.createElement('div');
+    box.id='safeNotice';
+    box.setAttribute('role','alert');
+    box.style.cssText='border:2px solid #c9792b;background:#fff6ea;color:#222;border-radius:8px;padding:12px 14px;margin:0 0 14px;font-size:16px;line-height:1.7;overflow-wrap:anywhere;word-break:break-word';
+    host.insertBefore(box,host.firstChild);
+  }
+  while(box.firstChild)box.removeChild(box.firstChild);
+  function line(text,bold){
+    var p=document.createElement('div');
+    p.textContent=text;
+    if(bold)p.style.fontWeight='bold';
+    box.appendChild(p);
+  }
+  function btn(text,fn){
+    var b=document.createElement('button');
+    b.type='button';
+    b.textContent=text;
+    b.className='btn small';
+    b.style.cssText='margin:8px 8px 0 0;max-width:100%;white-space:normal;font-size:15px;min-height:44px;padding:6px 12px';
+    b.addEventListener('click',fn);
+    box.appendChild(b);
+  }
+  var show=false;
+  if(false&&saveFailed){
+    line('まだ保存できていません。データをファイルに書き出してください。',true);
+    show=true;
+  }
+  if(keepRaw!==null){
+    line(keepMsg||'前に開いたとき、保存されていたデータの全部または一部を読めませんでした。',true);
+    line('読めなかったデータは、そのまま取ってあります。下のボタンでファイルに書き出して残せます。');
+    btn('読めなかったデータをファイルに書き出す',exportBroken);
+    btn('この知らせを消す',dropBroken);
+    show=true;
+  }
+  box.style.display=show?'':'none';
+}
+
+var data=loadStored();
+var msgTimer=null;
+var chartPts=[];
+var chartGeo=null;
+
+function showMsg(t){
+  $('msg').textContent=t;
+  clearTimeout(msgTimer);
+  msgTimer=setTimeout(function(){$('msg').textContent='';},3500);
+}
+function sortedKeys(){return Object.keys(data.records).sort();}
+
+/* ---------- 入力 ---------- */
+function fillForm(){
+  var d=$('fDate').value;
+  var r=data.records[d];
+  $('fWeight').value=r?r.w:'';
+  $('fMemo').value=r?r.memo:'';
+  $('existNote').textContent=r?'この日はすでに '+kg(r.w)+'kg と入力されています。記録すると上書きします。':'';
+}
+function saveRecord(){
+  var d=$('fDate').value;
+  if(!d){alert('日付を選んでください。');return;}
+  var w=parseFloat($('fWeight').value);
+  if(!isFinite(w)||w<=0||w>=500){alert('体重を数字で入れてください（例：65.4）。');return;}
+  w=Math.round(w*10)/10;
+  var had=!!data.records[d];
+  data.records[d]={w:w,memo:$('fMemo').value.trim()};
+  var ok=save();
+  renderAll();
+  fillForm();
+  if(ok)showMsg(md(d)+' '+kg(w)+'kg を'+(had?'上書きしました':'記録しました'));
+}
+function deleteRecord(d){
+  if(!data.records[d])return;
+  if(!confirm(jdate(d)+' の記録を消します。よろしいですか？'))return;
+  delete data.records[d];
+  save();renderAll();fillForm();
+}
+
+/* ---------- 目標・平均 ---------- */
+function renderHero(){
+  var keys=sortedKeys();
+  $('gInput').value=data.goal?data.goal:'';
+  if(!keys.length){
+    $('heroK').textContent='目標まで';
+    $('heroV').textContent='—';
+    $('heroS').textContent='体重を記録すると、ここに表示されます。';
+    return;
+  }
+  var last=keys[keys.length-1],lw=data.records[last].w;
+  if(!data.goal){
+    $('heroK').textContent='いちばん新しい体重（'+md(last)+'）';
+    $('heroV').innerHTML=kg(lw)+'<small> kg</small>';
+    $('heroS').textContent='目標の体重を決めると、「あと何kg」が出ます。';
+    return;
+  }
+  var first=data.records[keys[0]].w;
+  var lose=first>=data.goal;
+  var diff=lw-data.goal;
+  var reached=lose?(diff<=0.0001):(diff>=-0.0001);
+  $('heroK').textContent='目標 '+kg(data.goal)+'kg まで';
+  if(reached){
+    $('heroV').textContent='目標達成！';
+    $('heroS').textContent='いまの体重 '+kg(lw)+'kg（'+md(last)+'）';
+  }else{
+    $('heroV').innerHTML='あと '+kg(Math.abs(diff))+'<small> kg</small>';
+    $('heroS').textContent='いまの体重 '+kg(lw)+'kg（'+md(last)+'）　'+(lose?'減らす':'増やす')+'方向';
+  }
+}
+function avgRange(from,to){
+  var s=0,c=0;
+  for(var n=from;n<=to;n++){
+    var r=data.records[numToStr(n)];
+    if(r){s+=r.w;c++;}
+  }
+  return c?{avg:s/c,count:c}:null;
+}
+function renderStats(){
+  var t=dayNum(todayStr());
+  var a=avgRange(t-6,t),b=avgRange(t-13,t-7);
+  $('sAvg').textContent=a?kg(a.avg)+'kg':'記録なし';
+  $('sPrev').textContent=b?kg(b.avg)+'kg':'記録なし';
+  if(a&&b){
+    var d=a.avg-b.avg,r=Math.round(d*10)/10;
+    $('sDiff').innerHTML='<span class="dn">'+signed(d)+'kg</span><span class="dn">'+(r>0?'（増えた）':(r<0?'（減った）':'（変わらず）'))+'</span>';
+  }else{
+    $('sDiff').textContent='—';
+  }
+}
+
+/* ---------- グラフ ---------- */
+function drawChart(){
+  var box=$('chart');
+  var btns=$('tabs').querySelectorAll('button');
+  for(var i=0;i<btns.length;i++){btns[i].className=btns[i].getAttribute('data-range')===data.range?'on':'';}
+  var keys=sortedKeys();
+  chartPts=[];chartGeo=null;
+  if(!keys.length){
+    box.innerHTML='<p class="note">まだ記録がありません。体重を記録するとグラフが出ます。</p>';
+    return;
+  }
+  var t=dayNum(todayStr()),from,to;
+  if(data.range==='all'){
+    from=dayNum(keys[0]);
+    to=Math.max(dayNum(keys[keys.length-1]),from+6);
+  }else{
+    to=t;
+    from=t-(Number(data.range)-1);
+  }
+  var pts=[];
+  keys.forEach(function(k){
+    var n=dayNum(k);
+    if(n>=from&&n<=to)pts.push({k:k,n:n,w:data.records[k].w});
+  });
+  if(!pts.length){
+    box.innerHTML='<p class="note">この期間の記録はありません。「全部」に切り替えてみてください。</p>';
+    return;
+  }
+  var W=Math.max(280,Math.floor(box.clientWidth||600));
+  var H=Math.round(Math.min(360,Math.max(230,W*0.55)));
+  var L=48,R=16,T=18,B=32;
+  var min=Infinity,max=-Infinity;
+  pts.forEach(function(p){if(p.w<min)min=p.w;if(p.w>max)max=p.w;});
+  /* 目標が体重から大きくはなれているときは、目盛りを目標まで広げない（体重の線がつぶれるため）。
+     そのときは目標の線のかわりに、「グラフの外」と文字で出す */
+  var goalIn=false,goalOut='';
+  if(data.goal){
+    var gLo=Math.min(min,data.goal),gHi=Math.max(max,data.goal);
+    if(gHi-gLo<=Math.max(30,(max-min)*4)){goalIn=true;min=gLo;max=gHi;}
+    else{goalOut=data.goal>max?'上':'下';}
+  }
+  if(max-min<2){var c=(max+min)/2;min=c-1;max=c+1;}
+  var span=max-min,steps=[0.2,0.5,1,2,5,10,20,50],step=50;
+  for(var s=0;s<steps.length;s++){if(span/steps[s]<=6){step=steps[s];break;}}
+  var y0=Math.floor(min/step+1e-9)*step,y1=Math.ceil(max/step-1e-9)*step;
+  if(y1-y0<step){y1=y0+step;}
+  /* 目標の線が、いちばん下・いちばん上の線と重ならないように余裕をもたせる */
+  if(goalIn){
+    if(data.goal-y0<step*0.3)y0-=step;
+    if(y1-data.goal<step*0.3)y1+=step;
+  }
+  function X(n){return L+(to===from?0.5:(n-from)/(to-from))*(W-L-R);}
+  function Y(w){return T+(y1-w)/(y1-y0)*(H-T-B);}
+  var h='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="体重の折れ線グラフ">';
+  var nLines=Math.min(40,Math.round((y1-y0)/step));
+  for(var j=0;j<=nLines;j++){
+    var v=y0+j*step,yy=Y(v);
+    h+='<line x1="'+L+'" y1="'+yy+'" x2="'+(W-R)+'" y2="'+yy+'" stroke="#dfe5e5" stroke-width="1"/>';
+    h+='<text x="'+(L-6)+'" y="'+(yy+5)+'" text-anchor="end" font-size="13" fill="#555">'+(step<1?v.toFixed(1):v.toFixed(0))+'</text>';
+  }
+  var nx=Math.min(5,to-from+1);
+  for(var q=0;q<nx;q++){
+    var nn=nx===1?from:Math.round(from+(to-from)*q/(nx-1));
+    var anchor=q===0?'start':(q===nx-1?'end':'middle');
+    h+='<text x="'+X(nn)+'" y="'+(H-10)+'" text-anchor="'+anchor+'" font-size="13" fill="#555">'+md(numToStr(nn))+'</text>';
+  }
+  h+='<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R)+'" y2="'+(H-B)+'" stroke="#889" stroke-width="1.5"/>';
+  if(goalOut){
+    h+='<text x="'+(W-R-2)+'" y="'+(goalOut==='上'?T+13:H-B-8)+'" text-anchor="end" font-size="13" font-weight="bold" fill="#c9792b">'+(goalOut==='上'?'↑':'↓')+' 目標 '+esc(kg(data.goal))+'kg（グラフの外・'+goalOut+'）</text>';
+  }
+  if(goalIn){
+    var gy=Y(data.goal);
+    h+='<line x1="'+L+'" y1="'+gy+'" x2="'+(W-R)+'" y2="'+gy+'" stroke="#c9792b" stroke-width="2" stroke-dasharray="7 5"/>';
+    h+='<text x="'+(W-R-2)+'" y="'+(gy-6)+'" text-anchor="end" font-size="13" font-weight="bold" fill="#c9792b">目標 '+kg(data.goal)+'kg</text>';
+  }
+  if(pts.length>1){
+    var path='';
+    pts.forEach(function(p,idx){path+=(idx?' ':'')+X(p.n).toFixed(1)+','+Y(p.w).toFixed(1);});
+    h+='<polyline points="'+path+'" fill="none" stroke="#2f6f73" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>';
+  }
+  if(pts.length<=45){
+    pts.forEach(function(p){h+='<circle cx="'+X(p.n).toFixed(1)+'" cy="'+Y(p.w).toFixed(1)+'" r="3.5" fill="#2f6f73"/>';});
+  }
+  var lp=pts[pts.length-1];
+  h+='<circle cx="'+X(lp.n).toFixed(1)+'" cy="'+Y(lp.w).toFixed(1)+'" r="5.5" fill="#fff" stroke="#2f6f73" stroke-width="3"/>';
+  h+='<circle id="mark" cx="-20" cy="-20" r="7" fill="none" stroke="#c9792b" stroke-width="3"/>';
+  h+='</svg>';
+  box.innerHTML=h;
+  chartPts=pts.map(function(p){return {k:p.k,x:X(p.n),y:Y(p.w),w:p.w};});
+  chartGeo={W:W};
+  $('pointInfo').textContent='';
+}
+function chartClick(e){
+  if(!chartPts.length||!chartGeo)return;
+  var svg=$('chart').querySelector('svg');
+  if(!svg)return;
+  var rect=svg.getBoundingClientRect();
+  if(!rect.width)return;
+  var px=(e.clientX-rect.left)*chartGeo.W/rect.width;
+  var best=chartPts[0],bd=Infinity;
+  chartPts.forEach(function(p){var d=Math.abs(p.x-px);if(d<bd){bd=d;best=p;}});
+  var mark=svg.querySelector('#mark');
+  if(mark){mark.setAttribute('cx',best.x);mark.setAttribute('cy',best.y);}
+  var r=data.records[best.k];
+  $('pointInfo').textContent=jdate(best.k)+'　'+kg(best.w)+'kg'+(r&&r.memo?'　'+r.memo:'');
+}
+
+/* ---------- 一覧 ---------- */
+function renderList(){
+  var keys=sortedKeys();
+  var h='';
+  for(var i=keys.length-1;i>=0;i--){
+    var k=keys[i],r=data.records[k];
+    var df=i>0?signed(r.w-data.records[keys[i-1]].w)+'kg':'';
+    h+='<li><span class="d">'+esc(jdate(k))+'</span><span class="w">'+esc(kg(r.w))+'kg</span><span class="df">'+esc(df)+'</span><span class="m">'+esc(r.memo)+'</span>'+
+       '<button class="small" data-edit="'+esc(k)+'">直す</button><button class="small danger" data-del="'+esc(k)+'">消す</button></li>';
+  }
+  if(!h)h='<li class="note">まだ記録がありません。</li>';
+  $('list').innerHTML=h;
+}
+function renderAll(){renderHero();renderStats();drawChart();renderList();}
+
+/* ---------- データの管理 ---------- */
+function exportData(){
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  var url=URL.createObjectURL(blob);
+  a.href=url;
+  a.download='体重記録_バックアップ_'+todayStr()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+}
+function importData(file){
+  var fr=new FileReader();
+  fr.onload=function(){
+    try{
+      var o=JSON.parse(fr.result);
+      if(!plain(o)||!plain(o.records))throw new Error('x');
+      var rep={skipped:0};
+      var nd=normalize(o,rep);
+      if(rep.skipped>0&&!Object.keys(nd.records).length){
+        alert('このファイルには、読める記録がありませんでした（読めない記録が '+rep.skipped+'件）。今のデータはそのままです。');
+        return;
+      }
+      if(!confirm('今のデータを、読み込んだファイルの内容に置きかえます。'+(rep.skipped>0?'\n（ファイルの中に、読めない記録や、範囲の外の数字が '+rep.skipped+'件 あります。その分は読み飛ばします。）':'')+'\nよろしいですか？'))return;
+      data=nd;
+      var ok=save();renderAll();fillForm();
+      if(ok)alert(rep.skipped>0?'読み込みました。読めない記録や範囲の外の数字 '+rep.skipped+'件 は読み飛ばしました。':'読み込みました。');
+    }catch(e){
+      alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');
+    }
+  };
+  fr.readAsText(file);
+}
+function sample(){
+  if(Object.keys(data.records).length&&!confirm('今のデータにサンプルを追加します（同じ日の記録は上書きされます）。よろしいですか？'))return;
+  var t=dayNum(todayStr());
+  var memos=['よく眠れた','飲み会の翌日','30分歩いた','少し寝不足','夕食を軽めにした','外食が続いた','体が軽い'];
+  for(var i=120;i>=1;i--){
+    if(Math.random()<0.12)continue;
+    var w=68.2-(120-i)*0.027+Math.sin(i/6)*0.35+(Math.random()-0.5)*0.7;
+    data.records[numToStr(t-i)]={w:Math.round(w*10)/10,memo:Math.random()<0.2?memos[Math.floor(Math.random()*memos.length)]:''};
+  }
+  if(!data.goal)data.goal=63;
+  var ok=save();renderAll();fillForm();
+  if(ok)showMsg('サンプルデータを入れました');
+}
+function clearAll(){
+  if(!confirm('体重の記録と目標をすべて消します。元には戻せません。本当に消してよいですか？'))return;
+  data=def();
+  save();renderAll();fillForm();
+}
+
+$('fDate').value=todayStr();
+$('fDate').addEventListener('change',fillForm);
+$('btnSave').addEventListener('click',saveRecord);
+$('fWeight').addEventListener('keydown',function(e){if(e.key==='Enter')saveRecord();});
+$('btnGoal').addEventListener('click',function(){
+  var raw=$('gInput').value.trim();
+  if(raw===''){
+    /* 空にして押したときは、今までどおり目標を消す */
+    data.goal=null;
+    save();renderAll();
+    return;
+  }
+  var g=parseFloat(raw);
+  if(!isFinite(g)||g<GOAL_MIN||g>GOAL_MAX){
+    alert('目標の体重は '+GOAL_MIN+'〜'+GOAL_MAX+'kg の範囲で入れてください。数字を確かめてください（いま「'+raw+'」が入っています）。目標は変えていません。');
+    $('gInput').value=data.goal?data.goal:'';
+    return;
+  }
+  data.goal=Math.round(g*10)/10;
+  save();renderAll();
+});
+$('tabs').addEventListener('click',function(e){
+  var r=e.target.getAttribute('data-range');
+  if(!r)return;
+  data.range=r;save();drawChart();
+});
+$('chart').addEventListener('click',chartClick);
+$('list').addEventListener('click',function(e){
+  var t=e.target;
+  if(t.getAttribute('data-del')){deleteRecord(t.getAttribute('data-del'));}
+  else if(t.getAttribute('data-edit')){
+    $('fDate').value=t.getAttribute('data-edit');
+    fillForm();
+    $('formCard').scrollIntoView({behavior:'smooth'});
+  }
+});
+$('btnExport').addEventListener('click',exportData);
+$('btnImport').addEventListener('click',function(){$('fileInput').click();});
+$('fileInput').addEventListener('change',function(){
+  if(this.files&&this.files[0])importData(this.files[0]);
+  this.value='';
+});
+$('btnSample').addEventListener('click',sample);
+$('btnClear').addEventListener('click',clearAll);
+var resizeTimer=null;
+window.addEventListener('resize',function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(drawChart,150);
+});
+
+fillForm();
+renderAll();
+renderNotice();
+})();
+</script>
+</body>
+</html>

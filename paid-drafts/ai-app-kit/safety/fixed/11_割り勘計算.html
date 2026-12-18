@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>割り勘計算</title>
+<style>
+:root{--main:#2f6f73;--main-dark:#235457;--soft:#eaf2f2;--line:#d8dee0;--text:#1f2a2c;--sub:#5f6b6e;--warn:#b04632}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:var(--text);background:#fff}
+[hidden]{display:none!important}
+header.top{border-bottom:3px solid var(--main);padding:14px 16px}
+header.top .in,main{max-width:760px;margin:0 auto}
+header.top h1{margin:0;font-size:23px;color:var(--main-dark)}
+header.top p{margin:2px 0 0;color:var(--sub);font-size:15px}
+main{padding:4px 14px 80px}
+.card{border:1px solid var(--line);border-radius:14px;padding:16px;margin:16px 0;background:#fff}
+h2{font-size:19px;margin:0 0 10px;color:var(--main-dark)}
+h3{font-size:17px;margin:16px 0 6px}
+p{margin:6px 0}
+ul{list-style:none;margin:0;padding:0}
+.note{color:var(--sub);font-size:15px}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input,select,textarea{font:inherit;font-size:17px;width:100%;min-height:50px;padding:10px 12px;border:1px solid #aeb8bb;border-radius:10px;background:#fff;color:var(--text)}
+textarea{min-height:120px;line-height:1.5}
+input[type=checkbox]{width:24px;height:24px;min-height:0;padding:0;flex:none;accent-color:var(--main)}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #9cc5c7;outline-offset:1px}
+button{font:inherit;font-size:17px;font-weight:600;min-height:50px;padding:10px 18px;border-radius:10px;border:1.5px solid var(--main);background:#fff;color:var(--main-dark);cursor:pointer}
+button.primary{background:var(--main);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button.small{min-height:44px;padding:6px 12px;font-size:15px}
+button:disabled{opacity:.45;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row .grow{flex:1 1 160px;width:auto}
+.mt{margin-top:12px}
+.empty{color:var(--sub);padding:8px 0}
+.big{font-size:40px;font-weight:700;color:var(--main-dark);line-height:1.2}
+.tabs{display:flex;gap:6px;margin-top:14px}
+.tabs button{flex:1;padding:10px 4px}
+.tabs button.on{background:var(--main);color:#fff}
+.warnbox{position:sticky;top:6px;z-index:45;background:#fdf1ee;border:2px solid var(--warn);border-radius:12px;padding:12px 14px;margin:12px 0;color:#5c2015;font-size:16px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.warnbox[hidden]{display:none}
+.warnbox p{margin:0 0 8px}
+.warnbox strong{display:block;font-size:18px;color:var(--warn)}
+.warnbox button{background:#fff}
+.warnbox button.primary{background:var(--main);color:#fff}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#1f2a2c;color:#fff;padding:12px 18px;border-radius:10px;font-size:16px;opacity:0;pointer-events:none;transition:.25s;max-width:90vw;z-index:50;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%)}
+#memberList{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#memberList li{display:flex;align-items:center;gap:8px;background:var(--soft);border-radius:10px;padding:4px 4px 4px 14px;font-weight:600}
+#memberList li.empty{background:none;font-weight:400;padding:0}
+#payFor{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+label.chk{display:flex;align-items:center;gap:8px;margin:0;padding:10px 14px;min-height:50px;border:1px solid #aeb8bb;border-radius:10px;cursor:pointer;font-weight:400}
+#payList li{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+#payList .pmain{flex:1 1 220px}
+#payList .amt{font-weight:700;color:var(--main-dark);margin-left:6px}
+.transfers li{background:var(--soft);border-radius:10px;padding:12px 14px;margin:8px 0;font-size:19px;font-weight:600}
+.transfers .amt{color:var(--main-dark);font-size:22px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{border-bottom:1px solid var(--line);padding:8px 4px;text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--sub);font-weight:600}
+#result td{white-space:nowrap}
+#result td:first-child{white-space:normal;overflow-wrap:anywhere}
+@media(max-width:560px){
+#result table,#result tbody,#result tr,#result td{display:block}
+#result thead{display:none}
+#result tr{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+#result td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:0;padding:3px 0;text-align:right;font-size:16px}
+#result td::before{content:attr(data-label);color:var(--sub);white-space:nowrap}
+#result td:first-child{display:block;text-align:left;font-weight:700;font-size:17px;border-bottom:1px solid var(--line);padding-bottom:4px;margin-bottom:4px}
+#result td:first-child::before{content:none}
+}
+#resultText{min-height:200px;font-size:16px;background:#fafbfb}
+</style>
+</head>
+<body>
+<header class="top"><div class="in">
+<h1>割り勘計算</h1>
+<p>立て替えた人が何人いても、「誰が誰にいくら払えばいいか」をすぐ出せます。</p>
+</div></header>
+<main>
+<div id="saveWarn" class="warnbox" role="alert" hidden>
+<p><strong>保存できませんでした。</strong>保存する場所がいっぱいか、保存が使えない設定です。いま画面に見えている内容は、まだ保存されていないので、このままだと開き直したときに消えます。下のボタンでデータをファイルに書き出してください。そのあと、いらないデータを消すと、また保存できます。</p>
+<div class="row">
+<button type="button" id="btnWarnExport" class="primary small">データをファイルに書き出す</button>
+<button type="button" id="btnWarnClose" class="small">閉じる</button>
+</div>
+</div>
+<div id="brokenWarn" class="warnbox" role="alert" hidden>
+<p><strong>保存されていたデータを読めませんでした。</strong>全部、または一部が読めなかったので、読めた分だけを表示しています。もとのデータは消さずに、別に取ってあります。下のボタンで、そのままファイルに書き出して残せます。</p>
+<div class="row">
+<button type="button" id="btnBrokenExport" class="primary small">読めなかったデータをファイルに書き出す</button>
+<button type="button" id="btnBrokenClose" class="small">この知らせを消す</button>
+</div>
+</div>
+
+<section class="card">
+<h2>１．参加者</h2>
+<label for="title">集まりの名前（書かなくても大丈夫です）</label>
+<input type="text" id="title" placeholder="例：箱根旅行" autocomplete="off">
+<label for="memberName">参加者の名前</label>
+<div class="row">
+<input type="text" id="memberName" class="grow" placeholder="例：たなか" autocomplete="off">
+<button type="button" id="btnAddMember" class="primary">追加</button>
+</div>
+<ul id="memberList"></ul>
+</section>
+
+<section class="card">
+<h2>２．支払いの入力</h2>
+<p id="payNoMember" class="empty">先に、上で参加者を登録してください。</p>
+<div id="payForm">
+<label for="payPayer">払った人</label>
+<select id="payPayer"></select>
+<label for="payWhat">何に</label>
+<input type="text" id="payWhat" placeholder="例：宿代" autocomplete="off">
+<label for="payAmount">いくら（円）</label>
+<input type="text" id="payAmount" inputmode="numeric" placeholder="例：48000" autocomplete="off">
+<label>誰と誰で割る？</label>
+<div class="row">
+<button type="button" class="small" id="btnAllOn">全員を選ぶ</button>
+<button type="button" class="small" id="btnAllOff">全部はずす</button>
+</div>
+<div id="payFor"></div>
+<div class="row mt">
+<button type="button" id="btnSavePay" class="primary grow">この支払いを追加</button>
+<button type="button" id="btnCancelEdit" hidden>直すのをやめる</button>
+</div>
+</div>
+<h3>入力した支払い</h3>
+<ul id="payList"></ul>
+</section>
+
+<section class="card">
+<h2>３．精算の結果</h2>
+<div id="result"></div>
+</section>
+
+<section class="card">
+<h2>データの管理</h2>
+<p class="note">入力した内容は、このブラウザの中に自動で保存されています。もしものときのために、ときどきファイルに書き出しておくと安心です。</p>
+<div class="row">
+<button type="button" id="btnExport">ファイルに書き出す</button>
+<button type="button" id="btnImport">ファイルから読み込む</button>
+<input type="file" id="fileImport" accept=".json,application/json" hidden>
+</div>
+<div class="row mt">
+<button type="button" id="btnSample">サンプルデータを入れる</button>
+<button type="button" id="btnClear" class="danger">データを全部消す</button>
+</div>
+</section>
+<div id="toast" role="status" aria-live="polite"></div>
+</main>
+<script>
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,9);}
+function pad2(n){return String(n).padStart(2,'0');}
+function todayStr(d){d=d||new Date();return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate());}
+function yen(n){return Number(n).toLocaleString('ja-JP')+'円';}
+function parseYen(s){
+  s=String(s).replace(/[０-９]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0);}).replace(/[,，、円¥￥\s]/g,'');
+  if(!/^\d+$/.test(s))return NaN;
+  return parseInt(s,10);
+}
+/* 読めなかったデータを取っておく場所の名前（ふだんのデータとは別） */
+function brokenKey(){return KEY+'_yomenakatta';}
+let partialBroken=false; /* 一部だけ読めなかったとき true */
+/* データの中の記録の数を数える（読みこむ前とあとで比べるため） */
+function countRecords(v,depth){
+  depth=depth||0;let n=0;
+  if(Array.isArray(v)){n+=v.length;v.forEach(function(x){n+=countRecords(x,depth+1);});}
+  else if(v&&typeof v==='object'){
+    Object.keys(v).forEach(function(k){
+      const x=v[k];
+      if(depth===0&&x&&typeof x==='object'&&!Array.isArray(x))n+=Object.keys(x).length;
+      n+=countRecords(x,depth+1);
+    });
+  }
+  return n;
+}
+let brokenInPlace=false; /* 読めなかったデータを別の場所に移せず、元の場所に残っているとき true */
+function loadState(){
+  let raw=null;
+  try{raw=localStorage.getItem(KEY);}catch(e){return fresh();}
+  if(!raw)return fresh();
+  let d=null,parsed=null;
+  try{parsed=JSON.parse(raw);d=normalize(parsed);}catch(e){d=null;}
+  if(d){
+    /* 一部だけ読めなかった（記録の数が減った）ときも、もとのデータを別の場所に写しておく */
+    if(countRecords(d)<countRecords(parsed)){
+      partialBroken=true;
+      try{localStorage.setItem(brokenKey(),raw);}catch(e){brokenInPlace=true;}
+    }
+    return d;
+  }
+  /* 読めなかった：上書きされないように、中身をそのまま別の場所へ移す */
+  try{
+    localStorage.removeItem(KEY);
+    localStorage.setItem(brokenKey(),raw);
+  }catch(e){
+    try{localStorage.setItem(KEY,raw);}catch(e2){}
+    brokenInPlace=true;
+  }
+  return fresh();
+}
+function brokenRaw(){
+  try{
+    if(brokenInPlace)return localStorage.getItem(KEY);
+    return localStorage.getItem(brokenKey());
+  }catch(e){return null;}
+}
+let saveFailed=false;   /* まだ保存できていない内容が画面にあるとき true */
+let justFailed=false;   /* 保存に失敗した直後だけ true（「できました」の知らせを止めるため） */
+function showSaveWarn(){
+  saveFailed=true;justFailed=true;
+  setTimeout(function(){justFailed=false;},0);
+  const w=$('saveWarn');if(w)w.hidden=false;
+}
+function saveState(){
+  if(brokenInPlace){showSaveWarn();return false;}
+  try{
+    localStorage.setItem(KEY,JSON.stringify(state));
+    saveFailed=false;
+    const w=$('saveWarn');if(w)w.hidden=true;
+    return true;
+  }catch(e){showSaveWarn();return false;}
+}
+function exportBroken(){
+  const raw=brokenRaw();
+  if(raw==null){alert('取ってあったデータが見つかりませんでした。');return;}
+  const url=URL.createObjectURL(new Blob([raw],{type:'text/plain'}));
+  const a=document.createElement('a');
+  a.href=url;a.download=FILE_PREFIX+'_読めなかったデータ_'+todayStr()+'.txt';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  toast('読めなかったデータをファイルに書き出しました');
+}
+function setupWarnings(){
+  $('btnWarnExport').addEventListener('click',exportData);
+  $('btnWarnClose').addEventListener('click',function(){$('saveWarn').hidden=true;});
+  $('btnBrokenExport').addEventListener('click',exportBroken);
+  $('btnBrokenClose').addEventListener('click',function(){
+    if(!confirm('この知らせを消すと、取ってあった「読めなかったデータ」も消えます。先にファイルに書き出しましたか？\n消してよければ「OK」を押してください。'))return;
+    try{
+      if(!brokenInPlace)localStorage.removeItem(brokenKey());
+      else if(!partialBroken)localStorage.removeItem(KEY);
+    }catch(e){}
+    brokenInPlace=false;partialBroken=false;
+    $('brokenWarn').hidden=true;
+    saveState();
+  });
+  if(brokenRaw()!=null)$('brokenWarn').hidden=false;
+}
+let toastTimer=null;
+function toast(msg){
+  if(justFailed)return; /* 保存できなかったときは「できました」を出さない */
+  const t=$('toast');t.textContent=msg;t.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove('show');},2600);
+}
+function exportData(){
+  const body=JSON.stringify({app:KEY,exportedAt:new Date().toISOString(),data:state},null,2);
+  const url=URL.createObjectURL(new Blob([body],{type:'application/json'}));
+  const a=document.createElement('a');
+  a.href=url;a.download=FILE_PREFIX+'_'+todayStr()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(url);},2000);
+  toast('ファイルに書き出しました');
+}
+function importData(file){
+  const r=new FileReader();
+  r.onload=function(){
+    let d=null;
+    try{const j=JSON.parse(r.result);d=normalize(j&&j.data?j.data:j);}catch(e){d=null;}
+    if(!d){alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');return;}
+    if(!confirm('いまのデータを、読み込んだファイルの内容に置きかえます。よろしいですか？'))return;
+    state=d;saveState();afterReplace();toast('ファイルから読み込みました');
+  };
+  r.onerror=function(){alert('ファイルを読み込めませんでした。');};
+  r.readAsText(file);
+}
+function fallbackCopy(text){
+  const ta=document.createElement('textarea');
+  ta.value=text;ta.style.position='fixed';ta.style.top='0';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  let ok=false;try{ok=document.execCommand('copy');}catch(e){}
+  ta.remove();
+  toast(ok?'コピーしました':'コピーできませんでした。文章を長押しして選び、コピーしてください');
+}
+function copyText(text){
+  if(navigator.clipboard&&navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(function(){toast('コピーしました');},function(){fallbackCopy(text);});
+  }else{fallbackCopy(text);}
+}
+function setupDataButtons(){
+  $('btnExport').addEventListener('click',exportData);
+  $('btnImport').addEventListener('click',function(){$('fileImport').click();});
+  $('fileImport').addEventListener('change',function(e){const f=e.target.files[0];if(f)importData(f);e.target.value='';});
+  $('btnSample').addEventListener('click',function(){
+    if(hasData()&&!confirm('いまのデータを消して、サンプルデータに入れかえます。よろしいですか？'))return;
+    state=sample();saveState();afterReplace();toast('サンプルデータを入れました');
+  });
+  $('btnClear').addEventListener('click',function(){
+    if(!confirm('データを全部消します。消すと元に戻せません。本当に消してよいですか？'))return;
+    state=fresh();saveState();afterReplace();toast('データを全部消しました');
+  });
+}
+
+const KEY='warikan_app_v1';
+const FILE_PREFIX='割り勘データ';
+
+function fresh(){return {title:'',members:[],payments:[]};}
+
+function normalize(d){
+  if(!d||!Array.isArray(d.members)||!Array.isArray(d.payments))return null;
+  const members=d.members.filter(function(m){return m&&m.id!=null&&typeof m.name==='string';})
+    .map(function(m){return {id:String(m.id),name:m.name};});
+  const ids=new Set(members.map(function(m){return m.id;}));
+  const payments=[];
+  d.payments.forEach(function(p){
+    if(!p||!ids.has(String(p.payer)))return;
+    const amount=Math.round(Number(p.amount));
+    if(!(amount>0))return;
+    const f=Array.isArray(p.for)?p.for.map(String).filter(function(x){return ids.has(x);}):[];
+    if(!f.length)return;
+    payments.push({id:String(p.id||uid()),payer:String(p.payer),what:String(p.what||'（内容なし）'),amount:amount,for:f});
+  });
+  return {title:typeof d.title==='string'?d.title:'',members:members,payments:payments};
+}
+
+function sample(){
+  const m=['あおい','けんた','みさき','ゆうと'].map(function(n,i){return {id:'m'+(i+1),name:n};});
+  const all=m.map(function(x){return x.id;});
+  return {title:'箱根旅行',members:m,payments:[
+    {id:'p1',payer:'m1',what:'宿代',amount:48000,for:all.slice()},
+    {id:'p2',payer:'m2',what:'レンタカー',amount:12600,for:all.slice()},
+    {id:'p3',payer:'m2',what:'高速代とガソリン',amount:7300,for:all.slice()},
+    {id:'p4',payer:'m3',what:'夕食',amount:15800,for:all.slice()},
+    {id:'p5',payer:'m4',what:'お酒（飲んだ3人で）',amount:4200,for:['m2','m3','m4']}
+  ]};
+}
+
+let state=loadState();
+let editingId=null;
+
+function hasData(){return state.members.length>0||state.payments.length>0;}
+function memberName(id){const m=state.members.find(function(x){return x.id===id;});return m?m.name:'？';}
+
+/* ---------- 計算 ---------- */
+function greedy(group){
+  const byBig=function(a,b){return b.v-a.v;};
+  const deb=group.filter(function(p){return p.v<0;}).map(function(p){return {name:p.name,v:-p.v};}).sort(byBig);
+  const cre=group.filter(function(p){return p.v>0;}).map(function(p){return {name:p.name,v:p.v};}).sort(byBig);
+  const out=[];let i=0,j=0;
+  while(i<deb.length&&j<cre.length){
+    const x=Math.min(deb[i].v,cre[j].v);
+    out.push({from:deb[i].name,to:cre[j].name,amount:x});
+    deb[i].v-=x;cre[j].v-=x;
+    if(deb[i].v===0)i++;
+    if(cre[j].v===0)j++;
+  }
+  return out;
+}
+
+/* 送金の回数をなるべく少なくする：
+   差し引きゼロになる小さなグループにできるだけ多く分けてから、グループの中で精算する */
+function settle(bal){
+  const people=bal.filter(function(b){return b.v!==0;});
+  const n=people.length;
+  let groups=[people];
+  if(n>0&&n<=16){
+    const size=1<<n;
+    const sum=new Float64Array(size);
+    const dp=new Int8Array(size);
+    for(let m=1;m<size;m++){
+      const low=m&(-m);
+      const i=31-Math.clz32(low);
+      sum[m]=sum[m^low]+people[i].v;
+    }
+    for(let m=1;m<size;m++){
+      let best=0;
+      for(let i=0;i<n;i++){
+        if(m&(1<<i)){const d=dp[m^(1<<i)];if(d>best)best=d;}
+      }
+      dp[m]=best+(sum[m]===0?1:0);
+    }
+    groups=[];
+    let m=size-1,cur=[];
+    while(m){
+      if(sum[m]===0&&cur.length){groups.push(cur);cur=[];}
+      const need=dp[m]-(sum[m]===0?1:0);
+      let moved=false;
+      for(let i=0;i<n;i++){
+        if((m&(1<<i))&&dp[m^(1<<i)]===need){cur.push(people[i]);m^=(1<<i);moved=true;break;}
+      }
+      if(!moved)break;
+    }
+    if(cur.length)groups.push(cur);
+    if(m){groups=[people];}
+  }
+  let out=[];
+  groups.forEach(function(g){out=out.concat(greedy(g));});
+  return out;
+}
+
+function compute(){
+  const paid={},owed={};
+  state.members.forEach(function(m){paid[m.id]=0;owed[m.id]=0;});
+  let total=0;
+  state.payments.forEach(function(p){
+    total+=p.amount;
+    paid[p.payer]+=p.amount;
+    const n=p.for.length;
+    const base=Math.floor(p.amount/n);
+    const rem=p.amount-base*n;
+    p.for.forEach(function(id){owed[id]+=base;});
+    if(rem>0){
+      /* 割り切れない端数は、払った人が持つ（払った人が割る人に入っていないときは先頭の人から1円ずつ） */
+      if(p.for.indexOf(p.payer)>=0){owed[p.payer]+=rem;}
+      else{for(let i=0;i<rem;i++)owed[p.for[i]]+=1;}
+    }
+  });
+  const bal=state.members.map(function(m){return {id:m.id,name:m.name,v:paid[m.id]-owed[m.id]};});
+  return {total:total,paid:paid,owed:owed,bal:bal,transfers:settle(bal)};
+}
+
+function buildText(r){
+  const lines=[];
+  lines.push('【'+(state.title?state.title+'の':'')+'精算のお知らせ】');
+  lines.push('合計：'+yen(r.total));
+  lines.push('');
+  lines.push('■ 送金のお願い');
+  if(r.transfers.length){
+    r.transfers.forEach(function(t){lines.push('・'+t.from+'さん → '+t.to+'さん：'+yen(t.amount));});
+  }else{
+    lines.push('・精算の必要はありません');
+  }
+  lines.push('');
+  lines.push('■ 1人あたりの負担額');
+  state.members.forEach(function(m){
+    lines.push('・'+m.name+'さん：'+yen(r.owed[m.id])+'（立て替え '+yen(r.paid[m.id])+'）');
+  });
+  lines.push('');
+  lines.push('■ 支払いの内訳');
+  state.payments.forEach(function(p){
+    lines.push('・'+p.what+'：'+yen(p.amount)+'（'+memberName(p.payer)+'さんが立て替え）');
+  });
+  return lines.join('\n');
+}
+
+/* ---------- 画面 ---------- */
+function renderMembers(){
+  $('memberList').innerHTML=state.members.length
+    ?state.members.map(function(m){
+        return '<li><span>'+esc(m.name)+'</span><button type="button" class="small danger" data-del="'+esc(m.id)+'" aria-label="'+esc(m.name)+'さんを消す">消す</button></li>';
+      }).join('')
+    :'<li class="empty">まだ誰も登録されていません。</li>';
+}
+
+function renderForm(sel){
+  const has=state.members.length>0;
+  $('payForm').hidden=!has;
+  $('payNoMember').hidden=has;
+  $('payPayer').innerHTML=state.members.map(function(m){return '<option value="'+esc(m.id)+'">'+esc(m.name)+'</option>';}).join('');
+  if(sel&&sel.payer&&state.members.some(function(m){return m.id===sel.payer;}))$('payPayer').value=sel.payer;
+  $('payFor').innerHTML=state.members.map(function(m){
+    const on=!sel||!sel.for||sel.for.has(m.id);
+    return '<label class="chk"><input type="checkbox" value="'+esc(m.id)+'"'+(on?' checked':'')+'><span>'+esc(m.name)+'</span></label>';
+  }).join('');
+  $('btnSavePay').textContent=editingId?'この内容に直す':'この支払いを追加';
+  $('btnCancelEdit').hidden=!editingId;
+}
+
+function renderPayments(){
+  if(!state.payments.length){
+    $('payList').innerHTML='<li class="empty">まだ支払いが入力されていません。</li>';
+    return;
+  }
+  $('payList').innerHTML=state.payments.map(function(p){
+    const who=(p.for.length===state.members.length)
+      ?'全員（'+p.for.length+'人）'
+      :p.for.map(memberName).map(esc).join('、')+'（'+p.for.length+'人）';
+    return '<li><div class="pmain"><strong>'+esc(p.what)+'</strong><span class="amt">'+yen(p.amount)+'</span>'
+      +'<div class="note">払った人：'+esc(memberName(p.payer))+'　／　割る人：'+who+'</div></div>'
+      +'<div class="row"><button type="button" class="small" data-edit="'+esc(p.id)+'">直す</button>'
+      +'<button type="button" class="small danger" data-del="'+esc(p.id)+'">消す</button></div></li>';
+  }).join('');
+}
+
+function renderResult(){
+  const box=$('result');
+  if(!state.members.length||!state.payments.length){
+    box.innerHTML='<p class="empty">参加者と支払いを入力すると、ここに精算のしかたが出ます。</p>';
+    return;
+  }
+  const r=compute();
+  let h='<p>合計　<span class="big">'+yen(r.total)+'</span></p>';
+  h+='<h3>誰が誰にいくら払うか（送金 '+r.transfers.length+' 回）</h3>';
+  if(r.transfers.length){
+    h+='<ul class="transfers">'+r.transfers.map(function(t){
+      return '<li>'+esc(t.from)+'さん → '+esc(t.to)+'さん　<span class="amt">'+yen(t.amount)+'</span></li>';
+    }).join('')+'</ul>';
+  }else{
+    h+='<p>精算の必要はありません。全員ちょうどです。</p>';
+  }
+  h+='<h3>1人あたりの負担額</h3>';
+  h+='<table><thead><tr><th>名前</th><th>負担額</th><th>立て替えた額</th><th>差し引き</th></tr></thead><tbody>';
+  r.bal.forEach(function(b){
+    const diff=b.v>0?yen(b.v)+' 受け取る':(b.v<0?yen(-b.v)+' 払う':'なし');
+    h+='<tr><td>'+esc(b.name)+'</td><td data-label="負担額"><strong>'+yen(r.owed[b.id])+'</strong></td><td data-label="立て替えた額">'+yen(r.paid[b.id])+'</td><td data-label="差し引き">'+diff+'</td></tr>';
+  });
+  h+='</tbody></table>';
+  h+='<p class="note">割り切れない端数（1円単位）は、その支払いを立て替えた人の負担にしています。</p>';
+  h+='<h3>メッセージに貼る文章</h3>';
+  h+='<textarea id="resultText" readonly></textarea>';
+  h+='<div class="row mt"><button type="button" class="primary grow" id="btnCopy">この文章をコピーする</button></div>';
+  box.innerHTML=h;
+  $('resultText').value=buildText(r);
+}
+
+function renderAll(){
+  $('title').value=state.title;
+  renderMembers();renderForm(null);renderPayments();renderResult();
+}
+
+function clearPayInputs(){$('payWhat').value='';$('payAmount').value='';}
+function afterReplace(){editingId=null;clearPayInputs();$('memberName').value='';renderAll();}
+
+/* ---------- 操作 ---------- */
+function addMember(){
+  const inp=$('memberName');
+  const name=inp.value.trim();
+  if(!name){inp.focus();return;}
+  if(state.members.some(function(m){return m.name===name;})){
+    alert('「'+name+'」さんはもう登録されています。同じ名前の人がいるときは「'+name+'2」のように区別してください。');
+    return;
+  }
+  state.members.push({id:uid(),name:name});
+  inp.value='';
+  editingId=null;
+  saveState();
+  renderMembers();renderForm(null);renderPayments();renderResult();
+  inp.focus();
+}
+
+function delMember(id){
+  const name=memberName(id);
+  const used=state.payments.some(function(p){return p.payer===id||p.for.indexOf(id)>=0;});
+  const msg=used
+    ?name+'さんを消します。'+name+'さんが払った支払いも一緒に消え、割る人からも外れます。よろしいですか？'
+    :name+'さんを消します。よろしいですか？';
+  if(!confirm(msg))return;
+  state.members=state.members.filter(function(m){return m.id!==id;});
+  state.payments=state.payments
+    .filter(function(p){return p.payer!==id;})
+    .map(function(p){return {id:p.id,payer:p.payer,what:p.what,amount:p.amount,for:p.for.filter(function(x){return x!==id;})};})
+    .filter(function(p){return p.for.length>0;});
+  editingId=null;
+  saveState();
+  renderMembers();renderForm(null);renderPayments();renderResult();
+}
+
+function savePayment(){
+  const payer=$('payPayer').value;
+  const what=$('payWhat').value.trim()||'（内容なし）';
+  const amount=parseYen($('payAmount').value);
+  const f=Array.prototype.slice.call($('payFor').querySelectorAll('input:checked')).map(function(i){return i.value;});
+  if(!payer){alert('先に参加者を登録してください。');return;}
+  if(!(amount>0)){alert('金額を数字で入れてください。（例：4800）');$('payAmount').focus();return;}
+  if(!f.length){alert('誰と誰で割るかを、1人以上選んでください。');return;}
+  const wasEdit=!!editingId;
+  if(editingId){
+    const p=state.payments.find(function(x){return x.id===editingId;});
+    if(p){p.payer=payer;p.what=what;p.amount=amount;p.for=f;}
+  }else{
+    state.payments.push({id:uid(),payer:payer,what:what,amount:amount,for:f});
+  }
+  editingId=null;
+  clearPayInputs();
+  saveState();
+  renderForm({payer:payer,for:null});renderPayments();renderResult();
+  toast(wasEdit?'支払いを直しました':'支払いを追加しました');
+}
+
+function editPayment(id){
+  const p=state.payments.find(function(x){return x.id===id;});
+  if(!p)return;
+  editingId=id;
+  renderForm({payer:p.payer,for:new Set(p.for)});
+  $('payWhat').value=p.what;
+  $('payAmount').value=String(p.amount);
+  $('payForm').scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function delPayment(id){
+  const p=state.payments.find(function(x){return x.id===id;});
+  if(!p)return;
+  if(!confirm('「'+p.what+'　'+yen(p.amount)+'」を消します。よろしいですか？'))return;
+  state.payments=state.payments.filter(function(x){return x.id!==id;});
+  if(editingId===id){editingId=null;clearPayInputs();renderForm(null);}
+  saveState();
+  renderPayments();renderResult();
+}
+
+$('title').addEventListener('input',function(){state.title=this.value.trim();saveState();renderResult();});
+$('btnAddMember').addEventListener('click',addMember);
+$('memberName').addEventListener('keydown',function(e){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();addMember();}});
+$('memberList').addEventListener('click',function(e){
+  const b=e.target.closest('button[data-del]');
+  if(b)delMember(b.getAttribute('data-del'));
+});
+$('btnAllOn').addEventListener('click',function(){
+  $('payFor').querySelectorAll('input').forEach(function(i){i.checked=true;});
+});
+$('btnAllOff').addEventListener('click',function(){
+  $('payFor').querySelectorAll('input').forEach(function(i){i.checked=false;});
+});
+$('btnSavePay').addEventListener('click',savePayment);
+$('btnCancelEdit').addEventListener('click',function(){editingId=null;clearPayInputs();renderForm(null);});
+$('payList').addEventListener('click',function(e){
+  const b=e.target.closest('button');
+  if(!b)return;
+  if(b.hasAttribute('data-edit'))editPayment(b.getAttribute('data-edit'));
+  else if(b.hasAttribute('data-del'))delPayment(b.getAttribute('data-del'));
+});
+$('result').addEventListener('click',function(e){
+  if(e.target.closest('#btnCopy'))copyText($('resultText').value);
+});
+
+setupDataButtons();
+setupWarnings();
+renderAll();
+</script>
+</body>
+</html>

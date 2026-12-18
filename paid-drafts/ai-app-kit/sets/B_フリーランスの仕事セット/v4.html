@@ -1,0 +1,977 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>取引先と案件の管理</title>
+<style>
+:root{--main:#2b6658;--main-soft:#e7f1ee;--warn:#b3402e;--warn-soft:#fbeeeb;--line:#d9dee2;--sub:#5b6770}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:#222;background:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);padding:16px 0 0}
+header.top h1{margin:0 0 12px;font-size:24px;color:var(--main)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1 1 150px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}
+.stat-label{display:block;font-size:15px;color:var(--sub)}
+.stat-num{font-size:26px;font-weight:bold;color:var(--main);line-height:1.3;overflow-wrap:anywhere}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0 0}
+nav.tabs button{flex:1 1 auto;border:1px solid var(--line);background:#fff;color:#222;border-radius:8px 8px 0 0;border-bottom:3px solid transparent}
+nav.tabs button.on{border-bottom-color:var(--main);color:var(--main);font-weight:bold;background:var(--main-soft)}
+main{padding:18px 0 80px}
+h2{font-size:20px;margin:18px 0 10px}
+h3{font-size:18px;margin:20px 0 8px}
+p.help{color:var(--sub);font-size:15px;margin:4px 0 12px}
+button{font:inherit;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer}
+button.primary{background:var(--main);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button.small{min-height:44px;padding:6px 14px;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #9cc4b9;outline-offset:1px}
+input,select,textarea{font:inherit;width:100%;min-height:48px;padding:10px 12px;border:1px solid #9aa5ad;border-radius:8px;background:#fff;color:#222}
+textarea{min-height:84px}
+label{display:block;font-weight:bold;margin:14px 0 4px}
+.hidden{display:none !important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row > *{flex:1 1 140px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:4px 16px 16px;margin:14px 0;background:#fafbfc}
+.card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;background:#fff;color:#222}
+button.card:hover{border-color:var(--main)}
+.card .name{font-weight:bold;font-size:18px}
+.card .kana{font-size:14px;color:var(--sub);margin-left:8px}
+.card .meta{display:block;font-size:15px;color:var(--sub)}
+.item{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.item:last-child{border-bottom:1px solid var(--line)}
+.item .body{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.item .amt{font-weight:bold;white-space:nowrap}
+.item .btns{display:flex;gap:6px}
+.item .sub{display:block;font-size:15px;color:var(--sub)}
+.empty{color:var(--sub);padding:18px 0;text-align:center}
+.total{font-size:22px;font-weight:bold;color:var(--main)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:10}
+#toast.show{opacity:1}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:2 1 200px;width:auto}
+.toolbar select{flex:1 1 150px;width:auto;min-width:0;max-width:100%}
+.toolbar button{flex:1 1 180px}
+.proj .state-sel{flex:0 1 150px;width:auto;min-height:44px;padding:6px 10px}
+.due{display:inline-block;font-size:14px;font-weight:bold;border-radius:6px;padding:2px 10px;margin-left:8px;white-space:nowrap}
+.due.late{background:var(--warn);color:#fff}
+.due.soon{background:var(--warn-soft);color:var(--warn);border:1px solid var(--warn)}
+.proj.is-closed .pname{color:var(--sub)}
+.pname{font-weight:bold;font-size:18px}
+.badge{display:inline-block;font-size:14px;font-weight:bold;border-radius:6px;padding:2px 10px;border:1px solid var(--main);color:var(--main);background:#fff;white-space:nowrap}
+.timeinput{display:flex;gap:8px;align-items:center}
+.timeinput input{flex:1 1 60px;min-width:0}
+.timeinput span{flex:0 0 auto;font-weight:bold}
+.badge.paid{background:var(--main);color:#fff}
+.badge.unpaid{border-color:var(--warn);color:var(--warn)}
+.line{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin:8px 0;background:#fff;display:grid;grid-template-columns:3fr 1fr 1.4fr 1.1fr 1.4fr auto;gap:8px;align-items:end}
+.line label{margin:0 0 2px;font-size:14px;font-weight:normal;color:var(--sub)}
+.line .l-amt{font-weight:bold;text-align:right;white-space:nowrap;padding-bottom:12px}
+.line input,.line select{min-width:0}
+@media (max-width:700px){.line{grid-template-columns:1fr 1fr}.line .f-name{grid-column:1 / -1}.line .l-amt{text-align:left}}
+.totals{margin:12px 0 0 auto;max-width:420px}
+.totals div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.totals .grand{font-size:22px;font-weight:bold;color:var(--main);border-bottom:none}
+.paybox{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.paybox input{flex:1 1 150px;width:auto;min-height:44px;padding:6px 10px;min-width:0}
+/* 印刷用の書類 */
+#sheet{border:1px solid var(--line);background:#fff;color:#000;padding:28px 26px;margin:12px 0;font-size:15px;line-height:1.6;overflow-wrap:anywhere}
+#sheet h2{font-size:28px;letter-spacing:.4em;text-align:center;margin:0 0 18px;color:#000}
+#sheet .sh-top{display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap}
+#sheet .sh-to{font-size:19px;font-weight:bold;border-bottom:2px solid #000;padding-bottom:4px;margin-bottom:6px}
+#sheet .sh-meta{text-align:right}
+#sheet .sh-from{text-align:right;margin-top:10px}
+#sheet .sh-sum{margin:20px 0 14px;border:2px solid #000;padding:10px 16px;display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;font-weight:bold}
+#sheet .sh-sum b{font-size:26px}
+#sheet table{width:100%;border-collapse:collapse;margin-top:6px}
+#sheet th,#sheet td{border:1px solid #444;padding:6px 8px;vertical-align:top}
+#sheet th{background:#eee;font-weight:bold;text-align:center;white-space:nowrap}
+#sheet td.num{text-align:right;white-space:nowrap}
+#sheet .sh-totals{margin:10px 0 0 auto;width:60%;min-width:240px}
+#sheet .sh-totals td{border:none;border-bottom:1px solid #444}
+#sheet .sh-box{margin-top:18px;border:1px solid #444;padding:8px 12px;white-space:pre-wrap}
+#sheet .sh-box b{display:block}
+.line .l-warn{grid-column:1 / -1;color:var(--warn);font-size:15px;font-weight:bold}
+#sheet .sh-hint{display:none}
+/* スマホの画面で見るときだけ：品名の列を細くしすぎない。入りきらない分は表のところだけ横に動かす */
+@media screen and (max-width:600px){
+  #sheet{padding:18px 12px}
+  #sheet .sh-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  #sheet .sh-items th,#sheet .sh-items td{padding:6px 6px}
+  #sheet .sh-items th:first-child,#sheet .sh-items td:first-child{min-width:11.5em}
+  #sheet .sh-hint{display:block;font-size:14px;color:#555;margin:8px 0 0}
+}
+@page{size:A4 portrait;margin:14mm}
+@media print{
+  body{font-size:11pt;background:#fff}
+  header.top,#toast,.noprint,main > section{display:none !important}
+  main > section#tab-doc{display:block !important}
+  .wrap{max-width:none;padding:0}
+  main{padding:0}
+  #sheet{border:none;padding:0;margin:0;font-size:10.5pt}
+  #sheet tr,#sheet .sh-box,#sheet .sh-totals{break-inside:avoid}
+  #sheet .sh-hint{display:none !important}
+}
+/* スマホでは上の数字を小さく、3つずつ横に並べる */
+@media (max-width:600px){
+  header.top h1{font-size:20px;margin-bottom:8px}
+  header.top .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  header.top .stat{padding:6px 8px;border-radius:8px}
+  header.top .stat-label{font-size:13px;line-height:1.35}
+  header.top .stat-num{font-size:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>取引先と案件の管理</h1>
+  <div class="stats">
+    <div class="stat"><span class="stat-label">進行中の案件</span><span class="stat-num" id="stActive">0件</span></div>
+    <div class="stat"><span class="stat-label">進行中の金額（税抜き）</span><span class="stat-num" id="stActiveAmt">0円</span></div>
+    <div class="stat"><span class="stat-label">期限を過ぎている</span><span class="stat-num" id="stLate">0件</span></div>
+    <div class="stat"><span class="stat-label">今週の作業時間</span><span class="stat-num" id="stWeek">0分</span></div>
+    <div class="stat"><span class="stat-label">今月の作業時間</span><span class="stat-num" id="stMonthH">0分</span></div>
+    <div class="stat"><span class="stat-label">未入金の合計</span><span class="stat-num" id="stUnpaid">0円</span></div>
+  </div>
+  <nav class="tabs">
+    <button type="button" data-tab="proj" class="on">案件</button>
+    <button type="button" data-tab="client">取引先</button>
+    <button type="button" data-tab="time">作業時間</button>
+    <button type="button" data-tab="doc">書類</button>
+    <button type="button" data-tab="pay">入金</button>
+    <button type="button" data-tab="me">自分の情報</button>
+    <button type="button" data-tab="data">データ</button>
+  </nav>
+</header>
+
+<main>
+<!-- 案件 -->
+<section id="tab-proj">
+  <div id="projListView">
+    <div class="toolbar">
+      <input type="search" id="pSearch" placeholder="案件名・取引先名でさがす">
+      <select id="pFilter" aria-label="状態でしぼる">
+        <option value="">すべての状態</option>
+        <option value="lead">相談中</option><option value="active">進行中</option><option value="delivered">納品済み</option><option value="done">完了</option><option value="lost">見送り</option>
+      </select>
+      <button type="button" class="primary" id="btnNewProj">＋ 案件を登録する</button>
+    </div>
+    <div id="projList" style="margin-top:12px"></div>
+  </div>
+
+  <div id="projForm" class="panel hidden">
+    <h2 id="projFormTitle">案件を登録する</h2>
+    <label for="pClient">取引先</label><select id="pClient"></select>
+    <label for="pName">案件名</label><input id="pName" autocomplete="off">
+    <div class="grid2">
+      <div><label for="pState">状態</label>
+        <select id="pState"><option value="lead">相談中</option><option value="active">進行中</option><option value="delivered">納品済み</option><option value="done">完了</option><option value="lost">見送り</option></select></div>
+      <div><label for="pDue">期限</label><input id="pDue" type="date"></div>
+    </div>
+    <label for="pAmount">金額（税抜き・円）</label><input id="pAmount" type="number" inputmode="numeric" min="0" step="1">
+    <label for="pRate">時間単価（1時間いくら・円。空でもよい）</label><input id="pRate" type="number" inputmode="numeric" min="0" step="1">
+    <label for="pMemo">メモ</label><textarea id="pMemo"></textarea>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary" id="btnSaveProj">保存する</button>
+      <button type="button" id="btnCancelProj">やめる</button>
+    </div>
+  </div>
+
+  <div id="projDetail" class="hidden">
+    <button type="button" id="btnBackProj">← 一覧にもどる</button>
+    <h2 id="pdName"></h2>
+    <p id="pdInfo" style="margin:0 0 10px"></p>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">金額（税抜き）</span><span class="stat-num" id="pdAmount">0円</span></div>
+      <div class="stat"><span class="stat-label">作業時間の合計</span><span class="stat-num" id="pdHours">0分</span></div>
+      <div class="stat"><span class="stat-label">1時間あたり</span><span class="stat-num" id="pdPerHour">—</span></div>
+    </div>
+    <div class="stats" style="margin-top:12px">
+      <div class="stat"><span class="stat-label">時間単価</span><span class="stat-num" id="pdRate">—</span></div>
+      <div class="stat"><span class="stat-label">作業時間×時間単価</span><span class="stat-num" id="pdByRate">—</span></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="btnEditProj">この案件の内容を直す</button>
+      <button type="button" id="btnLogHere">この案件の作業時間を記録する</button>
+    </div>
+    <h3>この案件の作業時間</h3>
+    <div id="pdLogs"></div>
+  </div>
+</section>
+
+<!-- 取引先 -->
+<section id="tab-client" class="hidden">
+  <div id="clientListView">
+    <button type="button" class="primary" id="btnNewClient">＋ 取引先を登録する</button>
+    <div id="clientList" style="margin-top:12px"></div>
+  </div>
+
+  <div id="clientForm" class="panel hidden">
+    <h2 id="clientFormTitle">取引先を登録する</h2>
+    <label for="cName">会社名（または名前）</label><input id="cName" autocomplete="off">
+    <label for="cPerson">担当者</label><input id="cPerson" autocomplete="off">
+    <label for="cAddr">住所</label><input id="cAddr" autocomplete="off">
+    <label for="cMail">メール</label><input id="cMail" type="email" autocomplete="off">
+    <label for="cMemo">メモ</label><textarea id="cMemo"></textarea>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary" id="btnSaveClient">保存する</button>
+      <button type="button" id="btnCancelClient">やめる</button>
+    </div>
+  </div>
+
+  <div id="clientDetail" class="hidden">
+    <button type="button" id="btnBackClient">← 一覧にもどる</button>
+    <h2 id="cdName"></h2>
+    <p id="cdInfo" style="margin:0 0 10px"></p>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">案件の数</span><span class="stat-num" id="cdCount">0件</span></div>
+      <div class="stat"><span class="stat-label">金額の合計（税抜き）</span><span class="stat-num" id="cdTotal">0円</span></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="btnEditClient">この取引先の内容を直す</button>
+      <button type="button" class="danger" id="btnDelClient">この取引先を消す</button>
+    </div>
+    <h3>この取引先の案件</h3>
+    <div id="cdProjects"></div>
+  </div>
+</section>
+
+<!-- 作業時間 -->
+<section id="tab-time" class="hidden">
+  <div class="panel">
+    <h3 id="timeFormTitle">作業時間を記録する</h3>
+    <label for="tProj">案件</label><select id="tProj"></select>
+    <div class="grid2">
+      <div><label for="tDate">日付</label><input id="tDate" type="date"></div>
+      <div><label for="tH">かかった時間</label>
+        <div class="timeinput"><input id="tH" type="number" inputmode="numeric" min="0" step="1" aria-label="時間"><span>時間</span><input id="tM" type="number" inputmode="numeric" min="0" max="59" step="1" aria-label="分"><span>分</span></div></div>
+    </div>
+    <label for="tNote">作業の内容</label><input id="tNote" autocomplete="off">
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary" id="btnSaveTime">記録する</button>
+      <button type="button" id="btnCancelTime" class="hidden">直すのをやめる</button>
+    </div>
+  </div>
+  <h3>記録の一覧</h3>
+  <div class="toolbar">
+    <select id="tFilter" aria-label="案件でしぼる"></select>
+    <span style="flex:1 1 200px">合計：<b id="timeTotal">0分</b></span>
+  </div>
+  <div id="timeList" style="margin-top:8px"></div>
+</section>
+
+<!-- 書類 -->
+<section id="tab-doc" class="hidden">
+  <div id="docListView" class="noprint">
+    <div class="panel">
+      <h3>見積書・請求書を作る</h3>
+      <div class="grid2">
+        <div><label for="dProj">案件</label><select id="dProj"></select></div>
+        <div><label for="dType">書類の種類</label><select id="dType"><option value="est">見積書</option><option value="inv">請求書</option></select></div>
+      </div>
+      <div class="row" style="margin-top:16px"><button type="button" class="primary" id="btnNewDoc">この案件から書類を作る</button></div>
+    </div>
+    <h3>作った書類</h3>
+    <div id="docList"></div>
+  </div>
+
+  <div id="docEdit" class="hidden">
+    <div class="noprint">
+      <div class="row">
+        <button type="button" id="btnCloseDoc">← 書類の一覧にもどる</button>
+        <button type="button" class="primary" id="btnPrint">印刷する（PDFに保存もできます）</button>
+      </div>
+      <h2 id="deTitle"></h2>
+      <div class="grid2">
+        <div><label for="deDate">発行日</label><input id="deDate" type="date"></div>
+        <div id="deDueWrap"><label for="deDue">支払期限</label><input id="deDue" type="date"></div>
+      </div>
+      <h3>明細</h3>
+      <div id="deLines"></div>
+      <div class="row" style="margin-top:8px">
+        <button type="button" id="btnAddLine">＋ 行を足す</button>
+        <button type="button" id="btnFromTime">作業時間から入れる</button>
+      </div>
+      <div class="totals">
+        <div><span>小計</span><b id="deSub">0円</b></div>
+        <div id="deTaxes"></div>
+        <div class="grand"><span>合計（税込み）</span><span id="deTotal">0円</span></div>
+      </div>
+      <label for="deNote">備考</label><textarea id="deNote"></textarea>
+      <h3>印刷したときの見え方</h3>
+    </div>
+    <div id="sheet"></div>
+  </div>
+</section>
+
+<!-- 入金 -->
+<section id="tab-pay" class="hidden">
+  <h2>未入金の請求書</h2>
+  <p style="margin:0 0 6px">未入金の合計：<span class="total" id="unpaidTotal">0円</span></p>
+  <div id="unpaidList"></div>
+  <h2 style="margin-top:28px">月の売上</h2>
+  <label for="payMonth">月をえらぶ（請求書を発行した月）</label>
+  <input id="payMonth" type="month" style="max-width:260px">
+  <div class="stats" style="margin-top:14px">
+    <div class="stat"><span class="stat-label">請求書の合計（税込み）</span><span class="stat-num" id="pmTotal">0円</span></div>
+    <div class="stat"><span class="stat-label">入金済み</span><span class="stat-num" id="pmPaid">0円</span></div>
+    <div class="stat"><span class="stat-label">未入金</span><span class="stat-num" id="pmUnpaid">0円</span></div>
+  </div>
+  <h3>この月に発行した請求書</h3>
+  <div id="pmList"></div>
+</section>
+
+<!-- 自分の情報 -->
+<section id="tab-me" class="hidden">
+  <h2>自分の情報</h2>
+  <p class="help">見積書・請求書の「発行する人」のところに印刷されます。</p>
+  <label for="meName">屋号（名前）</label><input id="meName" autocomplete="off">
+  <label for="meAddr">住所</label><input id="meAddr" autocomplete="off">
+  <label for="meContact">電話・メール</label><input id="meContact" autocomplete="off">
+  <label for="meBank">振込先（請求書に印刷されます）</label><textarea id="meBank"></textarea>
+  <label for="meReg">登録番号（インボイスの番号。空でもよい）</label><input id="meReg" autocomplete="off">
+  <div class="row" style="margin-top:16px"><button type="button" class="primary" id="btnSaveMe">保存する</button></div>
+</section>
+
+<!-- データ -->
+<section id="tab-data" class="hidden">
+  <h2>バックアップ</h2>
+  <p class="help">データはこのブラウザの中に保存されています。ときどきファイルに書き出しておくと安心です。</p>
+  <div class="row">
+    <button type="button" id="btnExport">データをファイルに書き出す</button>
+    <button type="button" id="btnImport">ファイルを読み込んで元に戻す</button>
+    <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
+  </div>
+  <h2>ためしてみる・やり直す</h2>
+  <div class="row">
+    <button type="button" id="btnSample">サンプルデータを入れる</button>
+    <button type="button" class="danger" id="btnClear">データを全部消す</button>
+  </div>
+</section>
+</main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='shigoto_set_data';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return ymd(new Date())}
+function yen(n){return Number(n||0).toLocaleString('ja-JP')+'円'}
+var WD=['日','月','火','水','木','金','土'];
+function toDate(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function jdate(s){if(!s)return '';var d=toDate(s);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+WD[d.getDay()]+'）'}
+function daysFromToday(s){return Math.round((toDate(s)-toDate(today()))/86400000)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},2600)}
+
+var STATE={lead:'相談中',active:'進行中',delivered:'納品済み',done:'完了',lost:'見送り'};
+var ORDER=['lead','active','delivered','done','lost'];
+
+/* ---------- データ ---------- */
+function tidy(d){
+  if(!d||typeof d!=='object')d={};
+  if(!Array.isArray(d.clients))d.clients=[];
+  if(!Array.isArray(d.projects))d.projects=[];
+  if(!Array.isArray(d.logs))d.logs=[];
+  if(!Array.isArray(d.docs))d.docs=[];
+  if(!d.me||typeof d.me!=='object')d.me={name:'',addr:'',contact:'',bank:'',reg:''};
+  return d;
+}
+function load(){try{return tidy(JSON.parse(localStorage.getItem(KEY)))}catch(e){return tidy({})}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+var db=load();
+
+var editProjId=null,editClientId=null,openClientId=null,openProjId=null,editLogId=null,openDocId=null;
+function hm(min){
+  min=Math.round(Number(min)||0);
+  var h=Math.floor(min/60),m=min%60;
+  if(h&&m)return h+'時間'+m+'分';
+  if(h)return h+'時間';
+  return m+'分';
+}
+function minutesOf(pid){return db.logs.filter(function(l){return l.projectId===pid}).reduce(function(s,l){return s+Number(l.minutes||0)},0)}
+function sumMin(list){return list.reduce(function(s,l){return s+Number(l.minutes||0)},0)}
+function weekStart(){var d=toDate(today());var w=(d.getDay()+6)%7;return ymd(new Date(d.getFullYear(),d.getMonth(),d.getDate()-w))}
+function clientById(id){return db.clients.find(function(c){return c.id===id})}
+function projById(id){return db.projects.find(function(p){return p.id===id})}
+function clientName(id){var c=clientById(id);return c?c.name:'（取引先なし）'}
+function isOpen(p){return p.state==='lead'||p.state==='active'}
+function byDue(a,b){
+  if(!a.due&&!b.due)return 0;
+  if(!a.due)return 1;
+  if(!b.due)return -1;
+  return a.due<b.due?-1:a.due>b.due?1:0;
+}
+
+/* ---------- 上の数字 ---------- */
+function renderTop(){
+  var act=db.projects.filter(function(p){return p.state==='active'});
+  $('stActive').textContent=act.length+'件';
+  $('stActiveAmt').textContent=yen(act.reduce(function(s,p){return s+Number(p.amount||0)},0));
+  $('stLate').textContent=db.projects.filter(function(p){return isOpen(p)&&p.due&&daysFromToday(p.due)<0}).length+'件';
+  var ws=weekStart(),we=ymd(new Date(toDate(ws).getFullYear(),toDate(ws).getMonth(),toDate(ws).getDate()+6)),mo=today().slice(0,7);
+  $('stWeek').textContent=hm(sumMin(db.logs.filter(function(l){return l.date>=ws&&l.date<=we})));
+  $('stMonthH').textContent=hm(sumMin(db.logs.filter(function(l){return l.date.slice(0,7)===mo})));
+  $('stUnpaid').textContent=yen(unpaidDocs().reduce(function(s,d){return s+calc(d).total},0));
+}
+
+/* ---------- 案件の一覧 ---------- */
+function dueBadge(p){
+  if(!p.due||!isOpen(p))return '';
+  var n=daysFromToday(p.due);
+  if(n<0)return '<span class="due late">'+(-n)+'日おくれ</span>';
+  if(n===0)return '<span class="due soon">今日が期限</span>';
+  if(n<=3)return '<span class="due soon">あと'+n+'日</span>';
+  return '';
+}
+function projRow(p,withState){
+  var sel='';
+  if(withState){
+    sel='<select class="state-sel" aria-label="状態を変える">'+ORDER.map(function(k){return '<option value="'+k+'"'+(p.state===k?' selected':'')+'>'+STATE[k]+'</option>'}).join('')+'</select>';
+  }else{
+    sel='<span class="badge">'+STATE[p.state]+'</span>';
+  }
+  return '<div class="item proj'+(isOpen(p)?'':' is-closed')+'" data-id="'+p.id+'"><div class="body"><span class="pname">'+esc(p.name)+'</span>'+dueBadge(p)+
+    '<span class="sub">'+esc(clientName(p.clientId))+'　期限 '+(p.due?jdate(p.due):'なし')+(p.memo?'　'+esc(p.memo):'')+'</span><span class="sub hours">作業時間 '+hm(minutesOf(p.id))+'</span></div>'+
+    '<div class="amt">'+yen(p.amount)+'</div>'+sel+
+    (withState?'<div class="btns"><button type="button" class="small p-open">開く</button><button type="button" class="small p-edit">直す</button><button type="button" class="small danger p-del">消す</button></div>':'')+'</div>';
+}
+function renderProjList(){
+  var q=$('pSearch').value.trim().toLowerCase(),f=$('pFilter').value;
+  var list=db.projects.slice().sort(byDue);
+  if(f)list=list.filter(function(p){return p.state===f});
+  if(q)list=list.filter(function(p){return p.name.toLowerCase().indexOf(q)>=0||clientName(p.clientId).toLowerCase().indexOf(q)>=0});
+  if(!list.length){
+    $('projList').innerHTML='<p class="empty">'+(db.projects.length?'あてはまる案件がありません。':'まだ案件が登録されていません。先に「取引先」を登録してから、「＋ 案件を登録する」を押してください。')+'</p>';
+    return;
+  }
+  $('projList').innerHTML=list.map(function(p){return projRow(p,true)}).join('');
+}
+function showProj(view){['projListView','projForm','projDetail'].forEach(function(v){$(v).classList.toggle('hidden',v!==view)})}
+function openProjForm(id){
+  if(!db.clients.length){toast('先に「取引先」の画面で取引先を登録してください。');return}
+  editProjId=id||null;
+  var p=id?projById(id):{clientId:'',name:'',state:'lead',due:'',amount:'',memo:'',rate:''};
+  $('projFormTitle').textContent=id?'案件を直す':'案件を登録する';
+  $('pClient').innerHTML='<option value="">選んでください</option>'+db.clients.map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('');
+  $('pClient').value=p.clientId;$('pName').value=p.name;$('pState').value=p.state;$('pDue').value=p.due||'';$('pAmount').value=p.amount;$('pMemo').value=p.memo||'';$('pRate').value=(p.rate===undefined||p.rate===null)?'':p.rate;
+  showProj('projForm');window.scrollTo(0,0);
+}
+function saveProj(){
+  var name=$('pName').value.trim(),cid=$('pClient').value,amt=$('pAmount').value.trim();
+  if(!cid){toast('取引先を選んでください。');$('pClient').focus();return}
+  if(!name){toast('案件名を入れてください。');$('pName').focus();return}
+  if(amt!==''&&(isNaN(Number(amt))||Number(amt)<0)){toast('金額を数字で入れてください。');$('pAmount').focus();return}
+  var rate=$('pRate').value.trim();
+  if(rate!==''&&(isNaN(Number(rate))||Number(rate)<0)){toast('時間単価を数字で入れてください。');$('pRate').focus();return}
+  var data={clientId:cid,name:name,state:$('pState').value,due:$('pDue').value,amount:amt===''?0:Math.round(Number(amt)),memo:$('pMemo').value.trim(),rate:rate===''?'':Math.round(Number(rate))};
+  if(editProjId){Object.assign(projById(editProjId),data);toast('直しました。')}
+  else{data.id=uid();data.created=today();db.projects.push(data);toast('登録しました。')}
+  editProjId=null;save();renderAll();showProj(openProjId&&projById(openProjId)?'projDetail':'projListView');
+}
+function delProj(id){
+  var p=projById(id);if(!p)return;
+  var ln=db.logs.filter(function(l){return l.projectId===id}).length;
+  if(!confirm('案件「'+p.name+'」を消します。'+(ln?'この案件の作業時間の記録'+ln+'件もいっしょに消えます。':'')+'元には戻せません。よいですか？'))return;
+  db.projects=db.projects.filter(function(x){return x.id!==id});
+  db.logs=db.logs.filter(function(l){return l.projectId!==id});
+  save();renderAll();toast('消しました。');
+}
+function setState(id,st){
+  var p=projById(id);if(!p)return;
+  p.state=st;save();renderAll();toast('「'+p.name+'」を'+STATE[st]+'にしました。');
+}
+
+/* ---------- 取引先 ---------- */
+function projectsOf(cid){return db.projects.filter(function(p){return p.clientId===cid}).sort(byDue)}
+function showClient(view){['clientListView','clientForm','clientDetail'].forEach(function(v){$(v).classList.toggle('hidden',v!==view)})}
+function renderClientList(){
+  if(!db.clients.length){$('clientList').innerHTML='<p class="empty">まだ取引先が登録されていません。</p>';return}
+  $('clientList').innerHTML=db.clients.slice().sort(function(a,b){return a.name.localeCompare(b.name,'ja')}).map(function(c){
+    var ps=projectsOf(c.id);
+    return '<button type="button" class="card client" data-id="'+c.id+'"><span class="name">'+esc(c.name)+'</span>'+
+      '<span class="meta">'+(c.person?'担当 '+esc(c.person)+'　':'')+'案件'+ps.length+'件　合計 '+yen(ps.reduce(function(s,p){return s+Number(p.amount||0)},0))+'</span></button>';
+  }).join('');
+}
+function openClientForm(id){
+  editClientId=id||null;
+  var c=id?clientById(id):{name:'',person:'',addr:'',mail:'',memo:''};
+  $('clientFormTitle').textContent=id?'取引先の内容を直す':'取引先を登録する';
+  $('cName').value=c.name;$('cPerson').value=c.person||'';$('cAddr').value=c.addr||'';$('cMail').value=c.mail||'';$('cMemo').value=c.memo||'';
+  showClient('clientForm');$('cName').focus();
+}
+function saveClient(){
+  var name=$('cName').value.trim();
+  if(!name){toast('会社名（または名前）を入れてください。');$('cName').focus();return}
+  var data={name:name,person:$('cPerson').value.trim(),addr:$('cAddr').value.trim(),mail:$('cMail').value.trim(),memo:$('cMemo').value.trim()};
+  var id=editClientId;
+  if(id){Object.assign(clientById(id),data);toast('直しました。')}
+  else{data.id=uid();db.clients.push(data);id=data.id;toast('登録しました。')}
+  editClientId=null;save();renderAll();openClient(id);
+}
+function openClient(id){
+  if(!clientById(id)){openClientId=null;showClient('clientListView');return}
+  openClientId=id;renderClientDetail();showClient('clientDetail');window.scrollTo(0,0);
+}
+function renderClientDetail(){
+  var c=clientById(openClientId);if(!c)return;
+  var ps=projectsOf(c.id);
+  $('cdName').textContent=c.name;
+  var info=[];
+  if(c.person)info.push('担当者：'+esc(c.person));
+  if(c.addr)info.push('住所：'+esc(c.addr));
+  if(c.mail)info.push('メール：'+esc(c.mail));
+  if(c.memo)info.push('メモ：'+esc(c.memo).replace(/\n/g,'<br>'));
+  $('cdInfo').innerHTML=info.join('<br>');
+  $('cdCount').textContent=ps.length+'件';
+  $('cdTotal').textContent=yen(ps.reduce(function(s,p){return s+Number(p.amount||0)},0));
+  $('cdProjects').innerHTML=ps.length?ps.map(function(p){return projRow(p,false)}).join(''):'<p class="empty">この取引先の案件はまだありません。</p>';
+}
+function delClient(){
+  var c=clientById(openClientId);if(!c)return;
+  var n=projectsOf(c.id).length;
+  var msg=n?'「'+c.name+'」には案件が'+n+'件あります。取引先を消すと、その案件も'+n+'件いっしょに消えます。元には戻せません。本当に消してよいですか？':'「'+c.name+'」を消します。元には戻せません。よいですか？';
+  if(!confirm(msg))return;
+  db.clients=db.clients.filter(function(x){return x.id!==c.id});
+  var gone=db.projects.filter(function(p){return p.clientId===c.id}).map(function(p){return p.id});
+  db.projects=db.projects.filter(function(p){return p.clientId!==c.id});
+  db.logs=db.logs.filter(function(l){return gone.indexOf(l.projectId)<0});
+  openClientId=null;save();renderAll();showClient('clientListView');toast('消しました。');
+}
+
+/* ---------- 案件を開く ---------- */
+function openProj(id){
+  if(!projById(id)){openProjId=null;showProj('projListView');return}
+  openProjId=id;renderProjDetail();showProj('projDetail');window.scrollTo(0,0);
+}
+function logRow(l,withProj){
+  var p=projById(l.projectId);
+  return '<div class="item tlog" data-id="'+l.id+'"><div class="body"><b>'+jdate(l.date)+'</b>'+(withProj?'　'+esc(p?p.name:'（消した案件）'):'')+
+    (l.note?'<span class="sub">'+esc(l.note)+'</span>':'')+'</div><div class="amt">'+hm(l.minutes)+'</div>'+
+    '<div class="btns"><button type="button" class="small t-edit">直す</button><button type="button" class="small danger t-del">消す</button></div></div>';
+}
+function byDateDesc(a,b){return a.date<b.date?1:a.date>b.date?-1:0}
+function renderProjDetail(){
+  var p=projById(openProjId);if(!p)return;
+  var min=minutesOf(p.id);
+  $('pdName').textContent=p.name;
+  $('pdInfo').innerHTML='取引先：'+esc(clientName(p.clientId))+'<br>状態：'+STATE[p.state]+'　期限：'+(p.due?jdate(p.due):'なし')+(p.memo?'<br>メモ：'+esc(p.memo).replace(/\n/g,'<br>'):'');
+  $('pdAmount').textContent=yen(p.amount);
+  $('pdHours').textContent=hm(min);
+  $('pdPerHour').textContent=min>0?yen(Math.floor(Number(p.amount||0)*60/min)):'—';
+  var hasRate=p.rate!==''&&p.rate!==undefined&&p.rate!==null;
+  $('pdRate').textContent=hasRate?yen(p.rate):'—';
+  $('pdByRate').textContent=hasRate?yen(Math.floor(min*Number(p.rate)/60)):'—';
+  var logs=db.logs.filter(function(l){return l.projectId===p.id}).sort(byDateDesc);
+  $('pdLogs').innerHTML=logs.length?logs.map(function(l){return logRow(l,false)}).join(''):'<p class="empty">この案件の作業時間の記録はまだありません。</p>';
+}
+
+/* ---------- 作業時間 ---------- */
+function renderTime(){
+  var pv=$('tProj').value,fv=$('tFilter').value;
+  var ps=db.projects.slice().sort(function(a,b){return (isOpen(a)?0:1)-(isOpen(b)?0:1)||byDue(a,b)});
+  var opts=ps.map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'（'+esc(clientName(p.clientId))+'）</option>'}).join('');
+  $('tProj').innerHTML='<option value="">選んでください</option>'+opts;
+  $('tFilter').innerHTML='<option value="">すべての案件</option>'+opts;
+  $('tProj').value=projById(pv)?pv:'';$('tFilter').value=projById(fv)?fv:'';
+  if(!$('tDate').value)$('tDate').value=today();
+  var f=$('tFilter').value;
+  var list=db.logs.filter(function(l){return !f||l.projectId===f}).sort(byDateDesc);
+  $('timeTotal').textContent=hm(sumMin(list));
+  $('timeList').innerHTML=list.length?list.map(function(l){return logRow(l,true)}).join(''):'<p class="empty">'+(db.logs.length?'あてはまる記録がありません。':'まだ作業時間の記録がありません。')+'</p>';
+}
+function resetTimeForm(){
+  editLogId=null;$('tDate').value=today();$('tH').value='';$('tM').value='';$('tNote').value='';
+  $('timeFormTitle').textContent='作業時間を記録する';$('btnSaveTime').textContent='記録する';$('btnCancelTime').classList.add('hidden');
+}
+function saveTime(){
+  var pid=$('tProj').value,date=$('tDate').value,h=$('tH').value.trim(),m=$('tM').value.trim();
+  if(!db.projects.length){toast('先に「案件」の画面で案件を登録してください。');return}
+  if(!pid){toast('案件を選んでください。');$('tProj').focus();return}
+  if(!date){toast('日付を入れてください。');return}
+  var hn=h===''?0:Number(h),mn=m===''?0:Number(m);
+  if(isNaN(hn)||isNaN(mn)||hn<0||mn<0||mn>59||hn!==Math.floor(hn)||mn!==Math.floor(mn)){toast('時間は0以上の数字、分は0〜59の数字で入れてください。');return}
+  var min=hn*60+mn;
+  if(min<=0){toast('かかった時間を入れてください。');$('tH').focus();return}
+  var data={projectId:pid,date:date,minutes:min,note:$('tNote').value.trim()};
+  if(editLogId){Object.assign(db.logs.find(function(l){return l.id===editLogId}),data);toast('直しました。')}
+  else{data.id=uid();db.logs.push(data);toast(hm(min)+'を記録しました。')}
+  save();resetTimeForm();renderAll();
+}
+function editLog(id){
+  var l=db.logs.find(function(x){return x.id===id});if(!l)return;
+  showTab('time');
+  editLogId=id;
+  $('tProj').value=l.projectId;$('tDate').value=l.date;$('tH').value=Math.floor(l.minutes/60);$('tM').value=l.minutes%60;$('tNote').value=l.note||'';
+  $('timeFormTitle').textContent='作業時間の記録を直す';$('btnSaveTime').textContent='直して保存する';$('btnCancelTime').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function delLog(id){
+  var l=db.logs.find(function(x){return x.id===id});if(!l)return;
+  if(!confirm(jdate(l.date)+'の'+hm(l.minutes)+'の記録を消します。よいですか？'))return;
+  db.logs=db.logs.filter(function(x){return x.id!==id});
+  if(editLogId===id)resetTimeForm();
+  save();renderAll();toast('消しました。');
+}
+function logClick(e){
+  var row=e.target.closest('.tlog');if(!row)return;
+  if(e.target.closest('.t-edit'))editLog(row.dataset.id);
+  if(e.target.closest('.t-del'))delLog(row.dataset.id);
+}
+
+/* ---------- 見積書・請求書 ---------- */
+var DOCNAME={est:'見積書',inv:'請求書'};
+function docById(id){return db.docs.find(function(d){return d.id===id})}
+function lineAmount(l){
+  var v=Number(l.qty||0)*Number(l.price||0);
+  if(isNaN(v))return 0;
+  return Math.floor(Math.round(v*100)/100);
+}
+function calc(d){
+  var sub=0,base={},taxes=[],taxSum=0;
+  d.lines.forEach(function(l){var a=lineAmount(l);sub+=a;var r=Number(l.tax);base[r]=(base[r]||0)+a});
+  [10,8,0].forEach(function(r){
+    if(base[r]===undefined)return;
+    var t=Math.floor(base[r]*r/100);
+    taxes.push({rate:r,base:base[r],tax:t});taxSum+=t;
+  });
+  return {sub:sub,taxes:taxes,taxSum:taxSum,total:sub+taxSum};
+}
+function nextNo(type){
+  var year=today().slice(0,4),head=(type==='est'?'M':'S')+'-'+year+'-',max=0;
+  db.docs.forEach(function(d){if(d.no&&d.no.indexOf(head)===0){var n=parseInt(d.no.slice(head.length),10);if(n>max)max=n}});
+  return head+String(max+1).padStart(3,'0');
+}
+function endOfNextMonth(s){var d=toDate(s);return ymd(new Date(d.getFullYear(),d.getMonth()+2,0))}
+function unpaidDocs(){
+  return db.docs.filter(function(d){return d.type==='inv'&&!d.paid}).sort(function(a,b){return (a.due||'9999')<(b.due||'9999')?-1:(a.due||'9999')>(b.due||'9999')?1:0});
+}
+function showDoc(view){['docListView','docEdit'].forEach(function(v){$(v).classList.toggle('hidden',v!==view)})}
+function renderDocList(){
+  var pv=$('dProj').value;
+  $('dProj').innerHTML='<option value="">選んでください</option>'+db.projects.slice().sort(byDue).map(function(p){return '<option value="'+p.id+'">'+esc(p.name)+'（'+esc(clientName(p.clientId))+'）</option>'}).join('');
+  $('dProj').value=projById(pv)?pv:'';
+  var list=db.docs.slice().sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:(a.no<b.no?1:-1)});
+  $('docList').innerHTML=list.length?list.map(function(d){
+    var badge=d.type==='inv'?(d.paid?'<span class="badge paid">入金済み</span>':'<span class="badge unpaid">未入金</span>'):'';
+    return '<div class="item doc" data-id="'+d.id+'"><div class="body"><b>'+DOCNAME[d.type]+'　'+esc(d.no)+'</b>　'+badge+
+      '<span class="sub">'+esc(d.clientName)+'　'+esc(d.title)+'　発行日 '+jdate(d.date)+'</span></div><div class="amt">'+yen(calc(d).total)+'</div>'+
+      '<div class="btns"><button type="button" class="small d-open">開く</button><button type="button" class="small danger d-del">消す</button></div></div>';
+  }).join(''):'<p class="empty">まだ書類がありません。上で案件を選んで作ってください。</p>';
+}
+function newDoc(){
+  var p=projById($('dProj').value),type=$('dType').value;
+  if(!db.projects.length){toast('先に「案件」の画面で案件を登録してください。');return}
+  if(!p){toast('案件を選んでください。');$('dProj').focus();return}
+  var c=clientById(p.clientId)||{name:'',person:''};
+  var d={id:uid(),type:type,no:nextNo(type),projectId:p.id,clientName:c.name,clientPerson:c.person||'',title:p.name,date:today(),due:type==='inv'?endOfNextMonth(today()):'',note:'',
+    lines:[{name:p.name,qty:1,price:Number(p.amount||0),tax:10}],paid:false,paidDate:''};
+  db.docs.push(d);save();renderAll();openDoc(d.id);toast(DOCNAME[type]+' '+d.no+' を作りました。');
+}
+function openDoc(id){
+  var d=docById(id);if(!d){openDocId=null;showDoc('docListView');return}
+  openDocId=id;
+  $('deTitle').textContent=DOCNAME[d.type]+'　'+d.no+'（'+d.clientName+'）';
+  $('deDate').value=d.date;$('deDue').value=d.due||'';$('deNote').value=d.note||'';
+  $('deDueWrap').classList.toggle('hidden',d.type!=='inv');
+  renderLines();renderDocSums();showDoc('docEdit');window.scrollTo(0,0);
+}
+function renderLines(){
+  var d=docById(openDocId);if(!d)return;
+  $('deLines').innerHTML=d.lines.length?d.lines.map(function(l,i){
+    return '<div class="line" data-i="'+i+'">'+
+      '<div class="f-name"><label>品名</label><input class="l-name" value="'+esc(l.name)+'" autocomplete="off"></div>'+
+      '<div><label>数量</label><input class="l-qty" type="number" inputmode="decimal" min="0" step="any" value="'+esc(l.qty)+'"></div>'+
+      '<div><label>単価（円）</label><input class="l-price" type="number" inputmode="numeric" min="0" step="any" value="'+esc(l.price)+'"></div>'+
+      '<div><label>税率</label><select class="l-tax">'+[10,8,0].map(function(r){return '<option value="'+r+'"'+(Number(l.tax)===r?' selected':'')+'>'+r+'%</option>'}).join('')+'</select></div>'+
+      '<div class="l-amt">'+yen(lineAmount(l))+'</div>'+
+      '<div><button type="button" class="small danger l-del">消す</button></div>'+
+      ((Number(l.qty)<0||Number(l.price)<0)?'<div class="l-warn">マイナスの数が入っています。数量と単価を0以上の数に直してください。</div>':'')+'</div>';
+  }).join(''):'<p class="empty">明細がありません。「＋ 行を足す」を押してください。</p>';
+}
+function renderDocSums(){
+  var d=docById(openDocId);if(!d)return;
+  var c=calc(d);
+  document.querySelectorAll('#deLines .line').forEach(function(row){var l=d.lines[Number(row.dataset.i)];if(l)row.querySelector('.l-amt').textContent=yen(lineAmount(l))});
+  $('deSub').textContent=yen(c.sub);
+  $('deTaxes').innerHTML=c.taxes.filter(function(t){return t.rate>0}).map(function(t){return '<div class="taxrow"><span>消費税（'+t.rate+'%・対象 '+yen(t.base)+'）</span><b>'+yen(t.tax)+'</b></div>'}).join('');
+  $('deTotal').textContent=yen(c.total);
+  renderSheet(d,c);
+}
+function renderSheet(d,c){
+  var me=db.me,inv=d.type==='inv';
+  var rows=d.lines.map(function(l){
+    return '<tr><td>'+esc(l.name)+'</td><td class="num">'+esc(l.qty)+'</td><td class="num">'+yen(l.price)+'</td><td class="num">'+Number(l.tax)+'%</td><td class="num">'+yen(lineAmount(l))+'</td></tr>';
+  }).join('');
+  var from=[];
+  if(me.name)from.push('<b>'+esc(me.name)+'</b>');
+  if(me.addr)from.push(esc(me.addr));
+  if(me.contact)from.push(esc(me.contact));
+  if(me.reg)from.push('登録番号：'+esc(me.reg));
+  $('sheet').innerHTML='<h2>'+DOCNAME[d.type]+'</h2>'+
+    '<div class="sh-top"><div><div class="sh-to">'+esc(d.clientName)+' 御中</div>'+(d.clientPerson?'<div>'+esc(d.clientPerson)+' 様</div>':'')+'<div style="margin-top:8px">件名：'+esc(d.title)+'</div></div>'+
+    '<div><div class="sh-meta">番号：'+esc(d.no)+'<br>発行日：'+jdate(d.date)+(inv&&d.due?'<br>支払期限：'+jdate(d.due):'')+'</div><div class="sh-from">'+from.join('<br>')+'</div></div></div>'+
+    '<div class="sh-sum"><span>'+(inv?'ご請求金額':'お見積金額')+'（税込み）</span><b>'+yen(c.total)+'</b></div>'+
+    '<p class="sh-hint">※ 下の表は、指で横に動かせます。</p>'+
+    '<div class="sh-scroll"><table class="sh-items"><thead><tr><th>品名</th><th>数量</th><th>単価</th><th>税率</th><th>金額</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<table class="sh-totals"><tbody><tr><td>小計</td><td class="num">'+yen(c.sub)+'</td></tr>'+
+    c.taxes.filter(function(t){return t.rate>0}).map(function(t){return '<tr><td>消費税（'+t.rate+'%対象 '+yen(t.base)+'）</td><td class="num">'+yen(t.tax)+'</td></tr>'}).join('')+
+    c.taxes.filter(function(t){return t.rate===0}).map(function(t){return '<tr><td>0%対象</td><td class="num">'+yen(t.base)+'</td></tr>'}).join('')+
+    '<tr><td><b>合計</b></td><td class="num"><b>'+yen(c.total)+'</b></td></tr></tbody></table>'+
+    (inv&&me.bank?'<div class="sh-box"><b>お振込先</b>'+esc(me.bank)+'</div>':'')+
+    (d.note?'<div class="sh-box"><b>備考</b>'+esc(d.note)+'</div>':'');
+}
+function lineInput(e){
+  var d=docById(openDocId);if(!d)return;
+  var row=e.target.closest('.line');if(!row)return;
+  var l=d.lines[Number(row.dataset.i)];if(!l)return;
+  l.name=row.querySelector('.l-name').value;
+  var q=row.querySelector('.l-qty').value,pr=row.querySelector('.l-price').value;
+  var nq=q===''?0:Number(q),np=pr===''?0:Number(pr),neg=false;
+  /* 数量と単価は0以上だけ。さわった欄にマイナスが入ったら0に戻して知らせる */
+  if(e.target.classList.contains('l-qty')&&nq<0){nq=0;row.querySelector('.l-qty').value='0';neg=true}
+  if(e.target.classList.contains('l-price')&&np<0){np=0;row.querySelector('.l-price').value='0';neg=true}
+  l.qty=nq;l.price=np;l.tax=Number(row.querySelector('.l-tax').value);
+  if(neg)toast('数量と単価は、0以上の数で入れてください（マイナスは入れられません）');
+  var w=row.querySelector('.l-warn');if(w&&l.qty>=0&&l.price>=0)w.remove();
+  save();renderDocSums();renderTop();
+}
+function addLine(){
+  var d=docById(openDocId);if(!d)return;
+  d.lines.push({name:'',qty:1,price:0,tax:10});save();renderLines();renderDocSums();
+  var rows=document.querySelectorAll('#deLines .line');rows[rows.length-1].querySelector('.l-name').focus();
+}
+function addFromTime(){
+  var d=docById(openDocId);if(!d)return;
+  var p=projById(d.projectId);
+  if(!p){toast('もとの案件が消されているため、作業時間を入れられません。');return}
+  var min=minutesOf(p.id);
+  if(min<=0){toast('この案件には、まだ作業時間の記録がありません。');return}
+  if(p.rate===''||p.rate===undefined||p.rate===null){toast('この案件には時間単価が入っていません。「案件」の画面で時間単価を入れてください。');return}
+  var rate=Number(p.rate),byRate=Math.floor(min*rate/60);
+  if((min*100)%60===0){
+    // ◯.◯◯時間ときれいに書けるとき
+    d.lines.push({name:p.name+'　作業時間（'+hm(min)+'）',qty:min/60,price:rate,tax:10});
+  }else{
+    // 割り切れないときは、金額をそのまま入れる
+    d.lines.push({name:p.name+'　作業時間 '+hm(min)+' × 時間単価 '+yen(rate),qty:1,price:byRate,tax:10});
+  }
+  save();renderLines();renderDocSums();renderTop();toast('作業時間 '+hm(min)+' を明細に入れました。');
+}
+function delDoc(id){
+  var d=docById(id);if(!d)return;
+  if(!confirm(DOCNAME[d.type]+' '+d.no+'（'+d.clientName+'）を消します。元には戻せません。よいですか？'))return;
+  db.docs=db.docs.filter(function(x){return x.id!==id});
+  save();renderAll();toast('消しました。');
+}
+
+/* ---------- 入金 ---------- */
+function renderPay(){
+  var list=unpaidDocs(),t=today();
+  $('unpaidTotal').textContent=yen(list.reduce(function(s,d){return s+calc(d).total},0));
+  $('unpaidList').innerHTML=list.length?list.map(function(d){
+    var late=d.due&&d.due<t?'<span class="due late">'+(-daysFromToday(d.due))+'日おくれ</span>':'';
+    return '<div class="item unpaid" data-id="'+d.id+'"><div class="body"><b>'+esc(d.no)+'</b>　'+esc(d.clientName)+late+
+      '<span class="sub">'+esc(d.title)+'　支払期限 '+(d.due?jdate(d.due):'なし')+'</span></div><div class="amt">'+yen(calc(d).total)+'</div>'+
+      '<div class="paybox"><input type="date" class="pay-date" value="'+t+'" aria-label="入金日"><button type="button" class="small primary pay-mark">入金済みにする</button></div></div>';
+  }).join(''):'<p class="empty">未入金の請求書はありません。</p>';
+  var m=$('payMonth').value||t.slice(0,7);
+  var ms=db.docs.filter(function(d){return d.type==='inv'&&d.date.slice(0,7)===m}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:(a.no<b.no?-1:1)});
+  var total=0,paid=0;
+  ms.forEach(function(d){var v=calc(d).total;total+=v;if(d.paid)paid+=v});
+  $('pmTotal').textContent=yen(total);$('pmPaid').textContent=yen(paid);$('pmUnpaid').textContent=yen(total-paid);
+  $('pmList').innerHTML=ms.length?ms.map(function(d){
+    return '<div class="item pm" data-id="'+d.id+'"><div class="body"><b>'+esc(d.no)+'</b>　'+esc(d.clientName)+'　'+(d.paid?'<span class="badge paid">入金済み</span>':'<span class="badge unpaid">未入金</span>')+
+      '<span class="sub">'+esc(d.title)+'　発行日 '+jdate(d.date)+(d.paid&&d.paidDate?'　入金日 '+jdate(d.paidDate):'')+'</span></div><div class="amt">'+yen(calc(d).total)+'</div>'+
+      (d.paid?'<div class="btns"><button type="button" class="small pay-undo">入金を取り消す</button></div>':'')+'</div>';
+  }).join(''):'<p class="empty">この月に発行した請求書はありません。</p>';
+}
+function markPaid(id,date){
+  var d=docById(id);if(!d)return;
+  if(!date){toast('入金日を入れてください。');return}
+  d.paid=true;d.paidDate=date;save();renderAll();toast(d.no+' を入金済みにしました。');
+}
+function undoPaid(id){
+  var d=docById(id);if(!d)return;
+  if(!confirm(d.no+' の入金済みを取り消して、未入金に戻します。よいですか？'))return;
+  d.paid=false;d.paidDate='';save();renderAll();toast('未入金に戻しました。');
+}
+
+/* ---------- 自分の情報 ---------- */
+function renderMe(){
+  $('meName').value=db.me.name||'';$('meAddr').value=db.me.addr||'';$('meContact').value=db.me.contact||'';$('meBank').value=db.me.bank||'';$('meReg').value=db.me.reg||'';
+}
+function saveMe(){
+  db.me={name:$('meName').value.trim(),addr:$('meAddr').value.trim(),contact:$('meContact').value.trim(),bank:$('meBank').value.trim(),reg:$('meReg').value.trim()};
+  save();renderAll();toast('自分の情報を保存しました。');
+}
+
+function renderAll(){
+  renderTop();renderProjList();renderClientList();renderTime();renderDocList();renderPay();renderMe();
+  if(openDocId){if(docById(openDocId)){renderDocSums()}else{openDocId=null;showDoc('docListView')}}
+  if(openClientId&&clientById(openClientId))renderClientDetail();
+  if(openProjId){if(projById(openProjId)){renderProjDetail()}else{openProjId=null;showProj('projListView')}}
+}
+
+/* ---------- タブ ---------- */
+function showTab(name){
+  document.querySelectorAll('nav.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===name)});
+  ['proj','client','time','doc','pay','me','data'].forEach(function(t){$('tab-'+t).classList.toggle('hidden',t!==name)});
+}
+document.querySelectorAll('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(b.dataset.tab)})});
+
+/* ---------- バックアップ ---------- */
+function exportData(){
+  var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='案件管理バックアップ_'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  toast('ファイルに書き出しました。');
+}
+function resetViews(){editProjId=null;editClientId=null;openClientId=null;openProjId=null;showProj('projListView');showClient('clientListView');resetTimeForm();$('tFilter').value='';openDocId=null;showDoc('docListView')}
+function importData(file){
+  var r=new FileReader();
+  r.onload=function(){
+    var d;
+    try{d=JSON.parse(r.result)}catch(e){alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');return}
+    if(!d||!Array.isArray(d.clients)||!Array.isArray(d.projects)){alert('このファイルは、このアプリのバックアップではないようです。読み込みをやめました。');return}
+    if(!confirm('いまのデータを、ファイルの内容（取引先'+d.clients.length+'件・案件'+d.projects.length+'件'+(Array.isArray(d.logs)?'・作業時間'+d.logs.length+'件':'')+(Array.isArray(d.docs)?'・書類'+d.docs.length+'件':'')+'）に入れ替えます。よいですか？'))return;
+    db=tidy(d);resetViews();save();renderAll();toast('読み込みました。');
+  };
+  r.readAsText(file);
+}
+function sampleData(){
+  if((db.clients.length||db.projects.length)&&!confirm('いまのデータを消して、サンプルデータに入れ替えます。よいですか？'))return;
+  var now=new Date();
+  function day(n){return ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+n))}
+  var cs=[
+    ['株式会社あおぞら企画','山本 恵','東京都渋谷区神南1-2-3','yamamoto@aozora.example','請求は月末締め・翌月末払い。'],
+    ['みどり書房','石井 誠','東京都千代田区神田4-5-6','ishii@midori.example','原稿はメールで納品。'],
+    ['カフェ・ひだまり','店長 小川さん','神奈川県鎌倉市小町7-8','','メニュー表とチラシ。連絡は電話が早い。'],
+    ['合同会社ノース','北村 亮','北海道札幌市中央区北1条9-10','kitamura@north.example','']
+  ].map(function(a,i){return {id:'c'+i,name:a[0],person:a[1],addr:a[2],mail:a[3],memo:a[4]}});
+  var ps=[
+    [0,'会社案内パンフレット','active',2,180000,'8ページ。初校は提出済み。'],
+    [0,'採用サイトのバナー一式','active',12,60000,''],
+    [1,'新刊の紹介記事（3本）','active',-2,45000,'2本は納品済み。残り1本。'],
+    [1,'著者インタビューの構成','lead',20,30000,'日程の返事待ち。'],
+    [2,'春のメニュー表デザイン','delivered',-10,35000,'印刷の確認待ち。'],
+    [2,'開店5周年チラシ','done',-40,25000,''],
+    [3,'ロゴのリニューアル','lead',6,120000,'見積もりを出したところ。'],
+    [3,'展示会パネル','lost',-20,80000,'予算が合わず見送り。']
+  ].map(function(a,i){return {id:'p'+i,clientId:'c'+a[0],name:a[1],state:a[2],due:day(a[3]),amount:a[4],memo:a[5],created:day(-60)}});
+  ps[0].rate=4000;ps[1].rate=4000;ps[2].rate=3000;
+  var ls=[
+    [0,-15,180,'構成案とラフ'],[0,-9,240,'デザイン 表紙〜4ページ'],[0,-6,210,'デザイン 5〜8ページ'],[0,-2,90,'初校の修正'],[0,0,60,'写真の差し替え'],
+    [1,-3,120,'バナー3種のラフ'],[1,-1,75,'サイズ展開'],
+    [2,-20,150,'1本目の取材と執筆'],[2,-12,165,'2本目の執筆'],[2,-1,45,'3本目の下調べ'],
+    [4,-25,200,'デザイン2案'],[4,-14,80,'修正と入稿データ'],
+    [5,-55,160,'デザインと入稿']
+  ].map(function(a,i){return {id:'l'+i,projectId:'p'+a[0],date:day(a[1]),minutes:a[2],note:a[3]}});
+  var y=today().slice(0,4);
+  var ds=[
+    {id:'d0',type:'est',no:'M-'+y+'-001',projectId:'p6',clientName:cs[3].name,clientPerson:cs[3].person,title:ps[6].name,date:day(-3),due:'',note:'お見積りの有効期限は発行日から1か月です。',lines:[{name:'ロゴのリニューアル（3案提案・修正2回まで）',qty:1,price:120000,tax:10}],paid:false,paidDate:''},
+    {id:'d1',type:'inv',no:'S-'+y+'-001',projectId:'p5',clientName:cs[2].name,clientPerson:cs[2].person,title:ps[5].name,date:day(-45),due:day(-14),note:'',lines:[{name:'開店5周年チラシ デザイン',qty:1,price:25000,tax:10}],paid:false,paidDate:''},
+    {id:'d2',type:'inv',no:'S-'+y+'-002',projectId:'p4',clientName:cs[2].name,clientPerson:cs[2].person,title:ps[4].name,date:day(-9),due:day(30),note:'',lines:[{name:'春のメニュー表デザイン',qty:1,price:35000,tax:10}],paid:false,paidDate:''},
+    {id:'d3',type:'inv',no:'S-'+y+'-003',projectId:'p2',clientName:cs[1].name,clientPerson:cs[1].person,title:ps[2].name,date:day(-5),due:day(25),note:'3本目は翌月分としてご請求します。',lines:[{name:'新刊の紹介記事',qty:2,price:15000,tax:10},{name:'資料の書籍代（実費）',qty:1,price:2000,tax:8}],paid:true,paidDate:day(-1)}
+  ];
+  var me={name:'デザインと文章の小部屋',addr:'東京都杉並区高円寺南1-2-3',contact:'電話 03-0000-0000／メール hello@koheya.example',bank:'さくら銀行 高円寺支店 普通 1234567\n口座名義：コヘヤ タロウ',reg:'T1234567890123'};
+  db=tidy({clients:cs,projects:ps,logs:ls,docs:ds,me:me});resetViews();save();renderAll();showTab('proj');toast('サンプルデータを入れました。');
+}
+function clearAll(){
+  if(!confirm('取引先も案件も作業時間の記録も、書類や自分の情報も、すべてのデータを消します。元には戻せません。本当に消してよいですか？'))return;
+  db=tidy({});resetViews();save();renderAll();toast('すべて消しました。');
+}
+
+/* ---------- ボタン ---------- */
+$('pSearch').addEventListener('input',renderProjList);
+$('pFilter').addEventListener('change',renderProjList);
+$('btnNewProj').addEventListener('click',function(){openProjForm(null)});
+$('btnSaveProj').addEventListener('click',saveProj);
+$('btnCancelProj').addEventListener('click',function(){editProjId=null;showProj(openProjId&&projById(openProjId)?'projDetail':'projListView')});
+$('btnBackProj').addEventListener('click',function(){openProjId=null;showProj('projListView')});
+$('btnEditProj').addEventListener('click',function(){openProjForm(openProjId)});
+$('btnLogHere').addEventListener('click',function(){var id=openProjId;showTab('time');resetTimeForm();$('tProj').value=id;window.scrollTo(0,0)});
+$('pdLogs').addEventListener('click',logClick);
+$('timeList').addEventListener('click',logClick);
+$('btnSaveTime').addEventListener('click',saveTime);
+$('btnCancelTime').addEventListener('click',resetTimeForm);
+$('tFilter').addEventListener('change',renderTime);
+$('projList').addEventListener('click',function(e){
+  var row=e.target.closest('.proj');if(!row)return;
+  if(e.target.closest('.p-open'))openProj(row.dataset.id);
+  if(e.target.closest('.p-edit'))openProjForm(row.dataset.id);
+  if(e.target.closest('.p-del'))delProj(row.dataset.id);
+});
+$('projList').addEventListener('change',function(e){
+  var sel=e.target.closest('.state-sel');if(!sel)return;
+  setState(sel.closest('.proj').dataset.id,sel.value);
+});
+$('btnNewClient').addEventListener('click',function(){openClientForm(null)});
+$('btnSaveClient').addEventListener('click',saveClient);
+$('btnCancelClient').addEventListener('click',function(){var id=editClientId;editClientId=null;if(id){openClient(id)}else{showClient('clientListView')}});
+$('clientList').addEventListener('click',function(e){var b=e.target.closest('.client');if(b)openClient(b.dataset.id)});
+$('btnBackClient').addEventListener('click',function(){openClientId=null;showClient('clientListView')});
+$('btnEditClient').addEventListener('click',function(){openClientForm(openClientId)});
+$('btnDelClient').addEventListener('click',delClient);
+$('btnExport').addEventListener('click',exportData);
+$('btnImport').addEventListener('click',function(){$('fileImport').value='';$('fileImport').click()});
+$('fileImport').addEventListener('change',function(){if(this.files[0])importData(this.files[0])});
+$('btnSample').addEventListener('click',sampleData);
+$('btnClear').addEventListener('click',clearAll);
+
+$('btnNewDoc').addEventListener('click',newDoc);
+$('docList').addEventListener('click',function(e){
+  var row=e.target.closest('.doc');if(!row)return;
+  if(e.target.closest('.d-open'))openDoc(row.dataset.id);
+  if(e.target.closest('.d-del'))delDoc(row.dataset.id);
+});
+$('btnCloseDoc').addEventListener('click',function(){openDocId=null;renderAll();showDoc('docListView')});
+$('btnPrint').addEventListener('click',function(){window.print()});
+$('deLines').addEventListener('input',lineInput);
+$('deLines').addEventListener('change',lineInput);
+$('deLines').addEventListener('click',function(e){
+  if(!e.target.closest('.l-del'))return;
+  var d=docById(openDocId),row=e.target.closest('.line');if(!d||!row)return;
+  d.lines.splice(Number(row.dataset.i),1);save();renderLines();renderDocSums();renderTop();
+});
+$('btnAddLine').addEventListener('click',addLine);
+$('btnFromTime').addEventListener('click',addFromTime);
+['deDate','deDue','deNote'].forEach(function(id){
+  $(id).addEventListener('input',function(){
+    var d=docById(openDocId);if(!d)return;
+    if(id==='deDate'){if(!this.value)return;d.date=this.value}
+    if(id==='deDue')d.due=this.value;
+    if(id==='deNote')d.note=this.value;
+    save();renderDocSums();
+  });
+});
+$('unpaidList').addEventListener('click',function(e){
+  var row=e.target.closest('.unpaid');if(!row||!e.target.closest('.pay-mark'))return;
+  markPaid(row.dataset.id,row.querySelector('.pay-date').value);
+});
+$('pmList').addEventListener('click',function(e){
+  var row=e.target.closest('.pm');if(!row||!e.target.closest('.pay-undo'))return;
+  undoPaid(row.dataset.id);
+});
+$('payMonth').addEventListener('change',renderPay);
+$('btnSaveMe').addEventListener('click',saveMe);
+$('payMonth').value=today().slice(0,7);
+
+renderAll();
+})();
+</script>
+</body>
+</html>
