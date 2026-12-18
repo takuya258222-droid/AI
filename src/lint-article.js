@@ -40,11 +40,35 @@ if (inlineLinks.length > 2 && !art.hub) warns.push(`文中テキストリンク�
   const notes = body.match(/\[\[NOTE:([^|\]]+)\|[^\]]+\]\]/g) || [];
   for (const t of notes) if (!/^\[\[NOTE:n[0-9a-f]{12}\|/.test(t)) fails.push(`記事リンク ${t} のキーが不正`);
   for (const p of prods) if ((p.series || []).includes(art.series) || (p.topicIds || []).includes(art.id)) {
-    const at = body.indexOf(`[[NOTE:${p.key}|`);
-    if (at < 0) fails.push(`有料note「${p.short}」への案内がない（${p.funnelRule}）`);
-    else if (at < body.lastIndexOf('\n■')) fails.push(`有料noteへの案内は最後の■の中に置く`);
+    // 2点配置（docs/note-posting-rules.md「有料noteへの導線」）: 中盤の■（■2〜最後の1つ前）に記事テーマ直結の1文リンク、最後の■に案内。
+    const tok = `[[NOTE:${p.key}|`, pos = []; for (let i = body.indexOf(tok); i >= 0; i = body.indexOf(tok, i + 1)) pos.push(i);
+    const heads = []; for (let i = body.indexOf('\n■'); i >= 0; i = body.indexOf('\n■', i + 1)) heads.push(i);
+    const last = heads[heads.length - 1] ?? -1, second = heads[1] ?? Infinity;
+    if (!pos.length) fails.push(`有料note「${p.short}」への案内がない（${p.funnelRule}）`);
+    else {
+      if (!pos.some(i => i > last)) fails.push('有料noteへの案内を最後の■の中に置く');
+      if (!pos.some(i => i > second && i < last)) fails.push('中盤の■（■2〜最後の1つ前）に、その記事の題材に直結した1文の有料noteリンクがない');
+      if (pos.length > 2) fails.push(`有料noteへのリンクが ${pos.length} 個（中盤1＋最後1の2個まで）`);
+      if (pos.some(i => i < second)) fails.push('リードと■1には有料noteのリンクを置かない（予告の1文だけ）');
+    }
+    const lead = body.slice(0, heads[0] ?? 0);
+    if (!/最後に|記事の最後|最後の章/.test(lead)) warns.push('リードに「最後に〜も紹介します」の予告の1文がない');
+    if (/【|】/.test(art.title || '')) fails.push('このシリーズのタイトルに【】を使わない（note公式の指針）');
+    // SEO: 検索キーワード（topic-queue の seoKeyword の先頭語）をタイトル・リード・■見出しに入れる
+    let kw = art.seoKeyword;
+    if (!kw) try { const q = JSON.parse(fs.readFileSync(require('path').join(__dirname, 'topic-queue.json'), 'utf8')); kw = ((q.topics || q).find(t => t.id === art.id) || {}).seoKeyword; } catch (e) {}
+    if (kw) {
+      const main = kw.split(/\s+/)[0];
+      if (!(art.title || '').includes(main)) fails.push(`タイトルに検索キーワード「${main}」がない`);
+      else if ((art.title || '').indexOf(main) > 12) warns.push(`検索キーワード「${main}」をタイトルの前の方に置く`);
+      if (!lead.slice(0, 120).includes(main)) fails.push(`リードの最初の120字に検索キーワード「${main}」がない`);
+      const hs = body.match(/^■.*$/gm) || []; const hit = hs.filter(h => h.includes(main) || kw.split(/\s+/).slice(1).some(w => h.includes(w))).length;
+      if (hit < 2) warns.push(`■見出しのうち検索キーワードを含むのが ${hit} 個（2個以上が目安）`);
+    }
+    if ((art.title || '').length > 32) warns.push(`タイトル ${art.title.length} 字（このシリーズは32字以内が目安）`);
   }
-  if (notes.length > 2) warns.push(`記事リンクが ${notes.length} 個（2個まで）`);
+  const keys = new Set(notes.map(t => t.match(/NOTE:([^|]+)/)[1]));
+  if (keys.size > 2) warns.push(`記事リンク先が ${keys.size} 本（2本まで）`);
 }
 if (len < 3500) fails.push(`本文 ${len} 字（3,500字以上）`);
 const prMarks = (body.match(/^\[\[PR(:\d+)?\]\]$/gm) || []).length;

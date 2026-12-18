@@ -10,12 +10,16 @@
       "short": "AIでアプリを作る依頼文20本",
       "price": 1480,
       "publishedAt": "2026-12-18",
-      "series": ["ai-career"],
+      "series": [
+        "ai-career"
+      ],
       "topicIds": [],
       "anchor": "AIでアプリを作る依頼文20本（有料note）",
-      "funnelRule": "ai-career の記事は最後の■の末尾（まとめの文の前）に、案内を1回だけ置く",
+      "funnelRule": "ai-career の記事は、中盤の■に記事の題材に直結した1文リンクを1本、最後の■に案内を1回（計2本まで）。リードは予告の1文だけ",
       "facts": "依頼文20本の全文と動くアプリ20本。Claudeに依頼文を1通渡して1回で書かせ、417項目を確認（合格393・一部23・不合格1）。直しを頼んだ52点はすべて直った。安全点検（入力した文字がプログラムとして動いたのは0件、外への通信0件）。チャット画面に貼った場合、ChatGPT・Gemini、スマホ実機は未確認。数字はこの欄と paid-drafts/ai-app-kit/ の記録だけを使う",
-      "kit": "paid-drafts/ai-app-kit/"
+      "kit": "paid-drafts/ai-app-kit/",
+      "saleEligibleFrom": "2027-01-01",
+      "saleRule": "noteタイムセール：定価で累計14日以上かつ販売期間の半分以上売ってから。終了後14日は定価に戻す。SNSプロモーション（Xリポスト割引）は期間条件なしで使えるが、X連携が必要（人の作業）"
     }
   ]
 }
