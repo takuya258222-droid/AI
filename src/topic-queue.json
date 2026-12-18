@@ -11,7 +11,7 @@
       ],
       "writeNote": "型D。図解の1枚目は type \"shot\"（paid-drafts/ai-app-kit/images/screens/01_sp.png）。（手順）。依頼文は prompts/01_家計簿.txt を全文コードとして載せる。保存のしかた・開き方・サンプルデータ・バックアップ（書き出す→読み込む）・データの置き場所の注意（別のブラウザ・端末では見えない）。試した結果は test-results/01_家計簿.md（合格12・一部2・不合格0）と fix-results/01_家計簿.md から。 有料note P7（src/paid-products.json）への入口記事。数字・事実は paid-products.json の facts と paid-drafts/ai-app-kit/ の記録（test-results/, fix-results/, safety/RESULTS.md, safety/final-results/, addons/RESULTS.md, sets/*/RESULT.md, marketing.md）にあるものだけ。『このアカウントで試した記録』として書き、架空の人物・体験・購入者の声・売上は書かない。作ったAIはClaude。ChatGPT・Gemini・チャット画面への貼り付け・スマホ実機は試していないと必ず書く。無料記事だけで役に立つ内容にする（依頼文や言い回しを全文で載せてよい）。有料noteへの導線はルール『有料noteへの導線（SEO と購買心理）』どおり：リードに予告1文（リンクなし）、中盤の■に記事の題材に直結した1文リンク、最後の■に案内（計2本）。検索キーワード「家計簿アプリ 自作 AI」の先頭語をタイトル前方・リード120字以内・■見出し2個以上に入れ、記事JSONに seoKeyword を写す。今だけ・限定などの押し売りの文は使わない。affiliateTags は空。",
       "series": "ai-career",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "stage": "潜在",
       "affiliateTags": [],
@@ -28,7 +28,11 @@
       "seriesLabel": "AIで自分用アプリ",
       "tagProfile": "ai-app",
       "oldTitle": "AIへの依頼文1通で家計簿アプリを作る手順｜コピペで使える全文と、試した結果",
-      "seoKeyword": "家計簿アプリ 自作 AI"
+      "seoKeyword": "家計簿アプリ 自作 AI",
+      "publishedAt": "2026-12-18",
+      "publishedTitle": "家計簿アプリをClaudeで自作｜依頼文の全文と手順",
+      "url": "https://note.com/wise_ivy1277/n/n059b7986137e",
+      "coverStyle": "numeral"
     },
     {
       "id": 201,

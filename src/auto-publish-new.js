@@ -308,7 +308,10 @@ async function main() {
   }
 
   // --- LP and LINE links (article.footerLinks === false skips them, e.g. for a personal essay) ---
-  if (art.footerLinks !== false) {
+  // Articles that lead to a paid note on sale keep one goal: no career LP/LINE links under them (reports/有料noteの販売動線.md).
+  const onSale = (() => { try { return require('./paid-products.json').products.filter(p => p.status === 'on_sale'); } catch (e) { return []; } })();
+  const funnelArticle = onSale.some(p => p.id === art.paidUpsell || (p.series || []).includes(art.series));
+  if (art.footerLinks !== false && !funnelArticle) {
     console.log("Inserting LP and LINE links...");
     await typeTextLink(page, "おすすめ転職エージェント一覧をチェックする", LP_URL);
     await enter();
