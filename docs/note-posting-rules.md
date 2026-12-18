@@ -231,6 +231,7 @@
 - **【指定 2026-12-18】今後の記事は、有料note P7 を売るためのAIの記事を優先する（昼・夜とも）。** 入口記事は topic-queue.json の先頭（id 200〜207、210〜229）。新卒の pending は priority B に下げて後ろに回した（消していない）。
 - 入口記事の書き方：無料だけで役に立つ（手順・言い回し・試した結果）。ただし依頼文の全文・動くファイル・直した版は有料noteの価値なので、アプリ別の記事では依頼文の「見出しと要点」だけを載せる（家計簿 id 200 だけは有料noteの無料部分と同じく全文でよい）。図解の1枚目は実際の画面（type "shot"、`paid-drafts/ai-app-kit/images/screens/NN_sp.png`）。タグは build-tags.js が tagProfile "ai-app" で付ける（転職・年収のタグは付けない）。seriesLabel は「AIで自分用アプリ」。
 - `slot: "night"` を付けたトピックは夜の回（--avoid-series 付き）だけが選び、`notBefore` の日より前は選ばない（next-topic.js）。
+- 公開済みの有料noteのタイトル・タグだけを変えるときは `node src/update-paid-meta.js <キー> <meta.json> [--dry]`（本文・価格・返金・有料ライン・見出し画像は変えず、変わっていないことを確かめる）。P7 のタグは5個（2026-12-18 オーナー了承。note公式の目安3〜5個）。
 - 有料noteを新しく売るときは、下書き→人の指示→ `node src/publish-paid.js draft|publish`（`paid-drafts/ai-app-kit/note-export/` の形）。既存の無料記事の末尾に案内を足すのは `node src/append-note-link.js <キー> <json>`（手で書かれた記事には足さない）。
 - 有料noteは自動では販売開始しない。トピックに `paidUpsell` があり、その商品がまだない場合は、記事の公開後に `paid-drafts/` へ下書きを作って人に渡す（週1本まで）。
 - 商品は成果物（プロンプト集・チェックリスト・出典付きデータ集・スケジュール表）。架空の体験を売る「完全版」は作らない。初回 300〜980円。
