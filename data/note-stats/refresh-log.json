@@ -64,5 +64,27 @@
   "coverStyle": "impact",
   "viewsBefore": 2,
   "perDayBefore": 0.4
+ },
+ {
+  "date": "2026-12-18",
+  "key": "n0197726c5518",
+  "oldTitle": "AIを使える人の賃金は56%高い。データで読む差と今日からの学び方",
+  "newTitle": "AIを使える人の賃金は56%高い。データで読む差と今日からの学び方",
+  "oldEyecatch": "https://assets.st-note.com/production/uploads/images/346143127/rectangle_large_type_2_fa4917e229bcbb8962d46be22eca3255.png?fit=bounds&quality=85&width=1280",
+  "newEyecatch": "https://assets.st-note.com/production/uploads/images/346143127/rectangle_large_type_2_fa4917e229bcbb8962d46be22eca3255.png?fit=bounds&quality=85&width=1280",
+  "coverStyle": null,
+  "viewsBefore": 6,
+  "perDayBefore": 0.56
+ },
+ {
+  "date": "2026-12-18",
+  "key": "nf35111955d4a",
+  "oldTitle": "【公務員→スタートアップ】総合職の若手退職は7年で43.4%増。それでも後悔しないために比べる5つの判断軸",
+  "newTitle": "【公務員→スタートアップ】総合職の若手退職は7年で43.4%増。それでも後悔しないために比べる5つの判断軸",
+  "oldEyecatch": "https://assets.st-note.com/production/uploads/images/346731100/rectangle_large_type_2_4abf986972d30026c11c37287664dcbf.png?fit=bounds&quality=85&width=1280",
+  "newEyecatch": "https://assets.st-note.com/production/uploads/images/346731100/rectangle_large_type_2_4abf986972d30026c11c37287664dcbf.png?fit=bounds&quality=85&width=1280",
+  "coverStyle": null,
+  "viewsBefore": 3,
+  "perDayBefore": 0.27
  }
 ]
