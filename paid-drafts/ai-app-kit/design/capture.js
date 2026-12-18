@@ -1,7 +1,8 @@
 // 実アプリを開き、サンプルデータを入れて、見せたい画面を撮る。アプリのHTMLは書き換えない。
 const fs = require('fs');
 const path = require('path');
-const { ROOT, APPS } = require('./config');
+const { ROOT, APPS, EXTRAS } = require('./config');
+const srcOf = (a) => path.join(ROOT, a.path || path.join(a.dir, a.file));
 
 const OUT = path.join(__dirname, 'screens');
 const VIEW = { pc: { width: 1200, height: 750 }, sp: { width: 390, height: 780 } };
@@ -44,7 +45,7 @@ async function runSteps(page, steps) {
 }
 
 async function captureOne(browser, app, kind) {
-  const src = path.join(ROOT, app.dir, app.file);
+  const src = srcOf(app);
   const ctx = await browser.newContext({
     viewport: (kind === 'pc' && app.pcView) || VIEW[kind], deviceScaleFactor: 2, locale: 'ja-JP', timezoneId: 'Asia/Tokyo',
     isMobile: kind === 'sp', hasTouch: kind === 'sp',
@@ -56,7 +57,7 @@ async function captureOne(browser, app, kind) {
     // 画面内の「今日」を固定する（いつ撮り直しても同じ画面になる）
     await page.clock.install({ time: new Date(app.clock || CLOCK) });
     await page.goto('file://' + src);
-    if (!(await clickSample(page))) notes.push('サンプルボタンが見つからない');
+    if (!app.noSample && !(await clickSample(page))) notes.push('サンプルボタンが見つからない');
     const steps = app[kind + 'Steps'] || app.steps;
     const scrollStep = (steps || []).some((s) => s.scrollTo || s.at);
     try { await runSteps(page, steps); } catch (e) { notes.push('操作に失敗: ' + e.message.split('\n')[0]); }
@@ -69,7 +70,8 @@ async function captureOne(browser, app, kind) {
 
 async function capture(browser) {
   fs.mkdirSync(OUT, { recursive: true });
-  const present = APPS.filter((a) => fs.existsSync(path.join(ROOT, a.dir, a.file)));
+  const ALL = [...APPS, ...EXTRAS];
+  const present = ALL.filter((a) => fs.existsSync(srcOf(a)));
   const results = await Promise.all(present.map(async (app) => {
     const notes = [];
     for (const kind of ['pc', 'sp']) {
@@ -79,7 +81,7 @@ async function capture(browser) {
     return { id: app.id, name: app.name, notes };
   }));
   for (const r of results) console.log(`  撮影 ${r.id} ${r.name}${r.notes.length ? '  ! ' + r.notes.join(' / ') : ''}`);
-  const missing = APPS.filter((a) => !present.includes(a)).map((a) => a.id);
+  const missing = ALL.filter((a) => !present.includes(a)).map((a) => a.id);
   if (missing.length) console.log('  まだ無いアプリ: ' + missing.join(', '));
 }
 

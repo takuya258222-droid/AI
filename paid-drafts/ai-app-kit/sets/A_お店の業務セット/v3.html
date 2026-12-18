@@ -68,6 +68,14 @@ button.card:hover{border-color:var(--main)}
 .days{font-weight:bold;color:var(--warn);white-space:nowrap}
 #toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:10}
 #toast.show{opacity:1}
+/* スマホでは上の数字を小さく、3つずつ横に並べる */
+@media (max-width:600px){
+  header.top h1{font-size:20px;margin-bottom:8px}
+  header.top .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+  header.top .stat{padding:6px 8px;border-radius:8px}
+  header.top .stat-label{font-size:13px;line-height:1.35}
+  header.top .stat-num{font-size:18px}
+}
 </style>
 </head>
 <body>

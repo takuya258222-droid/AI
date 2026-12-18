@@ -399,7 +399,7 @@
   /* 操作が終わったあとに呼ぶ：お知らせと「元に戻す」ボタンを出す */
   function done(label) {
     renderUndo();
-    showUndoBar(label + 'しました。', true);
+    showUndoBar(label + 'ました。', true);
   }
   function undo() {
     if (!undoStack.length) { return; }
@@ -604,8 +604,7 @@
     }
     var category = formType === 'income' ? '収入' : $('fCategory').value;
     var memo = $('fMemo').value.trim();
-    var opLabel = editingId ? '1件を直' : '1件を追加';
-    remember(opLabel + 'す');
+    remember(editingId ? '1件を直す' : '1件を追加する');
     if (editingId) {
       data.entries.forEach(function (x) {
         if (x.id === editingId) {
@@ -621,7 +620,7 @@
     resetForm(true);
     render();
     if (!wasEditing) { $('fAmount').focus(); }
-    done(wasEditing ? '1件を直' : '1件を追加');
+    done(wasEditing ? '1件を直し' : '1件を追加し');
   }
 
   /* ---------- データ管理 ---------- */
@@ -700,7 +699,7 @@
     save();
     viewMonth = nowYm;
     render();
-    done('サンプルデータを追加');
+    done('サンプルデータを追加し');
   }
 
   function clearAll() {
@@ -710,7 +709,7 @@
     save();
     resetForm(false);
     render();
-    done('データを全部消');
+    done('データを全部消し');
   }
 
   /* ---------- 最初の準備 ---------- */
@@ -740,7 +739,7 @@
       if (editingId === id) { resetForm(false); }
       save();
       render();
-      done('1件を消');
+      done('1件を消し');
     }
   });
 
@@ -757,7 +756,7 @@
     save();
     $('budgetInput').blur();
     render();
-    done('予算を変更');
+    done('予算を変更し');
   });
 
   $('undoBtn').addEventListener('click', undo);

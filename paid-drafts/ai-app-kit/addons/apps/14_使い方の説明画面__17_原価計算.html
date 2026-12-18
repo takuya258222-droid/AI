@@ -56,6 +56,7 @@ header .in{max-width:860px;margin:0 auto;display:flex;gap:12px;align-items:cente
 header .in h1{margin:0}
 #helpOverlay{position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(30,40,40,.5);display:flex;align-items:flex-start;justify-content:center;padding:12px;overflow-y:auto;z-index:100}
 #helpDialog{background:#fff;border-radius:14px;padding:18px;width:100%;max-width:640px;margin:auto 0}
+#helpDialog:focus{outline:none}
 #helpDialog h3{color:var(--main);margin:16px 0 6px}
 #helpDialog p{margin:6px 0}
 #helpDialog ol{margin:6px 0;padding:0;list-style:none}
@@ -122,7 +123,7 @@ header .in h1{margin:0}
 </main>
 
 <div id="helpOverlay" style="display:none">
-  <div id="helpDialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+  <div id="helpDialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle" tabindex="-1">
     <h2 id="helpTitle">使い方</h2>
 
     <h3>このアプリでできること</h3>
@@ -511,8 +512,11 @@ $('editor').addEventListener('click',onEditorClick);
 /* ---------- 使い方の説明 ---------- */
 var HELPKEY='genka-keisan-v1-setsumei';
 function openHelp(){
-  $('helpOverlay').style.display='';
-  try{$('btnHelpClose').focus();}catch(e){}
+  var ov=$('helpOverlay');
+  ov.style.display='';
+  /* いちばん上から読めるように開く（「閉じる」ボタンに合わせて下まで進んでしまわないようにする） */
+  try{$('helpDialog').focus({preventScroll:true});}catch(e){}
+  ov.scrollTop=0;
 }
 function closeHelp(){
   $('helpOverlay').style.display='none';

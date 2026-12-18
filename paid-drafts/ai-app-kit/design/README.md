@@ -8,12 +8,13 @@ note 有料記事 1 本ぶんの画像を、同じ見た目で作るための決
 node design/build.js            # アプリ画面の撮影 ＋ 全画像の書き出し
 node design/build.js render     # 書き出しだけ（撮影ずみの画面を使う）
 node design/build.js capture    # 撮影だけ
-node design/build.js render --only=cover,chart   # 一部だけ（cover / gallery / card / chart / diagram / banner）
+node design/build.js render --only=cover,chart   # 一部だけ（cover / gallery / card / chart / diagram / banner。diagram には図解・機能一覧・中身の一覧も入る）
 ```
 
 - 出力先は `images/`。すべて 1280px 幅の 2 倍（2560px 幅）の PNG。
 - 文言・章タイトル・相場の数字・アプリの紹介文は `design/config.js` だけを直す。
-- アプリの HTML は書き換えない。`demos/` と `demos-mini/` にあるファイルを開き、「サンプルデータを入れる」を押して撮る。
+- アプリの HTML は書き換えない。直した版の `fixed/`（12 だけ `demos-mini/`）と、`tools/依頼文メーカー.html`、`sets/*/v3.html` を開き、「サンプルデータを入れる」を押して撮る。
+- 依頼文メーカーとセットの紹介カード、「3回に分けて頼む」「あとから足せる機能 14」「この記事に入っているもの」の中身は `config.js` の `EXTRAS`／`ROUNDS`／`ADDONS`／`CONTENTS`。
 - 20 本そろっていれば `gallery_20.png` も出る。足りないときは 10 本版だけ出す。
 - 文字が枠からはみ出すと、書き出し時に「!」つきで知らせる。
 

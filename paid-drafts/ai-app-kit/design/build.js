@@ -53,20 +53,23 @@ async function render(browser, name, html) {
       ...require('./templates/chart'), ...require('./templates/diagrams'), ...require('./templates/banner'),
     };
     const apps = cfg.APPS.filter((a) => hasShot(a.id));
-    const byId = Object.fromEntries(apps.map((a) => [a.id, a]));
+    const extras = cfg.EXTRAS.filter((a) => hasShot(a.id));
+    const byId = Object.fromEntries([...apps, ...extras].map((a) => [a.id, a]));
     const jobs = [];
     if (want('cover')) {
       jobs.push(['cover_A', T.coverA(cfg.COVER, byId)], ['cover_B', T.coverB(cfg.COVER, byId)], ['cover_C', T.coverC(cfg.COVER, byId)]);
     }
     if (want('gallery')) {
-      const main = apps.filter((a) => a.dir === 'demos');
+      const main = apps.filter((a) => Number(a.id) <= 10);
       if (main.length === 10) jobs.push(['gallery_10', T.gallery(main, { cols: 3, titleInGrid: true })]);
       if (apps.length === 20) jobs.push(['gallery_20', T.gallery(apps, { cols: 4 })]);
       else console.log(`  gallery_20 は見送り（撮影ずみ ${apps.length}/20 本）`);
     }
     if (want('card')) for (const a of apps) jobs.push([`card_${a.id}_${a.file.replace(/^\d+_|\.html$/g, '')}`, T.card(a)]);
+    if (want('card')) for (const a of extras.filter((x) => !x.figureOnly)) jobs.push([a.out, T.card({ ...a, hideFile: a.id.startsWith('set') })]);
     if (want('chart')) jobs.push(['chart_outsourcing_cost', T.chart(cfg.COSTS)]);
-    if (want('diagram')) jobs.push(['diagram_3steps', T.steps(byId['01'] || apps[0])], ['diagram_fill_in', T.fillIn()]);
+    if (want('diagram')) jobs.push(['diagram_3steps', T.steps(byId['01'] || apps[0])], ['diagram_fill_in', T.fillIn()],
+      ['diagram_3rounds', T.rounds(cfg.ROUNDS, byId)], ['addons_14', T.addons(cfg.ADDONS)], ['contents', T.contents(cfg.CONTENTS)]);
     if (want('banner')) cfg.CHAPTERS.forEach((ch, i) => jobs.push([`banner_${String(i + 1).padStart(2, '0')}`, T.banner(ch, i, cfg.CHAPTERS.length)]));
     for (const [name, html] of jobs) await render(browser, name, html);
   }

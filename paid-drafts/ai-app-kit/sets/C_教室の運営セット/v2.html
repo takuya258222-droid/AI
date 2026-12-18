@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>生徒名簿と出欠の記録</title>
+<style>
+:root{--main:#8a4f2a;--main-soft:#f6ece4;--warn:#b3402e;--warn-soft:#fbeeeb;--line:#d9dee2;--sub:#5b6770}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font-family:"Hiragino Kaku Gothic ProN","Hiragino Sans","Yu Gothic UI","Meiryo",sans-serif;font-size:17px;line-height:1.6;color:#222;background:#fff}
+.wrap{max-width:960px;margin:0 auto;padding:0 16px}
+header.top{border-bottom:1px solid var(--line);padding:16px 0 0}
+header.top h1{margin:0 0 12px;font-size:24px;color:var(--main)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}
+.stat{flex:1 1 150px;border:1px solid var(--line);border-radius:10px;padding:10px 14px;min-width:0}
+.stat-label{display:block;font-size:15px;color:var(--sub)}
+.stat-num{font-size:26px;font-weight:bold;color:var(--main);line-height:1.3;overflow-wrap:anywhere}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;padding:14px 0 0}
+nav.tabs button{flex:1 1 auto;border:1px solid var(--line);background:#fff;color:#222;border-radius:8px 8px 0 0;border-bottom:3px solid transparent}
+nav.tabs button.on{border-bottom-color:var(--main);color:var(--main);font-weight:bold;background:var(--main-soft)}
+main{padding:18px 0 80px}
+h2{font-size:20px;margin:18px 0 10px}
+h3{font-size:18px;margin:20px 0 8px}
+p.help{color:var(--sub);font-size:15px;margin:4px 0 12px}
+button{font:inherit;min-height:48px;padding:10px 18px;border-radius:8px;border:1px solid var(--main);background:#fff;color:var(--main);cursor:pointer}
+button.primary{background:var(--main);color:#fff}
+button.danger{border-color:var(--warn);color:var(--warn)}
+button.small{min-height:44px;padding:6px 14px;font-size:16px}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #d9b99f;outline-offset:1px}
+input,select,textarea{font:inherit;width:100%;min-height:48px;padding:10px 12px;border:1px solid #9aa5ad;border-radius:8px;background:#fff;color:#222}
+textarea{min-height:84px}
+label{display:block;font-weight:bold;margin:14px 0 4px}
+.hidden{display:none !important}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row > *{flex:1 1 140px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px}
+@media (max-width:600px){.grid2{grid-template-columns:1fr}}
+.panel{border:1px solid var(--line);border-radius:10px;padding:4px 16px 16px;margin:14px 0;background:#fafbfc}
+.card{display:block;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:8px 0;background:#fff;color:#222}
+button.card:hover{border-color:var(--main)}
+.card .name{font-weight:bold;font-size:18px}
+.card .kana{font-size:14px;color:var(--sub);margin-left:8px}
+.card .meta{display:block;font-size:15px;color:var(--sub)}
+.item{border-top:1px solid var(--line);padding:12px 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.item:last-child{border-bottom:1px solid var(--line)}
+.item .body{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
+.item .amt{font-weight:bold;white-space:nowrap}
+.item .btns{display:flex;gap:6px}
+.item .sub{display:block;font-size:15px;color:var(--sub)}
+.empty{color:var(--sub);padding:18px 0;text-align:center}
+.total{font-size:22px;font-weight:bold;color:var(--main)}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;color:#fff;padding:12px 20px;border-radius:8px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;z-index:10}
+#toast.show{opacity:1}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.toolbar input{flex:2 1 200px;width:auto;min-width:0}
+.toolbar select{flex:1 1 140px;width:auto;min-width:0;max-width:100%}
+.toolbar button{flex:1 1 180px}
+.badge{display:inline-block;font-size:14px;font-weight:bold;border-radius:6px;padding:2px 10px;border:1px solid var(--main);color:var(--main);background:#fff;white-space:nowrap;margin-left:8px}
+.badge.rest{border-color:#9aa5ad;color:var(--sub);background:#f3f4f5}
+.arow .name{font-weight:bold;font-size:18px}
+.marks{display:flex;gap:6px;flex-wrap:wrap}
+.marks button{min-width:76px;min-height:48px;padding:8px 12px}
+.marks button.on{background:var(--main);color:#fff;font-weight:bold}
+.marks button.a-a.on{background:var(--warn);border-color:var(--warn)}
+.marks button.a-l.on{background:#fff;color:var(--main);border-width:3px}
+.st-present{color:var(--main);font-weight:bold}
+.st-absent{color:var(--warn);font-weight:bold}
+.st-late{font-weight:bold}
+.badge.paid{background:var(--main);color:#fff}
+.frow .name{font-weight:bold;font-size:18px}
+.paybox{display:flex;gap:6px;flex-wrap:wrap;align-items:center;flex:1 1 320px;justify-content:flex-end}
+.paybox input,.paybox select{flex:1 1 110px;width:auto;min-width:0;min-height:44px;padding:6px 10px}
+.paybox .f-amt{flex:1 1 90px;text-align:right}
+.paybox .unit{flex:0 0 auto}
+.frow.is-paid{background:var(--main-soft)}
+.frow.is-paid .body{padding-left:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+  <h1>生徒名簿と出欠の記録</h1>
+  <div class="stats">
+    <div class="stat"><span class="stat-label">在籍の人数</span><span class="stat-num" id="stActive">0人</span></div>
+    <div class="stat"><span class="stat-label">今月のレッスン</span><span class="stat-num" id="stLessons">0回</span></div>
+    <div class="stat"><span class="stat-label">今月の出席率</span><span class="stat-num" id="stRate">—</span></div>
+    <div class="stat"><span class="stat-label">今月の月謝 未納</span><span class="stat-num" id="stFeeUnpaid">0人</span></div>
+  </div>
+  <nav class="tabs">
+    <button type="button" data-tab="att" class="on">出欠</button>
+    <button type="button" data-tab="stu">生徒</button>
+    <button type="button" data-tab="fee">月謝</button>
+    <button type="button" data-tab="cls">クラス</button>
+    <button type="button" data-tab="data">データ</button>
+  </nav>
+</header>
+
+<main>
+<!-- 出欠 -->
+<section id="tab-att">
+  <div class="grid2">
+    <div><label for="aDate">日付</label><input id="aDate" type="date"></div>
+    <div><label for="aClass">クラス</label><select id="aClass"></select></div>
+  </div>
+  <h2 id="attTitle"></h2>
+  <div class="stats">
+    <div class="stat"><span class="stat-label">出席</span><span class="stat-num" id="acPresent">0人</span></div>
+    <div class="stat"><span class="stat-label">欠席</span><span class="stat-num" id="acAbsent">0人</span></div>
+    <div class="stat"><span class="stat-label">遅刻</span><span class="stat-num" id="acLate">0人</span></div>
+  </div>
+  <div class="row" style="margin-top:12px"><button type="button" id="btnAllPresent">全員出席にする</button></div>
+  <div id="attList" style="margin-top:12px"></div>
+</section>
+
+<!-- 生徒 -->
+<section id="tab-stu" class="hidden">
+  <div id="stuListView">
+    <div class="toolbar">
+      <input type="search" id="sSearch" placeholder="名前・ふりがなでさがす">
+      <select id="sClassFilter" aria-label="クラスでしぼる"></select>
+      <select id="sStateFilter" aria-label="状態でしぼる">
+        <option value="">すべての状態</option><option value="active">在籍</option><option value="rest">休会</option><option value="left">退会</option>
+      </select>
+      <button type="button" class="primary" id="btnNewStu">＋ 生徒を登録する</button>
+    </div>
+    <div id="stuList" style="margin-top:12px"></div>
+  </div>
+
+  <div id="stuForm" class="panel hidden">
+    <h2 id="stuFormTitle">生徒を登録する</h2>
+    <div class="grid2">
+      <div><label for="sName">名前</label><input id="sName" autocomplete="off"></div>
+      <div><label for="sKana">ふりがな</label><input id="sKana" autocomplete="off"></div>
+      <div><label for="sGrade">学年（または年齢）</label><input id="sGrade" autocomplete="off"></div>
+      <div><label for="sParent">保護者の名前</label><input id="sParent" autocomplete="off"></div>
+      <div><label for="sTel">電話</label><input id="sTel" type="tel" autocomplete="off"></div>
+      <div><label for="sClass">入っているクラス</label><select id="sClass"></select></div>
+      <div><label for="sJoin">入会日</label><input id="sJoin" type="date"></div>
+      <div><label for="sState">状態</label><select id="sState"><option value="active">在籍</option><option value="rest">休会</option><option value="left">退会</option></select></div>
+      <div><label for="sFee">毎月の月謝（円）</label><input id="sFee" type="number" inputmode="numeric" min="0" step="1"></div>
+    </div>
+    <label for="sMemo">メモ</label><textarea id="sMemo"></textarea>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary" id="btnSaveStu">保存する</button>
+      <button type="button" id="btnCancelStu">やめる</button>
+    </div>
+  </div>
+
+  <div id="stuDetail" class="hidden">
+    <button type="button" id="btnBackStu">← 一覧にもどる</button>
+    <h2><span id="sdName"></span> <span id="sdKana" style="font-size:15px;color:var(--sub);font-weight:normal"></span></h2>
+    <p id="sdInfo" style="margin:0 0 10px"></p>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">出席</span><span class="stat-num" id="sdPresent">0回</span></div>
+      <div class="stat"><span class="stat-label">欠席</span><span class="stat-num" id="sdAbsent">0回</span></div>
+      <div class="stat"><span class="stat-label">遅刻</span><span class="stat-num" id="sdLate">0回</span></div>
+      <div class="stat"><span class="stat-label">出席率</span><span class="stat-num" id="sdRate">—</span></div>
+    </div>
+    <div class="row" style="margin-top:12px">
+      <button type="button" id="btnEditStu">この生徒の内容を直す</button>
+      <button type="button" class="danger" id="btnDelStu">この生徒を消す</button>
+    </div>
+    <h3>出欠の記録</h3>
+    <div id="sdRecords"></div>
+    <h3>月謝の入金の記録</h3>
+    <div id="sdFees"></div>
+  </div>
+</section>
+
+<!-- 月謝 -->
+<section id="tab-fee" class="hidden">
+  <label for="fMonth">月をえらぶ</label>
+  <input id="fMonth" type="month" style="max-width:260px">
+  <div class="stats" style="margin-top:14px">
+    <div class="stat"><span class="stat-label">もらう予定の合計</span><span class="stat-num" id="fmDue">0円（0人）</span></div>
+    <div class="stat"><span class="stat-label">入金済みの合計</span><span class="stat-num" id="fmPaid">0円（0人）</span></div>
+    <div class="stat"><span class="stat-label">未納の合計</span><span class="stat-num" id="fmUnpaid">0円（0人）</span></div>
+  </div>
+  <h3 id="feeTitle">この月の月謝</h3>
+  <p class="help">金額の欄を書きかえると、その月のその生徒の分だけ金額が変わります（生徒の月謝そのものは変わりません）。</p>
+  <div id="feeList"></div>
+  <h2 style="margin-top:28px">未納の一覧（今月まで）</h2>
+  <div id="arrearsList"></div>
+</section>
+
+<!-- クラス -->
+<section id="tab-cls" class="hidden">
+  <div class="panel">
+    <h3 id="classFormTitle">クラスを登録する</h3>
+    <label for="kName">クラスの名前</label><input id="kName" autocomplete="off">
+    <div class="grid2">
+      <div><label for="kDay">曜日</label><select id="kDay"><option value="1">月曜日</option><option value="2">火曜日</option><option value="3">水曜日</option><option value="4">木曜日</option><option value="5">金曜日</option><option value="6">土曜日</option><option value="0">日曜日</option></select></div>
+      <div><label for="kTime">開始時間</label><input id="kTime" type="time"></div>
+    </div>
+    <div class="row" style="margin-top:16px">
+      <button type="button" class="primary" id="btnSaveClass">登録する</button>
+      <button type="button" id="btnCancelClass" class="hidden">直すのをやめる</button>
+    </div>
+  </div>
+  <h3>登録したクラス</h3>
+  <div id="classList"></div>
+</section>
+
+<!-- データ -->
+<section id="tab-data" class="hidden">
+  <h2>バックアップ</h2>
+  <p class="help">データはこのブラウザの中に保存されています。ときどきファイルに書き出しておくと安心です。</p>
+  <div class="row">
+    <button type="button" id="btnExport">データをファイルに書き出す</button>
+    <button type="button" id="btnImport">ファイルを読み込んで元に戻す</button>
+    <input type="file" id="fileImport" accept=".json,application/json" class="hidden">
+  </div>
+  <h2>ためしてみる・やり直す</h2>
+  <div class="row">
+    <button type="button" id="btnSample">サンプルデータを入れる</button>
+    <button type="button" class="danger" id="btnClear">データを全部消す</button>
+  </div>
+</section>
+</main>
+</div>
+<div id="toast" role="status"></div>
+
+<script>
+(function(){
+'use strict';
+var KEY='kyoshitsu_set_data';
+var $=function(id){return document.getElementById(id)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function pad(n){return String(n).padStart(2,'0')}
+function ymd(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function today(){return ymd(new Date())}
+var WD=['日','月','火','水','木','金','土'];
+function toDate(s){var p=s.split('-').map(Number);return new Date(p[0],p[1]-1,p[2])}
+function jdate(s){if(!s)return '';var d=toDate(s);return d.getFullYear()+'年'+(d.getMonth()+1)+'月'+d.getDate()+'日（'+WD[d.getDay()]+'）'}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function toast(msg){var t=$('toast');t.textContent=msg;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(function(){t.classList.remove('show')},2600)}
+
+var SSTATE={active:'在籍',rest:'休会',left:'退会'};
+function yen(n){return Number(n||0).toLocaleString('ja-JP')+'円'}
+function jmonth(m){var p=m.split('-').map(Number);return p[0]+'年'+p[1]+'月'}
+function mdOnly(s){var d=toDate(s);return (d.getMonth()+1)+'月'+d.getDate()+'日'}
+var MARK={present:'出席',absent:'欠席',late:'遅刻'};
+
+/* ---------- データ ---------- */
+function tidy(d){
+  if(!d||typeof d!=='object')d={};
+  if(!Array.isArray(d.classes))d.classes=[];
+  if(!Array.isArray(d.students))d.students=[];
+  if(!Array.isArray(d.records))d.records=[];
+  if(!Array.isArray(d.fees))d.fees=[];
+  return d;
+}
+function load(){try{return tidy(JSON.parse(localStorage.getItem(KEY)))}catch(e){return tidy({})}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db))}
+var db=load();
+
+var editClassId=null,editStuId=null,openStuId=null;
+function classById(id){return db.classes.find(function(c){return c.id===id})}
+function stuById(id){return db.students.find(function(s){return s.id===id})}
+function className(id){var c=classById(id);return c?c.name:(id?'（消したクラス）':'クラスなし')}
+function classLabel(c){return c.name+'（'+WD[c.day]+'曜 '+(c.time||'')+'）'}
+function byKana(a,b){return (a.kana||a.name).localeCompare(b.kana||b.name,'ja')}
+function sortedClasses(){return db.classes.slice().sort(function(a,b){return ((a.day+6)%7)-((b.day+6)%7)||(a.time<b.time?-1:a.time>b.time?1:0)})}
+function rate(list){
+  if(!list.length)return '—';
+  var ok=list.filter(function(r){return r.status==='present'||r.status==='late'}).length;
+  return Math.round(ok/list.length*100)+'%';
+}
+
+/* ---------- 上の数字 ---------- */
+function renderTop(){
+  $('stActive').textContent=db.students.filter(function(s){return s.state==='active'}).length+'人';
+  var m=today().slice(0,7);
+  var rs=db.records.filter(function(r){return r.date.slice(0,7)===m});
+  var seen={};
+  rs.forEach(function(r){seen[r.date+'|'+r.classId]=1});
+  $('stLessons').textContent=Object.keys(seen).length+'回';
+  $('stRate').textContent=rate(rs);
+  $('stFeeUnpaid').textContent=feeTargets(m).filter(function(s){var f=feeRec(s.id,m);return !(f&&f.paid)&&feeAmount(s,m)>0}).length+'人';
+}
+
+/* ---------- 出欠 ---------- */
+function attStudents(date,classId){
+  var ids={};
+  var list=db.students.filter(function(s){return s.state==='active'&&s.classId===classId});
+  list.forEach(function(s){ids[s.id]=1});
+  // すでにその日の記録がある生徒は、休会・退会になったあとでも出す
+  db.records.forEach(function(r){
+    if(r.date===date&&r.classId===classId&&!ids[r.studentId]){var s=stuById(r.studentId);if(s){list.push(s);ids[s.id]=1}}
+  });
+  return list.sort(byKana);
+}
+function recordOf(date,classId,stuId){return db.records.find(function(r){return r.date===date&&r.classId===classId&&r.studentId===stuId})}
+function renderAtt(){
+  var cur=$('aClass').value;
+  $('aClass').innerHTML=db.classes.length?sortedClasses().map(function(c){return '<option value="'+c.id+'">'+esc(classLabel(c))+'</option>'}).join(''):'<option value="">クラスがありません</option>';
+  if(classById(cur))$('aClass').value=cur;
+  var date=$('aDate').value,cid=$('aClass').value,c=classById(cid);
+  if(!c){
+    $('attTitle').textContent='';
+    $('attList').innerHTML='<p class="empty">先に「クラス」の画面でクラスを登録し、「生徒」の画面で生徒を登録してください。</p>';
+    $('acPresent').textContent='0人';$('acAbsent').textContent='0人';$('acLate').textContent='0人';
+    return;
+  }
+  $('attTitle').textContent=jdate(date)+'　'+c.name;
+  var list=attStudents(date,cid),n={present:0,absent:0,late:0};
+  $('attList').innerHTML=list.length?list.map(function(s){
+    var r=recordOf(date,cid,s.id),st=r?r.status:'';
+    if(st)n[st]++;
+    return '<div class="item arow" data-id="'+s.id+'"><div class="body"><span class="name">'+esc(s.name)+'</span>'+(s.grade?'<span class="sub">'+esc(s.grade)+'</span>':'')+'</div>'+
+      '<div class="marks"><button type="button" class="a-p'+(st==='present'?' on':'')+'" aria-pressed="'+(st==='present')+'">出席</button>'+
+      '<button type="button" class="a-a'+(st==='absent'?' on':'')+'" aria-pressed="'+(st==='absent')+'">欠席</button>'+
+      '<button type="button" class="a-l'+(st==='late'?' on':'')+'" aria-pressed="'+(st==='late')+'">遅刻</button></div></div>';
+  }).join(''):'<p class="empty">このクラスに在籍中の生徒がいません。</p>';
+  $('acPresent').textContent=n.present+'人';$('acAbsent').textContent=n.absent+'人';$('acLate').textContent=n.late+'人';
+}
+function mark(stuId,status){
+  var date=$('aDate').value,cid=$('aClass').value;
+  if(!date){toast('日付を入れてください。');return}
+  var r=recordOf(date,cid,stuId);
+  if(r&&r.status===status){
+    db.records=db.records.filter(function(x){return x!==r});   // 同じボタンをもう一度押したら取り消し
+  }else if(r){
+    r.status=status;
+  }else{
+    db.records.push({id:uid(),date:date,classId:cid,studentId:stuId,status:status});
+  }
+  save();renderAll();
+}
+function allPresent(){
+  var date=$('aDate').value,cid=$('aClass').value;
+  if(!classById(cid)||!date)return;
+  var n=0;
+  attStudents(date,cid).forEach(function(s){
+    if(!recordOf(date,cid,s.id)){db.records.push({id:uid(),date:date,classId:cid,studentId:s.id,status:'present'});n++}
+  });
+  save();renderAll();
+  toast(n?'まだつけていなかった'+n+'人を出席にしました。':'全員、すでに出欠がついています。');
+}
+function pickClassForDate(){
+  // 日付の曜日に合うクラスがあれば、それを選ぶ
+  var d=$('aDate').value;if(!d)return;
+  var w=toDate(d).getDay(),cur=classById($('aClass').value);
+  if(cur&&cur.day===w)return;
+  var hit=sortedClasses().find(function(c){return c.day===w});
+  if(hit)$('aClass').value=hit.id;
+}
+
+/* ---------- 生徒 ---------- */
+function showStu(view){['stuListView','stuForm','stuDetail'].forEach(function(v){$(v).classList.toggle('hidden',v!==view)})}
+function renderStuList(){
+  var cf=$('sClassFilter').value;
+  $('sClassFilter').innerHTML='<option value="">すべてのクラス</option>'+sortedClasses().map(function(c){return '<option value="'+c.id+'">'+esc(c.name)+'</option>'}).join('');
+  $('sClassFilter').value=classById(cf)?cf:'';
+  cf=$('sClassFilter').value;
+  var q=$('sSearch').value.trim().toLowerCase(),sf=$('sStateFilter').value;
+  var list=db.students.slice().sort(byKana);
+  if(cf)list=list.filter(function(s){return s.classId===cf});
+  if(sf)list=list.filter(function(s){return s.state===sf});
+  if(q)list=list.filter(function(s){return s.name.toLowerCase().indexOf(q)>=0||(s.kana||'').toLowerCase().indexOf(q)>=0});
+  if(!list.length){
+    $('stuList').innerHTML='<p class="empty">'+(db.students.length?'あてはまる生徒がいません。':'まだ生徒が登録されていません。「＋ 生徒を登録する」から始めてください。')+'</p>';
+    return;
+  }
+  $('stuList').innerHTML=list.map(function(s){
+    return '<button type="button" class="card stu" data-id="'+s.id+'"><span class="name">'+esc(s.name)+'</span><span class="kana">'+esc(s.kana)+'</span>'+
+      (s.state!=='active'?'<span class="badge rest">'+SSTATE[s.state]+'</span>':'')+
+      '<span class="meta">'+esc(className(s.classId))+(s.grade?'　'+esc(s.grade):'')+'</span></button>';
+  }).join('');
+}
+function openStuForm(id){
+  editStuId=id||null;
+  var s=id?stuById(id):{name:'',kana:'',grade:'',parent:'',tel:'',classId:'',join:today(),state:'active',memo:'',fee:''};
+  $('stuFormTitle').textContent=id?'生徒の内容を直す':'生徒を登録する';
+  $('sClass').innerHTML='<option value="">クラスなし</option>'+sortedClasses().map(function(c){return '<option value="'+c.id+'">'+esc(classLabel(c))+'</option>'}).join('');
+  $('sName').value=s.name;$('sKana').value=s.kana||'';$('sGrade').value=s.grade||'';$('sParent').value=s.parent||'';$('sTel').value=s.tel||'';
+  $('sClass').value=classById(s.classId)?s.classId:'';$('sJoin').value=s.join||'';$('sState').value=s.state;$('sMemo').value=s.memo||'';$('sFee').value=(s.fee===undefined||s.fee===null)?'':s.fee;
+  showStu('stuForm');window.scrollTo(0,0);
+}
+function saveStu(){
+  var name=$('sName').value.trim();
+  if(!name){toast('名前を入れてください。');$('sName').focus();return}
+  var fee=$('sFee').value.trim();
+  if(fee!==''&&(isNaN(Number(fee))||Number(fee)<0)){toast('月謝を数字で入れてください。');$('sFee').focus();return}
+  var data={fee:fee===''?0:Math.round(Number(fee)),name:name,kana:$('sKana').value.trim(),grade:$('sGrade').value.trim(),parent:$('sParent').value.trim(),tel:$('sTel').value.trim(),
+    classId:$('sClass').value,join:$('sJoin').value,state:$('sState').value,memo:$('sMemo').value.trim()};
+  var id=editStuId;
+  if(id){Object.assign(stuById(id),data);toast('直しました。')}
+  else{data.id=uid();db.students.push(data);id=data.id;toast('登録しました。')}
+  editStuId=null;save();renderAll();openStu(id);
+}
+function openStu(id){
+  if(!stuById(id)){openStuId=null;showStu('stuListView');return}
+  openStuId=id;renderStuDetail();showStu('stuDetail');window.scrollTo(0,0);
+}
+function renderStuDetail(){
+  var s=stuById(openStuId);if(!s)return;
+  $('sdName').textContent=s.name;$('sdKana').textContent=s.kana||'';
+  var info=['クラス：'+esc(className(s.classId))+'　状態：'+SSTATE[s.state]];
+  if(s.grade)info.push('学年（年齢）：'+esc(s.grade));
+  if(s.parent||s.tel)info.push((s.parent?'保護者：'+esc(s.parent)+'　':'')+(s.tel?'電話：'+esc(s.tel):''));
+  if(s.join)info.push('入会日：'+jdate(s.join));
+  info.push('毎月の月謝：'+yen(s.fee));
+  if(s.memo)info.push('メモ：'+esc(s.memo).replace(/\n/g,'<br>'));
+  $('sdInfo').innerHTML=info.join('<br>');
+  var rs=db.records.filter(function(r){return r.studentId===s.id}).sort(function(a,b){return a.date<b.date?1:a.date>b.date?-1:0});
+  var n={present:0,absent:0,late:0};
+  rs.forEach(function(r){n[r.status]++});
+  $('sdPresent').textContent=n.present+'回';$('sdAbsent').textContent=n.absent+'回';$('sdLate').textContent=n.late+'回';
+  $('sdRate').textContent=rate(rs);
+  $('sdRecords').innerHTML=rs.length?rs.map(function(r){
+    return '<div class="item rec" data-id="'+r.id+'"><div class="body"><b>'+jdate(r.date)+'</b>　'+esc(className(r.classId))+'</div><div class="st-'+r.status+'">'+MARK[r.status]+'</div></div>';
+  }).join(''):'<p class="empty">出欠の記録はまだありません。</p>';
+  var fs=db.fees.filter(function(f){return f.studentId===s.id&&f.paid}).sort(function(a,b){return a.month<b.month?1:-1});
+  $('sdFees').innerHTML=fs.length?fs.map(function(f){
+    return '<div class="item sfee"><div class="body"><b>'+jmonth(f.month)+'分</b><span class="sub">入金日 '+jdate(f.paidDate)+'　'+esc(f.method||'')+'</span></div><div class="amt" style="font-weight:bold">'+yen(f.amount)+'</div></div>';
+  }).join(''):'<p class="empty">入金の記録はまだありません。</p>';
+}
+function delStu(){
+  var s=stuById(openStuId);if(!s)return;
+  var n=db.records.filter(function(r){return r.studentId===s.id}).length;
+  if(!confirm(s.name+' さんを消します。'+(n?'出欠の記録'+n+'件もいっしょに消えます。':'')+(db.fees.some(function(f){return f.studentId===s.id})?'月謝の入金の記録も消えます。':'')+'元には戻せません。よいですか？（やめた生徒は、消さずに状態を「退会」にしておくと記録が残ります）'))return;
+  db.students=db.students.filter(function(x){return x.id!==s.id});
+  db.records=db.records.filter(function(r){return r.studentId!==s.id});
+  db.fees=db.fees.filter(function(f){return f.studentId!==s.id});
+  openStuId=null;save();renderAll();showStu('stuListView');toast('消しました。');
+}
+
+/* ---------- クラス ---------- */
+function renderClasses(){
+  if(!db.classes.length){$('classList').innerHTML='<p class="empty">まだクラスが登録されていません。</p>';return}
+  $('classList').innerHTML=sortedClasses().map(function(c){
+    var n=db.students.filter(function(s){return s.classId===c.id&&s.state==='active'}).length;
+    return '<div class="item cls" data-id="'+c.id+'"><div class="body"><b>'+esc(c.name)+'</b><span class="sub">'+WD[c.day]+'曜日　'+esc(c.time||'')+'　在籍'+n+'人</span></div>'+
+      '<div class="btns"><button type="button" class="small k-edit">直す</button><button type="button" class="small danger k-del">消す</button></div></div>';
+  }).join('');
+}
+function resetClassForm(){
+  editClassId=null;$('kName').value='';$('kDay').value='1';$('kTime').value='';
+  $('classFormTitle').textContent='クラスを登録する';$('btnSaveClass').textContent='登録する';$('btnCancelClass').classList.add('hidden');
+}
+function saveClass(){
+  var name=$('kName').value.trim();
+  if(!name){toast('クラスの名前を入れてください。');$('kName').focus();return}
+  var data={name:name,day:Number($('kDay').value),time:$('kTime').value};
+  if(editClassId){Object.assign(classById(editClassId),data);toast('直しました。')}
+  else{data.id=uid();db.classes.push(data);toast('登録しました。')}
+  save();resetClassForm();renderAll();
+}
+function editClass(id){
+  var c=classById(id);if(!c)return;
+  editClassId=id;$('kName').value=c.name;$('kDay').value=String(c.day);$('kTime').value=c.time||'';
+  $('classFormTitle').textContent='クラスを直す';$('btnSaveClass').textContent='直して保存する';$('btnCancelClass').classList.remove('hidden');
+  window.scrollTo(0,0);
+}
+function delClass(id){
+  var c=classById(id);if(!c)return;
+  var n=db.students.filter(function(s){return s.classId===id}).length;
+  if(!confirm('クラス「'+c.name+'」を消します。'+(n?'このクラスの生徒'+n+'人は「クラスなし」になります。':'')+'よいですか？'))return;
+  db.classes=db.classes.filter(function(x){return x.id!==id});
+  db.students.forEach(function(s){if(s.classId===id)s.classId=''});
+  if(editClassId===id)resetClassForm();
+  save();renderAll();toast('消しました。');
+}
+
+/* ---------- 月謝 ---------- */
+function feeRec(stuId,month){return db.fees.find(function(f){return f.studentId===stuId&&f.month===month})}
+function feeAmount(s,month){
+  var f=feeRec(s.id,month);
+  if(f&&f.amount!==null&&f.amount!==undefined)return Number(f.amount);
+  return Number(s.fee||0);
+}
+function monthEnd(month){var p=month.split('-').map(Number);return ymd(new Date(p[0],p[1],0))}
+// その月に月謝をもらう生徒
+function feeTargets(month){
+  var end=monthEnd(month);
+  return db.students.filter(function(s){
+    var f=feeRec(s.id,month);
+    if(f&&f.paid)return true;   // 入金済みの記録がある人は、あとで休会・退会になっても出す
+    return s.state==='active'&&(!s.join||s.join<=end);
+  }).sort(byKana);
+}
+function renderFee(){
+  var m=$('fMonth').value||today().slice(0,7);
+  var list=feeTargets(m),due=0,paid=0,paidN=0,unpaidN=0;
+  $('feeTitle').textContent=jmonth(m)+'分の月謝';
+  $('feeList').innerHTML=list.length?list.map(function(s){
+    var f=feeRec(s.id,m),amt=feeAmount(s,m),isPaid=!!(f&&f.paid);
+    due+=amt;
+    if(isPaid){paid+=amt;paidN++}else{unpaidN++}
+    var changed=f&&f.amount!==null&&f.amount!==undefined&&Number(f.amount)!==Number(s.fee||0);
+    var right=isPaid?
+      '<div class="amt" style="font-weight:bold">'+yen(amt)+'</div><div><span class="badge paid">入金済み</span></div><div class="sub" style="font-size:15px">'+mdOnly(f.paidDate)+'　'+esc(f.method||'')+'</div><div class="btns"><button type="button" class="small f-undo">取り消す</button></div>':
+      '<div class="paybox"><input type="number" inputmode="numeric" min="0" step="1" class="f-amt" value="'+amt+'" aria-label="この月の金額"><span class="unit">円</span>'+
+      '<input type="date" class="f-date" value="'+today()+'" aria-label="入金日">'+
+      '<select class="f-method" aria-label="方法"><option>現金</option><option>振込</option><option>その他</option></select>'+
+      '<button type="button" class="small primary f-pay">入金済みにする</button></div>';
+    return '<div class="item frow'+(isPaid?' is-paid':'')+'" data-id="'+s.id+'"><div class="body"><span class="name">'+esc(s.name)+'</span><span class="sub">'+esc(className(s.classId))+(changed?'　この月だけ金額を変更（ふだんは'+yen(s.fee)+'）':'')+'</span></div>'+right+'</div>';
+  }).join(''):'<p class="empty">この月に月謝をもらう生徒はいません。</p>';
+  $('fmDue').textContent=yen(due)+'（'+list.length+'人）';
+  $('fmPaid').textContent=yen(paid)+'（'+paidN+'人）';
+  $('fmUnpaid').textContent=yen(due-paid)+'（'+unpaidN+'人）';
+  renderArrears();
+}
+function monthsBetween(from,to){
+  var out=[],p=from.split('-').map(Number),y=p[0],m=p[1];
+  while(y+'-'+pad(m)<=to){out.push(y+'-'+pad(m));m++;if(m>12){m=1;y++}if(out.length>600)break}
+  return out;
+}
+function renderArrears(){
+  var cur=today().slice(0,7),rows=[];
+  db.students.filter(function(s){return s.state==='active'}).sort(byKana).forEach(function(s){
+    var from=s.join?s.join.slice(0,7):cur;
+    if(from>cur)return;
+    var months=[],total=0;
+    monthsBetween(from,cur).forEach(function(m){
+      var f=feeRec(s.id,m),amt=feeAmount(s,m);
+      if(f&&f.paid)return;
+      if(amt<=0)return;
+      months.push(m);total+=amt;
+    });
+    if(months.length)rows.push({s:s,months:months,total:total});
+  });
+  $('arrearsList').innerHTML=rows.length?rows.map(function(r){
+    return '<div class="item arr"><div class="body"><b>'+esc(r.s.name)+'</b><span class="sub">'+r.months.map(function(m){var p=m.split('-').map(Number);return (p[0]!==Number(cur.slice(0,4))?p[0]+'年':'')+p[1]+'月分'}).join('・')+'</span></div><div class="amt" style="font-weight:bold;white-space:nowrap">合計 '+yen(r.total)+'</div></div>';
+  }).join(''):'<p class="empty">未納の月謝はありません。</p>';
+}
+function setFeeAmount(stuId,value){
+  var m=$('fMonth').value,s=stuById(stuId);if(!s||!m)return;
+  var f=feeRec(stuId,m);
+  if(value===''||isNaN(Number(value))||Number(value)<0){
+    if(f)f.amount=null;                       // 空にしたら、ふだんの月謝に戻す
+  }else{
+    var v=Math.round(Number(value));
+    if(!f){f={id:uid(),studentId:stuId,month:m,amount:null,paid:false,paidDate:'',method:''};db.fees.push(f)}
+    f.amount=(v===Number(s.fee||0))?null:v;
+  }
+  save();renderAll();
+}
+function payFee(stuId,date,method,value){
+  var m=$('fMonth').value,s=stuById(stuId);if(!s||!m)return;
+  if(!date){toast('入金日を入れてください。');return}
+  var f=feeRec(stuId,m);
+  if(!f){f={id:uid(),studentId:stuId,month:m,amount:null,paid:false,paidDate:'',method:''};db.fees.push(f)}
+  var amt=(value!==''&&!isNaN(Number(value))&&Number(value)>=0)?Math.round(Number(value)):feeAmount(s,m);
+  f.amount=amt;          // 入金したときの金額をそのまま残す
+  f.paid=true;f.paidDate=date;f.method=method;
+  save();renderAll();toast(s.name+' さんの'+jmonth(m)+'分を入金済みにしました。');
+}
+function undoFee(stuId){
+  var m=$('fMonth').value,s=stuById(stuId),f=feeRec(stuId,m);if(!s||!f)return;
+  if(!confirm(s.name+' さんの'+jmonth(m)+'分の入金済みを取り消します。よいですか？'))return;
+  f.paid=false;f.paidDate='';f.method='';
+  if(Number(f.amount)===Number(s.fee||0))f.amount=null;
+  save();renderAll();toast('未納に戻しました。');
+}
+
+function renderAll(){
+  renderTop();renderAtt();renderStuList();renderClasses();renderFee();
+  if(openStuId&&stuById(openStuId))renderStuDetail();
+}
+
+/* ---------- タブ ---------- */
+function showTab(name){
+  document.querySelectorAll('nav.tabs button').forEach(function(b){b.classList.toggle('on',b.dataset.tab===name)});
+  ['att','stu','fee','cls','data'].forEach(function(t){$('tab-'+t).classList.toggle('hidden',t!==name)});
+}
+document.querySelectorAll('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){showTab(b.dataset.tab)})});
+
+/* ---------- バックアップ ---------- */
+function exportData(){
+  var blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='教室バックアップ_'+today()+'.json';
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},1000);
+  toast('ファイルに書き出しました。');
+}
+function resetViews(){editStuId=null;openStuId=null;showStu('stuListView');resetClassForm();$('aDate').value=today();$('aClass').value='';$('fMonth').value=today().slice(0,7);pickFirst()}
+function pickFirst(){renderAtt();pickClassForDate();renderAtt()}
+function importData(file){
+  var r=new FileReader();
+  r.onload=function(){
+    var d;
+    try{d=JSON.parse(r.result)}catch(e){alert('このファイルは読み込めませんでした。このアプリで書き出したファイルを選んでください。');return}
+    if(!d||!Array.isArray(d.students)||!Array.isArray(d.classes)){alert('このファイルは、このアプリのバックアップではないようです。読み込みをやめました。');return}
+    if(!confirm('いまのデータを、ファイルの内容（生徒'+d.students.length+'人・クラス'+d.classes.length+'個'+(Array.isArray(d.fees)?'・月謝の記録'+d.fees.length+'件':'')+'）に入れ替えます。よいですか？'))return;
+    db=tidy(d);save();resetViews();renderAll();toast('読み込みました。');
+  };
+  r.readAsText(file);
+}
+function sampleData(){
+  if((db.students.length||db.classes.length)&&!confirm('いまのデータを消して、サンプルデータに入れ替えます。よいですか？'))return;
+  var now=new Date();
+  function day(n){return ymd(new Date(now.getFullYear(),now.getMonth(),now.getDate()+n))}
+  var w=now.getDay();
+  // 今日の曜日のクラスと、その2日前・3日前の曜日のクラスを作る
+  var cls=[
+    {id:'k0',name:'キッズ入門',day:w,time:'16:00'},
+    {id:'k1',name:'ジュニア',day:(w+5)%7,time:'17:00'},
+    {id:'k2',name:'おとなクラス',day:(w+4)%7,time:'19:30'}
+  ];
+  var st=[
+    ['k0','青山 ひなた','あおやま ひなた','小1','青山 直子','090-1000-2000','active','はじめての習いごと。'],
+    ['k0','石田 そうた','いしだ そうた','小2','石田 由美','090-1000-2001','active',''],
+    ['k0','上野 めい','うえの めい','年長','上野 真一','090-1000-2002','active','人見知り。最初は保護者も同席。'],
+    ['k0','大西 はると','おおにし はると','小1','大西 恵','090-1000-2003','rest','けがのため春までお休み。'],
+    ['k1','川口 りこ','かわぐち りこ','小4','川口 明美','080-2000-3000','active','発表会に出たい。'],
+    ['k1','木下 ゆうま','きのした ゆうま','小5','木下 浩','080-2000-3001','active',''],
+    ['k1','工藤 さくら','くどう さくら','小4','工藤 里美','080-2000-3002','active','塾の日は遅れて来る。'],
+    ['k1','小松 かいと','こまつ かいと','小6','小松 洋子','080-2000-3003','active',''],
+    ['k2','斉藤 美穂','さいとう みほ','40代','','070-3000-4000','active','仕事で欠席のときは前日までに連絡あり。'],
+    ['k2','清水 健','しみず けん','30代','','070-3000-4001','active',''],
+    ['k2','須田 京子','すだ きょうこ','60代','','070-3000-4002','left','引っ越しのため退会。']
+  ].map(function(a,i){return {id:'s'+i,classId:a[0],name:a[1],kana:a[2],grade:a[3],parent:a[4],tel:a[5],state:a[6],memo:a[7],join:day(-200+i*12)}});
+  var rec=[],n=0;
+  function put(d,cid,sid,stt){rec.push({id:'r'+(n++),date:day(d),classId:cid,studentId:sid,status:stt})}
+  // キッズ入門：今日は途中まで、過去3回
+  put(0,'k0','s0','present');put(0,'k0','s1','present');
+  [[-7,'present','present','absent'],[-14,'present','late','present'],[-21,'absent','present','present']].forEach(function(a){put(a[0],'k0','s0',a[1]);put(a[0],'k0','s1',a[2]);put(a[0],'k0','s2',a[3])});
+  // ジュニア：過去4回
+  [[-2,'present','present','late','present'],[-9,'present','absent','present','present'],[-16,'present','present','late','absent'],[-23,'present','present','present','present']].forEach(function(a){for(var i=0;i<4;i++)put(a[0],'k1','s'+(4+i),a[1+i])});
+  // おとなクラス：過去3回
+  [[-3,'absent','present'],[-10,'present','present'],[-17,'present','late']].forEach(function(a){put(a[0],'k2','s8',a[1]);put(a[0],'k2','s9',a[2])});
+  // 月謝：先月までは全員入金済み、今月は一部がまだ
+  var feeOf={k0:6000,k1:7000,k2:8000},fees=[],fn=0,cur=today().slice(0,7);
+  st.forEach(function(s,i){
+    s.fee=feeOf[s.classId];
+    if(s.state!=='active')return;
+    monthsBetween(s.join.slice(0,7),cur).forEach(function(m){
+      if(m===cur){
+        if(i===2||i===6||i===9)return;                       // 今月まだの人
+        fees.push({id:'f'+(fn++),studentId:s.id,month:m,amount:s.fee,paid:true,paidDate:m+'-0'+(1+i%5),method:i%3===0?'振込':'現金'});
+      }else{
+        if(i===6&&m===monthsBetween(s.join.slice(0,7),cur).slice(-2)[0])return;   // 工藤さんは先月分もまだ
+        fees.push({id:'f'+(fn++),studentId:s.id,month:m,amount:s.fee,paid:true,paidDate:m+'-05',method:i%3===0?'振込':'現金'});
+      }
+    });
+  });
+  db=tidy({classes:cls,students:st,records:rec,fees:fees});save();resetViews();renderAll();showTab('att');toast('サンプルデータを入れました。');
+}
+function clearAll(){
+  if(!confirm('生徒もクラスも出欠の記録も月謝の記録も、すべてのデータを消します。元には戻せません。本当に消してよいですか？'))return;
+  db=tidy({});save();resetViews();renderAll();toast('すべて消しました。');
+}
+
+/* ---------- ボタン ---------- */
+$('aDate').addEventListener('change',function(){pickClassForDate();renderAtt()});
+$('aClass').addEventListener('change',renderAtt);
+$('btnAllPresent').addEventListener('click',allPresent);
+$('attList').addEventListener('click',function(e){
+  var row=e.target.closest('.arow');if(!row)return;
+  if(e.target.closest('.a-p'))mark(row.dataset.id,'present');
+  else if(e.target.closest('.a-a'))mark(row.dataset.id,'absent');
+  else if(e.target.closest('.a-l'))mark(row.dataset.id,'late');
+});
+$('sSearch').addEventListener('input',renderStuList);
+$('sClassFilter').addEventListener('change',renderStuList);
+$('sStateFilter').addEventListener('change',renderStuList);
+$('btnNewStu').addEventListener('click',function(){openStuForm(null)});
+$('btnSaveStu').addEventListener('click',saveStu);
+$('btnCancelStu').addEventListener('click',function(){var id=editStuId;editStuId=null;if(id){openStu(id)}else{showStu('stuListView')}});
+$('stuList').addEventListener('click',function(e){var b=e.target.closest('.stu');if(b)openStu(b.dataset.id)});
+$('btnBackStu').addEventListener('click',function(){openStuId=null;showStu('stuListView')});
+$('btnEditStu').addEventListener('click',function(){openStuForm(openStuId)});
+$('btnDelStu').addEventListener('click',delStu);
+$('btnSaveClass').addEventListener('click',saveClass);
+$('btnCancelClass').addEventListener('click',resetClassForm);
+$('classList').addEventListener('click',function(e){
+  var row=e.target.closest('.cls');if(!row)return;
+  if(e.target.closest('.k-edit'))editClass(row.dataset.id);
+  if(e.target.closest('.k-del'))delClass(row.dataset.id);
+});
+$('btnExport').addEventListener('click',exportData);
+$('btnImport').addEventListener('click',function(){$('fileImport').value='';$('fileImport').click()});
+$('fileImport').addEventListener('change',function(){if(this.files[0])importData(this.files[0])});
+$('btnSample').addEventListener('click',sampleData);
+$('btnClear').addEventListener('click',clearAll);
+
+$('fMonth').addEventListener('change',renderFee);
+$('feeList').addEventListener('change',function(e){
+  var inp=e.target.closest('.f-amt');if(!inp)return;
+  setFeeAmount(inp.closest('.frow').dataset.id,inp.value.trim());
+});
+$('feeList').addEventListener('click',function(e){
+  var row=e.target.closest('.frow');if(!row)return;
+  if(e.target.closest('.f-pay'))payFee(row.dataset.id,row.querySelector('.f-date').value,row.querySelector('.f-method').value,row.querySelector('.f-amt').value.trim());
+  if(e.target.closest('.f-undo'))undoFee(row.dataset.id);
+});
+$('fMonth').value=today().slice(0,7);
+$('aDate').value=today();
+pickFirst();
+renderAll();
+})();
+</script>
+</body>
+</html>

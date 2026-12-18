@@ -695,7 +695,7 @@
     {
       "id": 131,
       "series": "shinsotsu-map",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "title": "【28卒・外資系】IT・金融・消費財・医薬の日本法人をカオスマップで一覧に｜5つのグループと新卒の狙い目",
       "template": "C",
@@ -735,7 +735,11 @@
       ],
       "paidUpsell": null,
       "hub": false,
-      "firstPersonAllowed": false
+      "firstPersonAllowed": false,
+      "publishedAt": "2026-12-18",
+      "publishedTitle": "【28卒・外資系企業】5つのグループ×稼ぎ方で一覧に。IT・金融・消費財・医薬・コンサル23社のカオスマップ",
+      "url": "https://note.com/wise_ivy1277/n/n0afec6fe0219",
+      "coverStyle": "light"
     },
     {
       "id": 132,
