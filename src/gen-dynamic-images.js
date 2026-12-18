@@ -44,7 +44,7 @@ const BRAND = 'NAGI CAREER｜転職を数字で解説';
 
 // Minimum on-image sizes. A 1080px image shows at ~0.34-0.37× on a phone, so 32px ≈ 11-12pt (Apple's floor).
 const MIN_TEXT = 32, MIN_TITLE = 36;
-const MIN_ITEMS = { column: 3, line: 99, stack: 2, waterfall: 99, bars: 3, grid: 4, list: 3, flow: 3, timeline: 3, compare: 2, number: 0, matrix: 4, map: 0 };
+const MIN_ITEMS = { column: 3, line: 99, stack: 2, waterfall: 99, bars: 3, grid: 4, list: 3, flow: 3, timeline: 3, compare: 2, number: 0, matrix: 4, map: 0, shot: 0 };
 
 const SERIES = {
   'career-stories': { label: '転職ケーススタディ', accent: '#E8D48B' },
@@ -421,7 +421,17 @@ function T_waterfall(title, v) {
   });
 }
 
-const TEMPLATES = { column: T_column, line: T_line, stack: T_stack, waterfall: T_waterfall, bars: T_bars, grid: T_grid, list: T_list, flow: T_flow, compare: T_compare, number: T_number, timeline: T_timeline, matrix: T_matrix, map: T_map };
+// shot: a real screenshot (PNG/JPG) inside the exhibit frame. v.path = absolute or repo-relative image file.
+function T_shot(title, v) {
+  const f = path.isAbsolute(v.path) ? v.path : path.join(__dirname, '..', v.path);
+  const uri = `data:image/${/\.jpe?g$/i.test(f) ? 'jpeg' : 'png'};base64,${fs.readFileSync(f).toString('base64')}`;
+  return frame(title, v, {
+    css: `.shot{flex:1 0 64%;min-height:0;display:flex;align-items:center;justify-content:center;background:#F4F1EA;border-radius:6px;padding:.3rem}
+.shot img{max-width:100%;max-height:100%;object-fit:contain;border-radius:4px;box-shadow:0 1px 6px rgba(0,0,0,.12)}`,
+    html: `<div class="shot"><img src="${uri}"></div>`
+  });
+}
+const TEMPLATES = { shot: T_shot, column: T_column, line: T_line, stack: T_stack, waterfall: T_waterfall, bars: T_bars, grid: T_grid, list: T_list, flow: T_flow, compare: T_compare, number: T_number, timeline: T_timeline, matrix: T_matrix, map: T_map };
 
 // Largest root font size (px) at which nothing overflows and no two text pieces overlap.
 async function fit(page) {
@@ -518,11 +528,11 @@ async function main() {
     const sp = path.join(outputDir, `sec${art.id || 'x'}_${i + 1}.png`);
     const given = art.visuals?.[i];
     if (given?.skip) { sectionPaths.push(null); console.log(`  Sec ${i + 1} skipped: ${sections[i].substring(0, 25)}`); continue; }
-    const v = given && (given.items?.length || given.left || given.big || given.series || given.groups)
+    const v = given && (given.items?.length || given.left || given.big || given.series || given.groups || given.path)
       ? { ...structuredClone(given), items: structuredClone(given.items || []) }
       : { items: extractItems(art.body, sections[i]) };
     v._no = given?.no ?? ((art.visuals || []).slice(0, i + 1).filter(x => !x?.skip).length || i + 1);
-    if (!v.items.length && !v.left && !v.big && !v.series && !v.groups) v.items = [{ t: sections[i], d: '' }];
+    if (!v.items.length && !v.left && !v.big && !v.series && !v.groups && !v.path) v.items = [{ t: sections[i], d: '' }];
     const type = TEMPLATES[v.type] ? v.type : pickType(sections[i], v.items, i);
     typeCount[type] = (typeCount[type] || 0) + 1;
 

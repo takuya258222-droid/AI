@@ -46,8 +46,14 @@ const clean = t => String(t).replace(/^[#＃]/, '').trim();
 const out = [];
 const add = t => { t = clean(t); if (t && t.length <= 20 && !/[&＆\-\s.\/]/.test(t) && !out.includes(t) && out.length < MAX) out.push(t); };
 (art.hashtags || []).forEach(add);
-for (const [re, tags] of DICT) if (re.test(text)) tags.forEach(add);
-pool.filter(t => text.includes(t) || ['転職', 'キャリア', '仕事', '会社員', '働き方'].includes(t)).forEach(add);
+const prof = cfg.tagProfiles?.[art.tagProfile || (art.paidUpsell === 'P7' ? 'ai-app' : '')];
+if (prof) {   // AI app articles: AI tags + pool tags that appear in the text; no career/salary dictionary tags
+  prof.always.forEach(add);
+  prof.pool.filter(t => text.includes(t)).forEach(add);
+} else {
+  for (const [re, tags] of DICT) if (re.test(text)) tags.forEach(add);
+  pool.filter(t => text.includes(t) || ['転職', 'キャリア', '仕事', '会社員', '働き方'].includes(t)).forEach(add);
+}
 art.hashtags = out;
 fs.writeFileSync(artPath, JSON.stringify(art, null, 2));
 console.log(`hashtags: ${out.length}\n${out.join(' ')}`);
