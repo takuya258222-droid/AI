@@ -77,7 +77,7 @@
       ],
       "writeNote": "型D。図解の1枚目は type \"shot\"（paid-drafts/ai-app-kit/images/screens/02_sp.png）。依頼文は paid-drafts/ai-app-kit/prompts/02_顧客管理.txt から「# 作るもの」「# 使う場面」と「# ほしい機能」の見出しと要点だけを載せる（全文・動くファイル・直した版は有料noteにある、と1行で書く。全文は載せない）。test-results/02_顧客管理.md（合格14・一部1）と fix-results/02_顧客管理.md。電話・メールのリンク、検索、次回連絡日。個人情報を入れる前の注意（第9章、個人情報保護委員会の注意喚起URL）。 有料note P7（src/paid-products.json）への入口記事。数字・事実は paid-products.json の facts と paid-drafts/ai-app-kit/ の記録（test-results/, fix-results/, safety/RESULTS.md, safety/final-results/, addons/RESULTS.md, sets/*/RESULT.md, marketing.md）にあるものだけ。『このアカウントで試した記録』として書き、架空の人物・体験・購入者の声・売上は書かない。作ったAIはClaude。ChatGPT・Gemini・チャット画面への貼り付け・スマホ実機は試していないと必ず書く。無料記事だけで役に立つ内容にする（依頼文や言い回しを全文で載せてよい）。有料noteへの導線はルール『有料noteへの導線（SEO と購買心理）』どおり：リードに予告1文（リンクなし）、中盤の■に記事の題材に直結した1文リンク、最後の■に案内（計2本）。検索キーワード「顧客管理アプリ 自作」の先頭語をタイトル前方・リード120字以内・■見出し2個以上に入れ、記事JSONに seoKeyword を写す。今だけ・限定などの押し売りの文は使わない。affiliateTags は空。",
       "series": "ai-career",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "stage": "潜在",
       "affiliateTags": [],
@@ -94,7 +94,11 @@
       "seriesLabel": "AIで自分用アプリ",
       "tagProfile": "ai-app",
       "oldTitle": "AIに頼んで顧客管理アプリを作る｜依頼文の書き方と、試して分かったこと",
-      "seoKeyword": "顧客管理アプリ 自作"
+      "seoKeyword": "顧客管理アプリ 自作",
+      "publishedAt": "2026-12-19",
+      "publishedTitle": "顧客管理アプリをClaudeで自作｜依頼文と結果",
+      "url": "https://note.com/wise_ivy1277/n/n4e9eec82aeaf",
+      "coverStyle": "light"
     },
     {
       "id": 202,

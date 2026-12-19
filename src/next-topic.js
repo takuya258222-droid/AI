@@ -17,6 +17,10 @@ const cands = q.topics
   .filter(({ t }) => t.status === 'pending' && (!t.months || t.months.includes(month))
     && (!t.notBefore || t.notBefore <= today) && (t.slot !== 'night' || night))
   .sort((a, b) => (rank[a.t.priority] ?? 3) - (rank[b.t.priority] ?? 3) || a.i - b.i);
-const pick = cands.find(c => c.t.series !== avoid) || cands[0];
+// Topics that lead to a paid note on sale may run in both slots (docs/note-posting-rules.md【指定 2026-12-18】):
+// --avoid-series does not push them back.
+let onSale = [];
+try { onSale = require('./paid-products.json').products.filter(p => p.status === 'on_sale').map(p => p.id); } catch (e) {}
+const pick = cands.find(c => c.t.series !== avoid || onSale.includes(c.t.paidUpsell)) || cands[0];
 if (!pick) { console.error('no pending topic for this month'); process.exit(1); }
 console.log(JSON.stringify(pick.t, null, 2));
