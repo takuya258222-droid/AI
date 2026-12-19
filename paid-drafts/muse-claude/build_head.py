@@ -13,7 +13,7 @@ IMG = f'{K}/images'; OUT = f'{K}/note-export'; GEN = f'{IMG}/gen'
 os.makedirs(OUT, exist_ok=True); os.makedirs(GEN, exist_ok=True)
 N = count_prompts()
 CODE = 'P5TK5D'; JOIN = 'https://muse.ai/join'
-TITLE = f'AI副業、指示出しで止まってない？ Muse×Claude 7日間実装プラン｜判断表・引き継ぎテンプレ・指示文{N}本'
+TITLE = f'自動化副業術｜Muse×Claudeで回す指示文{N}本＋7日間プラン・判断表・設定手順'
 CREDIT = '画像：Museのアバター（Museで生成）。本記事はMeta社・Anthropic社とは関係のない個人の解説です。'
 
 # ---------- images ----------
