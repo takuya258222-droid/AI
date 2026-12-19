@@ -241,6 +241,11 @@
    "alt": "Museのアバター"
   },
   {
+   "t": "img",
+   "path": "/home/user/AI/paid-drafts/muse-claude/images/gen/il_setup.png",
+   "alt": "初期設定のイメージ"
+  },
+  {
    "t": "h3",
    "text": "1-1　Museを始める"
   },
@@ -313,8 +318,8 @@
   },
   {
    "t": "img",
-   "path": "/home/user/AI/paid-drafts/muse-claude/images/gen/il_joy.png",
-   "alt": "Museのアバター"
+   "path": "/home/user/AI/paid-drafts/muse-claude/images/gen/il_jobs.png",
+   "alt": "定期ジョブ設定のイメージ"
   },
   {
    "t": "h3",
@@ -543,6 +548,11 @@
    "text": "第5章　運用3：ココナラ"
   },
   {
+   "t": "img",
+   "path": "/home/user/AI/paid-drafts/muse-claude/images/gen/il_proposal.png",
+   "alt": "ココナラ"
+  },
+  {
    "t": "p",
    "text": "**毎朝9時の案件チェック、提案文、出品文、価格調査まで。**"
   },
@@ -703,6 +713,11 @@
   {
    "t": "h2",
    "text": "第7章　運用5：調査・企画"
+  },
+  {
+   "t": "img",
+   "path": "/home/user/AI/paid-drafts/muse-claude/images/gen/il_research.png",
+   "alt": "調査・企画"
   },
   {
    "t": "p",
@@ -1061,6 +1076,11 @@
   {
    "t": "h2",
    "text": "おわりに"
+  },
+  {
+   "t": "img",
+   "path": "/home/user/AI/paid-drafts/muse-claude/images/gen/il_joy.png",
+   "alt": "Museのアバター"
   },
   {
    "t": "p",

@@ -26,6 +26,8 @@ ill('il_threads', 'avatar_posting.jpg', 'Threads運用：下書き・画像・�
 ill('il_sales', 'avatar_sales.jpg', '営業：見込み客探しと原稿づくりはMuse、送るのはあなた。' + CREDIT)
 ill('il_joy', 'avatar_joy.jpg', CREDIT)
 ill('il_avatar', 'muse_avatar_owner.jpg', 'これがMuseのアバター。' + CREDIT)
+for n, src, cap in [('il_setup', 'avatar_setup.jpg', '初期設定：最初の30分で、つなぐものと確認の設定を決める。'), ('il_jobs', 'avatar_jobs.jpg', '定期ジョブ：時刻と「どこまでやるか」を決めて任せる。'), ('il_proposal', 'avatar_proposal.jpg', '提案：下書きはMuse、送信ボタンはあなた。'), ('il_research', 'avatar_research.jpg', '調査：数字は出典と日付つきで集める。')]:
+    gfx.illust(g(n), f'{IMG}/{src}', cap + CREDIT)
 
 gfx.flow(g('fig_division'), '手を動かすのはMuse、仕上げはClaude、決めるのはあなた', [
     ('Muse', '調べる・集める・下書き・画像・入力', '夜のうちに、決まった時刻に'),
@@ -219,6 +221,7 @@ p('最初から7つ全部をやる必要はありません。**まずは運用1�
 
 h2('第1章　初期設定：MuseとClaudeを使える状態にする')
 img(g('il_avatar'), 'Museのアバター')
+img(g('il_setup'), '初期設定のイメージ')
 h3('1-1　Museを始める')
 ol(['App Store・Google Playで「Muse」をインストールする（パソコンなら muse.ai）',
     '電話番号かメールアドレス、またはFacebook・Instagramのアカウントで登録する',
@@ -244,7 +247,7 @@ code('あなたは私の副業の「仕上げ担当」です。私が貼る材�
 p('Claudeにも、会話を学習に使うかどうかの設定があります（設定 → プライバシー）。こちらも自分で確認してください。')
 
 h2('第2章　定期ジョブの作り方とプロンプトの入れ方')
-img(g('il_joy'), 'Museのアバター')
+img(g('il_jobs'), '定期ジョブ設定のイメージ')
 h3('2-1　指示文の入れ方')
 ol(['この記事かZIPから、使う指示文をコピーする',
     '【　】の部分を、自分の内容に書き換える（例：【ジャンル】→ 転職・キャリア）',
@@ -266,7 +269,7 @@ p('**ポイント：**投稿・送信・購入は、承認待ちで止まりま�
 for i, op in enumerate(OPS):
     h2(f'第{i+3}章　運用{i+1}：{op["name"]}')
     if op['img']:
-        img(g({'avatar_posting.jpg': 'il_threads', 'avatar_sales.jpg': 'il_sales', 'avatar_night.jpg': 'il_hero'}[op['img']]), op['name'])
+        img(g({'avatar_posting.jpg': 'il_threads', 'avatar_sales.jpg': 'il_sales', 'avatar_proposal.jpg': 'il_proposal', 'avatar_research.jpg': 'il_research'}[op['img']]), op['name'])
     p(f'**{op["catch"]}**')
     img(g(f'flow_{i+1}'), f'{op["name"]}の流れ')
     ul([f'**Muse：**{op["muse"]}', f'**Claude：**{op["claude"]}', f'**あなた：**{op["you"]}'])
@@ -302,6 +305,7 @@ ul(['**承認カードが切れて投稿されない：**知らせる時刻を�
 
 code_box('paid')
 h2('おわりに')
+img(g('il_joy'), 'Museのアバター')
 p('Museに手を、Claudeに頭を、そして最後の判断はあなたに。この分担ができると、副業の「準備」はほとんどAIが進めてくれます。まずは運用を1つ選んで、今夜からMuseにジョブを1本頼んでみてください。')
 p('仕様が変わったら記事を更新します。質問はコメントでどうぞ。')
 
