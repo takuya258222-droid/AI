@@ -4,7 +4,34 @@ import os
 
 FB = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
 FR = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
-def font(s, bold=True): return ImageFont.truetype(FB if bold else FR, s, index=0)
+R = 4      # draw at 4x, then shrink with LANCZOS (anti-aliased edges and text)
+OUT = 2    # saved images are 2x (2560px wide) so they stay sharp on phones
+def font(s, bold=True): return ImageFont.truetype(FB if bold else FR, int(round(s * R)), index=0)
+
+
+class SD:
+    """ImageDraw proxy: callers use 1x coordinates, drawing happens at R x."""
+    def __init__(self, d): self.d = d
+    @staticmethod
+    def _xy(xy): return [v * R for v in xy] if not isinstance(xy[0], (tuple, list)) else [(x * R, y * R) for x, y in xy]
+    def textlength(self, t, font=None): return self.d.textlength(t, font=font) / R
+    def text(self, xy, t, **k): self.d.text((xy[0] * R, xy[1] * R), t, **k)
+    def rectangle(self, xy, **k): self._w(k); self.d.rectangle(self._xy(xy), **k)
+    def rounded_rectangle(self, xy, radius=0, **k): self._w(k); self.d.rounded_rectangle(self._xy(xy), radius=radius * R, **k)
+    def ellipse(self, xy, **k): self._w(k); self.d.ellipse(self._xy(xy), **k)
+    def line(self, xy, **k): self._w(k); self.d.line(self._xy(xy), **k)
+    def polygon(self, xy, **k): self.d.polygon(self._xy(xy), **k)
+    @staticmethod
+    def _w(k):
+        if 'width' in k: k['width'] = int(k['width'] * R)
+
+
+class SImg:
+    def __init__(self, im, w, h): self.im, self.w, self.h = im, w, h
+    @property
+    def height(self): return self.h
+    def paste(self, src, xy): self.im.paste(src.resize((src.width * R, src.height * R), Image.LANCZOS), (xy[0] * R, xy[1] * R))
+    def save(self, path): self.im.resize((self.w * OUT, self.h * OUT), Image.LANCZOS).save(path, optimize=True)
 
 NAVY = (40, 36, 64); CORAL = (232, 110, 84); GREEN = (34, 140, 90); BLUE = (46, 98, 200)
 CREAM = (250, 245, 238); GREY = (110, 100, 110); LINE = (225, 215, 205); YEL = (253, 224, 71)
@@ -25,8 +52,8 @@ def wrap(d, text, fnt, width):
 
 
 def canvas(w, h, bg=CREAM):
-    im = Image.new('RGB', (w, h), bg)
-    return im, ImageDraw.Draw(im)
+    im = Image.new('RGB', (w * R, h * R), bg)
+    return SImg(im, w, h), SD(ImageDraw.Draw(im))
 
 
 def header(d, title, sub=None, w=1280):
@@ -38,7 +65,7 @@ def header(d, title, sub=None, w=1280):
 
 def table(path, title, cols, rows, widths, sub=None, w=1280, colors=None, fs=24):
     """cols: header list. rows: list of lists. widths: px per column (sum ≈ w-112)."""
-    tmp = Image.new('RGB', (10, 10)); td = ImageDraw.Draw(tmp)
+    tmp = Image.new('RGB', (10, 10)); td = SD(ImageDraw.Draw(tmp))
     f = font(fs, False); fh = font(fs)
     lh = int(fs * 1.5)
     heights = []
@@ -114,7 +141,7 @@ def timeline(path, title, items, sub=None, w=1280):
 
 def checklist(path, title, groups, sub=None, w=1280):
     """groups: [(group title, [items])]"""
-    tmp = Image.new('RGB', (10, 10)); td = ImageDraw.Draw(tmp); f = font(26, False)
+    tmp = Image.new('RGB', (10, 10)); td = SD(ImageDraw.Draw(tmp)); f = font(26, False)
     H = 150 if sub else 120
     for g, items in groups:
         H += 70
@@ -163,7 +190,7 @@ def grid(path, title, cards, sub=None, w=1280, cols=2, card_h=190):
 
 def prompt_card(path, title, pairs, w=1280):
     """pairs: [(who, label, text)] shown as chat-like boxes."""
-    tmp = Image.new('RGB', (10, 10)); td = ImageDraw.Draw(tmp); f = font(25, False)
+    tmp = Image.new('RGB', (10, 10)); td = SD(ImageDraw.Draw(tmp)); f = font(25, False)
     H = 120
     for who, label, text in pairs:
         H += 70 + len(wrap(td, text, f, w - 240)) * 38 + 50
@@ -185,20 +212,16 @@ def prompt_card(path, title, pairs, w=1280):
 
 
 def illust(path, src, caption, w=1280, h=None):
-    """Owner-provided avatar picture fitted on a cream band with a credit line."""
+    """Owner-provided avatar picture fitted on a cream band with a credit line (photo kept at full resolution)."""
     im = Image.open(src).convert('RGB')
     tw = w - 112
     s = tw / im.width
-    if h:  # crop to aspect
-        th = h - 110
-        im = im.resize((tw, int(im.height * s)))
-        if im.height > th:
-            off = (im.height - th) // 2
-            im = im.crop((0, off, tw, off + th))
-    else:
-        im = im.resize((tw, int(im.height * s)))
-    H = im.height + 110
+    th = int(im.height * s)
+    if h and th > h - 110:  # crop to aspect (in source pixels)
+        keep = int((h - 110) / s); off = (im.height - keep) // 2
+        im = im.crop((0, off, im.width, off + keep)); th = h - 110
+    H = th + 110
     out, d = canvas(w, H)
-    out.paste(im, (56, 30))
-    d.text((56, im.height + 50), caption, font=font(22, False), fill=GREY)
+    out.im.paste(im.resize((tw * R, th * R), Image.LANCZOS), (56 * R, 30 * R))
+    d.text((56, th + 50), caption, font=font(22, False), fill=GREY)
     out.save(path)
