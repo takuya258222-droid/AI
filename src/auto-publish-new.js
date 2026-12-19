@@ -33,6 +33,7 @@ if (fs.existsSync(GEN_IMAGES_SCRIPT) && art.body) {
     });
     art = JSON.parse(fs.readFileSync(articlePath, "utf8"));
     console.log("Images regenerated from body content.");
+    if (Array.isArray(art.sectionOverride) && art.sectionOverride.every(f => fs.existsSync(f))) { art.sectionImages = art.sectionOverride; console.log(`  Section images: ${art.sectionOverride.length} custom`); }
     if (art.customCover && fs.existsSync(art.customCover)) { art.coverImage = art.customCover; console.log(`  Cover: custom ${art.customCover}`); }
   } catch(e) {
     console.warn("Image generation failed, using existing images:", e.message);
