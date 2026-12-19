@@ -15,32 +15,31 @@ def cover():
     bg = Image.new('RGB', (W, H)); d = ImageDraw.Draw(bg)
     for y in range(H):
         d.line([(0, y), (W, y)], fill=(252 - int(8 * y / H), 244 - int(4 * y / H), 232 + int(8 * y / H)))
-    # avatar photo on the right, rounded
+    # small avatar, bottom-right
     av = Image.open(base + 'avatar_night.jpg').convert('RGB')
-    s = 610 / av.height; av = av.resize((int(av.width * s), 610))
-    cx = (av.width - 520) // 2 + 40
-    av = av.crop((cx, 0, cx + 520, 610))
-    mask = Image.new('L', av.size, 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, 520, 610), radius=40, fill=255)
-    d.rounded_rectangle((736, 36, 1264, 654), radius=44, fill=(230, 218, 205))
-    bg.paste(av, (730, 30), mask)
-    d.rounded_rectangle((748, 596, 1240, 636), radius=20, fill=(255, 255, 255))
-    d.text((766, 602), '画像：Museのアバター／非公式・個人の解説', font=f(20, False), fill=navy)
+    S = 300
+    av = av.resize((int(av.width * S / av.height * 1.0), S))
+    cx = (av.width - 270) // 2 + 20
+    av = av.crop((cx, 0, cx + 270, S))
+    mask = Image.new('L', av.size, 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, 270, S), radius=30, fill=255)
+    d.rounded_rectangle((966, 286, 1242, 592), radius=32, fill=(230, 218, 205))
+    bg.paste(av, (962, 282), mask)
+    d.text((930, 604), '画像：Museのアバター', font=f(18, False), fill=navy)
+    d.text((930, 630), '非公式・個人の解説（Meta社とは無関係）', font=f(18, False), fill=navy)
     # copy
-    d.rounded_rectangle((48, 40, 470, 92), radius=26, fill=navy)
-    d.text((72, 46), '7つの副業運用をまるごと公開', font=f(28), fill='white')
-    d.text((44, 112), 'Museが動く。', font=f(92), fill=blue)
-    d.text((44, 226), 'Claudeが', font=f(92), fill=coral)
-    d.text((44, 340), '仕上げる。', font=f(92), fill=coral)
-    d.rectangle((48, 452, 520, 464), fill=yel)
-    badges = [('指示文40本', coral), ('設定手順つき', blue), ('分担表・チェックリスト', green)]
-    x, y = 48, 492
+    d.rounded_rectangle((48, 40, 590, 92), radius=26, fill=navy)
+    d.text((72, 46), 'AI副業、指示出しで止まってない？', font=f(28), fill='white')
+    d.text((40, 116), '指示出し、', font=f(132), fill=navy)
+    d.text((40, 270), 'もう迷わない。', font=f(132), fill=coral)
+    d.rectangle((48, 428, 900, 440), fill=yel)
+    d.text((50, 460), 'Muse×Claude 分担術', font=f(46), fill=blue)
+    badges = [('コピペ指示文40本', coral), ('設定手順', blue), ('分担表', green)]
+    x, y = 48, 540
     for t, c in badges:
-        w = d.textlength(t, font=f(30)) + 40
-        if x + w > 720: x, y = 48, y + 70
-        d.rounded_rectangle((x, y, x + w, y + 56), radius=14, fill=c)
-        d.text((x + 20, y + 7), t, font=f(30), fill='white')
+        w = d.textlength(t, font=f(32)) + 40
+        d.rounded_rectangle((x, y, x + w, y + 60), radius=14, fill=c)
+        d.text((x + 20, y + 8), t, font=f(32), fill='white')
         x += w + 14
-    d.text((50, 628), 'Threads・営業・ココナラ・アフィ・調査・定期実行・ブラウザ操作', font=f(20, False), fill=navy)
     bg.save(base + 'cover.png')
 
 
