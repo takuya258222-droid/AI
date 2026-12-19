@@ -33,7 +33,7 @@ def cover():
     d.text((40, 270), 'もう迷わない。', font=f(132), fill=coral)
     d.rectangle((48, 428, 900, 440), fill=yel)
     d.text((50, 460), 'Muse×Claude 分担術', font=f(46), fill=blue)
-    badges = [('コピペ指示文40本', coral), ('設定手順', blue), ('分担表', green)]
+    badges = [('7日間実装プラン', coral), ('判断表', blue), ('指示文40本', green)]
     x, y = 48, 540
     for t, c in badges:
         w = d.textlength(t, font=f(32)) + 40
