@@ -388,6 +388,16 @@ async function main() {
   });
   console.log("Verify:", JSON.stringify(verify));
 
+  // DRAFT_ONLY=1: stop here and leave a draft (publish it later with: node src/publish-draft.js <draftKey> <article.json>)
+  if (process.env.DRAFT_ONLY && !EDIT_KEY) {
+    const save = page.locator('button').filter({ hasText: /下書き保存/ }).first();
+    if (await save.count()) { await save.click(); await sleep(5000); } else { await page.keyboard.press('Control+s'); await sleep(5000); }
+    const dk = (page.url().match(/notes\/(n[0-9a-f]+)/) || [])[1];
+    console.log(`\nDRAFT SAVED (not published): ${dk}\n  editor: https://editor.note.com/notes/${dk}/edit/\n  publish later: node src/publish-draft.js ${dk} ${articlePath}`);
+    await browser.close();
+    process.exit(0);
+  }
+
   // Hashtags and publish
   console.log("\nSetting hashtags...");
   const hashtagInput = page.locator('input[placeholder*="タグ"], input[placeholder*="ハッシュタグ"]').first();

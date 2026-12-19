@@ -44,7 +44,15 @@ def wrap(d, text, fnt, width):
         cur = ''
         for ch in para:
             if d.textlength(cur + ch, font=fnt) > width and cur:
-                lines.append(cur); cur = ch
+                # keep a run of digits (2027, 1,480) and closing punctuation off the start of the next line
+                import re as _re
+                m = _re.search(r'[0-9０-９,，.]+$', cur) if ch.isdigit() or ch in ',，.' else None
+                if m and m.start() > 0:
+                    lines.append(cur[:m.start()]); cur = cur[m.start():] + ch
+                elif ch in '、。」』）)' and len(cur) > 1:
+                    lines.append(cur[:-1]); cur = cur[-1] + ch
+                else:
+                    lines.append(cur); cur = ch
             else:
                 cur += ch
         lines.append(cur)

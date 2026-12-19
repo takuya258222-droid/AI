@@ -44,3 +44,9 @@ META = {
  40: ('調査', '効いた投稿の分析と、来週試すこと3つ', 'いいね数だけで良し悪しを判断する'),
 }
 assert len(META) == 40
+
+
+# v1.1：本文の番号を振り直した分（旧番号→新番号）。付録は META_OLD を旧番号で引く。
+from content import OLD_TO_NEW
+META_OLD = META
+META = {new: META_OLD[old] for old, new in OLD_TO_NEW.items()}

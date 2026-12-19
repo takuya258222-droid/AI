@@ -221,3 +221,25 @@ def count_prompts():
     for op in OPS:
         n += len(op['muse_prompts']) + len(op['claude_prompts'])
     return n
+
+
+# ---------- v1.1（2026-12-19）：重なる10本を本文から外し、ZIPの付録に回す ----------
+CUT_OLD = {5, 10, 15, 17, 18, 22, 24, 27, 32, 34}   # 旧番号
+OLD_ORDER = []   # 旧番号順の (who, title, text, op_name)
+for _op in OPS:
+    for _who, _key in (('Muse', 'muse_prompts'), ('Claude', 'claude_prompts')):
+        for _t, _pr in _op[_key]:
+            OLD_ORDER.append((_who, _t, _pr, _op['name']))
+for _who, _t, _pr in COMMON_PROMPTS:
+    OLD_ORDER.append((_who, _t, _pr, '共通'))
+APPENDIX = [(i + 1, *x) for i, x in enumerate(OLD_ORDER) if i + 1 in CUT_OLD]   # (旧No, who, title, text, op)
+_cut_keys = {(x[1], x[2]) for x in APPENDIX}
+for _op in OPS:
+    _op['muse_prompts'] = [x for x in _op['muse_prompts'] if ('Muse', x[0]) not in _cut_keys]
+    _op['claude_prompts'] = [x for x in _op['claude_prompts'] if ('Claude', x[0]) not in _cut_keys]
+COMMON_PROMPTS[:] = [x for x in COMMON_PROMPTS if (x[0], x[1]) not in _cut_keys]
+OLD_TO_NEW = {}
+_n = 0
+for _i in range(1, len(OLD_ORDER) + 1):
+    if _i not in CUT_OLD:
+        _n += 1; OLD_TO_NEW[_i] = _n
