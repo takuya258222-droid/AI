@@ -1,5 +1,5 @@
-"""Muse×Claude 有料noteの見出し画像（キャラクター・ロゴなし版）。
-python3 paid-drafts/muse-claude/make_thumb.py → images/thumb_v3.png
+"""Muse×Claude 有料noteの見出し画像。
+python3 paid-drafts/muse-claude/make_thumb.py → images/cover.png（本命）, images/thumb_v3.png（キャラなし予備）
 """
 from PIL import Image, ImageDraw, ImageFont
 import os
@@ -8,31 +8,41 @@ W, H = 1280, 670
 F = '/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc'
 R = '/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc'
 f = lambda s, b=True: ImageFont.truetype(F if b else R, s, index=0)
-bg = Image.new('RGB', (W, H)); d = ImageDraw.Draw(bg)
-for y in range(H):
-    d.line([(0, y), (W, y)], fill=(252 - int(6 * y / H), 246 - int(4 * y / H), 238 + int(6 * y / H)))
-navy = (40, 36, 64); coral = (232, 110, 84); green = (34, 140, 90); blue = (46, 98, 200)
-d.rounded_rectangle((56, 46, 560, 96), radius=25, fill=navy)
-d.text((78, 52), '980円 有料note｜2026年12月 日本版', font=f(26), fill='white')
-d.text((52, 118), 'Muse × Claude', font=f(84), fill=navy)
-d.text((52, 224), '副業の', font=f(110), fill=navy)
-d.text((52, 350), '分担術', font=f(130), fill=coral)
-d.rounded_rectangle((56, 540, 640, 610), radius=35, fill='white')
-d.text((84, 553), '手を動かすのはMuse、仕上げはClaude', font=f(32), fill=navy)
-cards = [('Muse', blue, '調べる・下書き・画像', '寝ている間に準備'),
-         ('Claude', coral, '文章と構成を仕上げる', 'PR表記も確認'),
-         ('あなた', green, '確認して承認タップ', '公開は1件ずつ承認')]
-y = 90
-for i, (who, c, what, sub) in enumerate(cards):
-    x = 720
-    d.rounded_rectangle((x + 6, y + 6, x + 506, y + 136), radius=24, fill=(225, 215, 205))
-    d.rounded_rectangle((x, y, x + 500, y + 130), radius=24, fill='white')
-    d.rounded_rectangle((x + 24, y + 30, x + 170, y + 100), radius=16, fill=c)
-    tw = d.textlength(who, font=f(32)); d.text((x + 24 + (146 - tw) / 2, y + 42), who, font=f(32), fill='white')
-    d.text((x + 192, y + 26), what, font=f(32), fill=navy)
-    d.text((x + 192, y + 76), sub, font=f(26, False), fill=(110, 100, 110))
-    if i < 2:
-        ax = x + 250; d.polygon([(ax - 16, y + 148), (ax + 16, y + 148), (ax, y + 172)], fill=(200, 190, 180))
-    y += 180
-d.text((730, 626), 'Threads・アフィ・ココナラ・SEO', font=f(24), fill=navy)
-bg.save(base + 'thumb_v3.png'); print('ok')
+navy = (40, 36, 64); coral = (232, 110, 84); green = (34, 140, 90); blue = (46, 98, 200); yel = (253, 224, 71)
+
+
+def cover():
+    bg = Image.new('RGB', (W, H)); d = ImageDraw.Draw(bg)
+    for y in range(H):
+        d.line([(0, y), (W, y)], fill=(252 - int(8 * y / H), 244 - int(4 * y / H), 232 + int(8 * y / H)))
+    # avatar photo on the right, rounded
+    av = Image.open(base + 'avatar_night.jpg').convert('RGB')
+    s = 610 / av.height; av = av.resize((int(av.width * s), 610))
+    cx = (av.width - 520) // 2 + 40
+    av = av.crop((cx, 0, cx + 520, 610))
+    mask = Image.new('L', av.size, 0); ImageDraw.Draw(mask).rounded_rectangle((0, 0, 520, 610), radius=40, fill=255)
+    d.rounded_rectangle((736, 36, 1264, 654), radius=44, fill=(230, 218, 205))
+    bg.paste(av, (730, 30), mask)
+    d.rounded_rectangle((748, 596, 1240, 636), radius=20, fill=(255, 255, 255))
+    d.text((766, 602), '画像：Museのアバター／非公式・個人の解説', font=f(20, False), fill=navy)
+    # copy
+    d.rounded_rectangle((48, 40, 470, 92), radius=26, fill=navy)
+    d.text((72, 46), '7つの副業運用をまるごと公開', font=f(28), fill='white')
+    d.text((44, 112), 'Museが動く。', font=f(92), fill=blue)
+    d.text((44, 226), 'Claudeが', font=f(92), fill=coral)
+    d.text((44, 340), '仕上げる。', font=f(92), fill=coral)
+    d.rectangle((48, 452, 520, 464), fill=yel)
+    badges = [('指示文40本', coral), ('設定手順つき', blue), ('分担表・チェックリスト', green)]
+    x, y = 48, 492
+    for t, c in badges:
+        w = d.textlength(t, font=f(30)) + 40
+        if x + w > 720: x, y = 48, y + 70
+        d.rounded_rectangle((x, y, x + w, y + 56), radius=14, fill=c)
+        d.text((x + 20, y + 7), t, font=f(30), fill='white')
+        x += w + 14
+    d.text((50, 628), 'Threads・営業・ココナラ・アフィ・調査・定期実行・ブラウザ操作', font=f(20, False), fill=navy)
+    bg.save(base + 'cover.png')
+
+
+if __name__ == '__main__':
+    cover(); print('ok')
