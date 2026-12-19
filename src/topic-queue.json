@@ -44,7 +44,7 @@
       ],
       "writeNote": "型B（データ解説）。結論の数字＝417項目中 合格393。アプリ別の内訳はbarsで（test-results/*.md）。不具合はスマホの見た目に集中、頼んでいない追加表示で1件不合格、サンプル日付による見かけの不具合。依頼文に書いていないことはAIが決める（予算は毎月同額、消費税は税率ごとに切り捨て等）。同じAIが作って確かめた、という条件を明記。 有料note P7（src/paid-products.json）への入口記事。数字・事実は paid-products.json の facts と paid-drafts/ai-app-kit/ の記録（test-results/, fix-results/, safety/RESULTS.md, safety/final-results/, addons/RESULTS.md, sets/*/RESULT.md, marketing.md）にあるものだけ。『このアカウントで試した記録』として書き、架空の人物・体験・購入者の声・売上は書かない。作ったAIはClaude。ChatGPT・Gemini・チャット画面への貼り付け・スマホ実機は試していないと必ず書く。無料記事だけで役に立つ内容にする（依頼文や言い回しを全文で載せてよい）。有料noteへの導線はルール『有料noteへの導線（SEO と購買心理）』どおり：リードに予告1文（リンクなし）、中盤の■に記事の題材に直結した1文リンク、最後の■に案内（計2本）。検索キーワード「AI アプリ作成 品質」の先頭語をタイトル前方・リード120字以内・■見出し2個以上に入れ、記事JSONに seoKeyword を写す。今だけ・限定などの押し売りの文は使わない。affiliateTags は空。",
       "series": "ai-career",
-      "status": "pending",
+      "status": "published",
       "priority": "S",
       "stage": "潜在",
       "affiliateTags": [],
@@ -61,7 +61,11 @@
       "seriesLabel": "AIで自分用アプリ",
       "tagProfile": "ai-app",
       "oldTitle": "AIが作ったアプリ20本を417項目で確かめた｜合格393・一部23・不合格1の中身",
-      "seoKeyword": "AI アプリ作成 品質"
+      "seoKeyword": "AI アプリ作成 品質",
+      "publishedAt": "2026-12-19",
+      "publishedTitle": "AIで作ったアプリ20本を417項目で確かめた結果",
+      "url": "https://note.com/wise_ivy1277/n/n70a585c358b4",
+      "coverStyle": "impact"
     },
     {
       "id": 205,
