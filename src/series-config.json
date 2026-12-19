@@ -251,6 +251,45 @@
         "大企業",
         "中小企業"
       ]
+    },
+    {
+      "id": "ai-agent",
+      "name": "AIエージェントで自動化",
+      "prefix": "",
+      "description": "Muse・Claude・ChatGPTなど常駐AIエージェントを副業・仕事の自動化に使う",
+      "tone": "一次情報と公式発表ベース。試していないことは試していないと書く",
+      "imageType": "compare",
+      "affiliates": [],
+      "hashtags": [
+        "AIエージェント",
+        "自動化",
+        "AI副業"
+      ],
+      "template": "C",
+      "hashtagPool": [
+        "AIエージェント",
+        "AI",
+        "生成AI",
+        "ChatGPT",
+        "Claude",
+        "Muse",
+        "AI活用",
+        "AI副業",
+        "副業",
+        "自動化",
+        "業務効率化",
+        "仕事術",
+        "プロンプト",
+        "Meta",
+        "OpenAI",
+        "Anthropic",
+        "Threads",
+        "Instagram",
+        "SNS運用",
+        "個人事業主",
+        "フリーランス",
+        "時短"
+      ]
     }
   ],
   "affiliateLinks": {
@@ -720,6 +759,38 @@
         "外注",
         "自動化",
         "AIアプリ開発"
+      ]
+    },
+    "ai-agent": {
+      "note": "有料note P8 の入口記事（常駐AIエージェント・自動化副業）。転職・年収系の自動タグは付けない",
+      "always": [
+        "AIエージェント",
+        "AI活用",
+        "生成AI",
+        "Claude",
+        "ChatGPT",
+        "Muse",
+        "AI副業",
+        "自動化",
+        "プロンプト",
+        "業務効率化"
+      ],
+      "pool": [
+        "副業",
+        "個人事業主",
+        "フリーランス",
+        "SNS運用",
+        "Threads",
+        "Instagram",
+        "Meta",
+        "OpenAI",
+        "Anthropic",
+        "仕事術",
+        "時短",
+        "ココナラ",
+        "クラウドワークス",
+        "ランサーズ",
+        "note"
       ]
     }
   }

@@ -28,6 +28,25 @@
         "非エンジニア"
       ],
       "metaUpdated": "2026-12-18: 【非エンジニア向け】を外し、タグを30→5（note公式の目安3〜5個。src/update-paid-meta.js）"
+    },
+    {
+      "id": "P8",
+      "status": "on_sale",
+      "key": "n83680de8d715",
+      "url": "https://note.com/wise_ivy1277/n/n83680de8d715",
+      "title": "自動化副業術｜Muse×Claudeで回す指示文40本＋7日間プラン・判断表・設定手順",
+      "short": "自動化副業術（Muse×Claude）",
+      "price": 980,
+      "publishedAt": "2026-12-19",
+      "series": [
+        "ai-agent"
+      ],
+      "topicIds": [],
+      "anchor": "自動化副業術｜Muse×Claudeで回す指示文40本（有料note）",
+      "funnelRule": "ai-agent の記事は、中盤の■に題材直結の1文リンクを1本、最後の■に案内を1回（計2本まで）。リードは予告の1文だけ",
+      "facts": "Muse×Claudeの分担で回す7つの運用（Threads・B2B営業返信・ココナラ巡回・A8・調査企画・定期実行・ブラウザ操作）の手順と指示文40本、7日間プラン、判断表と引き継ぎテンプレ、規約チェック、クラウドソーシング3社の半自動化、note下書き自動生成。返金可。30部で1,480円に値上げ予告（実行すること）。収入の保証はしない",
+      "kit": "paid-drafts/muse-claude/",
+      "priceRule": "累計30部で1,480円に上げる（記事内で予告済み。必ず実行）"
     }
   ]
 }
