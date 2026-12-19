@@ -232,6 +232,7 @@
 - 入口記事の書き方：無料だけで役に立つ（手順・言い回し・試した結果）。ただし依頼文の全文・動くファイル・直した版は有料noteの価値なので、アプリ別の記事では依頼文の「見出しと要点」だけを載せる（家計簿 id 200 だけは有料noteの無料部分と同じく全文でよい）。図解の1枚目は実際の画面（type "shot"、`paid-drafts/ai-app-kit/images/screens/NN_sp.png`）。タグは build-tags.js が tagProfile "ai-app" で付ける（転職・年収のタグは付けない）。seriesLabel は「AIで自分用アプリ」。
 - `slot: "night"` を付けたトピックは夜の回（--avoid-series 付き）だけが選び、`notBefore` の日より前は選ばない（next-topic.js）。
 - **X の下書き（毎回）：** 記事を公開して topic-queue を更新したら、`node src/x-draft.js /tmp/article-temp.json <記事URL>` を実行する（`data/x-drafts.md` の先頭に、URLなしの投稿文とリプ欄用のURLが追加される。オーナーが手で投稿する。立ち上げの手順と2週間分の投稿文は docs/x-launch-kit.md）。
+- **Threads（毎回）：** 続けて `node src/threads-post.js article /tmp/article-temp.json <記事URL>` を実行する。トークン未設定（400 Invalid OAuth）のときは投稿を続け、失敗だけ報告する。設定は docs/threads-setup.md。
 - 公開済みの有料noteのタイトル・タグだけを変えるときは `node src/update-paid-meta.js <キー> <meta.json> [--dry]`（本文・価格・返金・有料ライン・見出し画像は変えず、変わっていないことを確かめる）。P7 のタグは5個（2026-12-18 オーナー了承。note公式の目安3〜5個）。
 - 有料noteを新しく売るときは、下書き→人の指示→ `node src/publish-paid.js draft|publish`（`paid-drafts/ai-app-kit/note-export/` の形）。既存の無料記事の末尾に案内を足すのは `node src/append-note-link.js <キー> <json>`（手で書かれた記事には足さない）。
 - 有料noteは自動では販売開始しない。トピックに `paidUpsell` があり、その商品がまだない場合は、記事の公開後に `paid-drafts/` へ下書きを作って人に渡す（週1本まで）。
